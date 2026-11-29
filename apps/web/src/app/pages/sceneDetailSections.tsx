@@ -7,9 +7,10 @@ import { formatChapterTime } from '../../utils/chapters';
 import type { SceneSpec, SceneSpecKey } from './sceneSpecs';
 import type { PositionGroup, ScenePosition } from './scenePositions';
 import { isLongSceneDescription } from './sceneDescription';
+import type { SceneCredit } from '../../platform/velvet/generated';
 
 // Viewer sections of the scene page in the studio-site layout: the Starring line,
-// the spec grid, feature badges and the clamped description.
+// the spec grid, feature badges, the clamped description and cast and crew.
 
 const specLabel = (key: SceneSpecKey): string => {
   switch (key) {
@@ -281,3 +282,93 @@ export const ClampedDescription: React.FC<{ text: string }> = ({ text }) => {
     </div>
   );
 };
+
+type CreditRole = SceneCredit['role'];
+
+const CREDIT_ROLES: CreditRole[] = ['cast', 'director', 'writer', 'producer'];
+// Cast shown before "Show full cast".
+const CAST_PREVIEW = 12;
+
+const creditRoleLabel = (role: CreditRole): string => {
+  switch (role) {
+    case 'cast':
+      return t`Cast`;
+    case 'director':
+      return t`Directed by`;
+    case 'writer':
+      return t`Written by`;
+    case 'producer':
+      return t`Produced by`;
+  }
+};
+
+/** Cast and crew; a credit links to a performer only when Core matched its provider ID. */
+export const SceneCredits: React.FC<{ credits: ReadonlyArray<SceneCredit> }> = React.memo(
+  ({ credits }) => {
+    const [showAll, setShowAll] = useState(false);
+    const id = useId();
+    const groups = CREDIT_ROLES.map((role) => ({
+      role,
+      credits: credits.filter((credit) => credit.role === role),
+    })).filter((group) => group.credits.length > 0);
+    if (groups.length === 0) return null;
+    return (
+      <section className="space-y-3" aria-labelledby={`${id}-heading`}>
+        <h3 id={`${id}-heading`} className="text-sm font-medium text-pearl-50">
+          {t`Cast and crew`}
+        </h3>
+        <dl className="grid gap-4 text-sm sm:grid-cols-2">
+          {groups.map((group) => {
+            const shown =
+              group.role === 'cast' && !showAll
+                ? group.credits.slice(0, CAST_PREVIEW)
+                : group.credits;
+            return (
+              <div key={group.role} className={group.role === 'cast' ? 'sm:col-span-2' : ''}>
+                <dt className="text-xs text-pearl-500">{creditRoleLabel(group.role)}</dt>
+                <dd className="mt-1">
+                  <ul
+                    id={group.role === 'cast' ? `${id}-cast` : undefined}
+                    className="flex flex-wrap gap-x-4 gap-y-1 text-pearl-100"
+                  >
+                    {shown.map((credit, index) => (
+                      <li key={`${credit.name}-${credit.character ?? ''}-${index}`}>
+                        {credit.performerId ? (
+                          <Link
+                            to="/performer/$id"
+                            params={{ id: credit.performerId }}
+                            search={{}}
+                            className="underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
+                          >
+                            {credit.name}
+                          </Link>
+                        ) : (
+                          credit.name
+                        )}
+                        {credit.character ? (
+                          <span className="text-pearl-400"> {t`as ${credit.character}`}</span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                  {group.role === 'cast' && group.credits.length > CAST_PREVIEW ? (
+                    <button
+                      type="button"
+                      aria-expanded={showAll}
+                      aria-controls={`${id}-cast`}
+                      onClick={() => setShowAll((current) => !current)}
+                      className="mt-2 min-h-9 text-sm text-crimson-400 transition-colors hover:text-crimson-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
+                    >
+                      {showAll ? t`Show less cast` : t`Show full cast`}
+                    </button>
+                  ) : null}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+    );
+  }
+);
+SceneCredits.displayName = 'SceneCredits';

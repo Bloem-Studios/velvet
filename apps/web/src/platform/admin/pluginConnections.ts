@@ -1,4 +1,4 @@
-import type { ExtensionInstallation } from '../velvet/generated';
+import type { ExtensionConnectionOption, ExtensionInstallation } from '../velvet/generated';
 
 /** What an installed plugin's manifest asks the connection form for. */
 export interface ConnectablePlugin {
@@ -8,6 +8,10 @@ export interface ConnectablePlugin {
   needsBaseURL: boolean;
   /** The server's default endpoint for a fixed-host plugin; empty when a base URL is needed. */
   defaultEndpoint: string;
+  /** The base URL may be on the local network once the administrator confirms it. */
+  localNetwork: boolean;
+  /** Per-connection switches the manifest declares, all off by default. */
+  options: ExtensionConnectionOption[];
 }
 
 /**
@@ -35,5 +39,9 @@ export const connectablePlugins = (items: ExtensionInstallation[]): ConnectableP
         item.manifest.httpBroker?.administratorBaseUrl === true
           ? ''
           : `https://${item.manifest.httpBroker?.allowedHosts[0] ?? ''}`,
+      localNetwork:
+        item.manifest.httpBroker?.administratorBaseUrl === true &&
+        item.manifest.httpBroker.administratorBaseUrlLocalNetwork === true,
+      options: item.manifest.connectionOptions ?? [],
     }))
     .sort((left, right) => left.name.localeCompare(right.name));

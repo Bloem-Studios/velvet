@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { TanStackRouterTestProvider } from '../../../test/TanStackRouterTestProvider';
 import {
   ClampedDescription,
+  SceneCredits,
   SceneFeatureBadges,
   SceneSpecGrid,
   StarringLine,
@@ -160,5 +161,39 @@ describe('scene page sections', () => {
     expect(screen.getByRole('link', { name: 'Bea' }).closest('p')).toHaveTextContent(
       'Starring Ada, Bea'
     );
+  });
+
+  it('groups cast and crew and links only credits Core matched to a performer', async () => {
+    const cast = Array.from({ length: 14 }, (_, index) => ({
+      role: 'cast' as const,
+      name: `Actor ${index + 1}`,
+    }));
+    renderWithProviders(
+      <SceneCredits
+        credits={[
+          {
+            role: 'cast',
+            name: 'Lead Actor',
+            character: 'Captain',
+            performerId: '00000000-0000-4000-8000-000000000007',
+          },
+          ...cast,
+          { role: 'director', name: 'Director One' },
+          { role: 'writer', name: 'Writer One' },
+        ]}
+      />
+    );
+    const section = await screen.findByRole('region', { name: 'Cast and crew' });
+    expect(within(section).getByRole('link', { name: 'Lead Actor' })).toHaveAttribute(
+      'href',
+      '/performer/00000000-0000-4000-8000-000000000007'
+    );
+    expect(within(section).getByText('as Captain')).toBeTruthy();
+    expect(within(section).queryByRole('link', { name: 'Director One' })).toBeNull();
+    expect(within(section).getByText('Directed by')).toBeTruthy();
+    expect(within(section).getByText('Written by')).toBeTruthy();
+    expect(within(section).queryByText('Actor 14')).toBeNull();
+    fireEvent.click(within(section).getByRole('button', { name: 'Show full cast' }));
+    expect(within(section).getByText('Actor 14')).toBeTruthy();
   });
 });

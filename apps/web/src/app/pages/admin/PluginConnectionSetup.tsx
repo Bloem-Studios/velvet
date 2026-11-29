@@ -27,6 +27,8 @@ const PluginConnectionSetup: React.FC<PluginConnectionSetupProps> = ({ libraries
   const [libraryId, setLibraryId] = useState('');
   const [apiKey, setAPIKey] = useState('');
   const [baseURL, setBaseURL] = useState('');
+  const [localNetwork, setLocalNetwork] = useState(false);
+  const [options, setOptions] = useState<string[]>([]);
   const [verified, setVerified] = useState(false);
   const plugin = plugins.find((candidate) => candidate.id === pluginId) ?? plugins[0];
   const selectedLibraryId = libraryId || libraries[0]?.id || '';
@@ -37,10 +39,15 @@ const PluginConnectionSetup: React.FC<PluginConnectionSetupProps> = ({ libraries
     onSuccess: () => {
       setAPIKey('');
       setBaseURL('');
+      setLocalNetwork(false);
+      setOptions([]);
       setVerified(false);
     },
   });
-  useEffect(() => setVerified(false), [plugin?.id, apiKey, baseURL, selectedLibraryId]);
+  useEffect(
+    () => setVerified(false),
+    [plugin?.id, apiKey, baseURL, selectedLibraryId, localNetwork, options]
+  );
   if (!plugin || !libraries.length) return null;
 
   const input: MetadataProviderSetupInput = {
@@ -52,6 +59,8 @@ const PluginConnectionSetup: React.FC<PluginConnectionSetupProps> = ({ libraries
     includeImages: false,
     includeFingerprints: false,
     searchExisting: false,
+    localNetwork: plugin.localNetwork && localNetwork,
+    connectionOptions: options.filter((key) => plugin.options.some((option) => option.key === key)),
   };
   const incomplete =
     (plugin.needsAPIKey && !input.apiKey) || (plugin.needsBaseURL && !input.endpoint);
@@ -100,6 +109,8 @@ const PluginConnectionSetup: React.FC<PluginConnectionSetupProps> = ({ libraries
               setPluginId(event.target.value);
               setAPIKey('');
               setBaseURL('');
+              setLocalNetwork(false);
+              setOptions([]);
             }}
           >
             {plugins.map((candidate) => (
@@ -139,10 +150,37 @@ const PluginConnectionSetup: React.FC<PluginConnectionSetupProps> = ({ libraries
               />
             </label>
             <p id="plugin-connection-base-url-hint" className="mt-1 text-xs text-pearl-400">
-              <Trans>
-                The service's HTTPS address as Velvet Server reaches it, including any path prefix.
-              </Trans>
+              {plugin.localNetwork ? (
+                <Trans>
+                  The service's address as Velvet Server reaches it, including any port and path
+                  prefix.
+                </Trans>
+              ) : (
+                <Trans>
+                  The service's HTTPS address as Velvet Server reaches it, including any path prefix.
+                </Trans>
+              )}
             </p>
+            {plugin.localNetwork ? (
+              <label className="mt-3 flex items-start gap-2 text-sm text-pearl-300">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4"
+                  checked={localNetwork}
+                  onChange={(event) => setLocalNetwork(event.target.checked)}
+                />
+                <span>
+                  <Trans>Allow a server on my local network</Trans>
+                  <span className="mt-1 block text-xs text-pearl-400">
+                    <Trans>
+                      This lets Velvet connect to a server on your local network, including this
+                      computer, over HTTP or HTTPS on any port. Turn it on only for a server you
+                      run. Velvet sends this plugin's API key only to this address.
+                    </Trans>
+                  </span>
+                </span>
+              </label>
+            ) : null}
           </div>
         ) : null}
         {plugin.needsBaseURL ? null : (
@@ -171,6 +209,31 @@ const PluginConnectionSetup: React.FC<PluginConnectionSetupProps> = ({ libraries
             />
           </label>
         ) : null}
+        {plugin.options.map((option) => (
+          <label
+            key={option.key}
+            className="flex items-start gap-2 text-sm text-pearl-300 sm:col-span-2"
+          >
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4"
+              checked={options.includes(option.key)}
+              onChange={(event) =>
+                setOptions((current) =>
+                  event.target.checked
+                    ? [...current, option.key]
+                    : current.filter((key) => key !== option.key)
+                )
+              }
+            />
+            <span>
+              {option.label}
+              {option.description ? (
+                <span className="mt-1 block text-xs text-pearl-400">{option.description}</span>
+              ) : null}
+            </span>
+          </label>
+        ))}
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
           <button
             type="button"

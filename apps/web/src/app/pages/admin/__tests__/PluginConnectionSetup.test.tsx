@@ -78,6 +78,8 @@ describe('connectablePlugins', () => {
         needsAPIKey: false,
         needsBaseURL: false,
         defaultEndpoint: 'https://api.example.com',
+        localNetwork: false,
+        options: [],
       },
       {
         id: 'app.velvet.metadata.self-hosted',
@@ -85,6 +87,8 @@ describe('connectablePlugins', () => {
         needsAPIKey: true,
         needsBaseURL: true,
         defaultEndpoint: '',
+        localNetwork: false,
+        options: [],
       },
     ]);
   });
@@ -148,11 +152,71 @@ describe('PluginConnectionSetup', () => {
       includeImages: false,
       includeFingerprints: false,
       searchExisting: false,
+      localNetwork: false,
+      connectionOptions: [],
     };
     expect(posts).toEqual([
       { path: '/api/v1/libraries/library-1/metadata/providers/setup/test', body },
       { path: '/api/v1/libraries/library-1/metadata/providers/setup', body },
     ]);
     await waitFor(() => expect(screen.getByLabelText('API key')).toHaveValue(''));
+  });
+
+  it('records the local-network confirmation and connection options', async () => {
+    const local = installation(
+      'app.velvet.metadata.instance',
+      'Instance',
+      {
+        providerEndpointHosts: true,
+        administratorBaseUrl: true,
+        administratorBaseUrlLocalNetwork: true,
+        credentialHandles: ['provider-key'],
+      },
+      {}
+    );
+    (local.manifest as { connectionOptions?: unknown }).connectionOptions = [
+      { key: 'searchUpstream', label: 'Also search online', description: 'Sends titles.' },
+    ];
+    const posts: unknown[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const request = input instanceof Request ? input : new Request(String(input));
+        if (new URL(request.url, 'http://localhost').pathname === '/api/v1/extensions') {
+          return new Response(JSON.stringify({ items: [local] }));
+        }
+        posts.push(await request.json());
+        return new Response(JSON.stringify({ valid: true }));
+      })
+    );
+    if (!i18n.locale) {
+      i18n.load('en', {});
+      i18n.activate('en');
+    }
+    render(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <I18nProvider i18n={i18n}>
+          <PluginConnectionSetup libraries={[{ id: 'library-1', name: 'Main' }]} />
+        </I18nProvider>
+      </QueryClientProvider>
+    );
+    fireEvent.change(await screen.findByLabelText('Base URL'), {
+      target: { value: 'http://192.168.1.20:6969' },
+    });
+    fireEvent.change(screen.getByLabelText('API key'), { target: { value: 'instance-key' } });
+    expect(
+      screen.getByText(/lets Velvet connect to a server on your local network/)
+    ).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Allow a server on my local network/));
+    fireEvent.click(screen.getByLabelText(/Also search online/));
+    fireEvent.click(screen.getByRole('button', { name: 'Connect plugin' }));
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toMatchObject({
+      endpoint: 'http://192.168.1.20:6969',
+      localNetwork: true,
+      connectionOptions: ['searchUpstream'],
+    });
   });
 });
