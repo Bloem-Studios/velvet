@@ -82,6 +82,7 @@ import {
   SceneSpecGrid,
   StarringLine,
 } from './sceneDetailSections';
+import { showsDirectorField } from './sceneCredits';
 import { useSceneMiniPlayerHandoff } from './useSceneMiniPlayerHandoff';
 import { useScenePlayerScrollDock } from './useScenePlayerScrollDock';
 import ScenePlayerDock from '../../components/ScenePlayerDock';
@@ -1353,7 +1354,8 @@ const CanonicalSceneDetailContent: React.FC<CanonicalSceneDetailProps & { editin
       return false;
     }
   });
-  const hasSceneFacts = Boolean(scene.studioCode || scene.director || sceneLinks.length);
+  const showDirector = showsDirectorField(scene.director, scene.credits);
+  const hasSceneFacts = Boolean(scene.studioCode || showDirector || sceneLinks.length);
 
   const sceneLabel = presentationPolicy.content.labels.scene ?? t`Scene`;
   const visibleRelationshipKinds = relationshipKinds.filter((kind) => {
@@ -1844,7 +1846,7 @@ const CanonicalSceneDetailContent: React.FC<CanonicalSceneDetailProps & { editin
                       <dd className="mt-1 text-pearl-100">{scene.studioCode}</dd>
                     </div>
                   )}
-                  {scene.director && (
+                  {showDirector && (
                     <div>
                       <dt className="text-xs text-pearl-500">{t`Director`}</dt>
                       <dd className="mt-1 text-pearl-100">{scene.director}</dd>
