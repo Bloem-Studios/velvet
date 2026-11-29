@@ -14,17 +14,17 @@ Dockerfile's `intel-media-sources` stage pins each archive by SHA-256 (`ADD --ch
 (`dpkg-buildflags`). `internal/deployment/intel_media_stack_contract_test.go` holds all three
 together.
 
-## Licence check (redistribution)
+## License check (redistribution)
 
 This change depends on this check. Every component is MIT, or MIT with
 BSD-3-Clause portions. All of them allow us to redistribute the built binaries in our image, as long
-as the copyright notices and licence texts ship with them. The image ships them at
+as the copyright notices and license texts ship with them. The image ships them at
 `/usr/share/licenses/velvet-server/intel-media/<component>/`, copied from the verified source
-archive and checked against the SHA-256 the lock records, so a changed licence fails the build.
-`runtime-rootfs.sh check` checks the shipped image again: every licence file the lock lists must be
+archive and checked against the SHA-256 the lock records, so a changed license fails the build.
+`runtime-rootfs.sh check` checks the shipped image again: every license file the lock lists must be
 there, at its path and with its SHA-256.
 
-| Component | Version | Upstream | Archive SHA-256 | Licence | Redistribute the binary? |
+| Component | Version | Upstream | Archive SHA-256 | License | Redistribute the binary? |
 |---|---|---|---|---|---|
 | gmmlib | `intel-gmmlib-22.10.2` (733c91a1) | <https://github.com/intel/gmmlib> | `94d0038ef92bb65b86d08f004197c56f8d81f82f9ac7a25c202a88afd653a30b` | MIT (`LICENSE.md`, also covering the bundled spdlog and sse2neon notes) | Yes, with the notice |
 | libva | `2.24.1` (710eb465) | <https://github.com/intel/libva> | `eec6050b52876f229bd35e9df17cd31a06785e18e6f7990c445b584628483d67` | MIT (`COPYING`) | Yes, with the notice |
@@ -33,7 +33,7 @@ there, at its path and with its SHA-256.
 
 Not built: **libvpl**. The oneVPL dispatcher is already compiled into the packaged FFmpeg
 (BtbN's static build; `internal/buildinfo/ffmpeg.lock.json`, libvpl at 674d015b, MIT, whose
-licence ships with FFmpeg's). The image needs only the GPU runtime the dispatcher opens.
+license ships with FFmpeg's). The image needs only the GPU runtime the dispatcher opens.
 
 The archives are Intel's own release tarball (libva) and GitHub's tag archives (the other three),
 fetched from upstream at build time. Nothing is mirrored or vendored into this repository, and the
@@ -43,7 +43,7 @@ corresponding source is the upstream tag and commit listed above, as for FFmpeg 
 
 `ENABLE_NONFREE_KERNELS` (default ON upstream) adds Intel's closed EU shader kernels: prebuilt GPU
 binaries compiled into the driver as C arrays, with no source in the repository. The files carry
-Intel's MIT header, so their licence text allows redistribution, but they cannot be rebuilt from
+Intel's MIT header, so their license text allows redistribution, but they cannot be rebuilt from
 source. That is why Debian ships them separately, in its `non-free` section, as
 `intel-media-va-driver-non-free` (its copyright file: "we have to move those kernels to non-free as
 they come without source"). Debian's main-archive `intel-media-va-driver` is the free-kernel build
@@ -52,10 +52,10 @@ Upstream calls these the "Full Feature Build" and the "Free Kernel Build".
 
 What the non-free kernels add, from upstream's feature tables:
 - shader-assisted ("Es", PAK + VME) encoding, and HEVC encode on Ice Lake and older;
-- decode processing (SFC scaling and colour conversion during decode), and AV1 decode on
+- decode processing (SFC scaling and color conversion during decode), and AV1 decode on
   Tiger Lake and DG1;
 - every video-processing feature (scaling, CSC, blending and the rest) on Broadwell to Kaby Lake;
-- denoise, skin-tone and total-colour control, HDR10 tone mapping and 3D LUT on every generation.
+- denoise, skin-tone and total-color control, HDR10 tone mapping and 3D LUT on every generation.
 
 Fixed-function decode (VDBox, every codec including HEVC 8/10-bit) and low-power VDEnc encode are
 the same in both builds.
@@ -68,7 +68,7 @@ H.264 there (`h264_vaapi`, `h264_qsv`, probing low-power mode first; `internal/h
 `internal/transcode/encode.go`). Generated assets encode on the CPU (libx264, MJPEG), and HDR tone
 mapping runs on the CPU (zscale and tonemap). The one gap, the same as before, is GPU scaling on
 Broadwell to Kaby Lake. Velvet's per-device graph probe finds it missing and falls back to CPU
-scaling. The non-free build is an open owner question, not a licence blocker.
+scaling. The non-free build is an open owner question, not a license blocker.
 
 ### vpl-gpu-rt
 
@@ -94,7 +94,7 @@ fortify level would override whatever Debian sets, so with the option off Debian
 
 The build fails unless the flags took effect:
 - **Compile commands.** Every C and C++ compile command (`compile_commands.json`) must end with
-  `_FORTIFY_SOURCE` at Debian's level, an optimisation level above `-O0` and a stack protector.
+  `_FORTIFY_SOURCE` at Debian's level, an optimization level above `-O0` and a stack protector.
   "End with" means the last definition wins, as it does for the compiler. This is the main
   signal, because it reads the compiler's own command line.
 - **RELRO.** Every shipped library has a `GNU_RELRO` segment and is `BIND_NOW` (`readelf`).
@@ -120,8 +120,8 @@ CycloneDX 1.5 inventory generated from the lock. It holds one component per lock
 
 `TestIntelMediaSBOMMatchesTheLock` fails if the file and the lock disagree. To regenerate it, run
 `VELVET_UPDATE_INTEL_MEDIA_SBOM=1 go test -run TestIntelMediaSBOMMatchesTheLock ./internal/deployment/`.
-The build checks that each component's pins (tag, commit, archive URL, SHA-256) and licence match the lock, and the image ships the file beside the lock at
-`/usr/share/velvet/intel-media-stack.cdx.json`. It is not under the licence directory, because the
+The build checks that each component's pins (tag, commit, archive URL, SHA-256) and license match the lock, and the image ships the file beside the lock at
+`/usr/share/velvet/intel-media-stack.cdx.json`. It is not under the license directory, because the
 direct-install archive copies that directory but ships none of these libraries.
 
 The release vulnerability gate (`scripts/deps/scan-images.sh`, `scripts/deps/trivy-scan.sh`) scans
@@ -211,7 +211,7 @@ an image tag and two HEVC files (8-bit and 10-bit). Each check runs in a throwaw
 entrypoint is the bundled FFmpeg, with one render node, the render group, the files mounted
 read-only, no network and no capabilities. The checks:
 - `-hwaccels`;
-- VAAPI initialisation, printing the libva and driver lines vainfo would;
+- VAAPI initialization, printing the libva and driver lines vainfo would;
 - VAAPI and QSV decodes of both files, with frames downloaded from the GPU, so a silent software
   fallback fails;
 - a key-frame-only (`-skip_frame nokey`) decode.
@@ -236,7 +236,7 @@ post-upgrade step that records each new archive's SHA-256.
 
 Take one Intel quarterly release at a time: media-driver's release notes name the gmmlib and libva
 it was built against, and vpl-gpu-rt's name the driver. For each one:
-1. Update the lock (version, tag, commit, URL, archive SHA-256, licence files with their SHA-256).
+1. Update the lock (version, tag, commit, URL, archive SHA-256, license files with their SHA-256).
 2. Update the `ADD --checksum` lines in `intel-media-sources`.
 3. Regenerate the SBOM (above).
 4. Update the driver version `runtime-check` greps for, and this document's table.

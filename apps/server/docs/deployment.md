@@ -773,7 +773,7 @@ GPU runtimes listed above, and VAAPI drivers are found through the image's `LIBV
 (`libfdk_aac`), which upstream FFmpeg treats as nonfree and incompatible with the GPL, so those builds
 cannot be redistributed under the GPL. Velvet therefore never downloads, copies or redistributes
 jellyfin-ffmpeg, in the image, CI artifacts or any Compose file (a contract test checks that nothing
-tracked fetches it); you obtain it yourself, under its licence. See `media/NOTICE.md`.
+tracked fetches it); you obtain it yourself, under its license. See `media/NOTICE.md`.
 
 **What Velvet does with it.** Nothing is blocked: capability and GPU probes sense what the build
 offers, as they do for the packaged one. At start the server identifies the build once, in the
@@ -788,7 +788,7 @@ same as `ffmpeg`: both paths, version, build configuration, `packaged`, `supplie
 `stashParity` (`verified` only for the packaged build on an architecture whose
 Stash parity goldens CI runs against the image's own binaries, amd64 and arm64; `unverified` for any
 other build, because Velvet cannot know which build it is), `state` (`identifying` until identification
-finishes) and `error` when any identification command failed, with what was learnt before it kept. The public `GET /api/v1/system/info` keeps
+finishes) and `error` when any identification command failed, with what was learned before it kept. The public `GET /api/v1/system/info` keeps
 describing only the packaged build.
 
 **Stash parity.** pHashes must match Stash's for identification to work, and only the packaged

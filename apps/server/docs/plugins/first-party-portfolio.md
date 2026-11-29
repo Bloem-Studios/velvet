@@ -155,12 +155,12 @@ The machine-readable registry is authoritative for these mappings:
   because arbitrary hosts defeat permission and terms review.
 - StashDB Performer Gallery and Stash Matched Performer Scrape are one StashDB connector workflow.
 - The Porn DB Markers belongs to the ThePornDB connector; imported markers are proposals. Core's
-  built-in `tpdb_markers` adapter is retired in favour of that plugin.
+  built-in `tpdb_markers` adapter is retired in favor of that plugin.
 - timestamp.trade remains a narrow experimental source connector. Core's built-in `timestamp_trade`
-  adapter is retired in favour of that plugin.
+  adapter is retired in favor of that plugin.
 - stash-box GraphQL metadata (StashDB, ThePornDB, FansDB, administrator-approved custom endpoints)
   comes from `app.velvet.metadata.stashbox`, bundled with the server; Core's built-in `stash_box`
-  adapter is retired in favour of that plugin, as the `tmdb` adapter is for
+  adapter is retired in favor of that plugin, as the `tmdb` adapter is for
   `app.velvet.metadata.tmdb`. The planned StashDB gallery connector entry is not yet reconciled
   with it.
 - Stash User Data becomes the optional User Data plugin and is never installed by default.

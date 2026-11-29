@@ -1286,7 +1286,7 @@ export type UserSettingsInput = {
 };
 
 /**
- * The account the client made this change for: the lowercase hex SHA-256 of its account subject, `oidc` NUL issuer NUL subject for an OIDC user or `device` NUL id for a device token. When present, Core compares it with the authenticated principal before the user-data provider is invoked and answers 409 account_mismatch when they differ, so a change queued for one account is never applied to the account a shared session has since switched to. Issuer and subject are used exactly as they are, without trimming. Omit it to keep the previous behaviour; a present value that is not 64 lowercase hex digits, including an empty string or null, is invalid_request.
+ * The account the client made this change for: the lowercase hex SHA-256 of its account subject, `oidc` NUL issuer NUL subject for an OIDC user or `device` NUL id for a device token. When present, Core compares it with the authenticated principal before the user-data provider is invoked and answers 409 account_mismatch when they differ, so a change queued for one account is never applied to the account a shared session has since switched to. Issuer and subject are used exactly as they are, without trimming. Omit it to keep the previous behavior; a present value that is not 64 lowercase hex digits, including an empty string or null, is invalid_request.
  *
  */
 export type ExpectedAccount = string;
@@ -1590,7 +1590,7 @@ export type SceneScrubberSource = {
 };
 
 /**
- * Layout of a stereo preview clip. The left eye fills the left half of the frame and the right eye the right half, each eyeWidth by eyeHeight. With crop centre (equirectangular and fisheye sources) each eye is the square centre of the source eye, cropDegrees across and down, measured against the lens's field of view. With crop full_eye (stereo 3D films) each eye is the whole source eye scaled to fit, keeping its aspect, and cropDegrees is absent. The clip is H.264 with no audio, sampled like the preview.
+ * Layout of a stereo preview clip. The left eye fills the left half of the frame and the right eye the right half, each eyeWidth by eyeHeight. With crop centre (equirectangular and fisheye sources) each eye is the square center of the source eye, cropDegrees across and down, measured against the lens's field of view. With crop full_eye (stereo 3D films) each eye is the whole source eye scaled to fit, keeping its aspect, and cropDegrees is absent. The clip is H.264 with no audio, sampled like the preview.
  */
 export type StereoPreviewLayout = {
     packing: 'side_by_side';
@@ -2112,7 +2112,7 @@ export type CanonicalRendition = {
      */
     chromaSubsampling?: '420' | '422' | '444' | '400';
     /**
-     * The first video stream's inspected colour properties in FFprobe's names (for example primaries bt2020, transfer smpte2084, matrix bt2020nc, range tv). Absent fields are unknown.
+     * The first video stream's inspected color properties in FFprobe's names (for example primaries bt2020, transfer smpte2084, matrix bt2020nc, range tv). Absent fields are unknown.
      */
     colour?: {
         primaries?: string;
@@ -4285,7 +4285,7 @@ export type MediaRuntimeInUse = {
      */
     stashParity: 'verified' | 'unverified';
     /**
-     * identifying until the bounded identification finishes; then identified, with error set if any command failed (what was learnt before the failure is kept, and flags it would have settled are null).
+     * identifying until the bounded identification finishes; then identified, with error set if any command failed (what was learned before the failure is kept, and flags it would have settled are null).
      */
     state: 'identifying' | 'identified';
     /**
@@ -6016,7 +6016,7 @@ export type SceneContentCategory = ContentCategory;
 export type ExpectedAccountQuery = ExpectedAccount;
 
 /**
- * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+ * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
  *
  */
 export type ExpectedAccountRemovalQuery = ExpectedAccount;
@@ -6028,7 +6028,7 @@ export type ExpectedAccountRemovalQuery = ExpectedAccount;
 export type ProblemReportExpectedAccountQuery = ExpectedAccount;
 
 /**
- * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+ * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
  *
  */
 export type ExpectedAccountWriteQuery = ExpectedAccount;
@@ -6194,7 +6194,7 @@ export type PutRecommendationFeedbackData = {
     path?: never;
     query?: {
         /**
-         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -11393,7 +11393,7 @@ export type DeleteSceneResumeData = {
          */
         clearGeneration: ClearGeneration;
         /**
-         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -11529,7 +11529,7 @@ export type PutSceneResumeData = {
     };
     query: {
         /**
-         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -11616,7 +11616,7 @@ export type DeleteSceneFavoriteData = {
          */
         clearGeneration: ClearGeneration;
         /**
-         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -11693,7 +11693,7 @@ export type PutSceneFavoriteData = {
     };
     query: {
         /**
-         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -12753,7 +12753,7 @@ export type UpdateReleaseFollowingData = {
     path?: never;
     query?: {
         /**
-         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -13097,7 +13097,7 @@ export type ClearEntityFavoritesData = {
     };
     query?: {
         /**
-         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -13222,7 +13222,7 @@ export type DeleteEntityFavoriteData = {
          */
         clearGeneration: ClearGeneration;
         /**
-         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -13293,7 +13293,7 @@ export type PutEntityFavoriteData = {
     };
     query: {
         /**
-         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -13638,7 +13638,7 @@ export type DeletePlaylistData = {
          */
         clearGeneration: ClearGeneration;
         /**
-         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -13766,7 +13766,7 @@ export type PutPlaylistData = {
     };
     query: {
         /**
-         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -13904,7 +13904,7 @@ export type DeleteSavedSearchData = {
          */
         clearGeneration: ClearGeneration;
         /**
-         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -13977,7 +13977,7 @@ export type PutSavedSearchData = {
     };
     query: {
         /**
-         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -14108,7 +14108,7 @@ export type DeleteClipData = {
          */
         clearGeneration: ClearGeneration;
         /**
-         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -14181,7 +14181,7 @@ export type PutClipData = {
     };
     query: {
         /**
-         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -14258,7 +14258,7 @@ export type ClearViewingHistoryData = {
     path?: never;
     query?: {
         /**
-         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -14376,7 +14376,7 @@ export type RecordViewingHistoryData = {
     };
     query: {
         /**
-         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -14458,7 +14458,7 @@ export type EraseUserDataData = {
          */
         categories?: Array<ClearGenerationCategory>;
         /**
-         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
          *
          */
         expectedAccount?: ExpectedAccount;
@@ -15669,7 +15669,7 @@ export type CancelLibraryVrReclassificationErrors = {
      */
     404: ApiError;
     /**
-     * The run's state changed while it was being cancelled (job_conflict); read it again.
+     * The run's state changed while it was being canceled (job_conflict); read it again.
      */
     409: ApiError;
     /**

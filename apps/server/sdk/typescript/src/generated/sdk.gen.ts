@@ -1840,7 +1840,7 @@ export const queueMissingLibraryFingerprints = <ThrowOnError extends boolean = f
 /**
  * Requeue every failed fingerprint job in the library
  *
- * Administrator only. Starts one durable fingerprint_retry operation that walks the library in bounded batches and regenerates each failed fingerprint asset for a video still missing a pHash, including cancelled ones and ones past the automatic attempt limit. While an operation is already queued or running it is returned with 200 instead of starting another; each operation requeues an asset at most once, and requeued assets leave the failed set.
+ * Administrator only. Starts one durable fingerprint_retry operation that walks the library in bounded batches and regenerates each failed fingerprint asset for a video still missing a pHash, including canceled ones and ones past the automatic attempt limit. While an operation is already queued or running it is returned with 200 instead of starting another; each operation requeues an asset at most once, and requeued assets leave the failed set.
  */
 export const retryFailedLibraryFingerprints = <ThrowOnError extends boolean = false>(options: Options<RetryFailedLibraryFingerprintsData, ThrowOnError>): RequestResult<RetryFailedLibraryFingerprintsResponses, RetryFailedLibraryFingerprintsErrors, ThrowOnError> => (options.client ?? client).post<RetryFailedLibraryFingerprintsResponses, RetryFailedLibraryFingerprintsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1918,7 +1918,7 @@ export const listPerformerIdentityBackfillActions = <ThrowOnError extends boolea
 /**
  * Read the latest VR reclassification dry run and apply of one library
  *
- * Administrator only. Returns the library's latest VR reclassification dry run and apply, each null when none ran, so their progress can be watched. A run's result holds counts only; the run's own read adds example proposals, and its proposals list holds them all. Each run is also an operational job of type vr_reclassification, listed, opened, and cancelled through the jobs endpoints like any job.
+ * Administrator only. Returns the library's latest VR reclassification dry run and apply, each null when none ran, so their progress can be watched. A run's result holds counts only; the run's own read adds example proposals, and its proposals list holds them all. Each run is also an operational job of type vr_reclassification, listed, opened, and canceled through the jobs endpoints like any job.
  */
 export const getLibraryVrReclassifications = <ThrowOnError extends boolean = false>(options: Options<GetLibraryVrReclassificationsData, ThrowOnError>): RequestResult<GetLibraryVrReclassificationsResponses, GetLibraryVrReclassificationsErrors, ThrowOnError> => (options.client ?? client).get<GetLibraryVrReclassificationsResponses, GetLibraryVrReclassificationsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1944,7 +1944,7 @@ export const startLibraryVrReclassification = <ThrowOnError extends boolean = fa
 /**
  * Cancel a queued or running VR reclassification run
  *
- * Administrator only. A queued run is cancelled at once; a running one records cancelling and stops between batches. An apply keeps the batches it already committed. A finished run is returned as it is.
+ * Administrator only. A queued run is canceled at once; a running one records cancelling and stops between batches. An apply keeps the batches it already committed. A finished run is returned as it is.
  */
 export const cancelLibraryVrReclassification = <ThrowOnError extends boolean = false>(options: Options<CancelLibraryVrReclassificationData, ThrowOnError>): RequestResult<CancelLibraryVrReclassificationResponses, CancelLibraryVrReclassificationErrors, ThrowOnError> => (options.client ?? client).delete<CancelLibraryVrReclassificationResponses, CancelLibraryVrReclassificationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2216,7 +2216,7 @@ export const listCatalogEntityDirectoryLetters = <ThrowOnError extends boolean =
 /**
  * List the featured categories (tag families) for the Categories page
  *
- * The calculated head of the Categories page. A background recalculation, one library at a time under background admission and never while playback streams, stores it per library and content type: nightly, after a large catalog change (scene link writes or scene count) and after a curation change. This operation reads the stored result (`computedAt`, null before the first one) and applies the curation on top. A tile is a tag family: tags merged only by exact name normalisation (case, accents, punctuation, spaces, bracketed age ranges), a reviewed spelling and equivalence table, and provider aliases; never by parent links or by dropping words such as "Female" or "Sex". It is named by its most-used member (`tagId`, `name`) and lists up to 50 members with scenes in `tagIds`; listCanonicalScenes `featuredCategory=<tagId>` opens the whole family, however large. Only genre-type families qualify (by StashDB tag category, else a reviewed fallback list and word rules). Families with more than one scene come first, ordered by ln(1 + sceneCount) × ln(2 + studioCount), ties by the most-used member's folded name (case, accents and punctuation ignored) and then its tag ID; a family whose scenes overlap an earlier pick's by at least `overlapThreshold` (shared ÷ smaller set) is skipped. Pinned tags come first, each with its family as the calculation counted it (a pin saved since shows after the recalculation the save starts), and a family holding a hidden tag is never shown, pinned or not. `sceneCount` counts the distinct scenes carrying any of the family's tags, leaving out scenes the content type hides and scenes merged into another, as of `computedAt`. It is not a viewer's count: Scenes filtered by the family can show fewer scenes once the viewer's own filters (excluded entities, watched scenes, video type) apply. The cover is the ready cover of the family's most recently added counted scene. Nothing reads viewing history, so the set is the same with personalization on or off. The full tag directory stays at listCatalogEntityDirectory.
+ * The calculated head of the Categories page. A background recalculation, one library at a time under background admission and never while playback streams, stores it per library and content type: nightly, after a large catalog change (scene link writes or scene count) and after a curation change. This operation reads the stored result (`computedAt`, null before the first one) and applies the curation on top. A tile is a tag family: tags merged only by exact name normalization (case, accents, punctuation, spaces, bracketed age ranges), a reviewed spelling and equivalence table, and provider aliases; never by parent links or by dropping words such as "Female" or "Sex". It is named by its most-used member (`tagId`, `name`) and lists up to 50 members with scenes in `tagIds`; listCanonicalScenes `featuredCategory=<tagId>` opens the whole family, however large. Only genre-type families qualify (by StashDB tag category, else a reviewed fallback list and word rules). Families with more than one scene come first, ordered by ln(1 + sceneCount) × ln(2 + studioCount), ties by the most-used member's folded name (case, accents and punctuation ignored) and then its tag ID; a family whose scenes overlap an earlier pick's by at least `overlapThreshold` (shared ÷ smaller set) is skipped. Pinned tags come first, each with its family as the calculation counted it (a pin saved since shows after the recalculation the save starts), and a family holding a hidden tag is never shown, pinned or not. `sceneCount` counts the distinct scenes carrying any of the family's tags, leaving out scenes the content type hides and scenes merged into another, as of `computedAt`. It is not a viewer's count: Scenes filtered by the family can show fewer scenes once the viewer's own filters (excluded entities, watched scenes, video type) apply. The cover is the ready cover of the family's most recently added counted scene. Nothing reads viewing history, so the set is the same with personalization on or off. The full tag directory stays at listCatalogEntityDirectory.
  */
 export const listFeaturedCategories = <ThrowOnError extends boolean = false>(options: Options<ListFeaturedCategoriesData, ThrowOnError>): RequestResult<ListFeaturedCategoriesResponses, ListFeaturedCategoriesErrors, ThrowOnError> => (options.client ?? client).get<ListFeaturedCategoriesResponses, ListFeaturedCategoriesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2424,7 +2424,7 @@ export const decidePerformerProposal = <ThrowOnError extends boolean = false>(op
 /**
  * Mark a stays card seen
  *
- * Administrator only. On a pending provider ID move card whose every provider ID stays with its current record, records that the administrator saw it: for each provider ID with its current and proposed record, the fingerprint of the evidence the card showed, who, and when. The card then leaves the pending list and its counts while that evidence is unchanged, and comes back by itself when it changes. This is a review acknowledgement only: it never moves, detaches or merges anything, decides nothing, and is never identity evidence. When the card is no longer such a card, or its evidence is no longer what fingerprint describes, nothing is recorded and the request is refused as out of date (metadata_match_stale).
+ * Administrator only. On a pending provider ID move card whose every provider ID stays with its current record, records that the administrator saw it: for each provider ID with its current and proposed record, the fingerprint of the evidence the card showed, who, and when. The card then leaves the pending list and its counts while that evidence is unchanged, and comes back by itself when it changes. This is a review acknowledgment only: it never moves, detaches or merges anything, decides nothing, and is never identity evidence. When the card is no longer such a card, or its evidence is no longer what fingerprint describes, nothing is recorded and the request is refused as out of date (metadata_match_stale).
  */
 export const markPerformerProposalSeen = <ThrowOnError extends boolean = false>(options: Options<MarkPerformerProposalSeenData, ThrowOnError>): RequestResult<MarkPerformerProposalSeenResponses, MarkPerformerProposalSeenErrors, ThrowOnError> => (options.client ?? client).post<MarkPerformerProposalSeenResponses, MarkPerformerProposalSeenErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2858,7 +2858,7 @@ export const getAssistedPreview = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Apply reviewed non-conflicting proposals through a durable cancellable job
+ * Apply reviewed non-conflicting proposals through a durable cancelable job
  */
 export const applyAssistedPreview = <ThrowOnError extends boolean = false>(options: Options<ApplyAssistedPreviewData, ThrowOnError>): RequestResult<ApplyAssistedPreviewResponses, ApplyAssistedPreviewErrors, ThrowOnError> => (options.client ?? client).post<ApplyAssistedPreviewResponses, ApplyAssistedPreviewErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -3142,7 +3142,7 @@ export const listOperationalJobEvents = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Retry a failed or cancelled extension task as a new durable child job
+ * Retry a failed or canceled extension task as a new durable child job
  */
 export const retryExtensionOperationalJob = <ThrowOnError extends boolean = false>(options: Options<RetryExtensionOperationalJobData, ThrowOnError>): RequestResult<RetryExtensionOperationalJobResponses, RetryExtensionOperationalJobErrors, ThrowOnError> => (options.client ?? client).post<RetryExtensionOperationalJobResponses, RetryExtensionOperationalJobErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

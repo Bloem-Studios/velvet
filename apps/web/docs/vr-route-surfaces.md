@@ -26,4 +26,4 @@ Do not add new routes under these addresses.
 ## Feature placement
 
 - Downloads for headset users belong on the standard scene page (`/scene/:id`), as for every browser.
-- DeoVR protocol behaviour belongs under `/deovr` and its handoff helpers.
+- DeoVR protocol behavior belongs under `/deovr` and its handoff helpers.

@@ -707,7 +707,7 @@
         "featured.rail",
         "feed.performer-rail"
       ],
-      "summary": "History from one device personalises the feed: scored recommendations, reasons from the history (studio, \"because you watched\"), section labels every three rows (large thumbnails: 9 cards), and a favorite performer featured with a rail that leaves the feed. Ava, Bea and Cal have the highest affinity; each reserves its first two unwatched pool scenes as performer picks before the interleave, so discovery cannot take them. With 9 interleaved cards and 6 picks the interval is max(floor(9 / 7), 9) = 9, so the picks follow the interleaved cards, and diversity spreads them. The watched candidate x04 is not recent, not discovery and scores 0, so it appears nowhere. Headings are assigned after the rail's scenes leave the feed.",
+      "summary": "History from one device personalizes the feed: scored recommendations, reasons from the history (studio, \"because you watched\"), section labels every three rows (large thumbnails: 9 cards), and a favorite performer featured with a rail that leaves the feed. Ava, Bea and Cal have the highest affinity; each reserves its first two unwatched pool scenes as performer picks before the interleave, so discovery cannot take them. With 9 interleaved cards and 6 picks the interval is max(floor(9 / 7), 9) = 9, so the picks follow the interleaved cards, and diversity spreads them. The watched candidate x04 is not recent, not discovery and scores 0, so it appears nowhere. Headings are assigned after the rail's scenes leave the feed.",
       "input": {
         "now": 1794441600000,
         "libraryId": "lib-1",

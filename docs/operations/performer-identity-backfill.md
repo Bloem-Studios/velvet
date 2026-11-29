@@ -312,7 +312,7 @@ scenes alone would not.
   homepage, a bare host, a studio, distributor, network or list page counts for nothing, and so
   does a StashDB, FansDB or ThePornDB page under `/performers` that is not a performer's ID
   (`/performers/search`). A social account, a ThePornDB page by slug rather than ID, a year-only
-  birth date (compared by year), country, height, gender and eye colour are listed on the card
+  birth date (compared by year), country, height, gender and eye color are listed on the card
   but decide nothing.
 - A conflict is a birth date more than a day apart (or another year), or IAFD pages of the same
   form naming different people, from any one ID of a record, even when another of its IDs

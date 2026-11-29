@@ -174,8 +174,8 @@ A disabled source cannot supply an installation. Every install, update or downgr
 
 `POST /api/v1/extensions` remains the manual fallback. The request is
 `{package: <envelope>, acknowledgeUnlistedSource: true}`. The existing manual update operation,
-`PUT /api/v1/extensions/{extensionId}`, requires the same acknowledgement.
-Without acknowledgement Velvet returns HTTP 400 with
+`PUT /api/v1/extensions/{extensionId}`, requires the same acknowledgment.
+Without acknowledgment Velvet returns HTTP 400 with
 `extension_unlisted_source_acknowledgement_required`.
 
 The envelope retains `manifest`, base64 `executable`, and `digest`. The digest is SHA-256 over the
@@ -233,7 +233,7 @@ standard input/output. The pure-Go WASI runtime exposes no network and mounts on
 workspace at `/data`; the package is compiled before invocation and is not mounted into the guest.
 Invocation has a context deadline, shared per-extension concurrency limit, memory limit, response
 limit, cancellation, and a complete owned-storage quota check before the workspace is atomically
-published. Failed, cancelled, or oversized workspaces are discarded. The extension contract exposes
+published. Failed, canceled, or oversized workspaces are discarded. The extension contract exposes
 no SQL connection, arbitrary SQL command, database filename, host token, component monkey-patching,
 native-client JavaScript injection, or unrestricted API-key query parameter. Production operators
 should additionally keep the server container's normal read-only media and least-privilege runtime
@@ -299,7 +299,7 @@ the missing events cannot be replayed from its queue.
 
 An administrator can resolve the gap through the Plugins page or
 `POST /api/v1/extensions/{extensionId}/events/gap/resolve` with the recorded digest and explicit
-acknowledgement. This discards that subscriber's pending and dead-letter files, records their counts
+acknowledgment. This discards that subscriber's pending and dead-letter files, records their counts
 and resolution time, and allows future events to queue. It cannot replay skipped events. A crash
 during resolution leaves the subscriber quarantined and the same request can be retried. The most
 recent resolved gap stays visible until a later gap replaces it. Disabling or upgrading a plugin
@@ -391,7 +391,7 @@ no later attempt can bring a cleared category back. Each account is one snapshot
 plugin's data off (the restore-publication lock, taken before the workspace lock as publication does) from
 its evidence read through its last import, so no restore can publish older counters, or a tombstone without
 counters, in between. A restore reads its whole upload before it takes that lock, and waiting for the
-lock (the handoff's or a restore's) stops when its context is cancelled, so a slow upload never holds the
+lock (the handoff's or a restore's) stops when its context is canceled, so a slow upload never holds the
 handoff up and shutting the handoff down never waits for a restore. If the map still cannot be read
 because the counters are lost, Core reads the evidence again and drops the rows rather than failing. At most three attempts per account; the handoff then fails
 for a later retry. `ok: false` from the import itself fails as before. Core never sends the legacy `state` resource's
@@ -491,7 +491,7 @@ journal token identifies exact evidence bytes; it is not a credential. Enable, a
 owned-data export/import and either uninstall choice remain fenced while a journal entry exists,
 including a dangling symlink. Package-only backup export remains available.
 
-Administration → Plugins offers **Abort unfinished invocation** with an explicit acknowledgement.
+Administration → Plugins offers **Abort unfinished invocation** with an explicit acknowledgment.
 The equivalent v1 command is `POST /api/v1/extensions/{extensionId}/invocation/abort` with
 `expectedDigest`, the exact listed `expectedUpdatedAt`, `journalToken`, and
 `acknowledgePreservedEffects: true`. Refresh and review after busy/conflict responses. Abort requires

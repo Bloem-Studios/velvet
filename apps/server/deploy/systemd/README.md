@@ -7,7 +7,7 @@ and systemd. It never downloads dependencies at service startup.
 2. Install `velvet-server` as `/usr/local/bin/velvet-server`, the bundled `ffmpeg`/`ffprobe`
    executables under `/usr/local/lib/velvet-media`, the archive's `share/velvet/plugins` directory
    (the first-party plugins) as `/usr/local/share/velvet/plugins`, and its `share/licenses`
-   directory, read-only, as `/usr/share/licenses/velvet-server`: it holds the licence texts and
+   directory, read-only, as `/usr/share/licenses/velvet-server`: it holds the license texts and
    copyright notices that must accompany the bundled FFmpeg, under `ffmpeg/<library>/`. The bundled
    `ffmpeg` is statically linked and needs only glibc 2.28 or newer (the newest glibc symbol the
    amd64 build uses); for hardware transcoding install a VAAPI driver such as `mesa-va-drivers` or

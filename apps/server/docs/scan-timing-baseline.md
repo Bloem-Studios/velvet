@@ -1,6 +1,6 @@
 # Scan timing baseline
 
-`cmd/velvet-scan-baseline` measures how long scanning and fingerprinting take, on PostgreSQL, against a generated fixture library. It writes a JSON result recording the host, the FFmpeg build and the settings, so scan and matching changes can show before and after numbers from the same harness. It is a measurement tool only: it runs the unmodified server and changes no server behaviour.
+`cmd/velvet-scan-baseline` measures how long scanning and fingerprinting take, on PostgreSQL, against a generated fixture library. It writes a JSON result recording the host, the FFmpeg build and the settings, so scan and matching changes can show before and after numbers from the same harness. It is a measurement tool only: it runs the unmodified server and changes no server behavior.
 
 Fingerprint parity still comes first (see [Media fingerprints](media-fingerprints.md)). A faster run is only an improvement if the stored pHash, OSHash, MD5 and SHA-256 values are unchanged. The harness checks that on every run (see [Fingerprint parity guard](#fingerprint-parity-guard)).
 

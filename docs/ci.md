@@ -223,10 +223,10 @@ every push.
   area. The filter never fails closed.
 - **The base is the last successful run, not the previous push.** A newer push to the same branch
   cancels the run it supersedes (`concurrency` with `cancel-in-progress`), and a run can fail; either
-  way the next run still compares with the last commit that passed, so the cancelled or failed
+  way the next run still compares with the last commit that passed, so the canceled or failed
   changes are checked then. Every area of a successful run's head was either checked by that run or
   unchanged since an earlier successful run's head. A manual full run has a concurrency group of its
-  own and is never cancelled, so a push to `main` cannot cut it short.
+  own and is never canceled, so a push to `main` cannot cut it short.
 - **A moved file counts on both sides.** The diff ignores rename detection (`--no-renames`), so a
   file moved out of `apps/web/` into `docs/` still checks the Web.
 - **One required check per workflow that cannot be skipped into green.** `CI result` and
@@ -242,7 +242,7 @@ every push.
   rules, the base, and every fall-back to everything.
 
 The Native SDKs workflow publishes only on a push that changes what its generator reads (its
-`paths`); a started publication is never cancelled, and its `paths` are held to every file the
+`paths`); a started publication is never canceled, and its `paths` are held to every file the
 generator reads by `internal/deployment`'s tests. Release container runs on
 tags and is not filtered.
 
@@ -285,7 +285,7 @@ in Actions):
 | Documentation only | 64 | 6 | 58 |
 | A workflow or a root script (every area) | 64 | 68 | −4 |
 
-A superseded run cancelled by a newer push saves whatever it had left to run.
+A superseded run canceled by a newer push saves whatever it had left to run.
 
 ## Not done, and why
 

@@ -114,7 +114,7 @@ networks:
 
 Every peer on such a network can reach Web's port too, so let only the proxy reach it there (for
 an overlay VPN, through its access policy), or narrow `VELVET_WEB_HOST`. Where you cannot keep
-neighbours off the network, authenticate the proxy hop instead (below).
+neighbors off the network, authenticate the proxy hop instead (below).
 
 Web decides who may speak for a client from these settings. It logs the mode it uses at startup,
 with the same condition.
@@ -162,7 +162,7 @@ and only otherwise the protocol with the request's own `Host`. Only the hub's me
 
 A proxy often reaches Web over a container network that unrelated containers share, for example
 the network of a tunnel or overlay-network sidecar. With behind-proxy, or a list covering that
-network, any neighbour there can choose its client address. Pinning the proxy's address in
+network, any neighbor there can choose its client address. Pinning the proxy's address in
 `VELVET_WEB_TRUSTED_PROXIES` works but is brittle, and the peer Web sees may be a sidecar between
 the proxy and Web rather than the proxy itself.
 
@@ -170,7 +170,7 @@ Instead, let the proxy prove each hop: it sets one request header to a value onl
 know, and **overwrites whatever a client sent under that name**. Web believes `X-Forwarded-For`,
 `X-Forwarded-Proto` and `X-Forwarded-Host` only on a request carrying exactly that value (its
 digest is compared in constant time). Any other request (a wrong, missing, empty or repeated value) is still served,
-as from its direct peer, so a neighbour can only spend its own budget. This is the supported setup
+as from its direct peer, so a neighbor can only spend its own budget. This is the supported setup
 behind a proxy on a shared network; the address pin becomes optional (with a list and no
 behind-proxy, Web requires both).
 
@@ -264,7 +264,7 @@ Velvet Server, so clients and Server never see it, and the value never appears i
 To rotate the value, change the file and the proxy's setting, then restart both. In between, Web
 serves requests as from the proxy's address (shared budgets), never refuses them.
 
-The value travels in plain HTTP between the proxy and Web. It stops neighbours that can connect
+The value travels in plain HTTP between the proxy and Web. It stops neighbors that can connect
 to Web, not one that can read the proxy's traffic on that network.
 
 **`VELVET_PUBLIC_URL` is required, and must be the public `https://` origin** (Compose passes it to

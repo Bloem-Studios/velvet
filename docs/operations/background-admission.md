@@ -93,7 +93,7 @@ gateway makes for a player with its own service credential, it names the player'
 one `Velvet-Acting-Account` request header value: the owner's principal digest, exactly as Core
 reports it in `accountId` from `GET /api/v1/account/device-credentials/current` (64 lowercase hex
 characters), sent unchanged; never a hash of the gateway's 32-hex Jellyfin-shaped `userId`. Core
-honours it only from the gateway's service credentials, device-token principals with subject
+honors it only from the gateway's service credentials, device-token principals with subject
 `protocol-service` (the protocol service token) or `bootstrap-device` (the bootstrap device
 token). From any other caller, as more than one value, or as any other value, it is ignored and
 the caller's own digest is used. The native API proxy drops it from client requests. In Core,
@@ -217,7 +217,7 @@ Two bounds stop this:
   which is shorter than the budget, and none of them stalled. An accurate-seek grab killed that
   way does trip it, as above. Neither outcome counts against the device's executor health. The
   request for a software-only retry is kept in the server process until a run of the job claims
-  it, and is dropped when the job fails terminally, is cancelled or replaced. It is not stored:
+  it, and is dropped when the job fails terminally, is canceled or replaced. It is not stored:
   a restart drops it, like the breaker, and the recovered attempt plans normally, on the GPU if
   one is offered. A GPU failure that comes quickly asks for the software retry again. A 4K or VR
   pass that runs until the job's deadline costs one more such deadline before the next attempt
@@ -372,7 +372,7 @@ make-up gain, latency compensated) catches the rare peaks where the two add up p
 Every layout is checked channel by channel, with levels, with the real FFmpeg (8.1.2 and 9.0.2).
 The bitrate is at most a quarter of the effective bitrate limit (the client's, lowered to the
 policy's), with the video taking the rest. The layout comes from the source's inspection; an
-unspecified eight-channel layout is taken as 7.1 (a known limitation: an unlabelled 5.1.2 would
+unspecified eight-channel layout is taken as 7.1 (a known limitation: an unlabeled 5.1.2 would
 play its heights from the side speakers). When the client lists no AAC, the source has not been
 inspected, or its layout has no verified conversion (6.1(front), octagonal, an unspecified twelve
 channels, ...), the session starts at 0 instead and the client seeks. The media playlist stays on scene time:

@@ -10,7 +10,7 @@ their digests, the build recipe commit (`5031c6f1082414e53688d39e521849905071070
 library it links are recorded in `internal/buildinfo/ffmpeg.lock.json`, which is embedded in
 official packages and installed at `/usr/share/velvet/ffmpeg.lock.json`.
 
-## Licence
+## License
 
 The packaged FFmpeg is configured with `--enable-gpl --enable-version3` and is distributed under
 `GPL-3.0-or-later`. The GNU GPL version 3 text that accompanies the build is installed at
@@ -19,12 +19,12 @@ The packaged FFmpeg is configured with `--enable-gpl --enable-version3` and is d
 It contains no nonfree parts. It is configured without `--enable-nonfree` and with
 `--disable-libfdk-aac`, and contains none of the libraries upstream FFmpeg treats as nonfree
 (`libfdk_aac`, `decklink`, `libtls`, `libnpp`, the CUDA `nvcc` filters). Upstream FFmpeg and the
-FSF treat the Fraunhofer FDK AAC licence as incompatible with the GPL, so fdk-aac is excluded. The
+FSF treat the Fraunhofer FDK AAC license as incompatible with the GPL, so fdk-aac is excluded. The
 image build checks the shipped binary itself (`-buildconf`, `-encoders`, `-decoders`) and fails if
 any of that changes. OpenSSL 3 (`Apache-2.0`) is included; upstream FFmpeg allows it with a GPL
 build only under `--enable-version3`, which is why the build is GPLv3.
 
-FFmpeg is statically linked with the libraries listed in the lock file, each under its own licence
+FFmpeg is statically linked with the libraries listed in the lock file, each under its own license
 (recorded there with its source repository and pinned revision). They include GPL-2.0-or-later
 components (among them x264, x265, xvid, davs2, xavs2, rubberband, vid.stab, frei0r, fftw3, zvbi,
 libdvdread, libdvdnav and libdvdcss), LGPL components (among them libass, libbluray, libplacebo,
@@ -32,7 +32,7 @@ fribidi, LAME, soxr, twolame, glib, cairo, pango and librsvg), and permissively 
 them dav1d, libvpx, libaom, SVT-AV1, rav1e, opus, libwebp, libjxl, OpenSSL, libva, libvpl and
 zlib). All are compatible with distribution under `GPL-3.0-or-later`.
 
-The licence texts and copyright notices of FFmpeg and of everything its build puts in the binary
+The license texts and copyright notices of FFmpeg and of everything its build puts in the binary
 are installed with the binaries, read-only, at `/usr/share/licenses/velvet-server/ffmpeg/<library>/`
 (in the direct-install archive, `share/licenses/ffmpeg/<library>/`). That is every lock entry that is
 linked or compiled in from headers: the libraries above, the sub-dependencies their build recipes
@@ -40,22 +40,22 @@ fetch themselves (gnulib in libiconv, the OpenCL ICD loader, glslang, SPIRV-Tool
 through shaderc, highway in libjxl, fast_float, glad and Vulkan-Headers in libplacebo, TF-PSA-Crypto in
 mbedtls, gvdb in glib, graphengine in zimg), and the Rust crates rav1e and librsvg link, each from the
 `.crate` file the lock pins by SHA-256. For each: its `COPYING`, `LICENSE`, `NOTICE`, `COPYRIGHT` and
-`PATENTS` files, a REUSE `LICENSES/` directory, the licence files of code vendored inside its tree, and
-its `AUTHORS` where its licence names its authors there, at their original paths and as they read at
+`PATENTS` files, a REUSE `LICENSES/` directory, the license files of code vendored inside its tree, and
+its `AUTHORS` where its license names its authors there, at their original paths and as they read at
 the pinned revision. Build-only tools and libraries the binary does not link (util-macros, xcb-proto,
 xorgproto, xtrans, libpsl, nghttp2, nghttp3, ngtcp2) ship nothing. `media/ffmpeg-licenses.lock.json`
 lists every file with its revision and SHA-256, and the image build fails if any differs.
 
-Four entries have no licence file at their pinned revision; their notice is the text they carry
-instead: libglvnd (the licence section of its `README.md`), the AviSynth+ headers (the licence comment
-that opens `avisynth_c.h`), nv-codec-headers (the licence comment that opens `nvEncodeAPI.h`) and the
+Four entries have no license file at their pinned revision; their notice is the text they carry
+instead: libglvnd (the license section of its `README.md`), the AviSynth+ headers (the license comment
+that opens `avisynth_c.h`), nv-codec-headers (the license comment that opens `nvEncodeAPI.h`) and the
 selectors crate (the MPL-2.0 notice that opens its `lib.rs`). Two crates are packaged without their
-licence file, which is taken from their source repository at the commit they were released from:
+license file, which is taken from their source repository at the commit they were released from:
 av-metrics and profiling.
 
-Some included codecs carry patent licences or patent considerations of their own: libaom, rav1e
-and SVT-AV1 are distributed with the AOM patent licence 1.0; openh264 is built from source, so
-Cisco's patent licence, which covers only Cisco's own binaries, does not apply to it. libdvdcss is
+Some included codecs carry patent licenses or patent considerations of their own: libaom, rav1e
+and SVT-AV1 are distributed with the AOM patent license 1.0; openh264 is built from source, so
+Cisco's patent license, which covers only Cisco's own binaries, does not apply to it. libdvdcss is
 free software but reads CSS-protected discs, which some jurisdictions restrict.
 
 ## Corresponding source
@@ -63,7 +63,7 @@ free software but reads CSS-protected discs, which some jurisdictions restrict.
 The complete corresponding source of the packaged FFmpeg is upstream FFmpeg at the commit above
 (<https://git.ffmpeg.org/ffmpeg.git>), the BtbN FFmpeg-Builds recipe at the commit above, and each
 library at the revision the lock file records. Velvet Project does not claim ownership of FFmpeg
-or of those libraries, and does not relicense them under Velvet's AGPL licence.
+or of those libraries, and does not relicense them under Velvet's AGPL license.
 
 ## GPU runtimes
 
@@ -74,14 +74,14 @@ devices, `mesa-va-drivers` (MIT; AMD and other Mesa devices), which the packaged
 device is present, with every Debian package its libraries load (among them LLVM and libdrm), and
 the `nice` and `ionice` programs of coreutils and util-linux. Each of those packages is listed with
 its version in `/usr/share/velvet/runtime-packages.txt`, and its copyright notice, which names its
-licences, is installed at `/usr/share/doc/<package>/copyright`; their corresponding source is Debian
+licenses, is installed at `/usr/share/doc/<package>/copyright`; their corresponding source is Debian
 trixie's source package of that version. NVIDIA's CUDA, NVDEC and NVENC libraries and AMD's AMF
 runtime are not shipped: they come from the host's driver.
 
 On amd64 the image also ships Intel's media stack, built from upstream source (`docs/intel-media-stack.md`):
 gmmlib 22.10.2 (MIT), libva 2.24.1 (MIT), the Intel Media Driver for VAAPI (iHD) 26.3.5 in its
 free-kernel build (MIT and BSD-3-Clause, with the third-party notices it carries) and the Intel VPL GPU
-runtime 26.3.5 (MIT), under `/opt/velvet-media`. Their licence texts are installed at
+runtime 26.3.5 (MIT), under `/opt/velvet-media`. Their license texts are installed at
 `/usr/share/licenses/velvet-server/intel-media/<component>/`, and their versions, archives and SHA-256
 in `/usr/share/velvet/intel-media-stack.lock.json`. Their corresponding source is each project's
 upstream release at the tag and commit that file records (<https://github.com/intel/gmmlib>,
@@ -94,7 +94,7 @@ built in.
 An operator may run their own FFmpeg instead of the packaged one by mounting it into the container
 and setting `VELVET_FFMPEG_PATH` and `VELVET_FFPROBE_PATH` (see `docs/deployment.md`, "Operator-supplied
 FFmpeg"). Velvet does not download, copy, bundle or redistribute such a build, in the image, in CI
-artifacts or in any Compose file; obtaining it, and complying with its licence, is the operator's
+artifacts or in any Compose file; obtaining it, and complying with its license, is the operator's
 responsibility.
 
 jellyfin-ffmpeg is the common example, and the reason the packaged build is BtbN's rather than

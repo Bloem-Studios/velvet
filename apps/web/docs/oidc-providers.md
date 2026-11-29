@@ -83,7 +83,7 @@ provider setup. Two misconfigurations are reported as errors, once per process:
 - `offline_access` was requested, but the provider issued no refresh token.
 - The provider returned a `refresh_expires_in` that is shorter than the re-check interval plus one hour.
 
-Sessions created before this behaviour existed are re-checked on their first request. Without a
+Sessions created before this behavior existed are re-checked on their first request. Without a
 refresh token, their absolute age counts from that request.
 
 ### Refresh-token lifetime requirement

@@ -18,7 +18,7 @@ The first slice establishes:
 - versioned database migrations and durable schema history;
 - logical libraries containing multiple persisted filesystem, network, or object-store locations;
 - deterministic migration of existing source-only databases into a protected default library;
-- durable, cancellable filesystem scan jobs with bounded hashing workers and batched persistence;
+- durable, cancelable filesystem scan jobs with bounded hashing workers and batched persistence;
 - a shared durable job and reconnectable-event substrate with idempotency keys, parent/child work,
   bounded subtasks and errors, leases, retries, abandoned-worker recovery, and acknowledged
   cancellation; library scans project through this same lifecycle;
@@ -146,7 +146,7 @@ The optional, permissioned out-of-process package boundary is documented in
 | `VELVET_GENERATED_ASSET_WORKERS` | `4`        | Concurrent background thumbnail, preview, and caption jobs, from 1 through 16 |
 | `VELVET_SPRITE_WORKERS`         | `2`         | Concurrent background sprite jobs, from 1 through 16; each decodes a whole video and shares the GPU with fingerprints |
 | `VELVET_STEREO_PREVIEW_EYE_SIZE` | `480`      | Width and height of each eye of a stereo VR scene's 3D preview, an even number from 128 through 960 |
-| `VELVET_STEREO_PREVIEW_CROP_DEGREES` | `90`   | Angle, across and down, each eye's centre crop covers in a 3D preview, from 30 through 180 |
+| `VELVET_STEREO_PREVIEW_CROP_DEGREES` | `90`   | Angle, across and down, each eye's center crop covers in a 3D preview, from 30 through 180 |
 | `VELVET_STEREO_PREVIEW_BACKLOG` | `8`         | 3D preview jobs the background walk keeps queued or running at once, from 0 (off) through 64 |
 | `VELVET_STEREO_PREVIEW_WORKERS` | `1`         | 3D preview jobs that render at once, from 1 through 16, in their own lane so covers, previews and captions keep their workers |
 | `VELVET_SEEK_VIDEO_WORKERS`     | `1`         | Concurrent seek video jobs (the full-length scrub preview DeoVR shows), from 1 through 4; each reads a whole video's keyframes, in its own background lane behind resource admission |

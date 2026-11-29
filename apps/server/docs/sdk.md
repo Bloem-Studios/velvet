@@ -521,7 +521,7 @@ logo; a rejection holds for the studio until it is undone.
     pressure lasts, so a forced run makes progress without competing at full speed. It runs when a library has no result, nightly, after a large change (scene link writes since
     the snapshot, or a move in the scene count, of 5 % and at least 500) and after any curation change.
     `computedAt` is null before the first run.
-  - A tile is a tag family. Tags merge only by exact normalisation (case, accents, punctuation, spaces,
+  - A tile is a tag family. Tags merge only by exact normalization (case, accents, punctuation, spaces,
     bracketed age ranges), a reviewed spelling and equivalence table, and provider aliases; never by parent
     links or by dropping words.
   - Only genre-type families qualify (StashDB category, else a reviewed fallback list and word rules).
@@ -649,9 +649,9 @@ reports no breaking change against `api-v0.3.0`.
 - `AuthorizationAuditEvent.target` (optional): what an audited action applied to, as opaque ids and
   a count (grant revocations record the account, installation and number revoked).
 
-**API 0.3.0: Account Scope for account sync, and the 0.2.x behaviour changes** (2026-11-08).
+**API 0.3.0: Account Scope for account sync, and the 0.2.x behavior changes** (2026-11-08).
 These changes are deliberate. The minor version marks
-a behaviour change that existing clients can observe. The API stays on `/api/v1`, and oasdiff reports no
+a behavior change that existing clients can observe. The API stays on `/api/v1`, and oasdiff reports no
 breaking schema change, so the `api-v0.2.0` baseline is unchanged.
 
 - `/account-sync` and `/account-sync/apply` are Account Scope checked. A `resume`, `scene_favorite`,
@@ -709,7 +709,7 @@ Additive; `info.version` stays 0.3.0 and the `api-v0.3.0` baseline is unchanged.
   studios share the provider studio's name, and 409 `metadata_match_stale` when the scene's studio
   changed since the conflict was recorded (the item then lists the current studio).
 - `listCanonicalScenes` takes `review=linking` for scenes with a pending linking item.
-- Behaviour changes with no schema change: names and local AKAs match on one shared match key (
+- Behavior changes with no schema change: names and local AKAs match on one shared match key (
   NFKC, a full Unicode case fold, one quote and one dash style, collapsed spaces, no trailing
   `. , ! ? ; :`, then a standalone `&` reads `and`; apostrophes, inner dots and accents count), for
   studios, performers and tags, in the website match, and in the exact studio search, which no
@@ -738,7 +738,7 @@ and the `api-v0.3.0` baseline is unchanged.
   `keep_separate` (remembered). Core never merges entities by itself.
 - `PortableCatalogSnapshot.relationshipRemovals` (omitted when empty) lists manual removals, and
   relationship records may carry `sourceProviderKey` and `noLongerReturned`.
-- Behaviour changes with no schema change: links are never removed automatically. A link a provider no
+- Behavior changes with no schema change: links are never removed automatically. A link a provider no
   longer returns is kept and marked `noLongerReturned`. A link removed through `setSceneCatalogEntities`
   is remembered, and no apply, refresh, import or scene combine adds it again until it is added back
   through `setSceneCatalogEntities`. A provider's new studio replaces the scene's studio when that same
@@ -899,7 +899,7 @@ A missing or expired policy fails closed for caches, sync and transfers.
   policy or one naming no account. `enforcePolicy` enforces only a policy `admit` returned: any other
   (stale, another environment, malformed, another account's) is no policy, so it never deletes
   downloads or the pinned context; another account's policy also throws `accountMismatch` afterwards.
-  Stores constructed on their own (tests) keep the lenient behaviour.
+  Stores constructed on their own (tests) keep the lenient behavior.
 
 **Settings documents (`/user-settings/{document}`, account-sync `setting` targets).**
 
@@ -919,7 +919,7 @@ A missing or expired policy fails closed for caches, sync and transfers.
   sends nothing. The claimed operation goes back to the queue unsent. Authority lost while the request
   is out (the policy expires, or server storage becomes unavailable) puts the operation back as
   `pending` under the same operation ID, its attempt counted, for a later replay.
-- Cancellation reaches the request. Swift: cancelling the flushing task cancels the URLSession task.
+- Cancellation reaches the request. Swift: canceling the flushing task cancels the URLSession task.
   Kotlin: pass an `AccountSyncCancellation` to `flush` and cancel it when the job or worker stops
   (`coroutineContext.job.invokeOnCompletion { signal.cancel() }`), or interrupt the flushing thread
   (`runInterruptible`); either cancels the OkHttp call. The replay stops before the next operation and
@@ -978,7 +978,7 @@ A missing or expired policy fails closed for caches, sync and transfers.
   `discard` removes the record without touching the item's observation, so a newer applied value
   stays. Older journals, which kept expired records chained, are migrated the same way
   when they are loaded.
-- Kotlin: a flush cancelled by thread interruption releases its operation with the interrupt flag
+- Kotlin: a flush canceled by thread interruption releases its operation with the interrupt flag
   cleared (the file storage lock is interruptible) and restores the flag afterwards.
 - When releasing an operation fails, nothing is hidden. After an authority refusal (before or after
   the send) the refusal is thrown; Kotlin attaches the release failure as a suppressed exception and
@@ -1006,7 +1006,7 @@ A missing or expired policy fails closed for caches, sync and transfers.
   `adoptConfirmedLowerGeneration` in the same write as the change, never lowered or removed. Every request
   records the epochs it read (a claim, a read ticket; for the app's own requests, `clearEpochs()` read
   immediately before sending); its answer teaches a category, or stores anything of it (a read value, a
-  conflict copy, a write receipt or acknowledgement), only while that category's epoch is exactly the
+  conflict copy, a write receipt or acknowledgment), only while that category's epoch is exactly the
   recorded one. A send answered under a moved epoch goes back to the queue under its identity,
   unacknowledged, and its target's read value goes. So an answer to a request made before a forget or a
   lowering can never raise the category back or store pre-clear data, also after it was learned again.
