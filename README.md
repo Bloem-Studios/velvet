@@ -193,6 +193,10 @@ how to find both. NVIDIA GPUs use the NVIDIA Container Toolkit instead; see
 [accelerator device access](apps/server/deploy/compose/accelerators.md). Velvet uses a GPU only
 after testing it, and **Administration → Processing** shows what it found.
 
+**VR headsets and other players (advanced).** Velvet can also serve the DeoVR app on a headset,
+and Jellyfin or Emby players. Both are off in the standard install; read
+[media player sign-in](apps/web/docs/device-tokens.md) before turning them on.
+
 **Upgrading.**
 
 1. Back up (next section) and read the new release's notes.
