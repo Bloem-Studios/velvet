@@ -81,7 +81,11 @@ export type {
   PerformerMetadataRefreshQueue,
 } from '../velvet/generated';
 
-export type MetadataProviderPreset = MetadataProviderSetupRequestWritable['provider'];
+/** A named preset; 'plugin' connections follow their plugin's manifest instead. */
+export type MetadataProviderPreset = Exclude<
+  MetadataProviderSetupRequestWritable['provider'],
+  'plugin'
+>;
 
 /** The server refused a setup check because the provider's plugin is not ready. */
 export const isMetadataPluginUnavailable = (error: unknown): boolean =>

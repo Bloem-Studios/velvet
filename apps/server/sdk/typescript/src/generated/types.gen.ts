@@ -201,6 +201,33 @@ export type ExtensionHttpBrokerDeclaration = {
     maxResponseBytes: number;
     timeoutSeconds: number;
     maxRedirects: number;
+    /**
+     * Metadata providers only. Where the broker sends the provider credential bound to one of the extension's own credentialHandles: exactly one of a request header (with an optional value prefix) or a query parameter. The handles provider-bearer, provider-api-key and provider-query-api-key keep their fixed placements and cannot be listed.
+     */
+    credentialPlacements?: Array<ExtensionCredentialPlacement>;
+    /**
+     * The minimum interval between this extension's requests to a host, across every invocation.
+     */
+    requestPacing?: Array<ExtensionRequestPacing>;
+    /**
+     * The provider endpoint is a base URL an administrator enters for a self-hosted service. Requests to its host must stay under its path and follow no redirects. Requires providerEndpointHosts and maxRedirects 0. The URL must be https on the default port with a domain name, and every connection is still checked for a public address.
+     */
+    administratorBaseUrl?: boolean;
+};
+
+export type ExtensionCredentialPlacement = {
+    handle: string;
+    header?: string;
+    query?: string;
+    /**
+     * Header placements only: text sent before the credential.
+     */
+    prefix?: string;
+};
+
+export type ExtensionRequestPacing = {
+    host: string;
+    minIntervalMs: number;
 };
 
 export type ExtensionBrokerCapability = 'job:submit' | 'media-sample:read' | 'relationship-proposal:write' | 'vector-store:own' | 'face-inference:run' | 'metadata-evidence:read';
@@ -2933,9 +2960,16 @@ export type CreateMetadataProviderRequest = {
 
 export type MetadataProviderSetupRequest = {
     /**
-     * Every preset is plugin-backed. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
+     * Every preset is plugin-backed. plugin connects the installed metadata provider plugin named by pluginId in this library only, following its manifest; its setup test checks that the plugin is ready and that the request matches what the manifest declares, without contacting the provider. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
      */
-    provider: 'stashdb' | 'theporndb' | 'fansdb' | 'tmdb' | 'timestamp_trade' | 'babepedia' | 'boobpedia' | 'javdb';
+    provider: 'stashdb' | 'theporndb' | 'fansdb' | 'tmdb' | 'timestamp_trade' | 'babepedia' | 'boobpedia' | 'javdb' | 'plugin';
+    /**
+     * Required for plugin and rejected for every other provider.
+     */
+    pluginId?: string;
+    /**
+     * For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
+     */
     endpoint: string;
     acceptTerms: boolean;
     includeImages: boolean;
@@ -5832,13 +5866,20 @@ export type CatalogEntityAliasWritable = {
 
 export type MetadataProviderSetupRequestWritable = {
     /**
-     * Every preset is plugin-backed. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
+     * Every preset is plugin-backed. plugin connects the installed metadata provider plugin named by pluginId in this library only, following its manifest; its setup test checks that the plugin is ready and that the request matches what the manifest declares, without contacting the provider. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
      */
-    provider: 'stashdb' | 'theporndb' | 'fansdb' | 'tmdb' | 'timestamp_trade' | 'babepedia' | 'boobpedia' | 'javdb';
+    provider: 'stashdb' | 'theporndb' | 'fansdb' | 'tmdb' | 'timestamp_trade' | 'babepedia' | 'boobpedia' | 'javdb' | 'plugin';
     /**
-     * Required for stashdb, theporndb, fansdb, and tmdb. timestamp_trade, babepedia, boobpedia, and javdb need none and accept an empty value.
+     * Required for stashdb, theporndb, fansdb, and tmdb. timestamp_trade, babepedia, boobpedia, and javdb need none and accept an empty value. For plugin it is required exactly when the plugin's manifest declares credential handles.
      */
     apiKey: string;
+    /**
+     * Required for plugin and rejected for every other provider.
+     */
+    pluginId?: string;
+    /**
+     * For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
+     */
     endpoint: string;
     acceptTerms: boolean;
     includeImages: boolean;

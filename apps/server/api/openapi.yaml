@@ -8901,6 +8901,44 @@ components:
         maxResponseBytes: { type: integer, format: int64, minimum: 1, maximum: 8388608 }
         timeoutSeconds: { type: integer, minimum: 1, maximum: 30 }
         maxRedirects: { type: integer, minimum: 0, maximum: 3 }
+        credentialPlacements:
+          type: array
+          maxItems: 8
+          description: >-
+            Metadata providers only. Where the broker sends the provider credential bound to one of the
+            extension's own credentialHandles: exactly one of a request header (with an optional value
+            prefix) or a query parameter. The handles provider-bearer, provider-api-key and
+            provider-query-api-key keep their fixed placements and cannot be listed.
+          items: { $ref: '#/components/schemas/ExtensionCredentialPlacement' }
+        requestPacing:
+          type: array
+          maxItems: 16
+          description: >-
+            The minimum interval between this extension's requests to a host, across every invocation.
+          items: { $ref: '#/components/schemas/ExtensionRequestPacing' }
+        administratorBaseUrl:
+          type: boolean
+          description: >-
+            The provider endpoint is a base URL an administrator enters for a self-hosted service. Requests
+            to its host must stay under its path and follow no redirects. Requires providerEndpointHosts and
+            maxRedirects 0. The URL must be https on the default port with a domain name, and every
+            connection is still checked for a public address.
+    ExtensionCredentialPlacement:
+      type: object
+      additionalProperties: false
+      required: [handle]
+      properties:
+        handle: { type: string, pattern: '^[a-z][a-z0-9._-]{0,63}$' }
+        header: { type: string, minLength: 1, maxLength: 80, pattern: "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$" }
+        query: { type: string, pattern: '^[a-z][a-z0-9_]{0,31}$' }
+        prefix: { type: string, maxLength: 32, description: 'Header placements only: text sent before the credential.' }
+    ExtensionRequestPacing:
+      type: object
+      additionalProperties: false
+      required: [host, minIntervalMs]
+      properties:
+        host: { type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,118}[a-z0-9])$', maxLength: 120 }
+        minIntervalMs: { type: integer, minimum: 1, maximum: 60000 }
     ExtensionBrokerCapability:
       type: string
       enum: ['job:submit', 'media-sample:read', 'relationship-proposal:write', 'vector-store:own', 'face-inference:run', 'metadata-evidence:read']
@@ -13156,14 +13194,22 @@ components:
       properties:
         provider:
           type: string
-          enum: [stashdb, theporndb, fansdb, tmdb, timestamp_trade, babepedia, boobpedia, javdb]
-          description: Every preset is plugin-backed. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
+          enum: [stashdb, theporndb, fansdb, tmdb, timestamp_trade, babepedia, boobpedia, javdb, plugin]
+          description: Every preset is plugin-backed. plugin connects the installed metadata provider plugin named by pluginId in this library only, following its manifest; its setup test checks that the plugin is ready and that the request matches what the manifest declares, without contacting the provider. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
         apiKey:
           type: string
           maxLength: 4096
           writeOnly: true
-          description: Required for stashdb, theporndb, fansdb, and tmdb. timestamp_trade, babepedia, boobpedia, and javdb need none and accept an empty value.
-        endpoint: { type: string, maxLength: 2048 }
+          description: Required for stashdb, theporndb, fansdb, and tmdb. timestamp_trade, babepedia, boobpedia, and javdb need none and accept an empty value. For plugin it is required exactly when the plugin's manifest declares credential handles.
+        pluginId:
+          type: string
+          maxLength: 160
+          pattern: '^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$'
+          description: Required for plugin and rejected for every other provider.
+        endpoint:
+          type: string
+          maxLength: 2048
+          description: For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
         acceptTerms: { type: boolean }
         includeImages: { type: boolean }
         includeFingerprints:

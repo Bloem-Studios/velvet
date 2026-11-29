@@ -41,7 +41,9 @@ var (
 )
 
 type ProviderSetupRequest struct {
-	Preset              ProviderPreset
+	Preset ProviderPreset
+	// PluginID names the plugin of a ProviderPresetPlugin connection.
+	PluginID            string
 	APIKey              string
 	Endpoint            string
 	AcceptTerms         bool
@@ -87,6 +89,13 @@ func (service *ProviderSetupService) PluginStatus(ctx context.Context,
 }
 
 func (service *ProviderSetupService) TestCredential(ctx context.Context, request ProviderSetupRequest) error {
+	if request.Preset == ProviderPresetPlugin {
+		_, err := service.pluginConnectionFor(ctx, request)
+		return err
+	}
+	if strings.TrimSpace(request.PluginID) != "" {
+		return ErrProviderSetupInvalid
+	}
 	definition, err := normalizeProviderSetup(request, false)
 	if err != nil {
 		return err
@@ -164,6 +173,15 @@ func (service *ProviderSetupService) TestCredential(ctx context.Context, request
 
 func (service *ProviderSetupService) Create(ctx context.Context, libraryID string,
 	request ProviderSetupRequest, actor string) (storage.MetadataProvider, error) {
+	if strings.TrimSpace(libraryID) == "" || strings.TrimSpace(actor) == "" || service.repository == nil {
+		return storage.MetadataProvider{}, ErrProviderSetupInvalid
+	}
+	if request.Preset == ProviderPresetPlugin {
+		return service.createPluginConnection(ctx, libraryID, request, actor)
+	}
+	if strings.TrimSpace(request.PluginID) != "" {
+		return storage.MetadataProvider{}, ErrProviderSetupInvalid
+	}
 	definition, err := normalizeProviderSetup(request, true)
 	if err != nil {
 		return storage.MetadataProvider{}, err

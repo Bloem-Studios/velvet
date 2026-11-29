@@ -249,7 +249,15 @@ type MetadataResolution struct {
 }
 
 func (database *Database) CreateMetadataProvider(ctx context.Context, params CreateMetadataProviderParams) (MetadataProvider, error) {
-	return database.createMetadataProvider(ctx, params, "", "", "system", false)
+	return database.createMetadataProvider(ctx, params, "", "", nil, "system", false)
+}
+
+// CreateSealedMetadataProvider creates one library's provider for actor with
+// outbound access enabled. When seal is set, it seals the provider's
+// credential once the row reference exists, bound to the endpoint host.
+func (database *Database) CreateSealedMetadataProvider(ctx context.Context, params CreateMetadataProviderParams,
+	seal MetadataProviderCredentialSealer, actor string) (MetadataProvider, error) {
+	return database.createMetadataProvider(ctx, params, "", "", seal, actor, true)
 }
 
 func (database *Database) CreateMetadataProviderWithCredential(ctx context.Context, params CreateMetadataProviderParams,
@@ -257,7 +265,7 @@ func (database *Database) CreateMetadataProviderWithCredential(ctx context.Conte
 	if strings.TrimSpace(nonce) == "" || len(nonce) > 64 || strings.TrimSpace(ciphertext) == "" || len(ciphertext) > 16384 {
 		return MetadataProvider{}, ErrMetadataProviderInvalid
 	}
-	return database.createMetadataProvider(ctx, params, nonce, ciphertext, actor, outboundEnabled)
+	return database.createMetadataProvider(ctx, params, nonce, ciphertext, nil, actor, outboundEnabled)
 }
 
 // UpsertMetadataProviderConnection stores one provider connection for every library. Provider
@@ -462,7 +470,7 @@ func (database *Database) inheritMetadataProviderConnections(ctx context.Context
 }
 
 func (database *Database) createMetadataProvider(ctx context.Context, params CreateMetadataProviderParams,
-	nonce, ciphertext, actor string, outboundEnabled bool) (MetadataProvider, error) {
+	nonce, ciphertext string, seal MetadataProviderCredentialSealer, actor string, outboundEnabled bool) (MetadataProvider, error) {
 	actor = strings.TrimSpace(actor)
 	if actor == "" || len(actor) > 255 {
 		return MetadataProvider{}, ErrMetadataProviderInvalid
@@ -493,6 +501,13 @@ func (database *Database) createMetadataProvider(ctx context.Context, params Cre
 		return MetadataProvider{}, fmt.Errorf("create metadata provider identifier: %w", err)
 	}
 	provider.Enabled = true
+	if seal != nil {
+		var sealErr error
+		nonce, ciphertext, sealErr = seal("stored:"+provider.ID, metadataProviderEndpointHost(provider.Endpoint))
+		if sealErr != nil || strings.TrimSpace(nonce) == "" || len(nonce) > 64 || strings.TrimSpace(ciphertext) == "" || len(ciphertext) > 16384 {
+			return MetadataProvider{}, ErrMetadataProviderInvalid
+		}
+	}
 	if nonce != "" {
 		provider.SecretReference = "stored:" + provider.ID
 	}

@@ -38,6 +38,7 @@ type createMetadataProviderRequest struct {
 
 type metadataProviderSetupRequest struct {
 	Provider            string `json:"provider"`
+	PluginID            string `json:"pluginId"`
 	APIKey              string `json:"apiKey"`
 	Endpoint            string `json:"endpoint"`
 	AcceptTerms         bool   `json:"acceptTerms"`
@@ -372,7 +373,8 @@ func (handler *Handler) setupMetadataProvider(response http.ResponseWriter, requ
 }
 
 func toProviderSetupRequest(body metadataProviderSetupRequest) metadataservice.ProviderSetupRequest {
-	return metadataservice.ProviderSetupRequest{Preset: metadataservice.ProviderPreset(body.Provider), APIKey: body.APIKey,
+	return metadataservice.ProviderSetupRequest{Preset: metadataservice.ProviderPreset(body.Provider), PluginID: body.PluginID,
+		APIKey:   body.APIKey,
 		Endpoint: body.Endpoint, AcceptTerms: body.AcceptTerms, IncludeImages: body.IncludeImages,
 		IncludeFingerprints: body.IncludeFingerprints, SearchExisting: body.SearchExisting}
 }
