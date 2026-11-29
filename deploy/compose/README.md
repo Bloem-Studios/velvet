@@ -1,11 +1,12 @@
 # Self-hosting Velvet with Docker Compose
 
-This directory is the self-hosting stack: Velvet Server, the Web app and gateway, PostgreSQL and
-Valkey. It runs the published images `ghcr.io/velvet-project/velvet-server` and
-`ghcr.io/velvet-project/velvet-web` (amd64 and arm64), software-only by default. Velvet reads your
-media read-only at `/media`; everything it writes (database, generated assets, backups) stays
-under a separate data path. The repository's top-level `README.md` has the quick start; this file
-is the reference.
+This directory is the standard way to install Velvet: Velvet Server, the Web app and gateway,
+PostgreSQL and Valkey, run with Docker Compose. It runs the published images
+`ghcr.io/velvet-project/velvet-server` and `ghcr.io/velvet-project/velvet-web` (amd64 and arm64),
+software-only by default. Velvet reads your media read-only at `/media`; everything it writes
+(database, generated assets, backups) stays under a separate data path. The repository's
+[README](../../README.md#install) walks through a first install step by step; this file is the
+reference for each file and setting.
 
 | File | What it is |
 | --- | --- |
