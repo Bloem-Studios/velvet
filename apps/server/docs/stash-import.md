@@ -16,9 +16,8 @@ The ZIP must keep Stash's standard `scenes/`, `performers/`, `studios/`, `tags/`
 }
 ```
 
-The mapping is exported through the source deployment's supported API/export tooling before it is
-retired. It exists because Stash's JSON filenames do not reliably retain local numeric IDs. Velvet
-uses those values only as namespaced aliases such as `stash:old-home:scene`; canonical Velvet IDs
+Export the numeric IDs into `localIds` before retiring Stash: its JSON filenames do not reliably
+retain them. Velvet uses them only as namespaced aliases such as `stash:old-home:scene`; canonical Velvet IDs
 remain stable UUIDs derived from the deployment namespace and exported identity.
 
 Always call the plan endpoint first. It reports every create, association, explicit path remap,

@@ -115,10 +115,8 @@ audit table. A terminal outcome is recorded with a bounded cleanup context. The 
 method, exact host, and status; the extension ID is SHA-256 pseudonymized. Paths, queries, headers, bodies,
 and credential material are absent.
 
-The application composes the broker and attaches it to the extension registry. An enabled extension can
-start an invocation only from its reviewed manifest declaration and its granted permissions; Core supplies
-credential bindings separately through application configuration. No provider bindings are configured by
-default, and this work does not enable a metadata provider, install a plugin, or publish a package.
+An enabled extension can start an invocation only from its reviewed manifest declaration and its granted
+permissions; Core supplies credential bindings separately. No provider bindings are configured by default.
 
 WASI modules use the versioned extension envelope rather than opening sockets. A module may return one
 `brokerRequest`; Core executes it and reinvokes the same module against the same copy-on-write workspace

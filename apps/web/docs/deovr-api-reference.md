@@ -228,8 +228,7 @@ modes:
 | `flat`      | a flat mono film                 | the film natively                                                   | `flat`, `off`                        |
 | `mono`      | right-eye-first stereo           | a derived 2D picture of one eye (`derived_2d`, `flatEyeMode: left`) | `flat`, `stereoMode: off`, no `is3d` |
 
-DeoVR has no eye-order field, so a right-eye-first scene plays one eye, never swapped (owner
-decision, 2026-11-13; a later slice adds an eye-swap transcode). It has no direct original, since
+DeoVR has no eye-order field, so a right-eye-first scene plays one eye, never swapped. It has no direct original, since
 the packed original would show both eyes side by side. Core's 2D picture crops the eye asked
 for from the presentation's stored eye regions, so `flatEyeMode: left` shows the viewer's left
 eye whichever half it is stored in (the right half of a right-eye-first side-by-side frame), the

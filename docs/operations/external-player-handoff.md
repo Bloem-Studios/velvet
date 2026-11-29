@@ -23,7 +23,7 @@ capabilities and descriptors belong to independently installed plugins. The firs
    templates; Web proxies these narrow GET/HEAD routes before its logger/session middleware.
 6. From a compatible scene, choose **Play in DeoVR**, then **Open DeoVR**. The second click is
    intentional: a real user-initiated scheme link is more reliable than navigating after an
-   asynchronous request. No user-agent guessing or forced automatic launch is used.
+   asynchronous request.
 
 Regular Web playback remains available. No provider key, OIDC token, cookie, filesystem path,
 or general catalog capability is handed to the external player.
@@ -73,5 +73,4 @@ Before release, verify with the actual Quest-store DeoVR version:
 - Inspect sanitized outer-proxy logs for credential redaction without exporting live URLs.
 
 Local HTTP and browser tests do not prove that a particular headset intercepts the custom
-scheme or decodes the chosen file. This change does not install, activate, publish or deploy
-the plugin automatically.
+scheme or decodes the chosen file. Installing the plugin does not activate it.

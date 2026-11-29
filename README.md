@@ -66,8 +66,7 @@ Other ways to install, both covering Velvet Server only (not the web app):
 
 ## Install
 
-Each step says what to do, the exact command, and what you should see. All commands run on your
-server.
+All commands run on your server.
 
 ### 1. Get the files
 
@@ -76,8 +75,7 @@ git clone https://github.com/Velvet-Project/velvet.git
 cd velvet
 ```
 
-You now have a `velvet` folder. Everything for the install lives in
-[`deploy/compose`](deploy/compose/README.md).
+Everything for the install lives in [`deploy/compose`](deploy/compose/README.md).
 
 ### 2. Generate the secrets
 
@@ -114,7 +112,7 @@ inside the other. Every other setting is explained in the file's comments.
 
 In your OIDC provider, create a new application (often called a "client") for Velvet:
 
-1. Make it a **confidential** client, which means it has a client secret.
+1. Make it a **confidential** client (with a client secret).
 2. Set the **redirect URI** to your public address plus `/auth/callback`, for example
    `https://velvet.example.com/auth/callback`.
 3. Give each person a `roles` claim: `["admin"]` for administrators, `["user"]` for viewers. It
@@ -160,12 +158,9 @@ docker compose pull
 docker compose up -d --wait
 ```
 
-- `./preflight.sh` checks your settings before anything starts. It ends with `Preflight passed:
-  published images v0.1.0-beta.1, ...`. If a setting is missing or wrong, it names it; fix it and
-  run it again.
-- `docker compose pull` downloads the images.
-- `docker compose up -d --wait` starts everything and returns once all containers are healthy.
-  On the first start Velvet also sets up its database.
+`./preflight.sh` ends with `Preflight passed: published images v0.1.0-beta.1, ...`; otherwise it
+names the setting to fix. `docker compose up -d --wait` returns once every container is healthy;
+the first start also sets up the database.
 
 `docker compose ps` shows the containers; `docker compose logs velvet-server velvet-web` shows
 their logs. Run every `docker compose` command from `deploy/compose`.
@@ -238,7 +233,6 @@ for the full steps.
   paths, addresses and credentials.
 - **Security problems:** report them privately, never in a public issue. See
   [SECURITY.md](SECURITY.md).
-- **Chat:** a chat space is coming soon. Until then, use the Question form.
 - **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests are not open yet.
 
 ## License

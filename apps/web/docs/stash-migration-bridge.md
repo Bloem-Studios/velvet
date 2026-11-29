@@ -35,8 +35,7 @@ Job visibility is enforced at the Web response boundary. The current adapter has
 `VELVET_STASH_BRIDGE_TOKEN` and fetches Core records with that credential before filtering.
 There is no separate reader-token configuration; Core also refuses ordinary job reads to
 nonadministrative device principals. Consequently, an administrator-capable service bearer
-still retrieves extension tasks inside Web for reader/device requests. This repair does not
-remove that internal elevated fetch. Filtering can shorten the first 20-job page; it does not
+still retrieves extension tasks inside Web for reader/device requests. Filtering can shorten the first 20-job page; it does not
 fetch later pages to replace hidden tasks. No total or cursor is exposed by the bridge.
 
 The same service bearer handles `FindScene` when `paths.stream` is selected, posting fixed
@@ -46,9 +45,7 @@ role/subject/device rules), and playback-session ownership using the service pri
 the requesting browser/device. This is appropriate only for a migration deployment where
 that service identity's catalog and playback policy are intended for all bridge callers;
 it does not preserve individual caller policies or create caller-owned sessions. Administrator
-authority needed for job cancellation is excess authority for playback planning. Caller-bound
-playback credentials/session delivery remain a separate design follow-up; no playback behavior
-is changed by the job filter.
+authority needed for job cancellation is excess authority for playback planning.
 
 Anonymous/multiple operations, fragments, subscriptions, introspection, unknown fields or
 mutations, raw SQL, internal migrations, filesystem paths, and unrestricted forwarding return

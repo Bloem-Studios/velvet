@@ -1,7 +1,6 @@
 # Gallery imports and ordering
 
-Velvet reuses its existing enabled-provider refresh and library scan flows. This change does
-not enable a provider, grant outbound access, install a scraper, or add a new download service.
+Gallery imports use the enabled-provider refresh and library scan flows.
 
 ## Photo collections versus artwork
 
@@ -17,7 +16,7 @@ not enable a provider, grant outbound access, install a scraper, or add a new do
   Managed provider sources still do not become user scan locations. No files are deleted.
 
 The distinction follows the supported adapter contract, not a guess based on a filename or
-image contents. Arbitrary remote photo sites and S3 bucket scanning are not added here.
+image contents.
 
 ## Default and manual ordering
 
@@ -43,31 +42,14 @@ with no remaining media retains the existing scanner's empty-folder removal beha
 
 ## Upgrade and portability
 
-Migration `20260920003000` adds gallery import classification and manual-order/cover authority.
-Old records cannot reliably reveal whether their sequence was manually chosen, so the upgrade
-preserves all existing sequences and nonempty cover selections. **Natural sorting becomes the
+Upgrades preserve existing gallery sequences and nonempty cover selections. **Natural sorting becomes the
 default for newly discovered folder galleries, not a forced reordering of existing galleries.**
 Known provider galleries are classified using their library-scoped provider namespace/adapter.
 Unknown or custom/manual galleries are not guessed to be artwork.
 
 Version-1 portable gallery snapshots gain an optional `importPolicy` object with
 `providerContentRole`, `manualOrder`, and `manualCover`. The role is omitted for non-provider
-galleries. Updated SDKs include this additive field.
+galleries.
 Current exports preserve policy through restore, even without source locations. Older snapshots
 without policy are still accepted and their supplied order/cover is protected; they do not carry
 enough information to recover unknown provider classification on a different installation.
-
-Gallery read/edit request shapes are unchanged. No new Web reordering controls, reset-to-source
-control, or capture-date sorting UI is added by this server-focused change.
-
-## Verification boundaries
-
-Tests use the scan and catalog HTTP APIs with disposable local fixtures, the provider import
-boundary, and real PostgreSQL databases. They cover numeric sorting, provider/ZIP order, manual
-choices, new/removed items, repeats, failed/offline scans, database reopen, pagination,
-search/statistics, legacy upgrade, and portable export/import. Source bytes are not decoded by
-these ordering tests; thumbnail generation is outside this change's verification scope.
-
-This branch is independent of the optional S3 managed-storage branch. Integrate and verify both
-before deploying together. No production migration, provider refresh, deployment, or push was
-performed as part of this work.

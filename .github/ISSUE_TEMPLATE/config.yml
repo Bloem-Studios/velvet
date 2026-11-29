@@ -5,4 +5,4 @@ contact_links:
     about: Report vulnerabilities privately, never in a public issue. See SECURITY.md.
   - name: Installation guide
     url: https://github.com/Velvet-Project/velvet#install
-    about: Requirements, the compose stack, sign-in setup, upgrades and backups.
+    about: Install, upgrade or back up Velvet.

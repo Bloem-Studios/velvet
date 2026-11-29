@@ -591,18 +591,8 @@ to those credits first if they conflict with the snapshot. The performer's **Joi
 action can also reverse a split. To undo a detachment that created several records, reverse
 each of its split events.
 
-The synthetic rehearsal uses 26,000 performers, 185,000 scenes, 3.7 million scene links,
-and 500 earlier splits. The preview took 29–47 seconds. Applying all 500 ID moves and
-removing 1,000 duplicate credits took 7–12 seconds, including a resume after the first
-committed batch. Allow about a minute for preview and apply on a comparable fixture.
-A library with longer cast histories or slower storage may take longer. The rehearsal
-command runs from `apps/server`.
-
-```sh
-cd apps/server
-VELVET_IDENTITY_REPAIR_SCALE=1 ./scripts/test-postgres.sh run \
-  go test ./internal/storage -count=1 -v -run '^TestPerformerIdentityRepairAtLibraryScale$'
-```
+On a 26,000-performer fixture, preview and apply took about a minute. Longer cast histories
+or slower storage can take longer.
 
 Velvet disables PostgreSQL JIT on each connection and in its shipped PostgreSQL services.
 After upgrading, an installation that previously disabled JIT with `ALTER SYSTEM SET jit = off`

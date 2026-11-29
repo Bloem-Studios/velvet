@@ -10,4 +10,4 @@ Supported fields are title, description (plot), release_date, studio, performers
 
 Posters are local JPEG, PNG or GIF basenames. Core independently validates the name, bounds reads to12MiB and image sides to10000pixels, and rejects source-root escapes. It tries the parser's poster, media-basename-poster.jpg, poster.jpg, poster.png and folder.jpg. No URL is fetched. Source files are unchanged; an immutable managed copy becomes an automatic artwork candidate. A manual artwork selection stays authoritative. A poster-storage failure returns applied metadata plus poster_import_failed so retry does not misrepresent a partial result.
 
-The versioned administrator endpoint is POST /api/v1/libraries/{libraryId}/scenes/{sceneId}/local-metadata. Preview defaults to apply:false. Apply supplies apply:true, locationId and expectedDigest. Server, generated SDK and Web ship atomically.
+The versioned administrator endpoint is POST /api/v1/libraries/{libraryId}/scenes/{sceneId}/local-metadata. Preview defaults to apply:false. Apply supplies apply:true, locationId and expectedDigest.

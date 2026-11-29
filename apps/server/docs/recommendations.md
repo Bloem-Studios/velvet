@@ -238,8 +238,7 @@ and a retry control; related-scene failures have their own retry and empty state
 `home-rails.v5` adds `activeWatchSeconds` and recommendation feedback. Inspect the system-info
 `UserDataCapabilities` flags `measuredHistoryAvailable` and `recommendationFeedbackAvailable`;
 missing flags mean unsupported. An already opted-in installation needs a local upgrade of its
-user-data plugin to use these optional server features. This change does not install, publish,
-deploy, enable, or grant permissions to a plugin.
+user-data plugin to use these optional server features.
 
 `activeWatchSeconds` measures observed playback progress independently of the resume position.
 The attached-media Playback Trust runtime samples advancing, ready, nonpaused playback, accounts

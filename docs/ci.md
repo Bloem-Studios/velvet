@@ -63,17 +63,12 @@ gate's third-party image list (`scripts/deps/third-party-images.txt`) name. A di
 is stale when its tag now points at a rebuilt image, usually one with base-image security fixes.
 Dependencies pinned the same way in several files are one row listing every file.
 
-It runs Renovate, pinned with its whole dependency tree (`scripts/deps/renovate/package-lock.json`),
-in a small image built from the pinned Debian Node image (`scripts/deps/Dockerfile`), on the local
-platform in lookup-only dry-run mode. Renovate reads the checkout, mounted read-only, and asks
-public registries for newer releases. It is given no token and writes nowhere but the report: the
-local platform has no remote, so there is no branch, pull request or issue to open. Without a token
-the GitHub Actions lookups are skipped, and the report lists them as not checked. Renovate's cache
-is the shared volume `velvet-dev-check-renovate`. On the Mac's Apple `container` runtime that volume
-is a disk image capped at 4 GB (`VELVET_DEPS_RENOVATE_CACHE_SIZE`); other Docker engines create it
-uncapped. A run takes about two minutes. It only reports, and fails only
-when Renovate produced no report. Untracked files are not read, so commit a new manifest before
-checking it.
+It runs a pinned Renovate (`scripts/deps/renovate/package-lock.json`) in lookup-only mode against
+the read-only checkout, with read-only registry lookups and no token, so GitHub Actions
+dependencies are reported as not checked. Its cache volume is `velvet-dev-check-renovate` (capped at
+4 GB on the Apple `container` runtime, `VELVET_DEPS_RENOVATE_CACHE_SIZE`). It fails only when
+Renovate produced no report. Untracked files are not read, so commit a new manifest before checking
+it.
 
 To bump Renovate itself, change the version in `scripts/deps/renovate/package.json` and regenerate
 the lockfile with `npm install --package-lock-only --ignore-scripts` in that directory.
@@ -193,12 +188,10 @@ to update to yet.
   someone renews it with a fresh reason or removes it.
 - **Network.** Trivy fetches its vulnerability database when the cached copy is stale. If it can't,
   the gate prints `DID NOT RUN` and exits 3. It never passes a scan that did not run.
-- **Where it runs.** `scripts/trivy.sh`'s pinned, checksum-verified Trivy release, in the tools image
-  `make deps-report` uses, reading each image from a `docker image save` archive; the exception
-  check runs in the digest-pinned Debian Go image. Trivy and its database live in the shared volume
-  `velvet-dev-check-trivy`. On the Mac's Apple `container` runtime that volume is a disk image
-  capped at 4 GB (`VELVET_TRIVY_CACHE_SIZE`); other Docker engines create it uncapped. In CI's
-  Debian job containers both run in place (`VELVET_SCAN_DIRECT=1`).
+- **Where it runs.** `scripts/trivy.sh`'s pinned, checksum-verified Trivy release. Its database
+  cache is the shared volume `velvet-dev-check-trivy` (capped at 4 GB on the Apple `container`
+  runtime, `VELVET_TRIVY_CACHE_SIZE`). CI scans in its Debian job container
+  (`VELVET_SCAN_DIRECT=1`).
 
 When a finding is fixable, update the package, or bump the base image digest (`make deps-report`
 lists the stale ones, the third-party list's included), and rebuild.
@@ -270,53 +263,7 @@ BuildKit named context: `--build-context velvet-base=docker-image://velvet-base:
 `oci-layout://<dir>` on a `docker-container` builder (`deploy/compose/build-local-images.sh` reads
 `VELVET_BASE_CONTEXT`).
 
-## What runs cost
+## Cost
 
-Billed minutes per job, the median of the recent successful runs before this change (GitHub bills
-each job rounded up to the minute):
-
-| Workflow / job | Median duration | Billed |
-| --- | ---: | ---: |
-| CI / server-tests | 12.5 min | 13 |
-| CI / web | 8.7 min | 10 |
-| CI / server-parity | 8.0 min | 8 |
-| CI / native-sdk | 7.8 min | 8 |
-| CI / server-image | 3.2 min | 4 |
-| CI / server-checks | 2.9 min | 3 |
-| CI / web-container-security | 2.6 min | 3 |
-| CI / server-static | 2.5 min | 3 |
-| CI / workflows | 0.7 min | 1 |
-| CI / monorepo | 0.5 min | 1 |
-| **CI, every push** | | **54** |
-| Performance / headset frame job (since removed) | 5.0 min | 6 |
-| Performance / web-bundle-and-renders | 2.2 min | 2 |
-| Performance / server-allocations | 1.9 min | 2 |
-| **Performance, every push** | | **10** |
-| Native SDKs / publish, when its paths change | 1.1 min | 2 |
-
-So every push to `main` cost about 64 billed minutes, 66 when the native SDKs changed. `changes` and
-`result` add about one billed minute each per workflow.
-
-Expected billed minutes per push with the filter (estimates from the medians above; not yet measured
-in Actions):
-
-| Push | Before | After | Saved |
-| --- | ---: | ---: | ---: |
-| Web only (`apps/web/`) | 64 | 27 | 37 (58%) |
-| Server code only (`apps/server/internal/`, `cmd/`) | 64 | 39 | 25 (39%) |
-| Server and Web, API unchanged | 64 | 60 | 4 |
-| API, SDK or shared fixtures (every area) | 66 | 70 | −4 |
-| Documentation only | 64 | 6 | 58 |
-| A workflow or a root script (every area) | 64 | 68 | −4 |
-
-A superseded run canceled by a newer push saves whatever it had left to run.
-
-## Not done, and why
-
-- **No PostgreSQL matrix to trim.** CI runs only PostgreSQL 18; Compose ships PostgreSQL 17. PostgreSQL 17
-  is checked locally before landings that touch storage or migrations (above). A PostgreSQL 17 job
-  would cost about 13 more minutes a run; if wanted, it belongs on a manual or release run, not every
-  push.
-- **`server-parity` on every Server push.** Stash parity and the conformance evidence run on every
-  Server change. Filtering them more finely (to the media code) would save about eight minutes on
-  most Server pushes, at the cost of coverage; not done.
+A documentation-only push runs only the always-on jobs. Storage and migration changes are also
+checked locally on PostgreSQL 17, since CI runs only PostgreSQL 18.

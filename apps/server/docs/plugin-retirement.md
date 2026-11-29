@@ -1,7 +1,7 @@
 # Installed Stash workflow retirement
 
-Velvet does not load or execute Stash plugin directories. The installed behavior set observed on
-2026-08-12 is tracked in the embedded manifest at
+Velvet does not load or execute Stash plugin directories. The Stash workflows it replaces are tracked
+in the embedded manifest at
 `internal/pluginretirement/manifest.json`. Operators can inspect the same report through
 `GET /api/v1/system/info` under `legacyPluginRetirement`.
 
@@ -13,7 +13,7 @@ Each entry has one of three dispositions:
 - `retired`: the legacy mechanism is intentionally unavailable; the entry names the safe operator
   replacement.
 
-The report is release evidence, not a compatibility loader. Package IDs and upstream file paths are
+The report is not a compatibility loader. Package IDs and upstream file paths are
 never accepted as execution instructions. Metadata, gallery, marker, parsing, dedupe, artwork,
 timed-action, statistics, and tag workflows operate on canonical Velvet identities. Arbitrary
 userscript injection and runtime GitHub scraper execution are intentionally retired.

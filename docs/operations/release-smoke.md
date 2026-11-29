@@ -35,7 +35,6 @@ Failed fixture runs are safely disposable; no automatic restoration of productio
 
 ## Proof and rollout
 
-Record commit, schema version, tests, image tags and checks run. This change adds scan counter columns;
-take and verify a catalog backup before deployment. Older servers reject the newer schema: rollback
-requires a compatible build or an explicitly approved backup restore, never an in-place blind downgrade.
-Local synthetic tests do not constitute a production deployment or a passed Docker/browser smoke run.
+Record commit, schema version, tests, image tags and checks run. Take and verify a catalog backup
+before a schema upgrade. Older servers reject the newer schema: rollback requires a compatible build
+or an explicitly approved backup restore, never an in-place blind downgrade.

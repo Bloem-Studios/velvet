@@ -23,7 +23,7 @@ Migrations are embedded and run before readiness on every start. Back up before 
 binary. Rollback across a schema change requires restoring the matching pre-upgrade installation
 backup; running an older binary against a newer schema is intentionally rejected.
 
-The base unit is software-only because `PrivateDevices=true`. Hardware acceleration is an explicit
-operator choice: create a systemd drop-in that sets `PrivateDevices=false`, grants only the required
+The base unit is software-only (`PrivateDevices=true`). For hardware acceleration, create a systemd
+drop-in that sets `PrivateDevices=false`, grants only the required
 `DeviceAllow=` entries, and adds the service account to the host's render/video group. Never grant
 blanket device access.

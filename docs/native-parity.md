@@ -234,12 +234,9 @@ is the source for operation names, request parameters, scopes and response field
   [proposal API](../apps/web/src/platform/admin/performerProposalsApi.ts),
   [performer editor](../apps/web/src/app/pages/CanonicalPerformerEdit.tsx).
 
-## Open and partial items carried from the platform inventories
+## Open and partial items
 
-The table carries forward the open and partial items in the platform inventories. Verify current
-adoption in `velvet-android/docs/web-parity-20261110.md` and
-`velvet-ios/docs/web-parity-20261110.md` before planning a release. Completed work can serve as a
-reference across form factors. The consumer implementations use platform-native controls.
+Check adoption in each native repository before planning a release.
 
 | Behavior and decisions | Contract | Web reference | Test expectations |
 | --- | --- | --- | --- |

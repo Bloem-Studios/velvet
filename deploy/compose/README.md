@@ -31,14 +31,8 @@ to `http://velvet-server:8080` before browser session handling. It streams the c
 without substituting a browser token or the shared gateway token. Server owns native discovery,
 authentication, permissions, and API error responses.
 
-Requests without that version header retain the existing Web gateway/login flow. Browser OIDC
-routes and callbacks are unchanged. Browser sign-in requests `openid profile email groups
-offline_access` by default. `VELVET_OIDC_GROUPS_SCOPE` and `VELVET_OIDC_OFFLINE_ACCESS` switch
-off the optional scopes; set the latter to `false` for Kanidm. Sessions holding a refresh token
-are re-checked at the provider every `VELVET_OIDC_RECHECK_MINUTES` (default 30). Sessions without
-one end `VELVET_SESSION_MAX_AGE_HOURS` (default 12) after sign-in. The provider's refresh-token
-lifetime must exceed the re-check interval by about an hour. See
-`apps/web/docs/oidc-providers.md` for per-provider settings. Do not publish port 8080 or attach Server to the external
+Requests without that version header go through the Web gateway and browser sign-in; scopes and
+session settings are in [the OIDC provider guide](../../apps/web/docs/oidc-providers.md). Do not publish port 8080 or attach Server to the external
 proxy network; Compose keeps it private. Native clients must send the header on API requests,
 including discovery and media calls. Any outer access gateway must permit those native requests
 to reach Velvet without requiring a browser-only login; the header itself is not authentication.
@@ -368,27 +362,15 @@ longer read; Web names it at startup if it is still set.
 
 ## Install
 
-1. **Settings.** From the repository root, run `scripts/generate-secrets.sh`. It creates
-   `deploy/compose/.env` from `.env.example` (mode 600) and fills every empty secret with an independent
-   random value; it never overwrites a value you set, so it is safe to run again after an upgrade
-   adds a secret. Back `.env` up somewhere safe: `VELVET_METADATA_CREDENTIAL_KEY` encrypts saved
-   provider API keys and `VELVET_BACKUP_ENCRYPTION_KEY` encrypted backups, and neither can be read
-   without it. Then set, in `.env`:
-   - `VELVET_MEDIA_PATH` (your media, mounted read-only) and `VELVET_DATA_PATH` (Velvet's data),
-     both absolute and neither inside the other, and `PUID`/`PGID` (the user that owns the data);
-   - sign-in: `VELVET_PUBLIC_URL` (the public `https://` origin), `VELVET_OIDC_ISSUER`,
-     `VELVET_OIDC_CLIENT_ID` and `VELVET_OIDC_CLIENT_SECRET` for your own OIDC provider
-     (`apps/web/docs/oidc-providers.md`);
-   - how the proxy reaches Web (`COMPOSE_FILE`, above, and
-     [Client addresses behind a proxy or CDN](#client-addresses-behind-a-proxy-or-cdn)).
-2. **Optional GPU.** Add `compose.gpu.yaml` to `COMPOSE_FILE` and set `VELVET_RENDER_DEVICE` and
-   `VELVET_RENDER_GID` (the comments in `compose.gpu.yaml` show how to find them). NVIDIA uses the
-   NVIDIA Container Toolkit instead: `apps/server/deploy/compose/accelerators.md`. Without a GPU the
-   stack runs software-only.
-3. **Check.** Run `./preflight.sh`.
-4. **Start.** `docker compose pull && docker compose up -d --wait`, from this directory.
-5. **Open Velvet** through the proxy. For setup without a proxy, select `compose.loopback.yaml` and
-   open `http://127.0.0.1:13000` on the host or through an SSH tunnel.
+First install and upgrades: follow the [repository README](../../README.md#install). From this
+directory:
+
+```sh
+./preflight.sh && docker compose pull && docker compose up -d --wait
+```
+
+For setup without a proxy, select `compose.loopback.yaml` and open `http://127.0.0.1:13000` on the
+host or through an SSH tunnel.
 
 Sign-in is on by default. On a trusted local box only, it may be turned off with
 `VELVET_DISABLE_AUTH=true` and `VELVET_ALLOW_INSECURE_DEV_AUTH=true` together: Web runs with
@@ -407,13 +389,6 @@ Recreate only Web after changing how it is reached, without restarting backgroun
 ```sh
 docker compose up -d --no-deps --wait velvet-web
 ```
-
-### Upgrades
-
-Back up first (`apps/server/docs/deployment.md`, Backups). Then set `VELVET_VERSION` in `.env` to
-the new release, run `scripts/generate-secrets.sh` (it only adds secrets a new release needs) and
-`./preflight.sh`, and `docker compose pull && docker compose up -d --wait`. The server migrates its
-database on start; read the release notes before skipping releases.
 
 ### Building the images yourself
 

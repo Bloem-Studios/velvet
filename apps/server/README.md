@@ -1,44 +1,9 @@
 # Velvet Server
 
-Velvet Server is the self-hosted media library and playback backend for Velvet. It owns the
-customer's library, metadata, source provenance, deduplication decisions, authentication, and
-media delivery. Customer media and library data remain on infrastructure controlled by the
-customer.
-
-Velvet Server is part of the Velvet monorepo; see the repository root `README.md` to run it with the
-Web app, and `LICENSING.md` for its licenses.
-
-## Foundation status
-
-The first slice establishes:
-
-- a small Go service on PostgreSQL, the only database it supports;
-- environment-based configuration with validation;
-- graceful startup and shutdown;
-- versioned database migrations and durable schema history;
-- logical libraries containing multiple persisted filesystem, network, or object-store locations;
-- deterministic migration of existing source-only databases into a protected default library;
-- durable, cancelable filesystem scan jobs with bounded hashing workers and batched persistence;
-- a shared durable job and reconnectable-event substrate with idempotency keys, parent/child work,
-  bounded subtasks and errors, leases, retries, abandoned-worker recovery, and acknowledged
-  cancellation; library scans project through this same lifecycle;
-- incremental rescans that skip unchanged files and mark missing locations without deleting catalog data;
-- separately bounded FFprobe inspection with durable technical metadata and safe failure records;
-- exact-byte MediaBlob identity with source-specific FileLocation provenance;
-- a canonical scene/edition/presentation/rendition graph reconciled from scan and inspection
-  results, with path-safe availability reads and reviewable projection evidence;
-- explainable client-capability playback planning across direct, remux, and transcode intents,
-  including replica preference, safe executor fallback, and immersive or 2D VR view modes;
-- library-scoped performers, studios, hierarchical tags, ordered groups, ranged scene markers,
-  reverse navigation, provenance claims, and audited identity merges;
-- private-by-default metadata providers with environment-backed secret references, bounded runs,
-  deterministic explainable claim resolution, and reversible operator overrides;
-- immutable filename and Auto Tag previews with versioned evidence, conflict review, and
-  idempotent metadata-only apply jobs that preserve operator overrides and dedupe decisions;
-- two-role OIDC authorization, bounded device-token scopes, immutable redacted command audit,
-  correlation-safe structured HTTP logs, and independent component health;
-- an OpenAPI contract and generated TypeScript reference SDK;
-- an initial CI workflow and architectural invariants.
+Velvet Server is the self-hosted library and playback backend for Velvet, a Go service on PostgreSQL. It scans libraries into a canonical scene graph,
+fingerprints and inspects media, resolves metadata from opt-in providers, plans and serves
+playback, and authorizes OIDC users and scoped device tokens. The API is `api/openapi.yaml`. To
+run it with the Web app, see the [repository README](../../README.md#install).
 
 ## Run locally
 
@@ -78,50 +43,18 @@ fingerprinting, artwork and metadata work continue asynchronously.
 release: the route takes an *arr body and scans its first path; the old variable is read only when
 the new one is empty.
 
-Relational catalog identities are managed through
-`/api/v1/libraries/{libraryId}/entities`; scene relationships and ranged markers use the bounded
-`/api/v1/scenes/{sceneId}` subresources documented in the OpenAPI contract. OIDC identities map to
-exactly `user` or `admin`: users can read the catalog, while writes require an admin. Device tokens
-use explicit `catalog:read` and optional `catalog:write` scopes instead of human roles.
-
-Administrative commands record an immutable attempt before dispatch and a success or failure result
-in `/api/v1/audit/events`. Events retain a one-way identity-subject digest, role, stable route pattern, outcome, request ID, and timestamp;
-they never retain request bodies, raw subjects, paths, titles, tokens, or media identifiers.
-
-Metadata providers use `/api/v1/libraries/{libraryId}/metadata/providers`; competing values and
-overrides use the selected entity's `/metadata` subresource. Provider API keys are saved encrypted
-with `VELVET_METADATA_CREDENTIAL_KEY` or referenced by environment variable names beginning with
-`VELVET_METADATA_`; the API never returns key values.
-Outbound requests, draft data, and fingerprints are disabled when a provider is created and can
-only be enabled through the authenticated, audited policy operation.
-
-Velvet also retains layered duplicate evidence and review decisions. Explicit discovery can
-identify exact replicas, likely remuxes, alternate encodes, and normalized logical-scene matches;
-future fingerprint producers can append perceptual, audio, timeline, or segment evidence through
-the same model. Reviews never delete or move files, and unchanged rediscovery does not reopen a
-rejected or keep-separate pair.
-
-Assisted curation is exposed through the bounded
-`/api/v1/libraries/{libraryId}/assisted` subresources. Filename parsing and Auto Tag return an
-immutable preview containing normalized claims, evidence, conflicts, counts, and explicit
-consequences. Applying a reviewed preview creates an idempotent durable job; it can append metadata
-claims and relationships but cannot move or delete files or submit data to an external provider.
-
-Long-running operations are polled through `/api/v1/libraries/{libraryId}/jobs`; clients reconnect
-to `/jobs/{jobId}/events?after={sequence}` with the last fully processed event sequence. The
-bounded `/jobs/synthetic-media` operation exercises the same polling, event, subtask, result, and
-cancellation contract used by production workers without reading or changing customer media.
-
-Clients resolve playback through `POST /api/v1/scenes/{sceneId}/playback-plans`. The response keeps
-canonical identity and projection/stereo facts intact while returning only opaque replica IDs,
-delivery intent, executor fallback, and bounded reason codes. It never returns a source path and
-does not execute or begin media delivery.
+Provider API keys are saved encrypted with `VELVET_METADATA_CREDENTIAL_KEY` or referenced by
+environment variable names beginning with `VELVET_METADATA_`; the API never returns key values.
+Outbound requests, draft data and fingerprints stay off for a new provider until an administrator
+enables them. Duplicate reviews, assisted curation and applied previews never move or delete files.
+Deleting a library source removes only its configuration record, never files; a library must be
+empty before it can be deleted. Every endpoint is in the OpenAPI contract.
 
 For the hardened, persistent container deployment, see [docs/deployment.md](docs/deployment.md).
 The isolated rights-cleared public demo is documented in
 [docs/demo-deployment.md](docs/demo-deployment.md).
 The optional, permissioned out-of-process package boundary is documented in
-[docs/extensions.md](docs/extensions.md); no extensions or personalization storage ship by default.
+[docs/extensions.md](docs/extensions.md); nothing is installed by default.
 
 ## Configuration
 
@@ -147,8 +80,8 @@ The optional, permissioned out-of-process package boundary is documented in
 | `VELVET_PLAYBACK_SOFTWARE_VR_MAX_WIDTH` | `2880` | Longer-edge cap of a software VR playback transcode, which is also held to the area of a 2:1 frame that wide (`960`-`8192`); flat video and derived 2D eyes are unchanged |
 | `VELVET_PLAYBACK_SOFTWARE_PRESET` | `superfast` | x264 preset of a software playback transcode: `ultrafast`, `superfast`, `veryfast`, `faster` or `fast` |
 | `VELVET_PLAYBACK_SOFTWARE_THREADS` | `0` | Thread budget of a software playback transcode, shared between decoder and encoder (`0`-`256`); `0` is every CPU the server may use |
-| `VELVET_FINGERPRINT_LOW_PRIORITY` | `true`    | Runs every software FFmpeg a pHash starts (Stash's frame grabs, its accurate-seek fallback, the one-thread check on VR sources) at the lowest CPU priority through `nice -n 19` (and the idle I/O class through `ionice -c 3 -t` where present, which only BFQ honors), FFmpeg's arguments unchanged, so playback and other work go first; GPU decodes are unchanged. Without `nice` on the host the decodes run at normal priority (logged once); `false` restores normal priority. Give the server container a CPU weight (for example `cpu_shares`) rather than a hard `cpus` cap: under a hard cap low-priority decodes still use up the group's quota and playback is throttled with them (see `docs/media-fingerprints.md`). No pHash value changes either way (see `docs/media-fingerprints.md`) |
-| `VELVET_FINGERPRINT_SLOW_SEEK_BUDGET` | `10m` | Longest the software accurate-seek fallback of one pHash may run, from `1m` through `1h`, and never past 15 seconds before the job's own deadline (one left less than a minute of that ends as the retryable `fingerprint_fallback_starved`, and the third such attempt in a row is deferred); a fallback still running then is killed and the pHash deferred as `fingerprint_deferred_slow_seek`, keeping any older value and retried after 6 hours, doubling up to 7 days |
+| `VELVET_FINGERPRINT_LOW_PRIORITY` | `true`    | Runs pHash FFmpeg decodes at `nice -n 19` (and `ionice -c 3` where present) so playback goes first; `false` restores normal priority. Prefer a container CPU weight (`cpu_shares`) to a hard `cpus` cap. pHash values never change; see `docs/media-fingerprints.md` |
+| `VELVET_FINGERPRINT_SLOW_SEEK_BUDGET` | `10m` | Longest the accurate-seek fallback of one pHash may run (`1m`–`1h`); past it the pHash is deferred as `fingerprint_deferred_slow_seek`, keeps any older value, and retries after 6 hours, doubling up to 7 days |
 | `VELVET_FINGERPRINT_WORKERS`    | `2`         | Concurrent pHash fingerprint jobs, from 1 through 16                |
 | `VELVET_SOFTWARE_FINGERPRINT_WORKERS` | `1`   | How many of those may decode frames at once, from 1 through `VELVET_FINGERPRINT_WORKERS`; pHash frames always decode in software, and each job can use every CPU core |
 | `VELVET_GENERATED_ASSET_WORKERS` | `4`        | Concurrent background thumbnail, preview, and caption jobs, from 1 through 16 |
@@ -170,7 +103,7 @@ The optional, permissioned out-of-process package boundary is documented in
 | `VELVET_AUTOMATION_DEVICE_TOKEN` | empty | Dedicated 32+ character webhook token with only `scan:trigger` access |
 | `VELVET_WEBHOOK_PATH_MAPPINGS` | empty | Comma-separated absolute sender-to-Velvet `source=destination` prefixes (deprecated alias: `VELVET_WHISPARR_PATH_MAPPINGS`) |
 | `VELVET_PERSONALIZATION_PIN`    | empty       | Optional deployment-wide personalization PIN (1-64 printable characters) clients ask for before switching personalization back on; a deterrent, not access control. Only a keyed digest stays in memory |
-| `VELVET_PERSONALIZATION_PIN_FILE` | empty     | Absolute path to a file holding the PIN instead (a container secret, for example); surrounding whitespace is ignored. Setting both, or an empty file, fails startup. Preferred: the plain variable is removed from the process environment once read, but the file never enters it |
+| `VELVET_PERSONALIZATION_PIN_FILE` | empty     | Absolute path to a file holding the PIN instead (preferred); setting both, or an empty file, fails startup. See `docs/deployment.md` |
 | `VELVET_WEB_GATEWAY_PEERS`      | empty       | IP addresses, CIDR prefixes or DNS names of the Velvet Web gateway as this server sees it; its requests are not charged to the per-address personalization PIN budget (the gateway limits each browser). Forwarded headers are never trusted |
 | `VELVET_OIDC_ISSUER`            | empty       | HTTPS issuer; loopback HTTP is accepted only for local development  |
 | `VELVET_OIDC_CLIENT_ID`         | empty       | OIDC audience; required together with `VELVET_OIDC_ISSUER`          |
@@ -219,10 +152,6 @@ models by hand.
 
 Swift, Kotlin, and C# generation and the API compatibility policy are documented in
 [docs/sdk.md](docs/sdk.md).
-
-Deleting a library source removes only Velvet's source configuration record. It never deletes
-files or objects from the configured source location. A library must be empty before it can be
-deleted, and the compatibility default library is retained for older clients.
 
 ## License
 

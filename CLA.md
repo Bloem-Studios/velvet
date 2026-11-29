@@ -3,14 +3,12 @@
 Version 1.0
 
 This agreement is between you and **Velvet Project LLC** ("the Project"), which maintains
-Velvet. It is modeled on the Apache Software Foundation's Individual Contributor License
-Agreement and written in plain language. It sets out the rights you give the Project in the work
-you contribute. You keep the copyright in your contributions: this agreement is a license, not a
+Velvet. You keep the copyright in your contributions: this agreement is a license, not a
 transfer of ownership.
 
 Read it before you send a contribution. You accept it by signing it in the way `CONTRIBUTING.md`
 describes once signing is open. If you contribute on behalf of an employer or another
-organization, that organization must agree to it too (ask in a GitHub issue until the chat space opens).
+organization, that organization must agree to it too (ask in a GitHub issue).
 
 ## 1. Definitions
 

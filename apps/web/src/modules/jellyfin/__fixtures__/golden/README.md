@@ -1,8 +1,7 @@
 # Jellyfin/Emby golden fixtures
 
-These files are the contract for the `protocol-jellyfin` plugin. They were recorded from the
-Node adapter (`../../server/jellyfin-routes.js`) before the protocol untangle (piece 1) changed
-anything. The plugin's `go test` loads them, answers its broker calls from `core-dataset.json`
+These files are the contract for the `protocol-jellyfin` plugin, recorded from the Node adapter
+(`../../server/jellyfin-routes.js`). The plugin's `go test` loads them, answers its broker calls from `core-dataset.json`
 with a fake broker, and must produce the same response for every case. Each difference is either
 fixed or listed as intended.
 

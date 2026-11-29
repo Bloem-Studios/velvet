@@ -16,10 +16,6 @@ than the tolerance (1 %).
 | `total.js`              | Every JS file the build emits except the locale catalogs, plus one catalog: the largest. A visitor downloads the catalog of their own locale only, so the other ten are not code anyone loads together. |
 | `total.css`             | Every CSS file the build emits.                                                                                                                                                                         |
 
-The catalogs are the dynamically imported `src/locales/<locale>/messages.po` chunks. Counting one
-of them, the largest, keeps a growing catalog in the budget without counting every translation of
-the same text eleven times.
-
 `--update` lowers a baseline that improved and never raises one; `--update --allow-regression`
 records the current value of every metric. Raise a metric only with a maintainer's approval, and
 say why in the commit.

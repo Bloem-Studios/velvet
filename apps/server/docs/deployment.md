@@ -160,7 +160,7 @@ account creates under Settings → Devices (`createDeviceCredential`). Core owns
   from the protocol service. Each exhausted budget is audited once per window as
   `device_credential.authenticate` / `failure_burst` with an opaque key; creation and revocation are
   audited with the credential id. Codes are never stored, logged or audited.
-- **Paired players** (Jellyfin plan piece 2). A player can also be paired instead of
+- **Paired players.** A player can also be paired instead of
   typing a username and code made in Settings: with a one-time **pairing code** the signed-in user
   makes under Settings → Devices → *Pair a device* (`createDevicePairingCode`; 12 characters
   grouped in fours, redeemable once within 15 minutes, at most five unused per account), or by
@@ -684,25 +684,10 @@ contract, preserving stable Core identifiers while allowing explicit source and 
 is also how an SQLite installation moves to PostgreSQL. Core runs on PostgreSQL only;
 `VELVET_DATABASE_DRIVER=sqlite` or `mysql` fails at startup.
 
-Extensions are not installed or enabled by default. The production image bundles recommended
-first-party plugins under `VELVET_BUNDLED_PLUGINS_DIR=/usr/share/velvet/plugins`, offered by
-first-run setup without network access; they install only after the administrator confirms.
-Once installed, a bundled plugin is upgraded on start to the newer version a later image ships when
-that version asks for nothing beyond its current grants (a newer generation of a contract it already
-declares counts as within them), and staged for review beside the running version when it asks for
-more; `VELVET_PLUGIN_AUTO_UPGRADE_BUNDLED=false` turns this off.
-Administrators manage plugin sources, choose an exact version, and review permissions before
-activation. The official source can be disabled but
-not deleted; override its URL with `VELVET_PLUGIN_OFFICIAL_SOURCE_URL`. Sources require HTTPS and
-public addresses. `VELVET_PLUGIN_ALLOW_LOOPBACK_HTTP=true` is only for loopback development servers.
-Source downloads verify the index SHA-256 and package envelope digest. Manual uploads require
-`acknowledgeUnlistedSource: true`. Legacy signing settings are ignored with one startup warning.
-See [extensions.md](extensions.md) for the source API, download limits and permission boundary.
-Each installed
-extension receives only its own directory; timestamp migration receipts and optional user data stay
-outside the Core PostgreSQL schema. Uninstall can retain that namespace for a later reinstall or
-explicitly delete it. Extension exports include owned data and migration receipts, never package
-binaries or runtime credentials.
+Restored extensions need review before activation. Each extension's owned data stays in its own
+directory, outside the Core schema; uninstall can keep it for a later reinstall or delete it.
+[Extensions](extensions.md) covers plugin sources, bundled plugins and their automatic upgrades,
+manual uploads, and owned-data exports.
 
 ## Upgrade and rollback
 
@@ -815,40 +800,10 @@ other build, because Velvet cannot know which build it is), `state` (`identifyin
 finishes) and `error` when any identification command failed, with what was learned before it kept. The public `GET /api/v1/system/info` keeps
 describing only the packaged build.
 
-**Stash parity.** pHashes must match Stash's for identification to work, and only the packaged
-build is verified, on both architectures. On amd64, CI's server-parity job runs the Stash parity
-goldens on every server change against the runtime image's own binaries. On both amd64 and arm64,
-the release workflow (`.github/workflows/release-container.yml`) runs them on a native runner
-(`ubuntu-24.04-arm` for arm64, no emulation) inside the very server image it then scans and
-publishes; the publish job needs both legs, so no image of either architecture is published unless
-its fingerprints matched Stash's. jellyfin-ffmpeg `8.1.3-Jellyfin` (portable linux64) was tested
-on 2026-11-18 by running the Stash parity goldens inside the image with it mounted as above: every
-fixture passed (oshash, MD5 and pHash of the nine video fixtures, Stash's refusal of the eight-byte
-file, and the lossless pHash fixture), and its
-stored fingerprints, sprite frames and ffprobe output were byte-identical to the packaged build's.
-That build is compatible. Another version or build may decode differently; Velvet keeps reporting it
-as `unverified`, and its pHashes may not match Stash's.
-
-**The arm64 golden job.** The release workflow's `container` job runs once per architecture. On
-arm64 it:
-
-- runs on GitHub's hosted `ubuntu-24.04-arm` runner, so the image builds and runs natively;
-- runs every step in the same digest-pinned Debian container as the amd64 jobs;
-- runs the goldens inside the release server image with `scripts/test-in-runtime-image.sh`, against
-  the image's own `/opt/velvet-media/bin/ffmpeg` and `ffprobe`, with a throwaway test PostgreSQL
-  for the two goldens that store fingerprints: `./internal/stashparity`, `./internal/fingerprint`
-  and `TestStashPHashCompatibilityFixture` in `./internal/generatedassets`;
-- requires every golden and each manifest fixture to pass, with no skip
-  (`scripts/check-parity-goldens.mjs`), as the amd64 job does.
-
-`artifacts.arm64.stashParity.verified` in `ffmpeg.lock.json` is true, and its `by` names that step.
-The deployment contract (`parityGoldensRunOn`, over `ci.yml` and `release-container.yml`) holds
-each architecture's flag to the workflows: a job on that architecture's runner that runs the goldens
-inside the image is required while the flag is true, and the flag must be false without one.
-Removing the arm64 leg therefore fails `make check` until the flag goes back to false.
-
-The same goldens passed inside a locally built arm64 runtime image on 2026-11-18 and again on
-2026-11-28 (9 tests and 20 fixture subtests: OSHash, MD5 and pHash of every manifest fixture).
+**Stash parity.** pHashes must match Stash's for identification to work. Only the packaged FFmpeg
+is verified: CI and the release workflow run the Stash parity goldens inside the release image on
+amd64 and arm64, and no image is published unless they pass. Velvet reports any other build as
+`unverified`; its pHashes may not match Stash's.
 
 ### Release evidence and diagnostics
 
@@ -868,21 +823,10 @@ evidence. Source builds and Docker-save bundles report that evidence as unavaila
 health. These are separate deliberately: image contents are reproducible, while device visibility
 and driver health are properties of the running host.
 
-The release conformance workflow boots the immutable-root image with `--network=none`, a read-only
-media mount, writable `/data`, and tmpfs scratch, against a PostgreSQL that also has no network and
-is reached only through its socket volume; upgrades the previous release fixture; waits for
-readiness; restarts it against the same database; refuses a newer schema without changing the
-database; validates offline Compose; and assembles the complete image bundle published with the release.
-
-The same gate runs the complete private server workflow from the production image on a Docker
-`--internal` network with no external gateway: real local OIDC setup and authorization, scanning
-and local identification, canonical browse, opaque HLS playback, generated artwork, backup and
-restore with a configured encryption key, and an upgrade from the previous release fixture.
-`strace -e trace=network` records connect, send, and receive operations for both the serving process
-and the isolated backup/restore CLI processes. The release fails if either attempts an IPv4 or IPv6
-destination outside the isolated server/OIDC network. CI publishes only a sanitized
-destination-count summary, never raw traces or catalog identifiers.
-Optional metadata providers, gallery downloads, Stash migration, submissions, telemetry, remote
+Release CI boots the image with no network, upgrades the previous release, and runs the full
+private workflow (sign-in, scan, browse, playback, artwork, encrypted backup and restore) on an
+isolated network; the release fails if the server or the backup CLI tries to reach any other
+address. Optional metadata providers, gallery downloads, Stash migration, submissions, telemetry, remote
 backup, and synchronization remain inactive unless an administrator separately configures and
 invokes the corresponding integration.
 

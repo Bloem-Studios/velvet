@@ -1,7 +1,7 @@
 # First-party plugin portfolio
 
-This policy defines what Velvet intends to publish as first-party plugins, who owns each problem,
-and what must be true before an entry becomes installable. The machine-readable planning registry is
+Which first-party plugins exist, who owns each problem, and what must be true before an entry
+becomes installable. The machine-readable planning registry is
 [`first-party-portfolio.json`](first-party-portfolio.json), validated by
 [`first-party-portfolio.schema.json`](first-party-portfolio.schema.json).
 
@@ -37,7 +37,7 @@ private and cannot enter the public catalog accidentally.
 
 ## Repository and package identity
 
-First-party plugin source will live in the `Velvet-Project/velvet-plugins` monorepo. Each plugin has a
+First-party plugin source lives in the `Velvet-Project/velvet-plugins` monorepo. Each plugin has a
 stable reverse-domain package ID and a unique `plugins/<package>` source directory. Renaming a
 product does not change its package ID. Splitting or merging packages requires an explicit migration,
 replacement IDs, and deprecation record. The extension SDK, OpenAPI, and examples remain in
@@ -121,16 +121,12 @@ images or accepted Core metadata. A removed upstream object retains provenance a
 unavailable through Core's retention model. Manual relationships, manual metadata, rejections,
 identity corrections, and safety choices remain authoritative over plugin proposals and reruns.
 
-Network access is deny-by-default. Provider connectors use the `http-fetch:allowlist` broker
-([Extension capability brokers](../extension-brokers.md)) with exact hosts and
-separately Core-owned credentials represented only by scoped handles. Credentials are never
-plugin-owned, exported by a plugin, or mounted into its namespace. Wildcards and arbitrary redirects
-are forbidden. Hosts returned by a provider response are not implicitly trusted: artwork/gallery
-downloads stay blocked until their asset hosts are enumerated and reviewed. TMDB's planned list
-includes both `api.themoviedb.org` and `image.tmdb.org`; other connectors retain an explicit
-`reviewed asset-host allowlist` publication blocker. People
-Identification and User Data have no network permission. Local interactive drivers and a future
-DLNA adapter are explicitly constrained to their local boundary, not general outbound access.
+Network access is deny-by-default. Outbound HTTP uses the `http-fetch:allowlist` broker
+([Extension capability brokers](../extension-brokers.md)) with exact hosts; wildcards and arbitrary
+redirects are forbidden. Credentials stay Core-owned and reach a plugin only as scoped handles. A
+host returned in a provider response is not trusted until it is on the reviewed allowlist. People
+Identification and User Data have no network permission; local interactive drivers and a future
+DLNA adapter stay within their local boundary.
 
 ## Support and deprecation
 
