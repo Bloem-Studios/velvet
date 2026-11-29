@@ -240,9 +240,9 @@ jobs:
         with:
           name: velvet-private-offline-proof-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
           path: |
-            ${{ runner.temp }}/velvet-offline-conformance-work/offline-egress-summary.txt
-            ${{ runner.temp }}/velvet-offline-conformance-work/privacy-summary.txt
-            ${{ runner.temp }}/velvet-offline-conformance-work/result.json
+            ${{ env.TMPDIR }}/velvet-offline-conformance-work/offline-egress-summary.txt
+            ${{ env.TMPDIR }}/velvet-offline-conformance-work/privacy-summary.txt
+            ${{ env.TMPDIR }}/velvet-offline-conformance-work/result.json
           if-no-files-found: error
       - name: Build the isolated demo image
         # Through build-push-action with load: built on the buildx (docker-container) builder
@@ -269,9 +269,9 @@ jobs:
         with:
           name: velvet-public-demo-proof-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
           path: |
-            ${{ runner.temp }}/velvet-demo-conformance-work/demo-egress-summary.txt
-            ${{ runner.temp }}/velvet-demo-conformance-work/demo-isolation-summary.txt
-            ${{ runner.temp }}/velvet-demo-conformance-work/result.json
+            ${{ env.TMPDIR }}/velvet-demo-conformance-work/demo-egress-summary.txt
+            ${{ env.TMPDIR }}/velvet-demo-conformance-work/demo-isolation-summary.txt
+            ${{ env.TMPDIR }}/velvet-demo-conformance-work/result.json
           if-no-files-found: error
       - name: Prove network-denied startup and restart
         shell: bash
@@ -354,7 +354,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: velvet-offline-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
-          path: ${{ runner.temp }}/velvet-offline-bundle-${{ env.RELEASE_VERSION }}
+          path: ${{ env.TMPDIR }}/velvet-offline-bundle-${{ env.RELEASE_VERSION }}
           # The bundle's .env.example, which its SHA256SUMS lists, is a hidden file.
           include-hidden-files: true
           if-no-files-found: error
@@ -444,25 +444,25 @@ jobs:
         with:
           name: velvet-direct-linux-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
           path: |
-            ${{ runner.temp }}/velvet-direct-linux-${{ env.RELEASE_VERSION }}-${{ runner.arch }}.tar.gz
-            ${{ runner.temp }}/velvet-direct-linux-${{ env.RELEASE_VERSION }}-${{ runner.arch }}.tar.gz.sha256
+            ${{ env.TMPDIR }}/velvet-direct-linux-${{ env.RELEASE_VERSION }}-${{ runner.arch }}.tar.gz
+            ${{ env.TMPDIR }}/velvet-direct-linux-${{ env.RELEASE_VERSION }}-${{ runner.arch }}.tar.gz.sha256
           if-no-files-found: error
       - name: Check the OCI archives are the ones that were scanned
         run: cd "$RUNNER_TEMP" && sha256sum --check --strict velvet-release-oci.sha256
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: velvet-server-oci-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
-          path: ${{ runner.temp }}/velvet-server-${{ env.RELEASE_VERSION }}.oci.tar
+          path: ${{ env.TMPDIR }}/velvet-server-${{ env.RELEASE_VERSION }}.oci.tar
           if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: velvet-web-oci-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
-          path: ${{ runner.temp }}/velvet-web-${{ env.RELEASE_VERSION }}.oci.tar
+          path: ${{ env.TMPDIR }}/velvet-web-${{ env.RELEASE_VERSION }}.oci.tar
           if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: velvet-release-scanned-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
-          path: ${{ runner.temp }}/velvet-release-scanned.sha256
+          path: ${{ env.TMPDIR }}/velvet-release-scanned.sha256
           if-no-files-found: error
 
   rootless:
