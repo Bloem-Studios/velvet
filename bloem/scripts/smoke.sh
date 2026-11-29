@@ -47,10 +47,53 @@ for image in "$postgres_image" "$valkey_image" "$init_image"; do
   docker image inspect "$image" >/dev/null 2>&1 || docker pull -q "$image" >/dev/null
 done
 
+# The Compose projects this run may have started: run-smoke.sh names its project
+# velvet-smoke-<its pid>, and its pid is recorded in $work/run-smoke.pid when it starts. Also any
+# container from this stack directory with such a project name. Both container filters matter:
+# the working directory alone would also match a real stack run from deploy/rc.
+smoke_projects() {
+  {
+    pid=$(cat "$work/run-smoke.pid" 2>/dev/null || true)
+    [ -z "$pid" ] || echo "velvet-smoke-$pid"
+    docker ps -a --filter "label=com.docker.compose.project.working_dir=$rc" \
+      --format '{{ .Label "com.docker.compose.project" }}' 2>/dev/null || true
+  } | grep '^velvet-smoke-[0-9][0-9]*$' | sort -u
+}
+
+# On an interrupt, test-postgres.sh kills run-smoke.sh and exits without waiting for it, so we
+# get here while the fixture stack may still be up. run-smoke.sh's own trap waits for its current
+# docker command, and its `compose down` would then fail on the env files removed below. So
+# remove the stack's containers here (which also ends that docker command), wait until
+# run-smoke.sh (its pid is in the project name) has exited and no container is left, then remove
+# the projects' networks and volumes.
+remove_smoke_stack() {
+  projects=$(smoke_projects)
+  [ -n "$projects" ] || return 0
+  tries=0
+  while :; do
+    left=false
+    for project in $projects; do
+      ids=$(docker ps -aq --filter "label=com.docker.compose.project=$project")
+      [ -z "$ids" ] || { left=true; echo "$ids" | xargs docker rm -f >/dev/null 2>&1 || true; }
+      ! kill -0 "${project#velvet-smoke-}" 2>/dev/null || left=true
+    done
+    [ "$left" = true ] || break
+    tries=$((tries + 1))
+    [ "$tries" -lt 60 ] || { echo "smoke: run-smoke.sh or its containers still there after 60 s" >&2; break; }
+    sleep 1
+  done
+  for project in $projects; do
+    docker network ls -q --filter "label=com.docker.compose.project=$project" | xargs -r docker network rm >/dev/null 2>&1 || true
+    docker volume ls -q --filter "label=com.docker.compose.project=$project" | xargs -r docker volume rm >/dev/null 2>&1 || true
+  done
+}
+
 created_env=false
 work=$(mktemp -d "${TMPDIR:-/tmp}/bloem-smoke.XXXXXX")
 cleanup() {
   status=$?
+  trap '' INT TERM
+  remove_smoke_stack
   rm -f "$rc/release.env"
   [ "$created_env" = false ] || rm -f "$rc/.env"
   # PostgreSQL and Valkey leave files the host user cannot delete; remove them as root in a container.
@@ -146,4 +189,5 @@ chmod +x "$work/bin/docker"
 # server (as upstream CI does), passes its DSNs to the command and removes it afterwards.
 # TMPDIR puts run-smoke.sh's data root inside the work directory, so cleanup can remove it.
 PATH="$work/bin:$PATH" TMPDIR="$work/tmp" SMOKE_FIXTURE_MEDIA_PATH="$media" \
-  sh "$root/apps/server/scripts/test-postgres.sh" run sh "$rc/run-smoke.sh"
+  sh "$root/apps/server/scripts/test-postgres.sh" run \
+  sh -c 'echo "$$" > "$1/run-smoke.pid" && exec sh "$2/run-smoke.sh"' smoke "$work" "$rc"
