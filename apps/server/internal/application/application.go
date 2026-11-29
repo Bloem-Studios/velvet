@@ -7,9 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"path/filepath"
 	goruntime "runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -194,7 +196,7 @@ func startApplication(ctx context.Context, configuration config.Config, info bui
 	}
 	extensionBroker, err := start(life, "extension HTTP broker", func() (*extensionbroker.Service, error) {
 		broker, err := extensionbroker.New(extensionbroker.Config{Credentials: credentialStore, Audit: database,
-			MaxConcurrentRequests: 8})
+			MaxConcurrentRequests: 8, SelfPorts: listenPorts(configuration.HTTPAddress)})
 		if err != nil {
 			return nil, fmt.Errorf("initialize extension broker: %w", err)
 		}
@@ -1196,4 +1198,15 @@ func absolutizeSourceLocators(ctx context.Context, database *storage.Database, b
 		"one (or VELVET_LEGACY_SOURCE_BASE names the directory relative ones were relative to)",
 		"count", len(ids), "sources", strings.Join(ids, ","))
 	return nil
+}
+
+// listenPorts is the TCP port of a listen address, for the broker's
+// local-network rules.
+func listenPorts(address string) []int {
+	_, text, err := net.SplitHostPort(address)
+	port, convErr := strconv.Atoi(text)
+	if err != nil || convErr != nil || port < 1 || port > 65535 {
+		return nil
+	}
+	return []int{port}
 }

@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"strconv"
 	"time"
 
 	"github.com/Velvet-Project/velvet-server/internal/netguard"
@@ -105,6 +106,154 @@ func publicAddress(ip net.IP) bool {
 	for _, prefix := range deniedAddressPrefixes {
 		if prefix.Contains(address) {
 			return false
+		}
+	}
+	return true
+}
+
+// instanceMetadataAddresses are well-known cloud instance-metadata and
+// platform endpoints, refused even on the local network.
+var instanceMetadataAddresses = []netip.Prefix{
+	netip.MustParsePrefix("169.254.169.254/32"),
+	netip.MustParsePrefix("169.254.169.253/32"),
+	netip.MustParsePrefix("169.254.169.123/32"),
+	netip.MustParsePrefix("169.254.170.2/32"),
+	netip.MustParsePrefix("169.254.170.23/32"),
+	netip.MustParsePrefix("100.100.100.200/32"),
+	netip.MustParsePrefix("168.63.129.16/32"),
+	netip.MustParsePrefix("192.0.0.192/32"),
+	netip.MustParsePrefix("fd00:ec2::/64"),
+	netip.MustParsePrefix("fd20:ce::254/128"),
+}
+
+// localDialRules are the local-network dial rules: internal addresses are
+// allowed except instance metadata, unspecified, multicast, broadcast and
+// Core's own ports on this host.
+type localDialRules struct {
+	selfPorts  []int
+	interfaces func() ([]net.Addr, error)
+}
+
+func newLocalTransport(resolver AddressResolver, dialContext DialContextFunc, rules localDialRules) *http.Transport {
+	transport := newSafeTransport(resolver, dialContext)
+	if resolver == nil {
+		resolver = net.DefaultResolver
+	}
+	if dialContext == nil {
+		dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
+		dialContext = dialer.DialContext
+	}
+	transport.DialContext = localDialContext(resolver, dialContext, rules)
+	transport.MaxIdleConns, transport.MaxIdleConnsPerHost = 8, 2
+	return transport
+}
+
+// localDialContext checks every resolved address on every new connection,
+// so a later DNS answer cannot move the peer.
+func localDialContext(resolver AddressResolver, dialContext DialContextFunc, rules localDialRules) DialContextFunc {
+	return func(ctx context.Context, network, address string) (net.Conn, error) {
+		host, portText, err := net.SplitHostPort(address)
+		port, portErr := strconv.Atoi(portText)
+		if err != nil || portErr != nil || port < 1 || port > 65535 ||
+			(!validDomainName(host) && !validLocalHost(normalizeHost(host))) {
+			return nil, fmt.Errorf("%w: invalid dial target", ErrDenied)
+		}
+		var addresses []netip.Addr
+		if literal, err := netip.ParseAddr(host); err == nil {
+			addresses = []netip.Addr{literal}
+		} else {
+			resolved, err := resolver.LookupIPAddr(ctx, host)
+			if err != nil {
+				return nil, fmt.Errorf("resolve local provider host: %w", err)
+			}
+			if len(resolved) < 1 || len(resolved) > 16 {
+				return nil, fmt.Errorf("%w: invalid DNS answer count", ErrDenied)
+			}
+			for _, item := range resolved {
+				ip, ok := netip.AddrFromSlice(item.IP)
+				if !ok {
+					return nil, fmt.Errorf("%w: invalid DNS answer", ErrDenied)
+				}
+				addresses = append(addresses, ip)
+			}
+		}
+		own := rules.ownAddresses()
+		for _, ip := range addresses {
+			if !rules.allowed(ip, port, own) {
+				return nil, fmt.Errorf("%w: host resolved to a refused address", ErrDenied)
+			}
+		}
+		var lastErr error
+		for _, ip := range addresses {
+			connection, dialErr := dialContext(ctx, network, net.JoinHostPort(ip.Unmap().String(), portText))
+			if dialErr == nil {
+				return connection, nil
+			}
+			lastErr = dialErr
+		}
+		return nil, fmt.Errorf("dial local provider host: %w", lastErr)
+	}
+}
+
+// ownAddresses are this host's interface addresses and their IPv4
+// broadcast addresses.
+type ownAddresses struct{ hosts, broadcasts map[netip.Addr]struct{} }
+
+func (rules localDialRules) ownAddresses() ownAddresses {
+	own := ownAddresses{hosts: map[netip.Addr]struct{}{}, broadcasts: map[netip.Addr]struct{}{}}
+	list := rules.interfaces
+	if list == nil {
+		list = net.InterfaceAddrs
+	}
+	addresses, err := list()
+	if err != nil {
+		return own
+	}
+	for _, item := range addresses {
+		network, ok := item.(*net.IPNet)
+		if !ok {
+			continue
+		}
+		ip, ok := netip.AddrFromSlice(network.IP)
+		if !ok {
+			continue
+		}
+		ip = ip.Unmap()
+		own.hosts[ip] = struct{}{}
+		if mask := network.Mask; ip.Is4() && len(mask) >= net.IPv4len {
+			mask = mask[len(mask)-net.IPv4len:]
+			bytes := ip.As4()
+			for index := range bytes {
+				bytes[index] |= ^mask[index]
+			}
+			if broadcast := netip.AddrFrom4(bytes); broadcast != ip {
+				own.broadcasts[broadcast] = struct{}{}
+			}
+		}
+	}
+	return own
+}
+
+func (rules localDialRules) allowed(ip netip.Addr, port int, own ownAddresses) bool {
+	ip = ip.Unmap()
+	if !ip.IsValid() || ip.IsUnspecified() || ip.IsMulticast() || ip == netip.AddrFrom4([4]byte{255, 255, 255, 255}) ||
+		netip.MustParsePrefix("0.0.0.0/8").Contains(ip) || netip.MustParsePrefix("240.0.0.0/4").Contains(ip) {
+		return false
+	}
+	if _, broadcast := own.broadcasts[ip]; broadcast {
+		return false
+	}
+	for _, prefix := range instanceMetadataAddresses {
+		if prefix.Contains(ip) {
+			return false
+		}
+	}
+	_, ownHost := own.hosts[ip]
+	if ip.IsLoopback() || ownHost {
+		for _, self := range rules.selfPorts {
+			if port == self {
+				return false
+			}
 		}
 	}
 	return true

@@ -46,6 +46,9 @@ type Policy struct {
 	// and the invocation follows no redirects. It requires
 	// ProviderEndpointHosts; address checks are unchanged.
 	ProviderBaseURL string
+	// ProviderBaseURLLocalNetwork lets the base URL use http, any port and
+	// an internal address, under the local-network dial rules.
+	ProviderBaseURLLocalNetwork bool
 	// MinRequestIntervals spaces this extension's requests to each named
 	// host across every invocation, at most one per interval.
 	MinRequestIntervals map[string]time.Duration
