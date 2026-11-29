@@ -56,6 +56,30 @@ the extension, opaque handle, a `VELVET_PLUGIN_CREDENTIAL_*` environment referen
 optional prefix. The JSON must never contain the credential value itself; Core resolves that value only at
 request time from the separately managed environment variable.
 
+## Metadata provider declarations
+
+A metadata provider's manifest can declare three more `httpBroker` fields. Core reviews them with the rest
+of the manifest; none names a provider in Core.
+
+- `credentialPlacements`: for one of the plugin's own `credentialHandles`, where the broker sends the
+  provider credential Core holds for the connection. Each entry has exactly one of `header` (with an
+  optional `prefix`, at most 32 characters) or `query` (a lowercase parameter name). The reserved handles
+  `provider-bearer`, `provider-api-key` and `provider-query-api-key` keep their fixed placements. A query
+  credential is appended after the URL is built and redacted from the response, as for
+  `provider-query-api-key`.
+- `requestPacing`: a list of `{ "host", "minIntervalMs" }` (1 ms to 60 s). The broker spaces the
+  extension's requests to each host across every invocation; a wait honors cancellation and does not hold
+  a global admission slot.
+- `administratorBaseUrl`: the provider endpoint is a base URL an administrator enters for a self-hosted
+  service. It needs `providerEndpointHosts` and `maxRedirects: 0`. The URL must be HTTPS on the default
+  port with a domain name and a plain path (no query, fragment, user information, escapes, or dot
+  segments). Requests to its host must stay under that path, and the invocation follows no redirects.
+  The address checks above still apply at every connection.
+
+Setup connects such a plugin with provider `plugin` and its `pluginId`: the form asks for an API key only
+when the manifest declares a credential handle, and for a base URL only when it declares
+`administratorBaseUrl`. Entering the base URL approves its host for that connection.
+
 ## Audit and lifecycle
 
 Every valid attempted request is durably recorded before network I/O through the existing authorization
@@ -99,6 +123,8 @@ continuation as the plugin-side conformance example.
 | HTTP continuation state | 64 KiB |
 | response headers | 64 KiB |
 | redirects | 3 |
+| paced hosts per policy / interval | 16 / 60 seconds |
+| credential placements per manifest | 8 |
 | invocation request timeout | 30 seconds |
 | resolved addresses per dial | 16 |
 | application-wide concurrent requests | 8 |
