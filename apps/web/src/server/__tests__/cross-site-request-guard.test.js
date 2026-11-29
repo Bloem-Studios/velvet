@@ -129,6 +129,23 @@ describe('cross-site request guard', () => {
     expect(status).toBe(403);
   });
 
+  // Web's pages send Referrer-Policy: no-referrer, under which a browser's form POST (the
+  // sign-out form) carries Origin: null even from this origin.
+  it('allows a null origin that the browser marks same-origin', async () => {
+    const { status } = await send(server, {
+      path: '/auth/logout',
+      headers: browser('null', 'same-origin'),
+    });
+    expect(status).toBe(200);
+  });
+
+  it('rejects a null origin that the browser marks same-site or cross-site', async () => {
+    for (const site of ['same-site', 'cross-site']) {
+      const { status } = await send(server, { headers: browser('null', site) });
+      expect(status, site).toBe(403);
+    }
+  });
+
   it('rejects a cross-site PUT, PATCH and DELETE too', async () => {
     for (const method of ['PUT', 'PATCH', 'DELETE']) {
       const { status } = await send(server, {

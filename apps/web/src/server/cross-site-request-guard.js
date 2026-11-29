@@ -6,8 +6,10 @@
  * POST/PUT/PATCH/DELETE that carries the session cookie unless the browser says it came from
  * this origin, `PUBLIC_URL`, or an `ALLOWED_ORIGINS` entry:
  *
- * - An `Origin` header must be one of those origins (`null` never is). An allowlisted origin is
- *   accepted even though the browser labels it `Sec-Fetch-Site: cross-site`.
+ * - An `Origin` header must be one of those origins. `null` is accepted only with
+ *   `Sec-Fetch-Site: same-origin`: Web's `Referrer-Policy: no-referrer` makes a browser send
+ *   `Origin: null` on its own form POSTs (sign-out). An allowlisted origin is accepted even though
+ *   the browser labels it `Sec-Fetch-Site: cross-site`.
  * - Otherwise `Sec-Fetch-Site` must be `same-origin` or `none` (typed or bookmarked).
  * - With neither header the request is allowed. Every current browser sends `Origin` on these
  *   methods, so a request without both comes from a native client, a script, or a browser too
@@ -56,6 +58,10 @@ export function createCrossSiteRequestGuard({
   const isTrusted = (req) => {
     const origin = req.headers.origin;
     if (typeof origin === 'string') {
+      // Under Web's Referrer-Policy: no-referrer a browser sends Origin: null on a form POST
+      // from this origin (the sign-out form). Sec-Fetch-Site is set by the browser, never by
+      // the page, so null with same-origin is this origin's own form.
+      if (origin === 'null' && req.headers['sec-fetch-site'] === 'same-origin') return true;
       const normalized = toOrigin(origin);
       if (!normalized) return false;
       if (allowlisted.has(normalized)) return true;
