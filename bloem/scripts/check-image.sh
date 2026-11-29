@@ -64,6 +64,11 @@ check_web() {
   want_deps=$(git -C "$here" show "$UPSTREAM_TAG:apps/web/package.json" | sed -n "$deps")
   [ -n "$want_deps" ] || fail "cannot read the dependencies of apps/web/package.json at $UPSTREAM_TAG"
   [ "$got_deps" = "$want_deps" ] || fail "package.json dependencies differ from $UPSTREAM_TAG, so node_modules would not match"
+  over='/^  "overrides": {/,/^  }/p'
+  got_over=$(read_path /app/package.json | sed -n "$over")
+  want_over=$(git -C "$here" show "$UPSTREAM_TAG:apps/web/package.json" | sed -n "$over")
+  [ -n "$want_over" ] || fail "cannot read the overrides of apps/web/package.json at $UPSTREAM_TAG"
+  [ "$got_over" = "$want_over" ] || fail "package.json overrides differ from $UPSTREAM_TAG, so node_modules would not match"
 }
 
 [ $# -eq 3 ] || { echo "usage: $0 server|web <image> <full-commit>" >&2; exit 2; }
