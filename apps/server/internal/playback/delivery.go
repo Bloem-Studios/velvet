@@ -596,6 +596,7 @@ func (service *DeliveryService) materializeTimedActionResources(ctx context.Cont
 			return nil, fmt.Errorf("hash timed-action playback resource: %w", err)
 		}
 		metadata, err := json.Marshal(map[string]any{"assetId": track.AssetID, "axis": track.Axis,
+			"variant": track.Variant, "label": track.Label, "isDefault": track.IsDefault,
 			"bindingOffsetMs": track.BindingOffsetMS, "parserVersion": track.ParserVersion,
 			"detectedVersion": track.DetectedVersion})
 		if err != nil {

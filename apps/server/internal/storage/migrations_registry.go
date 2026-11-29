@@ -191,7 +191,8 @@ const (
 	migrationPerformerStaysSeen             int64 = 20261129200000
 	migrationMetadataConnectionSettings     int64 = 20261129210000
 	migrationMetadataSceneCredits           int64 = 20261129210100
-	currentSchemaVersion                          = migrationMetadataSceneCredits
+	migrationTimedActionVariants            int64 = 20261129220000
+	currentSchemaVersion                          = migrationTimedActionVariants
 )
 
 const defaultLibraryID = "00000000-0000-4000-8000-000000000001"
@@ -4126,6 +4127,20 @@ var migrations = []migration{
 				WHERE provider_key='tmdb' AND allowed_fields_json IN ('["external_alias","name","overview","performers","poster_path","release_date","studio"]','["external_alias","name","overview","poster_path","release_date","studio","performers"]')`,
 			`UPDATE metadata_providers SET allowed_fields_json='["aliases","band_size","birth_date","breast_type","career_end_year","career_start_year","cast_names","code","country","credits","cup_size","death_date","details","director","disambiguation","ethnicity","external_alias","eye_color","gender","hair_color","height_cm","hip_size","marker_set","name","overview","performers","piercings","release_date","studio","tags","tattoos","title","urls","waist_size"]'
 				WHERE provider_key LIKE 'plugin-%' AND allowed_fields_json='["aliases","band_size","birth_date","breast_type","career_end_year","career_start_year","cast_names","code","country","cup_size","death_date","details","director","disambiguation","ethnicity","external_alias","eye_color","gender","hair_color","height_cm","hip_size","marker_set","name","overview","performers","piercings","release_date","studio","tags","tattoos","title","urls","waist_size"]'`,
+		},
+	},
+	{
+		version: migrationTimedActionVariants,
+		name:    "timed action variants",
+		// Several labeled scripts per axis, one of them the default.
+		statements: []string{
+			`ALTER TABLE media_timed_action_bindings ADD COLUMN IF NOT EXISTS variant VARCHAR(40) NOT NULL DEFAULT ''`,
+			`ALTER TABLE media_timed_action_bindings ADD COLUMN IF NOT EXISTS label VARCHAR(64) NOT NULL DEFAULT ''`,
+			`ALTER TABLE media_timed_action_bindings ADD COLUMN IF NOT EXISTS is_default BOOLEAN NOT NULL DEFAULT TRUE`,
+			`ALTER TABLE media_timed_action_bindings DROP CONSTRAINT IF EXISTS media_timed_action_bindings_pkey`,
+			`ALTER TABLE media_timed_action_bindings ADD PRIMARY KEY (rendition_id, axis, variant)`,
+			`CREATE UNIQUE INDEX IF NOT EXISTS media_timed_action_bindings_default_idx
+				ON media_timed_action_bindings (rendition_id, axis) WHERE is_default`,
 		},
 	},
 }

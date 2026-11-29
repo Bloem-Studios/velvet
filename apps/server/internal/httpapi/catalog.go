@@ -148,6 +148,9 @@ func toRenditionDolbyVision(rendition storage.Rendition) *renditionDolbyVisionRe
 type renditionTimedActionResponse struct {
 	AssetID         string                     `json:"assetId"`
 	Axis            string                     `json:"axis"`
+	Variant         string                     `json:"variant"`
+	Label           string                     `json:"label"`
+	IsDefault       bool                       `json:"isDefault"`
 	Status          string                     `json:"status"`
 	DiagnosticCode  string                     `json:"diagnosticCode"`
 	ParserVersion   string                     `json:"parserVersion"`

@@ -301,6 +301,7 @@ func New(deps Dependencies) (*Handler, error) {
 	if err := handler.externalPlayback.configure(deps.ExternalPlayback); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidDependencies, err)
 	}
+	handler.timedActionLinks.now = deps.ExternalPlayback.Now
 	handler.ready.Store(true)
 	return handler, nil
 }

@@ -3,6 +3,7 @@ package storage_test
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -222,5 +223,135 @@ func testTimedActionReconciliation(t *testing.T, authorityAtWrite bool) {
 	tracks, err = database.ListRenditionTimedActions(ctx, library.ID, renditionID)
 	if err != nil || len(tracks) != 2 || tracks[0].Axis != "roll" || tracks[1].Axis != "stroke" {
 		t.Fatalf("axis correction retained an obsolete binding: %#v %v", tracks, err)
+	}
+}
+
+func TestTimedActionVariantsKeepOneDefaultPerAxis(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+	defer cancel()
+	database, err := storage.Open(ctx, storage.Config{DSN: storagetest.DSN(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+	library, err := database.CreateLibrary(ctx, storage.CreateLibraryParams{Name: "Variants"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := database.CreateLibrarySource(ctx, storage.CreateLibrarySourceParams{LibraryID: library.ID,
+		Name: "Media", Kind: storage.LibrarySourceKindFilesystem, Locator: t.TempDir(), Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	script := func(path, digit string) storage.ObservedFile {
+		return storage.ObservedFile{LibraryID: library.ID, SourceID: source.ID, RelativePath: path,
+			SHA256: strings.Repeat(digit, 64), Size: 48, ModifiedAt: now, ObservedAt: now,
+			TimedAction: &storage.ObservedTimedAction{Axis: "stroke", DetectedVersion: "1.0", ParseStatus: "playable",
+				ParserVersion: "funscript-v1", ActionCount: 2, FirstAtMS: 100, LastAtMS: 500,
+				NormalizedActionsJSON: `[{"at":100,"pos":0},{"at":500,"pos":100}]`}}
+	}
+	files := []storage.ObservedFile{script("scene.funscript", "a"), script("soft.funscript", "b"),
+		script("intense.funscript", "d"), {LibraryID: library.ID, SourceID: source.ID, RelativePath: "scene.mp4",
+			SHA256: strings.Repeat("c", 64), Size: 1024, ModifiedAt: now, ObservedAt: now}}
+	for _, digit := range []string{"e", "f"} {
+		files = append(files, script("extra"+digit+".funscript", digit))
+	}
+	if err := database.CommitObservedFiles(ctx, files); err != nil {
+		t.Fatal(err)
+	}
+	work, err := database.ClaimPendingInspection(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := database.CompleteInspection(ctx, storage.InspectionResult{BlobID: work.BlobID, Container: "mp4",
+		DurationMS: 1000, VideoCodec: "h264", Width: 1920, Height: 1080}); err != nil {
+		t.Fatal(err)
+	}
+	scenes, err := database.ListScenes(ctx, library.ID)
+	if err != nil || len(scenes) != 1 {
+		t.Fatalf("seed scene: %+v %v", scenes, err)
+	}
+	graph, err := database.GetCanonicalSceneGraph(ctx, scenes[0].ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renditionID := graph.Editions[0].Presentations[0].Renditions[0].Rendition.ID
+	assets := map[string]string{}
+	lookups := []storage.FileLocationLookup{}
+	for _, file := range files {
+		if file.TimedAction != nil {
+			lookups = append(lookups, storage.FileLocationLookup{SourceID: source.ID, RelativePath: file.RelativePath})
+		}
+	}
+	locations, err := database.FindTimedActionLocations(ctx, library.ID, lookups)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, location := range locations {
+		assets[location.RelativePath] = location.AssetID
+	}
+	defaults := func() map[string]bool {
+		tracks, err := database.ListRenditionTimedActions(ctx, library.ID, renditionID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result := map[string]bool{}
+		count := 0
+		for _, track := range tracks {
+			result[track.Variant] = track.IsDefault
+			if track.IsDefault {
+				count++
+			}
+		}
+		if len(tracks) > 0 && count != 1 {
+			t.Fatalf("axis has %d defaults: %+v", count, tracks)
+		}
+		return result
+	}
+	if got := defaults(); len(got) != 1 || !got[""] {
+		t.Fatalf("the sidecar is not the sole default: %v", got)
+	}
+	yes := true
+	soft, err := database.SetTimedActionBinding(ctx, library.ID, renditionID, storage.SetTimedActionBindingParams{
+		AssetID: assets["soft.funscript"], Axis: "stroke", Variant: "soft", Label: " Soft ", Default: &yes, Enabled: true})
+	if err != nil || soft.Label != "Soft" || !soft.IsDefault {
+		t.Fatalf("bind the soft variant: %+v %v", soft, err)
+	}
+	if got := defaults(); len(got) != 2 || got[""] || !got["soft"] {
+		t.Fatalf("the new default did not replace the old one: %v", got)
+	}
+	if _, err := database.SetTimedActionBinding(ctx, library.ID, renditionID, storage.SetTimedActionBindingParams{
+		AssetID: assets["intense.funscript"], Axis: "stroke", Variant: "intense", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	if got := defaults(); !got["soft"] || got["intense"] {
+		t.Fatalf("a variant bound without a default choice took the default: %v", got)
+	}
+	if _, err := database.SetTimedActionBinding(ctx, library.ID, renditionID, storage.SetTimedActionBindingParams{
+		AssetID: assets["extrae.funscript"], Axis: "stroke", Variant: "extra", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	_, err = database.SetTimedActionBinding(ctx, library.ID, renditionID, storage.SetTimedActionBindingParams{
+		AssetID: assets["extraf.funscript"], Axis: "stroke", Variant: "fifth", Enabled: true})
+	if !errors.Is(err, storage.ErrTimedActionInvalid) {
+		t.Fatalf("a fifth variant was accepted: %v", err)
+	}
+	if _, err := database.SetTimedActionBinding(ctx, library.ID, renditionID, storage.SetTimedActionBindingParams{
+		AssetID: assets["extraf.funscript"], Axis: "stroke", Variant: "Bad Name", Enabled: true}); !errors.Is(err, storage.ErrTimedActionInvalid) {
+		t.Fatalf("an invalid variant name was accepted: %v", err)
+	}
+	variant := "soft"
+	if err := database.DeleteTimedActionBinding(ctx, library.ID, renditionID, "stroke", &variant); err != nil {
+		t.Fatal(err)
+	}
+	if got := defaults(); len(got) != 3 || !got[""] {
+		t.Fatalf("deleting the default did not promote another: %v", got)
+	}
+	if err := database.DeleteTimedActionBinding(ctx, library.ID, renditionID, "stroke", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := defaults(); len(got) != 0 {
+		t.Fatalf("deleting the axis left variants: %v", got)
 	}
 }

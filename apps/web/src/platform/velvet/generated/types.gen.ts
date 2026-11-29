@@ -2075,6 +2075,18 @@ export type PlaybackTimedActionResource = {
   bindingOffsetMs: number;
   parserVersion: string;
   detectedVersion: string;
+  variant?: TimedActionVariant;
+  label?: string;
+  /**
+   * The script a player picks for this axis unless the viewer chooses another.
+   */
+  isDefault?: boolean;
+};
+
+export type TimedActionDeviceLink = {
+  url: string;
+  csvUrl: string;
+  expiresAt: string;
 };
 
 export type PlaybackPresentation = {
@@ -2294,6 +2306,9 @@ export type CanonicalRendition = {
 export type RenditionTimedAction = {
   assetId: string;
   axis: TimedActionAxis;
+  variant?: TimedActionVariant;
+  label?: string;
+  isDefault?: boolean;
   status: 'playable' | 'invalid';
   diagnosticCode: string;
   parserVersion: string;
@@ -2325,6 +2340,11 @@ export type TimedActionAxis =
   | 'suction'
   | 'lubricate';
 
+/**
+ * One of up to four scripts on an axis; a rendition holds at most ten in all. Empty is the unnamed script.
+ */
+export type TimedActionVariant = string;
+
 export type RenditionTimedActionList = {
   items: Array<RenditionTimedAction>;
 };
@@ -2333,6 +2353,12 @@ export type SetRenditionTimedActionRequest = {
   assetId: string;
   axis: TimedActionAxis;
   previousAxis?: TimedActionAxis;
+  variant?: TimedActionVariant;
+  label?: string;
+  /**
+   * Make this the axis default. Omit to keep the current choice.
+   */
+  isDefault?: boolean;
   bindingOffsetMs: number;
   enabled: boolean;
 };
@@ -9907,6 +9933,139 @@ export type GetPlaybackSessionManifestResponses = {
 export type GetPlaybackSessionManifestResponse =
   GetPlaybackSessionManifestResponses[keyof GetPlaybackSessionManifestResponses];
 
+export type CreateTimedActionDeviceLinkData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path: {
+    /**
+     * Opaque, expiring playback-session identifier.
+     */
+    sessionId: string;
+    /**
+     * Opaque resource identifier valid only inside the playback session.
+     */
+    resourceId: string;
+  };
+  query?: never;
+  url: '/api/v1/playback-sessions/{sessionId}/resources/{resourceId}/device-link';
+};
+
+export type CreateTimedActionDeviceLinkErrors = {
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The playback session or opaque resource is unavailable, expired, or revoked.
+   */
+  404: ApiError;
+  /**
+   * Code device_link_unavailable means the server has no public origin.
+   */
+  409: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * Code device_link_limit means too many links are open.
+   */
+  429: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type CreateTimedActionDeviceLinkError =
+  CreateTimedActionDeviceLinkErrors[keyof CreateTimedActionDeviceLinkErrors];
+
+export type CreateTimedActionDeviceLinkResponses = {
+  /**
+   * Device link. Private, no-store.
+   */
+  201: TimedActionDeviceLink;
+};
+
+export type CreateTimedActionDeviceLinkResponse =
+  CreateTimedActionDeviceLinkResponses[keyof CreateTimedActionDeviceLinkResponses];
+
+export type GetTimedActionDeviceLinkData = {
+  body?: never;
+  path: {
+    /**
+     * Secret random single-script capability, not an account credential.
+     */
+    token: string;
+    file: 'script.funscript' | 'script.csv';
+  };
+  query?: never;
+  url: '/api/v1/timed-action-links/{token}/{file}';
+};
+
+export type GetTimedActionDeviceLinkErrors = {
+  /**
+   * The playback session or opaque resource is unavailable, expired, or revoked.
+   */
+  404: ApiError;
+};
+
+export type GetTimedActionDeviceLinkError =
+  GetTimedActionDeviceLinkErrors[keyof GetTimedActionDeviceLinkErrors];
+
+export type GetTimedActionDeviceLinkResponses = {
+  /**
+   * The script as funscript JSON or "at,pos" CSV rows.
+   */
+  200: Blob | File;
+};
+
+export type GetTimedActionDeviceLinkResponse =
+  GetTimedActionDeviceLinkResponses[keyof GetTimedActionDeviceLinkResponses];
+
+export type HeadTimedActionDeviceLinkData = {
+  body?: never;
+  path: {
+    /**
+     * Secret random single-script capability, not an account credential.
+     */
+    token: string;
+    file: 'script.funscript' | 'script.csv';
+  };
+  query?: never;
+  url: '/api/v1/timed-action-links/{token}/{file}';
+};
+
+export type HeadTimedActionDeviceLinkErrors = {
+  /**
+   * The playback session or opaque resource is unavailable, expired, or revoked.
+   */
+  404: ApiError;
+};
+
+export type HeadTimedActionDeviceLinkError =
+  HeadTimedActionDeviceLinkErrors[keyof HeadTimedActionDeviceLinkErrors];
+
+export type HeadTimedActionDeviceLinkResponses = {
+  /**
+   * Script available.
+   */
+  200: unknown;
+};
+
 export type RecordPlaybackActivityData = {
   body: PlaybackActivityInput;
   headers?: {
@@ -11700,7 +11859,12 @@ export type DeleteRenditionTimedActionData = {
     renditionId: string;
     axis: TimedActionAxis;
   };
-  query?: never;
+  query?: {
+    /**
+     * Remove only this variant. Without it every variant of the axis is removed.
+     */
+    variant?: TimedActionVariant;
+  };
   url: '/api/v1/libraries/{libraryId}/renditions/{renditionId}/timed-actions/{axis}';
 };
 

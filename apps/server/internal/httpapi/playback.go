@@ -189,11 +189,18 @@ type playbackTimedActionResourceResponse struct {
 	BindingOffsetMS int64  `json:"bindingOffsetMs"`
 	ParserVersion   string `json:"parserVersion"`
 	DetectedVersion string `json:"detectedVersion"`
+	Variant         string `json:"variant"`
+	Label           string `json:"label"`
+	IsDefault       bool   `json:"isDefault"`
 }
 
 type playbackTimedActionMetadata struct {
-	AssetID         string `json:"assetId"`
-	Axis            string `json:"axis"`
+	AssetID string `json:"assetId"`
+	Axis    string `json:"axis"`
+	Variant string `json:"variant"`
+	Label   string `json:"label"`
+	// IsDefault is absent on sessions staged before variants; those had one script per axis.
+	IsDefault       *bool  `json:"isDefault"`
 	BindingOffsetMS int64  `json:"bindingOffsetMs"`
 	ParserVersion   string `json:"parserVersion"`
 	DetectedVersion string `json:"detectedVersion"`
@@ -431,7 +438,8 @@ func (handler *Handler) getPlaybackSessionManifest(response http.ResponseWriter,
 				continue
 			}
 			result.TimedActions = append(result.TimedActions, playbackTimedActionResourceResponse{
-				AssetID: metadata.AssetID, Axis: metadata.Axis,
+				AssetID: metadata.AssetID, Axis: metadata.Axis, Variant: metadata.Variant, Label: metadata.Label,
+				IsDefault:   metadata.IsDefault == nil || *metadata.IsDefault,
 				URL:         "/api/v1/playback-sessions/" + session.ID + "/resources/" + resource.ID,
 				ContentType: resource.ContentType, ChecksumSHA256: resource.ChecksumSHA256,
 				SizeBytes: resource.SizeBytes, BindingOffsetMS: metadata.BindingOffsetMS,
@@ -770,6 +778,7 @@ func (handler *Handler) revokePlaybackSession(response http.ResponseWriter, requ
 		return
 	}
 	handler.playbackCancellation.Cancel(request.PathValue("sessionId"))
+	handler.timedActionLinks.revokeSession(request.PathValue("sessionId"))
 	response.WriteHeader(http.StatusNoContent)
 }
 

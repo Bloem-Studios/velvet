@@ -303,6 +303,15 @@ export const GATEWAY_ROUTES = Object.freeze(
       admission: 'playback',
       invalidates: false,
     }),
+    route('POST', '/api/v1/playback-sessions/{sessionId}/resources/{resourceId}/device-link', {
+      tier: 'read',
+      admission: 'playback',
+      invalidates: false,
+      noStore: true,
+    }),
+    // Devices fetch scripts from Core's public origin, never through the browser gateway.
+    route('GET', '/api/v1/timed-action-links/{token}/{file}', { tier: 'native' }),
+    route('HEAD', '/api/v1/timed-action-links/{token}/{file}', { tier: 'native' }),
     ...['GET', 'HEAD'].flatMap((method) => [
       route(method, '/api/v1/playback-sessions/{sessionId}/master.m3u8', {
         tier: 'read',

@@ -1402,6 +1402,69 @@ paths:
         '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/playback-sessions/{sessionId}/resources/{resourceId}/device-link:
+    parameters:
+      - $ref: '#/components/parameters/PlaybackSessionID'
+      - $ref: '#/components/parameters/PlaybackResourceID'
+      - $ref: '#/components/parameters/APIVersionHeader'
+    post:
+      operationId: createTimedActionDeviceLink
+      summary: Mint a short-lived link a device can fetch one session script from
+      description: The link carries no account credential, expires after minutes, and closes when the session ends. It needs the server's public origin.
+      responses:
+        '201':
+          description: Device link. Private, no-store.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TimedActionDeviceLink' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '404': { $ref: '#/components/responses/PlaybackNotFound' }
+        '409':
+          description: Code device_link_unavailable means the server has no public origin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '429':
+          description: Code device_link_limit means too many links are open.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/timed-action-links/{token}/{file}:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        description: Secret random single-script capability, not an account credential.
+        schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      - name: file
+        in: path
+        required: true
+        schema: { type: string, enum: [script.funscript, script.csv] }
+    get:
+      operationId: getTimedActionDeviceLink
+      security: []
+      summary: Download one script through a device link
+      description: No cookies, account tokens, or API version header. The checksum is the ETag; never log the URL.
+      responses:
+        '200':
+          description: The script as funscript JSON or "at,pos" CSV rows.
+          content:
+            application/prs.funscript+json: { schema: { type: string, format: binary } }
+            text/csv: { schema: { type: string, format: binary } }
+        '304': { description: The script has not changed. }
+        '404': { $ref: '#/components/responses/PlaybackNotFound' }
+    head:
+      operationId: headTimedActionDeviceLink
+      security: []
+      summary: Check a device link without a response body
+      responses:
+        '200': { description: Script available. }
+        '304': { description: The script has not changed. }
+        '404': { $ref: '#/components/responses/PlaybackNotFound' }
   /api/v1/playback-sessions/{sessionId}/activity:
     parameters:
       - $ref: '#/components/parameters/PlaybackSessionID'
@@ -2304,6 +2367,11 @@ paths:
     delete:
       operationId: deleteRenditionTimedAction
       summary: Remove a shared rendition timed-action binding without deleting its content asset
+      parameters:
+        - name: variant
+          in: query
+          description: Remove only this variant. Without it every variant of the axis is removed.
+          schema: { $ref: '#/components/schemas/TimedActionVariant' }
       responses:
         '204': { description: Binding removed; content-addressed script evidence is retained. }
         '400': { $ref: '#/components/responses/InvalidRequest' }
@@ -11783,6 +11851,17 @@ components:
         bindingOffsetMs: { type: integer, format: int64 }
         parserVersion: { type: string, minLength: 1, maxLength: 40 }
         detectedVersion: { type: string, maxLength: 40 }
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
+        label: { type: string, maxLength: 64 }
+        isDefault: { type: boolean, description: The script a player picks for this axis unless the viewer chooses another. }
+    TimedActionDeviceLink:
+      type: object
+      additionalProperties: false
+      required: [url, csvUrl, expiresAt]
+      properties:
+        url: { type: string, format: uri, maxLength: 512 }
+        csvUrl: { type: string, format: uri, maxLength: 512 }
+        expiresAt: { type: string, format: date-time }
     PlaybackPresentation:
       type: object
       additionalProperties: false
@@ -12204,6 +12283,9 @@ components:
       properties:
         assetId: { type: string, format: uuid }
         axis: { $ref: '#/components/schemas/TimedActionAxis' }
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
+        label: { type: string, maxLength: 64 }
+        isDefault: { type: boolean }
         status:
           type: string
           enum: [playable, invalid]
@@ -12231,6 +12313,11 @@ components:
     TimedActionAxis:
       type: string
       enum: [stroke, surge, sway, twist, roll, pitch, vibrate, valve, suction, lubricate]
+    TimedActionVariant:
+      type: string
+      description: One of up to four scripts on an axis; a rendition holds at most ten in all. Empty is the unnamed script.
+      maxLength: 40
+      pattern: '^([a-z0-9][a-z0-9-]{0,39})?$'
     RenditionTimedActionList:
       type: object
       additionalProperties: false
@@ -12248,6 +12335,9 @@ components:
         assetId: { type: string, format: uuid }
         axis: { $ref: '#/components/schemas/TimedActionAxis' }
         previousAxis: { $ref: '#/components/schemas/TimedActionAxis' }
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
+        label: { type: string, maxLength: 64 }
+        isDefault: { type: boolean, description: Make this the axis default. Omit to keep the current choice. }
         bindingOffsetMs:
           type: integer
           format: int64

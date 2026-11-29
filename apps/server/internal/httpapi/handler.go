@@ -81,6 +81,7 @@ type Handler struct {
 	scrubberPriority          ScrubberPriorityStore
 	scrubberPriorityLimiter   *principalRateLimiter
 	externalPlayback          externalPlaybackState
+	timedActionLinks          timedActionLinkState
 	playbackCancellation      PlaybackCanceller
 	streaming                 *playback.StreamingMonitor
 	hardwareStall             HardwareStallReporter
@@ -211,7 +212,7 @@ type TimedActionStore interface {
 	ListRenditionTimedActions(context.Context, string, string) ([]storage.TimedActionTrack, error)
 	ListTimedActionCandidates(context.Context, string) ([]storage.TimedActionCandidate, error)
 	SetTimedActionBinding(context.Context, string, string, storage.SetTimedActionBindingParams) (storage.TimedActionTrack, error)
-	DeleteTimedActionBinding(context.Context, string, string, string) error
+	DeleteTimedActionBinding(context.Context, string, string, string, *string) error
 }
 
 type CatalogDiscoveryStore interface {

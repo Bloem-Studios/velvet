@@ -150,6 +150,9 @@ import type {
   CreateSceneMarkerData,
   CreateSceneMarkerErrors,
   CreateSceneMarkerResponses,
+  CreateTimedActionDeviceLinkData,
+  CreateTimedActionDeviceLinkErrors,
+  CreateTimedActionDeviceLinkResponses,
   DecideGpuQuarantineData,
   DecideGpuQuarantineErrors,
   DecideGpuQuarantineResponses,
@@ -447,6 +450,9 @@ import type {
   GetSystemInfoData,
   GetSystemInfoErrors,
   GetSystemInfoResponses,
+  GetTimedActionDeviceLinkData,
+  GetTimedActionDeviceLinkErrors,
+  GetTimedActionDeviceLinkResponses,
   GetUserDataStatusData,
   GetUserDataStatusErrors,
   GetUserDataStatusResponses,
@@ -474,6 +480,9 @@ import type {
   HeadSceneSubtitleContentData,
   HeadSceneSubtitleContentErrors,
   HeadSceneSubtitleContentResponses,
+  HeadTimedActionDeviceLinkData,
+  HeadTimedActionDeviceLinkErrors,
+  HeadTimedActionDeviceLinkResponses,
   ImportImageGalleryCatalogData,
   ImportImageGalleryCatalogErrors,
   ImportImageGalleryCatalogResponses,
@@ -2090,6 +2099,58 @@ export const getPlaybackSessionManifest = <ThrowOnError extends boolean = false>
     url: '/api/v1/playback-sessions/{sessionId}',
     ...options,
   });
+
+/**
+ * Mint a short-lived link a device can fetch one session script from
+ *
+ * The link carries no account credential, expires after minutes, and closes when the session ends. It needs the server's public origin.
+ */
+export const createTimedActionDeviceLink = <ThrowOnError extends boolean = false>(
+  options: Options<CreateTimedActionDeviceLinkData, ThrowOnError>
+): RequestResult<
+  CreateTimedActionDeviceLinkResponses,
+  CreateTimedActionDeviceLinkErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).post<
+    CreateTimedActionDeviceLinkResponses,
+    CreateTimedActionDeviceLinkErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/playback-sessions/{sessionId}/resources/{resourceId}/device-link',
+    ...options,
+  });
+
+/**
+ * Download one script through a device link
+ *
+ * No cookies, account tokens, or API version header. The checksum is the ETag; never log the URL.
+ */
+export const getTimedActionDeviceLink = <ThrowOnError extends boolean = false>(
+  options: Options<GetTimedActionDeviceLinkData, ThrowOnError>
+): RequestResult<GetTimedActionDeviceLinkResponses, GetTimedActionDeviceLinkErrors, ThrowOnError> =>
+  (options.client ?? client).get<
+    GetTimedActionDeviceLinkResponses,
+    GetTimedActionDeviceLinkErrors,
+    ThrowOnError
+  >({ url: '/api/v1/timed-action-links/{token}/{file}', ...options });
+
+/**
+ * Check a device link without a response body
+ */
+export const headTimedActionDeviceLink = <ThrowOnError extends boolean = false>(
+  options: Options<HeadTimedActionDeviceLinkData, ThrowOnError>
+): RequestResult<
+  HeadTimedActionDeviceLinkResponses,
+  HeadTimedActionDeviceLinkErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).head<
+    HeadTimedActionDeviceLinkResponses,
+    HeadTimedActionDeviceLinkErrors,
+    ThrowOnError
+  >({ url: '/api/v1/timed-action-links/{token}/{file}', ...options });
 
 /**
  * Advance the bounded owner-scoped playback lifecycle snapshot
