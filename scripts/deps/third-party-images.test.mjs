@@ -368,7 +368,7 @@ test('an excluded Compose file is not held to the list but must still pin every 
 
 test('every Compose file in the repository is read or excluded with a reason', () => {
   const discovered = discoverComposeFiles(root);
-  for (const file of ['deploy/rc/compose.yaml', 'apps/server/compose.yaml', 'apps/server/demo/compose.yaml', 'apps/web/docker-compose.yml']) {
+  for (const file of ['deploy/compose/compose.yaml', 'apps/server/compose.yaml', 'apps/server/demo/compose.yaml', 'apps/web/docker-compose.yml']) {
     assert.ok(discovered.includes(file), `${file} is discovered`);
   }
   assert.ok(!discovered.some((file) => file.startsWith('refs/') || file.includes('node_modules/')));
@@ -382,10 +382,10 @@ test('every Compose file in the repository is read or excluded with a reason', (
 });
 
 test('the example env files and every release-path script are read', () => {
-  for (const file of ['apps/server/.env.example', 'apps/server/demo/.env.example', 'deploy/rc/.env.example']) {
+  for (const file of ['apps/server/.env.example', 'apps/server/demo/.env.example', 'deploy/compose/.env.example']) {
     assert.ok(checkedFiles.env.includes(file), file);
   }
-  for (const file of ['deploy/rc/build-local-images.sh', 'apps/server/scripts/create-offline-bundle.sh', 'apps/server/scripts/socket-postgres.sh']) {
+  for (const file of ['deploy/compose/build-local-images.sh', 'apps/server/scripts/create-offline-bundle.sh', 'apps/server/scripts/socket-postgres.sh']) {
     assert.ok(checkedFiles.script.includes(file), file);
   }
   assert.ok(checkedFiles.workflow.includes('.github/workflows/release-container.yml'));

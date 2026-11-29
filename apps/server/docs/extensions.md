@@ -134,7 +134,7 @@ to two minutes.
 (ignored by Git except `.gitkeep`) with the velvet-plugins packaging code. It fails when a
 bundled plugin has no released manifest yet. The Dockerfile's `plugins-bundle` stage runs it when
 the build is given a velvet-plugins checkout as a named context
-(`docker build --build-context velvet-plugins=<checkout> ...`; `deploy/rc/build-local-images.sh`
+(`docker build --build-context velvet-plugins=<checkout> ...`; `deploy/compose/build-local-images.sh`
 passes the committed checkout named by `VELVET_PLUGINS_REPO`, the sibling `../velvet-plugins` by
 default, and builds with `BUNDLED_PLUGINS=optional` when there is none) and the production image copies the result. Because the upgrade migration moves TMDB and
 stash-box providers onto these plugins, the production target fails to build unless the bundle

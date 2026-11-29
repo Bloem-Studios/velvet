@@ -2,7 +2,7 @@
 
 ## Production (read-only)
 
-Run `node deploy/rc/smoke.mjs` with `SMOKE_BASE_URL`, `SMOKE_SCENE_ID`, and optionally
+Run `node deploy/compose/smoke.mjs` with `SMOKE_BASE_URL`, `SMOKE_SCENE_ID`, and optionally
 `SMOKE_LIBRARY_ID` and `SMOKE_AUTH_COOKIE` supplied through the environment. Choose an existing
 scene with ready artwork and available media. The default mode only GETs `/healthz`, the scene,
 its artwork and the first 64 KiB of its original rendition. It validates image signatures, content
@@ -17,7 +17,7 @@ of silently generating replacements. Direct-original checks need download permis
 
 ## Disposable fixture workflow
 
-`deploy/rc/run-smoke.sh` requires `SMOKE_FIXTURE_MEDIA_PATH` pointing to a dedicated directory
+`deploy/compose/run-smoke.sh` requires `SMOKE_FIXTURE_MEDIA_PATH` pointing to a dedicated directory
 containing only synthetic/rights-cleared video and a `.velvet-smoke-fixture` marker. Do not point this
 at a customer's library. It overrides the media mount, uses a fresh temporary data root and unique
 Compose project, then removes only those disposable resources on exit.

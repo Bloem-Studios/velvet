@@ -4,7 +4,7 @@
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-RC_BASE_COMPOSE_FILE="$SCRIPT_DIR/compose.yaml"
+BASE_COMPOSE_FILE="$SCRIPT_DIR/compose.yaml"
 SECRETS_HELPER="scripts/generate-secrets.sh"
 test -f "$SCRIPT_DIR/.env" || { echo "Missing $SCRIPT_DIR/.env: create it with $SECRETS_HELPER" >&2; exit 1; }
 # release.env exists only for images built by build-local-images.sh; published images need none.
@@ -116,6 +116,6 @@ cd "$SCRIPT_DIR"
 set -- --env-file "$SCRIPT_DIR/.env"
 test "$LOCAL_IMAGES" = false || set -- "$@" --env-file "$SCRIPT_DIR/release.env"
 docker compose --project-directory "$SCRIPT_DIR" "$@" config >/dev/null
-grep -q 'read_only: true' "$RC_BASE_COMPOSE_FILE"
-grep -q 'internal: true' "$RC_BASE_COMPOSE_FILE"
+grep -q 'read_only: true' "$BASE_COMPOSE_FILE"
+grep -q 'internal: true' "$BASE_COMPOSE_FILE"
 echo "Preflight passed: $IMAGES, no default host port for Web, read-only media$GPU, and a private backend network."

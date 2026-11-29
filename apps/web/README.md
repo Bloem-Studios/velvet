@@ -47,18 +47,18 @@ Web runs together with Velvet Server, PostgreSQL and Valkey from the published i
 git clone https://github.com/Velvet-Project/velvet.git
 cd velvet
 scripts/generate-secrets.sh
-# Edit deploy/rc/.env: media and data paths, VELVET_PUBLIC_URL, the OIDC client, and how your
+# Edit deploy/compose/.env: media and data paths, VELVET_PUBLIC_URL, the OIDC client, and how your
 # proxy reaches Web (Web publishes no host port):
 #   COMPOSE_FILE=compose.yaml:compose.proxy.yaml     plus VELVET_PROXY_NETWORK (proxy in Docker)
 #   COMPOSE_FILE=compose.yaml:compose.loopback.yaml  nginx on the host, 127.0.0.1:13000
-cd deploy/rc
+cd deploy/compose
 ./preflight.sh
 docker compose pull
 docker compose up -d --wait
 ```
 
 Behind a proxy, set `VELVET_WEB_BEHIND_PROXY=true`; every peer that can reach Web's port is then
-trusted as the proxy. See `deploy/rc/README.md`, "Client addresses behind a proxy or CDN".
+trusted as the proxy. See `deploy/compose/README.md`, "Client addresses behind a proxy or CDN".
 
 When the proxy reaches Web over a network other containers share, authenticate the hop instead:
 generate a value (`openssl rand -hex 32`), mount it as a file and set
@@ -66,7 +66,7 @@ generate a value (`openssl rand -hex 32`), mount it as a file and set
 `VELVET_WEB_PROXY_SECRET_HEADER`) to it on every request, overwriting any client value. Web then
 believes forwarded headers only on requests carrying that value, serves every other request as
 from its direct peer, and strips the header before logging or forwarding anything. See
-`deploy/rc/README.md`, "Authenticate the proxy hop", for the precedence with the other settings and
+`deploy/compose/README.md`, "Authenticate the proxy hop", for the precedence with the other settings and
 Traefik, Caddy and nginx examples.
 
 ### Web-only development
@@ -98,7 +98,7 @@ to built-in modules if a plugin is unavailable. Plugin status is visible in Sett
 
 ### Manual Docker
 
-The supported way to run Web is the compose stack in [`deploy/rc`](../../deploy/rc/README.md), which
+The supported way to run Web is the compose stack in [`deploy/compose`](../../deploy/compose/README.md), which
 starts it with Velvet Server, PostgreSQL and Valkey. To run the published image on its own, pin a
 release tag (never `latest`):
 

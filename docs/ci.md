@@ -86,7 +86,7 @@ third-party images the releases ship, and in the CycloneDX SBOM of the server im
 Intel media stack (`apps/server/media/intel-media-stack.cdx.json`, scanned with `trivy sbom`;
 Trivy has no advisories for those components yet, so each version bump also checks Intel's
 advisories by hand, see `apps/server/docs/intel-media-stack.md`). It prints Trivy's table for each target. By default it scans
-the images `deploy/rc/build-local-images.sh` tags for HEAD; `IMAGES="<server-image> <web-image>"`
+the images `deploy/compose/build-local-images.sh` tags for HEAD; `IMAGES="<server-image> <web-image>"`
 names others. `scripts/deps/scan-images.sh` also takes `--archives <server.tar> <web.tar>` (OCI
 layout or `docker image save` archives), `--rootfs <directory>` (an unpacked tree, with the
 server's exceptions) and `--third-party` (the third-party images alone, say after bumping a pin:
@@ -111,7 +111,7 @@ to update to yet.
   (`# major 17`).
 
   What is pulled and bundled is held to the list where it happens, not only by the static check
-  below: `deploy/rc/build-local-images.sh`, `apps/server/scripts/create-offline-bundle.sh` and the
+  below: `deploy/compose/build-local-images.sh`, `apps/server/scripts/create-offline-bundle.sh` and the
   release workflow's pull steps run `scripts/deps/require-listed-images.sh` on the
   `VELVET_POSTGRES_IMAGE`, `VELVET_VALKEY_IMAGE` and `VELVET_INIT_IMAGE` they resolved, before they
   build, pull or save. Each must be exactly a listed reference in its own role (Postgres, the
@@ -122,7 +122,7 @@ to update to yet.
 
   `node scripts/deps/third-party-images.mjs`, run by `node --test scripts/deps/` (so by `make
   check` and CI's `monorepo` job on every push), fails unless the list is exactly the third-party
-  images the release path references. It reads every Compose file in `deploy/rc/`, `apps/server/`,
+  images the release path references. It reads every Compose file in `deploy/compose/`, `apps/server/`,
   its `deploy/compose/` examples and demo, and `apps/web/docker-compose.yml`. It also reads the
   example env files the docs tell operators to copy to `.env` (which override the Compose
   defaults, so they pin the same digests), `build-local-images.sh`, `create-offline-bundle.sh`,
@@ -155,7 +155,7 @@ to update to yet.
   recorded major deliberately, which is a maintainer decision.
   A maintainer checks a new database image before it is deployed.
 
-- **Where it blocks.** It gates releases and deploys, not every edit. `deploy/rc/build-local-images.sh`
+- **Where it blocks.** It gates releases and deploys, not every edit. `deploy/compose/build-local-images.sh`
   runs it after building and writes `release.env` only once it passes, so a natively built image
   that fails cannot be pinned for a deploy. The release-container workflow (tags, and pull
   requests that touch its paths) exports each image once to the OCI archive it uploads, with the

@@ -29,12 +29,12 @@ export const exceptionsDirectory = 'scripts/deps/trivyignore';
 // is a directory reads every Compose file in it (compose*.y*ml, docker-compose*.y*ml and the
 // *.example.y*ml overlays), so a new overlay is read without being added here.
 export const checkedFiles = {
-  compose: ['deploy/rc', 'apps/server', 'apps/server/deploy/compose', 'apps/server/demo', 'apps/web/docker-compose.yml'],
+  compose: ['deploy/compose', 'apps/server', 'apps/server/deploy/compose', 'apps/server/demo', 'apps/web/docker-compose.yml'],
   // The deployment docs tell operators to copy these to .env, which overrides the Compose
   // defaults: an image named here is what actually runs.
-  env: ['deploy/rc/.env.example', 'apps/server/.env.example', 'apps/server/demo/.env.example', 'apps/web/.env.example'],
+  env: ['deploy/compose/.env.example', 'apps/server/.env.example', 'apps/server/demo/.env.example', 'apps/web/.env.example'],
   script: [
-    'deploy/rc/build-local-images.sh',
+    'deploy/compose/build-local-images.sh',
     'apps/server/scripts/create-offline-bundle.sh',
     // What the release workflow runs on the way to the offline bundle.
     'apps/server/scripts/run-offline-release-conformance.sh',

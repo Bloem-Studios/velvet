@@ -42,7 +42,7 @@ test('each kind of change runs the jobs whose inputs it is', () => {
     '.github/actionlint.yaml': AREAS,
     'scripts/trivy.sh': AREAS,
     'scripts/ci/changed-areas.mjs': AREAS,
-    'deploy/rc/preflight.sh': AREAS,
+    'deploy/compose/preflight.sh': AREAS,
     Makefile: AREAS,
     // A path no rule knows runs everything.
     'apps/native/main.swift': AREAS,

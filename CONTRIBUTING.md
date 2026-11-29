@@ -16,7 +16,7 @@ Open a GitHub issue on this repository with the **Bug report** form. It asks for
 
 - what you did, what you expected and what happened instead;
 - the Velvet version (Settings → About, or the image tag you run) and how you deploy it (the
-  compose stack in `deploy/rc/`, or something else);
+  compose stack in `deploy/compose/`, or something else);
 - the browser or player and the operating system, for client problems;
 - relevant log lines from `docker compose logs velvet-server velvet-web`.
 
@@ -64,7 +64,7 @@ Go (the version in `apps/server/go.mod`).
 
 The server image bundles the first-party plugins from a separate repository. Without that
 repository, build it with `--build-arg BUNDLED_PLUGINS=optional`: the image then offers no bundled
-plugins, and everything else works. `deploy/rc/build-local-images.sh` builds both images from one
+plugins, and everything else works. `deploy/compose/build-local-images.sh` builds both images from one
 revision for a local compose stack.
 
 ## Commit style

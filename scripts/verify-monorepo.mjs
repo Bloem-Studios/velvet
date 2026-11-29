@@ -10,18 +10,18 @@ const required = [
   'apps/server/Dockerfile',
   'apps/web/package.json',
   'apps/web/Dockerfile',
-  'deploy/rc/compose.yaml',
+  'deploy/compose/compose.yaml',
 ];
 
 for (const path of required) {
   if (!existsSync(resolve(root, path))) throw new Error(`missing monorepo path: ${path}`);
 }
 
-if (existsSync(resolve(root, 'apps/server/deploy/rc'))) {
-  throw new Error('release-level deployment must live at deploy/rc');
+for (const retired of ['deploy/rc', 'apps/server/deploy/rc']) {
+  if (existsSync(resolve(root, retired))) throw new Error(`the self-hosting stack lives at deploy/compose, not ${retired}`);
 }
 
-const buildScript = readFileSync(resolve(root, 'deploy/rc/build-local-images.sh'), 'utf8');
+const buildScript = readFileSync(resolve(root, 'deploy/compose/build-local-images.sh'), 'utf8');
 for (const retired of ['VELVET_WEB_REPO', '../velvet-web']) {
   if (buildScript.includes(retired)) throw new Error(`retired cross-repository seam: ${retired}`);
 }
@@ -30,8 +30,8 @@ for (const retired of ['VELVET_WEB_REPO', '../velvet-web']) {
 // release. Every default must name the same tag@digest that compose.yaml pins.
 const servicePinPaths = [
   'apps/server/compose.yaml',
-  'deploy/rc/compose.yaml',
-  'deploy/rc/build-local-images.sh',
+  'deploy/compose/compose.yaml',
+  'deploy/compose/build-local-images.sh',
   'apps/server/scripts/create-offline-bundle.sh',
   '.github/workflows/release-container.yml',
 ];

@@ -368,7 +368,7 @@ longer read; Web names it at startup if it is still set.
 ## Install
 
 1. **Settings.** From the repository root, run `scripts/generate-secrets.sh`. It creates
-   `deploy/rc/.env` from `.env.example` (mode 600) and fills every empty secret with an independent
+   `deploy/compose/.env` from `.env.example` (mode 600) and fills every empty secret with an independent
    random value; it never overwrites a value you set, so it is safe to run again after an upgrade
    adds a secret. Back `.env` up somewhere safe: `VELVET_METADATA_CREDENTIAL_KEY` encrypts saved
    provider API keys and `VELVET_BACKUP_ENCRYPTION_KEY` encrypted backups, and neither can be read

@@ -9,7 +9,7 @@
 #   scripts/deps/scan-images.sh --rootfs <directory>
 #   scripts/deps/scan-images.sh --third-party
 #
-# By default it scans the images deploy/rc/build-local-images.sh tags for HEAD
+# By default it scans the images deploy/compose/build-local-images.sh tags for HEAD
 # (velvet-server:local-<commit> and velvet-web:local-<commit>), and that script runs it after every
 # build, before it writes the release pins. --archives scans OCI layout or `docker image save`
 # tarballs: the release-container workflow scans the OCI archives it then uploads. --rootfs scans
@@ -63,7 +63,7 @@ case "$mode" in
 images)
 	for image do
 		if ! docker image inspect "$image" >/dev/null 2>&1; then
-			echo "scan-images: no image $image; build it first (deploy/rc/build-local-images.sh) or name the images to scan" >&2
+			echo "scan-images: no image $image; build it first (deploy/compose/build-local-images.sh) or name the images to scan" >&2
 			exit 2
 		fi
 	done

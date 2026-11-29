@@ -180,7 +180,7 @@ the labels. The `demo` stage is distroless too (it is built on `runtime-base`).
 
 Commands that need a shell, `wget`, `curl` or `apt` inside the server container: **none**. Every
 server healthcheck in `apps/server/compose.yaml`, `apps/server/demo/compose.yaml` and
-`deploy/rc/compose.yaml`, the image `HEALTHCHECK`, and every `exec` in
+`deploy/compose/compose.yaml`, the image `HEALTHCHECK`, and every `exec` in
 `.github/workflows/release-container.yml` and `transcode-hardware-conformance.yml` runs
 `/velvet-server healthcheck http://127.0.0.1:8080/readyz`.
 `scripts/runtime-image-media-tools.sh` execs only the bundled ffmpeg and ffprobe, and

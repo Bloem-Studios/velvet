@@ -25,7 +25,7 @@ deps-report:
 # server and Web images, the apps' lockfiles or the third-party images the releases ship
 # (scripts/deps/third-party-images.txt) fail it, and so does an exception it does not accept.
 # IMAGES="<server-image> <web-image>", "--archives <server.tar> <web.tar>", "--rootfs <dir>" or
-# "--third-party"; by default the images deploy/rc/build-local-images.sh tags for HEAD (it runs
+# "--third-party"; by default the images deploy/compose/build-local-images.sh tags for HEAD (it runs
 # this after building).
 scan-images:
 	sh scripts/deps/scan-images.sh $(IMAGES)

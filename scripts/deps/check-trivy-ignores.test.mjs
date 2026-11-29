@@ -44,7 +44,7 @@ test('the gate fails on fixable HIGH and CRITICAL findings and never passes when
 });
 
 test('natively built deploys and releases run the gate before they pin or upload anything', () => {
-  const build = read('../../deploy/rc/build-local-images.sh');
+  const build = read('../../deploy/compose/build-local-images.sh');
   const scanAt = build.indexOf('scripts/deps/scan-images.sh');
   assert.ok(scanAt > 0, 'build-local-images.sh runs the gate');
   assert.ok(scanAt < build.indexOf('> "$SCRIPT_DIR/release.env"'), 'before it writes the release pins');

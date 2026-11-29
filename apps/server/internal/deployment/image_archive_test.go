@@ -10,11 +10,11 @@ import (
 	"testing"
 )
 
-func TestRCImagePinsAcceptDockerAndOCIArchiveFormats(t *testing.T) {
+func TestStackImagePinsAcceptDockerAndOCIArchiveFormats(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("node is not installed")
 	}
-	script, err := os.ReadFile("../../../../deploy/rc/build-local-images.sh")
+	script, err := os.ReadFile("../../../../deploy/compose/build-local-images.sh")
 	if err != nil {
 		t.Fatal(err)
 	}

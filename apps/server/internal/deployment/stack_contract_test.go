@@ -17,8 +17,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func TestRCComposeIsPinnedPrivateAndReadOnly(t *testing.T) {
-	payload, err := os.ReadFile("../../../../deploy/rc/compose.yaml")
+func TestStackComposeIsPinnedPrivateAndReadOnly(t *testing.T) {
+	payload, err := os.ReadFile("../../../../deploy/compose/compose.yaml")
 	if err != nil {
 		t.Fatalf("read release-candidate compose: %v", err)
 	}
@@ -99,8 +99,8 @@ func TestRCComposeIsPinnedPrivateAndReadOnly(t *testing.T) {
 
 // compose.gpu.yaml is the optional GPU overlay: one render node and its group, for Velvet Server
 // only, never the whole DRI tree or a privileged container.
-func TestRCGPUOverlayMapsOnlyOneRenderNode(t *testing.T) {
-	payload, err := os.ReadFile("../../../../deploy/rc/compose.gpu.yaml")
+func TestStackGPUOverlayMapsOnlyOneRenderNode(t *testing.T) {
+	payload, err := os.ReadFile("../../../../deploy/compose/compose.gpu.yaml")
 	if err != nil {
 		t.Fatalf("read GPU compose overlay: %v", err)
 	}
@@ -122,8 +122,8 @@ func TestRCGPUOverlayMapsOnlyOneRenderNode(t *testing.T) {
 	}
 }
 
-func TestRCLoopbackOverlayPublishesOnlyWebOnLoopback(t *testing.T) {
-	payload, err := os.ReadFile("../../../../deploy/rc/compose.loopback.yaml")
+func TestStackLoopbackOverlayPublishesOnlyWebOnLoopback(t *testing.T) {
+	payload, err := os.ReadFile("../../../../deploy/compose/compose.loopback.yaml")
 	if err != nil {
 		t.Fatalf("read loopback compose overlay: %v", err)
 	}
@@ -146,8 +146,8 @@ func TestRCLoopbackOverlayPublishesOnlyWebOnLoopback(t *testing.T) {
 
 // The proxy overlay is the generic way to put a reverse proxy in front of Web: it
 // attaches Web, and only Web, to the proxy's existing Docker network, named by the operator.
-func TestRCProxyOverlayAttachesOnlyWebToTheNamedNetwork(t *testing.T) {
-	payload, err := os.ReadFile("../../../../deploy/rc/compose.proxy.yaml")
+func TestStackProxyOverlayAttachesOnlyWebToTheNamedNetwork(t *testing.T) {
+	payload, err := os.ReadFile("../../../../deploy/compose/compose.proxy.yaml")
 	if err != nil {
 		t.Fatalf("read proxy compose overlay: %v", err)
 	}
@@ -193,9 +193,9 @@ func renderRCCompose(t *testing.T, files []string, extra ...string) (renderedCom
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	args := []string{"compose", "--project-directory", "../../../../deploy/rc", "--env-file", "/dev/null"}
+	args := []string{"compose", "--project-directory", "../../../../deploy/compose", "--env-file", "/dev/null"}
 	for _, file := range files {
-		args = append(args, "-f", "../../../../deploy/rc/"+file)
+		args = append(args, "-f", "../../../../deploy/compose/"+file)
 	}
 	args = append(args, "config", "--format", "json")
 	command := exec.CommandContext(ctx, "docker", args...)
@@ -206,7 +206,7 @@ func renderRCCompose(t *testing.T, files []string, extra ...string) (renderedCom
 	}
 	command.Env = append(command.Env,
 		"VELVET_SERVER_IMAGE=velvet-server:test", "VELVET_WEB_IMAGE=velvet-web:test",
-		"VELVET_MEDIA_PATH=/tmp", "VELVET_DATA_PATH=/tmp/velvet-rc-contract",
+		"VELVET_MEDIA_PATH=/tmp", "VELVET_DATA_PATH=/tmp/velvet-stack-contract",
 		"VELVET_POSTGRES_PASSWORD=contract-test-only",
 		"VELVET_BOOTSTRAP_DEVICE_TOKEN=contract-test-only",
 		"VELVET_METADATA_CREDENTIAL_KEY=contract-test-only",
@@ -229,7 +229,7 @@ func renderRCCompose(t *testing.T, files []string, extra ...string) (renderedCom
 // Which services reach which networks and host ports, as Compose renders each supported file
 // selection. Every peer on Web's networks is trusted as the proxy with
 // VELVET_WEB_BEHIND_PROXY, so only Web may join the proxy's network or publish a port.
-func TestRCComposeAttachmentsForEachFileSelection(t *testing.T) {
+func TestStackComposeAttachmentsForEachFileSelection(t *testing.T) {
 	if _, err := exec.LookPath("docker"); err != nil {
 		t.Skip("docker is not installed")
 	}
@@ -324,8 +324,8 @@ func TestRCComposeAttachmentsForEachFileSelection(t *testing.T) {
 
 // Web's healthcheck follows its listen address (HOST), so binding only the proxy-facing
 // interface keeps the container healthy.
-func TestRCWebHealthcheckFollowsItsListenAddress(t *testing.T) {
-	payload, err := os.ReadFile("../../../../deploy/rc/compose.yaml")
+func TestStackWebHealthcheckFollowsItsListenAddress(t *testing.T) {
+	payload, err := os.ReadFile("../../../../deploy/compose/compose.yaml")
 	if err != nil {
 		t.Fatalf("read release-candidate compose: %v", err)
 	}
@@ -383,8 +383,8 @@ func TestTrackedDeploymentFilesNameNoOperatorInfrastructure(t *testing.T) {
 		t.Fatalf("checked only %d deployment files", checked)
 	}
 	ignore, err := os.ReadFile(filepath.Join(root, ".gitignore"))
-	if err != nil || !strings.Contains(string(ignore), "/deploy/rc/compose.override.yaml") {
-		t.Error("an operator's own deploy/rc/compose.override.yaml must stay untracked (.gitignore)")
+	if err != nil || !strings.Contains(string(ignore), "/deploy/compose/compose.override.yaml") {
+		t.Error("an operator's own deploy/compose/compose.override.yaml must stay untracked (.gitignore)")
 	}
 }
 
@@ -410,8 +410,8 @@ func composeServiceBlock(t *testing.T, compose, service, nextService string) str
 	return block[:end]
 }
 
-func TestRCPreflightEnforcesExactImagesAndLoopbackDefaults(t *testing.T) {
-	payload, err := os.ReadFile("../../../../deploy/rc/preflight.sh")
+func TestStackPreflightEnforcesExactImagesAndLoopbackDefaults(t *testing.T) {
+	payload, err := os.ReadFile("../../../../deploy/compose/preflight.sh")
 	if err != nil {
 		t.Fatalf("read release-candidate preflight: %v", err)
 	}
@@ -432,8 +432,8 @@ func TestRCPreflightEnforcesExactImagesAndLoopbackDefaults(t *testing.T) {
 	}
 }
 
-func TestRCBuildsBothApplicationsFromOneMonorepoRevision(t *testing.T) {
-	payload, err := os.ReadFile("../../../../deploy/rc/build-local-images.sh")
+func TestStackBuildsBothApplicationsFromOneMonorepoRevision(t *testing.T) {
+	payload, err := os.ReadFile("../../../../deploy/compose/build-local-images.sh")
 	if err != nil {
 		t.Fatalf("read release-candidate build script: %v", err)
 	}
@@ -456,12 +456,12 @@ func TestRCBuildsBothApplicationsFromOneMonorepoRevision(t *testing.T) {
 	}
 }
 
-func TestRCSmokeExercisesCatalogPlaybackRestartAndBackup(t *testing.T) {
+func TestStackSmokeExercisesCatalogPlaybackRestartAndBackup(t *testing.T) {
 	for name, fragments := range map[string][]string{
-		"../../../../deploy/rc/smoke.mjs": {
+		"../../../../deploy/compose/smoke.mjs": {
 			"/api/v1/libraries", "/sources", "/scans", "SMOKE_FIXTURE_ACK", "playback-plans", "master.m3u8", "/healthz", "readonly", "content-range",
 		},
-		"../../../../deploy/rc/run-smoke.sh": {
+		"../../../../deploy/compose/run-smoke.sh": {
 			"preflight.sh", "docker compose", "restart", "backup create", "smoke.mjs", "SMOKE_FIXTURE_MEDIA_PATH", ".velvet-smoke-fixture", "TestRecovery", "SMOKE_SCENE_ID",
 		},
 	} {
@@ -477,19 +477,19 @@ func TestRCSmokeExercisesCatalogPlaybackRestartAndBackup(t *testing.T) {
 	}
 }
 
-func TestRCComposeRendersThePrivateProductionTopology(t *testing.T) {
+func TestStackComposeRendersThePrivateProductionTopology(t *testing.T) {
 	if _, err := exec.LookPath("docker"); err != nil {
 		t.Skip("docker is not installed")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	command := exec.CommandContext(ctx, "docker", "compose", "-f", "../../../../deploy/rc/compose.yaml",
-		"-f", "../../../../deploy/rc/compose.gpu.yaml", "config")
+	command := exec.CommandContext(ctx, "docker", "compose", "-f", "../../../../deploy/compose/compose.yaml",
+		"-f", "../../../../deploy/compose/compose.gpu.yaml", "config")
 	command.Env = append(os.Environ(),
 		"VELVET_SERVER_IMAGE=velvet-server:test-server-revision",
 		"VELVET_WEB_IMAGE=velvet-web:test-web-revision",
 		"VELVET_MEDIA_PATH=/tmp",
-		"VELVET_DATA_PATH=/tmp/velvet-rc-contract",
+		"VELVET_DATA_PATH=/tmp/velvet-stack-contract",
 		"VELVET_POSTGRES_PASSWORD=contract-test-postgres-password",
 		"VELVET_BOOTSTRAP_DEVICE_TOKEN=contract-test-bootstrap-token-0001",
 		"VELVET_METADATA_CREDENTIAL_KEY=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
@@ -513,9 +513,9 @@ func TestRCComposeRendersThePrivateProductionTopology(t *testing.T) {
 	}
 }
 
-func TestRCShellEntrypointsParse(t *testing.T) {
-	command := exec.Command("sh", "-n", "../../../../deploy/rc/build-local-images.sh",
-		"../../../../deploy/rc/preflight.sh", "../../../../deploy/rc/run-smoke.sh",
+func TestStackShellEntrypointsParse(t *testing.T) {
+	command := exec.Command("sh", "-n", "../../../../deploy/compose/build-local-images.sh",
+		"../../../../deploy/compose/preflight.sh", "../../../../deploy/compose/run-smoke.sh",
 		"../../../../scripts/generate-secrets.sh")
 	if payload, err := command.CombinedOutput(); err != nil {
 		t.Fatalf("parse release-candidate shell entrypoints: %v\n%s", err, payload)
@@ -529,9 +529,9 @@ func TestRCShellEntrypointsParse(t *testing.T) {
 // example default to sign-in on; and the disposable smoke fixture, which needs it off, says so
 // itself. It catches the old default (sign-in off, a "Local User" admin UI) coming back. Reads
 // four files and renders compose once; under a second, the render skipped without docker.
-func TestRCNeverBakesSignInOff(t *testing.T) {
+func TestStackNeverBakesSignInOff(t *testing.T) {
 	read := func(name string) string {
-		payload, err := os.ReadFile("../../../../deploy/rc/" + name)
+		payload, err := os.ReadFile("../../../../deploy/compose/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -568,7 +568,7 @@ func TestRCNeverBakesSignInOff(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	command := exec.CommandContext(ctx, "docker", "compose", "--env-file", "/dev/null", "-f", "../../../../deploy/rc/compose.yaml", "config", "--format", "json")
+	command := exec.CommandContext(ctx, "docker", "compose", "--env-file", "/dev/null", "-f", "../../../../deploy/compose/compose.yaml", "config", "--format", "json")
 	environment := []string{}
 	for _, variable := range os.Environ() {
 		if !strings.HasPrefix(variable, "VELVET_DISABLE_AUTH=") && !strings.HasPrefix(variable, "VELVET_ALLOW_INSECURE_DEV_AUTH=") {
@@ -600,13 +600,13 @@ func TestRCNeverBakesSignInOff(t *testing.T) {
 	}
 }
 
-func TestRCComposeConnectsOIDCWebAndServerWithoutSharingSessionSecrets(t *testing.T) {
+func TestStackComposeConnectsOIDCWebAndServerWithoutSharingSessionSecrets(t *testing.T) {
 	if _, err := exec.LookPath("docker"); err != nil {
 		t.Skip("docker is not installed")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	command := exec.CommandContext(ctx, "docker", "compose", "--env-file", "/dev/null", "-f", "../../../../deploy/rc/compose.yaml", "config", "--format", "json")
+	command := exec.CommandContext(ctx, "docker", "compose", "--env-file", "/dev/null", "-f", "../../../../deploy/compose/compose.yaml", "config", "--format", "json")
 	command.Env = append(os.Environ(),
 		"VELVET_SERVER_IMAGE=velvet-server:test", "VELVET_WEB_IMAGE=velvet-web:test",
 		"VELVET_MEDIA_PATH=/tmp", "VELVET_POSTGRES_PASSWORD=test-only",
@@ -716,13 +716,13 @@ func TestOperatorInfrastructureGuardCatchesOperatorNetworks(t *testing.T) {
 
 // With no image settings the stack runs the published images of the default release, and maps no
 // host device: an owner who has not built anything and has no GPU can start it.
-func TestRCComposeDefaultsToPublishedImagesSoftwareOnly(t *testing.T) {
+func TestStackComposeDefaultsToPublishedImagesSoftwareOnly(t *testing.T) {
 	if _, err := exec.LookPath("docker"); err != nil {
 		t.Skip("docker is not installed")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	command := exec.CommandContext(ctx, "docker", "compose", "--env-file", "/dev/null", "-f", "../../../../deploy/rc/compose.yaml", "config", "--format", "json")
+	command := exec.CommandContext(ctx, "docker", "compose", "--env-file", "/dev/null", "-f", "../../../../deploy/compose/compose.yaml", "config", "--format", "json")
 	for _, value := range os.Environ() {
 		if !strings.HasPrefix(value, "COMPOSE_") && !strings.HasPrefix(value, "VELVET_") {
 			command.Env = append(command.Env, value)
@@ -770,7 +770,7 @@ func TestRCComposeDefaultsToPublishedImagesSoftwareOnly(t *testing.T) {
 // value the server accepts, keeps the file private, and never replaces a value already set.
 func TestGenerateSecretsFillsOnlyEmptySecrets(t *testing.T) {
 	stack := t.TempDir()
-	example, err := os.ReadFile("../../../../deploy/rc/.env.example")
+	example, err := os.ReadFile("../../../../deploy/compose/.env.example")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -252,7 +252,7 @@ once per budget and window. Neither the log nor the audit event carries the PIN 
 Behind the Web gateway every browser reaches the server from the gateway's address, so a few signed-in
 people spending their own budgets would empty that one address budget for everyone. Name the gateway in
 `VELVET_WEB_GATEWAY_PEERS` (IP addresses, CIDR prefixes or DNS names such as the Compose service
-`velvet-web`, which the compose stack in `deploy/rc` sets by default; names are re-resolved every 30
+`velvet-web`, which the compose stack in `deploy/compose` sets by default; names are re-resolved every 30
 seconds). Requests from it are then not charged to the server's address budget; the gateway limits verify
 attempts per client address (30 per 15 minutes) for browsers and for native clients it proxies. Only the
 direct TCP peer is compared by the server, and forwarded-address headers are never trusted there. The
@@ -261,7 +261,7 @@ gateway keys its budget on its own direct peer too, never on hop-count `trust pr
 then the reverse proxy, so Web's port must be reachable only by the proxy) or Web's `VELVET_WEB_TRUSTED_PROXIES` (listed addresses; with behind-proxy, a CDN's
 egress ranges). With `VELVET_WEB_PROXY_SECRET_FILE`, the proxy must also prove each hop with a
 shared value in one request header, which Web strips before forwarding; requests without it are keyed on
-the direct peer. All are unset by default; see `deploy/rc/README.md`. Native API paths in a non-canonical
+the direct peer. All are unset by default; see `deploy/compose/README.md`. Native API paths in a non-canonical
 spelling (an encoded unreserved character or separator, a dot or empty segment) are refused before any
 budget is checked. Native clients that reach the server directly keep the server's per-address cap.
 
@@ -703,7 +703,7 @@ and no longer serves `POST /api/verify-pin`. Before upgrading, move the value to
 `VELVET_PERSONALIZATION_PIN` (or `VELVET_PERSONALIZATION_PIN_FILE`) and remove `STEALTH_PIN` from Web's
 environment; an unmoved PIN simply stops being asked for, and Web logs a startup error naming the
 leftover `STEALTH_PIN` (never its value). Verifying now needs a signed-in session and no longer accepts
-any input when no PIN is configured. Set `VELVET_WEB_GATEWAY_PEERS` to the gateway (the `deploy/rc`
+any input when no PIN is configured. Set `VELVET_WEB_GATEWAY_PEERS` to the gateway (the `deploy/compose`
 profile defaults to `velvet-web`). See [Personalization PIN](#personalization-pin).
 
 Schema migrations are embedded in the Velvet Server binary, run automatically, and are

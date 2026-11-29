@@ -21,7 +21,7 @@ body:
     attributes:
       label: How you run Velvet
       options:
-        - Compose stack in deploy/rc
+        - Compose stack in deploy/compose
         - Offline bundle
         - Direct install (systemd)
         - Built from source

@@ -212,7 +212,7 @@ test('scan-images.sh checks every listed image\'s exceptions file before it scan
 // The image and archive runs (what build-local-images.sh and the release workflow call) scan the
 // list too, for the platform they ship, before anything is pulled, pinned or bundled.
 test('the release paths scan for the platform they ship before they pull or bundle', () => {
-  const build = readFileSync(join(root, 'deploy/rc/build-local-images.sh'), 'utf8');
+  const build = readFileSync(join(root, 'deploy/compose/build-local-images.sh'), 'utf8');
   const scanAt = build.indexOf('VELVET_SCAN_PLATFORM="$TARGET_PLATFORM" sh "$REPO_ROOT/scripts/deps/scan-images.sh" "$SERVER_TAG" "$WEB_TAG"');
   assert.ok(scanAt > 0, 'build-local-images.sh scans for the platform it builds');
   assert.ok(scanAt < build.indexOf('docker pull'), 'before it pulls the third-party images');

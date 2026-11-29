@@ -403,7 +403,7 @@ const PUBLIC_PEER_WARNING =
 /**
  * Middleware that warns once, in behind-proxy mode, when a request arrives straight from a public
  * (non-private, non-loopback) peer: usually Web's port published past the proxy. Private peers are
- * trusted silently; only the deployment can keep them out (deploy/rc/README.md). `observe(request)`
+ * trusted silently; only the deployment can keep them out (deploy/compose/README.md). `observe(request)`
  * runs the same once-only check for requests outside Express, such as WebSocket upgrades. The
  * warning names no address and no header.
  */

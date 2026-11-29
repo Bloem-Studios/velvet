@@ -5,13 +5,13 @@
 #
 # `node scripts/deps/third-party-images.mjs` (run by `node --test scripts/deps/`, so by make check
 # and CI's monorepo job) fails unless this list is exactly the images that the shipped Compose
-# files, their example env files, deploy/rc/build-local-images.sh,
+# files, their example env files, deploy/compose/build-local-images.sh,
 # apps/server/scripts/create-offline-bundle.sh, the scripts the release workflow runs and the
 # release workflow reference, and unless each tag's major version is the one recorded here. Bump a
 # pin in all of them and here together, to a newer patch of the same major version. A major
 # upgrade (a new recorded major) is a maintainer decision.
 
-# PostgreSQL, the database (apps/server/compose.yaml, deploy/rc, the demo, the offline bundle).
+# PostgreSQL, the database (apps/server/compose.yaml, deploy/compose, the demo, the offline bundle).
 postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73  # major 17
 # Valkey, the Web's sessions, device tokens and caches.
 valkey/valkey:8-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc  # major 8
