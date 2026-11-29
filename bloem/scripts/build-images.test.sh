@@ -17,10 +17,20 @@ cleanup() {
   for b in $(git -C "$repo" branch --list 'bi-test-*' --format '%(refname:short)'); do
     git -C "$repo" branch -D "$b" >/dev/null 2>&1
   done
-  git -C "$repo" tag -d v0.1.0-beta.2 >/dev/null 2>&1
+  [ "$made_tag" -eq 1 ] && git -C "$repo" tag -d v0.1.0-beta.2 >/dev/null 2>&1
   rm -rf "$tmp"
 }
-trap cleanup EXIT INT TERM
+made_tag=0
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# A fake docker on PATH for every test: if a guard breaks, the script stops at
+# the first docker call (exit 99) instead of building real images.
+mkdir "$tmp/fakebin"
+printf '#!/bin/sh\necho FAKE-DOCKER-REACHED >&2\nexit 99\n' >"$tmp/fakebin/docker"
+chmod +x "$tmp/fakebin/docker"
+PATH="$tmp/fakebin:$PATH"
 
 # new_wt: creates a clean worktree on a temp branch at HEAD; sets $wt.
 new_wt() {
@@ -61,10 +71,7 @@ test_ignores_gitignored_scratch() {
   echo '*' >"$wt/.superpowers/sdd/.gitignore"
   echo x >"$wt/.superpowers/sdd/scratch.txt"
   # A fake docker stops the script at the first build, proving all guards passed.
-  mkdir "$tmp/fakebin$n"
-  printf '#!/bin/sh\necho FAKE-DOCKER-REACHED >&2\nexit 99\n' >"$tmp/fakebin$n/docker"
-  chmod +x "$tmp/fakebin$n/docker"
-  out=$(cd "$wt" && PATH="$tmp/fakebin$n:$PATH" sh "$script" 2>&1)
+  out=$(cd "$wt" && sh "$script" 2>&1)
   rc=$?
   if [ "$rc" -eq 99 ] && printf '%s' "$out" | grep -qF FAKE-DOCKER-REACHED; then
     echo "PASS: test_ignores_gitignored_scratch"
@@ -74,11 +81,17 @@ test_ignores_gitignored_scratch() {
 }
 
 test_refuses_stale_upstream_release() {
+  if git -C "$repo" rev-parse -q --verify refs/tags/v0.1.0-beta.2 >/dev/null; then
+    echo "SKIP: test_refuses_stale_upstream_release (tag v0.1.0-beta.2 already exists)"
+    return
+  fi
   new_wt
+  made_tag=1
   git -C "$wt" tag v0.1.0-beta.2
   expect test_refuses_stale_upstream_release \
     "upstream-release.env says v0.1.0-beta.1 but the branch contains v0.1.0-beta.2"
   git -C "$repo" tag -d v0.1.0-beta.2 >/dev/null 2>&1
+  made_tag=0
 }
 
 test_refuses_changed_web_dependencies() {
