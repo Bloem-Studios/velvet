@@ -1,34 +1,174 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { getPlaybackSessionManifest } from '../../platform/velvet/timedActionsSdk';
+import type { PlaybackTimedActionResource, TimedActionAxis } from '../../platform/velvet/generated';
 import {
+  createTimedActionDeviceLink,
+  getPlaybackSessionManifest,
+} from '../../platform/velvet/timedActionsSdk';
+import { readDeviceTuning, readDriverSettings, withDeviceTuning } from './deviceSettings';
+import {
+  acknowledged,
   loadTimedActionTracks,
+  selectTimedActionResources,
   selectedTimedActionPlugin,
+  SETUP_TIMEOUT_MS,
   TimedActionPlaybackController,
+  timedActionVariantKey,
+  type TimedActionDriver,
+  type TimedActionPluginDescriptor,
 } from './timedActionPlugin';
+import './drivers';
+
+export type TimedActionStatus = 'idle' | 'connecting' | 'active' | 'held' | 'error';
+
+export interface TimedActionVariantChoice {
+  axis: TimedActionAxis;
+  selected: string;
+  options: { key: string; label: string }[];
+}
+
+export interface TimedActionPlaybackState {
+  // A driver is chosen and the server allows interactive devices.
+  available: boolean;
+  // This player is on a playback session that can carry scripts.
+  canConnect: boolean;
+  status: TimedActionStatus;
+  plugin?: TimedActionPluginDescriptor;
+  variants: TimedActionVariantChoice[];
+  connect(): void;
+  stop(): void;
+  chooseVariant(axis: TimedActionAxis, key: string): void;
+}
+
+const STREAM_TICK_MS = 50;
+// Output stops on each of these; play, playing and seeked resume it.
+const HOLD_EVENTS = ['pause', 'seeking', 'waiting', 'ended', 'error', 'emptied'];
 
 const playbackSessionId = (source: string): string | null => {
   const match = source.match(/\/api\/v1\/playback-sessions\/([A-Za-z0-9-]+)\/master\.m3u8(?:\?|$)/);
   return match?.[1] ?? null;
 };
 
+const resourceId = (resource: PlaybackTimedActionResource): string =>
+  resource.url.split('/').pop() ?? '';
+
+const variantChoices = (
+  resources: PlaybackTimedActionResource[],
+  selected: PlaybackTimedActionResource[]
+): TimedActionVariantChoice[] => {
+  const choices: TimedActionVariantChoice[] = [];
+  for (const active of selected) {
+    const options = resources
+      .filter((resource) => resource.axis === active.axis)
+      .map((resource) => ({
+        key: timedActionVariantKey(resource),
+        label: resource.label || timedActionVariantKey(resource),
+      }));
+    if (options.length > 1) {
+      choices.push({ axis: active.axis, selected: timedActionVariantKey(active), options });
+    }
+  }
+  return choices;
+};
+
 export const useTimedActionPlugin = (
   video: HTMLVideoElement | null,
   source: string,
   enabled = true
-): void => {
+): TimedActionPlaybackState => {
+  const [status, setStatus] = useState<TimedActionStatus>('idle');
+  const [variants, setVariants] = useState<TimedActionVariantChoice[]>([]);
+  const actions = useRef<{
+    connect: () => void;
+    choose: (axis: TimedActionAxis, key: string) => void;
+  }>({ connect: () => undefined, choose: () => undefined });
+  const plugin = enabled ? selectedTimedActionPlugin() : undefined;
+  const sessionId = playbackSessionId(source);
+  const available = Boolean(plugin);
+  const canConnect = Boolean(plugin && sessionId && video);
+
   useEffect(() => {
+    setStatus('idle');
+    setVariants([]);
     if (!enabled) return;
-    const sessionId = playbackSessionId(source);
-    const plugin = selectedTimedActionPlugin();
-    if (!video || !sessionId || !plugin) return;
+    const activePlugin = selectedTimedActionPlugin();
+    if (!video || !sessionId || !activePlugin) return;
 
     const abort = new AbortController();
     let controller: TimedActionPlaybackController | null = null;
-    let driver: ReturnType<typeof plugin.createDriver> | null = null;
+    let driver: TimedActionDriver | null = null;
     let loading: Promise<void> | null = null;
     let connectionAbort: AbortController | null = null;
     let connectionGeneration = 0;
+    let resources: PlaybackTimedActionResource[] = [];
+    const chosen: Partial<Record<TimedActionAxis, string>> = {};
+    let tick: ReturnType<typeof setInterval> | null = null;
+
+    const report = (next: TimedActionStatus) => {
+      if (!abort.signal.aborted) setStatus(next);
+    };
+    const stopTick = () => {
+      if (tick) clearInterval(tick);
+      tick = null;
+    };
+    const statusForController = (active: TimedActionPlaybackController) =>
+      report(active.heldForRate ? 'held' : 'active');
+
+    // Any failed or unacknowledged command ends output and drops the device.
+    const emergencyStop = (failed: boolean) => {
+      connectionGeneration += 1;
+      connectionAbort?.abort();
+      connectionAbort = null;
+      loading = null;
+      stopTick();
+      const activeController = controller;
+      const activeDriver = driver;
+      controller = null;
+      driver = null;
+      void (activeController?.stop() ?? activeDriver?.stop() ?? Promise.resolve())
+        .catch(() => undefined)
+        .finally(() => activeDriver?.disconnect().catch(() => undefined));
+      report(failed ? 'error' : 'idle');
+    };
+    const guard = (operation: Promise<void> | undefined) => {
+      void operation?.catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        if (!abort.signal.aborted) console.warn('Interactive output stopped', error);
+        emergencyStop(true);
+      });
+    };
+
+    const startTick = () => {
+      stopTick();
+      tick = setInterval(() => {
+        if (controller && !video.paused) guard(controller.sync(video.currentTime));
+      }, STREAM_TICK_MS);
+    };
+
+    const startController = async (
+      connectedDriver: TimedActionDriver,
+      signal: AbortSignal,
+      generation: number
+    ) => {
+      const selected = selectTimedActionResources(resources, chosen);
+      const tracks = await loadTimedActionTracks(selected, signal);
+      if (signal.aborted || generation !== connectionGeneration) return;
+      const tuning = readDeviceTuning(activePlugin.id);
+      const next = new TimedActionPlaybackController(connectedDriver, tracks, tuning.latencyMs);
+      await next.prepare(signal);
+      if (signal.aborted || generation !== connectionGeneration) {
+        await next.stop().catch(() => undefined);
+        return;
+      }
+      await next.setRate(video.playbackRate, video.currentTime);
+      controller = next;
+      if (!abort.signal.aborted) setVariants(variantChoices(resources, selected));
+      if (!video.paused && !video.ended) {
+        await next.seek(video.currentTime);
+        startTick();
+      }
+      statusForController(next);
+    };
 
     const ensureLoaded = async () => {
       if (controller) return;
@@ -36,52 +176,48 @@ export const useTimedActionPlugin = (
       const generation = ++connectionGeneration;
       connectionAbort = new AbortController();
       const signal = connectionAbort.signal;
+      report('connecting');
       loading = (async () => {
-        let connectingDriver: ReturnType<typeof plugin.createDriver> | null = null;
-        let nextController: TimedActionPlaybackController | null = null;
+        let connectingDriver: TimedActionDriver | null = null;
         try {
           const manifest = await getPlaybackSessionManifest(sessionId, signal);
-          if (manifest.status !== 'ready' || manifest.timedActions.length === 0) return;
-          const tracks = await loadTimedActionTracks(manifest.timedActions, signal);
-          if (signal.aborted || generation !== connectionGeneration) return;
-          connectingDriver = plugin.createDriver();
-          driver = connectingDriver;
-          await connectingDriver.connect(signal);
-          if (signal.aborted || generation !== connectionGeneration) return;
-          nextController = new TimedActionPlaybackController(connectingDriver, tracks);
-          controller = nextController;
-          await nextController.seek(video.currentTime);
-        } catch (error) {
-          await nextController?.stop().catch(() => undefined);
-          if (!nextController) await connectingDriver?.stop().catch(() => undefined);
-          await connectingDriver?.disconnect().catch(() => undefined);
-          if (generation === connectionGeneration) {
-            controller = null;
-            driver = null;
+          if (manifest.status !== 'ready' || manifest.timedActions.length === 0) {
+            report('idle');
+            return;
           }
+          resources = manifest.timedActions;
+          if (signal.aborted || generation !== connectionGeneration) return;
+          const raw = activePlugin.createDriver({
+            settings: readDriverSettings(activePlugin),
+            mintDeviceLink: (resource, linkSignal) =>
+              createTimedActionDeviceLink(sessionId, resourceId(resource), linkSignal),
+          });
+          connectingDriver = withDeviceTuning(raw, readDeviceTuning(activePlugin.id));
+          driver = connectingDriver;
+          const connecting = connectingDriver;
+          await acknowledged((child) => connecting.connect(child), signal, SETUP_TIMEOUT_MS);
+          if (signal.aborted || generation !== connectionGeneration) return;
+          await startController(connectingDriver, signal, generation);
+        } catch (error) {
+          if (generation === connectionGeneration) emergencyStop(!signal.aborted);
+          else await connectingDriver?.disconnect().catch(() => undefined);
           throw error;
         } finally {
           if (
-            (signal.aborted || generation !== connectionGeneration) &&
+            generation !== connectionGeneration &&
             connectingDriver &&
-            connectingDriver === driver
+            connectingDriver !== driver
           ) {
-            await nextController?.stop().catch(() => undefined);
-            if (!nextController) await connectingDriver.stop().catch(() => undefined);
+            await connectingDriver.stop().catch(() => undefined);
             await connectingDriver.disconnect().catch(() => undefined);
-            if (connectingDriver === driver) driver = null;
-            if (nextController === controller) controller = null;
+          }
+          if (generation === connectionGeneration) {
+            loading = null;
+            connectionAbort = null;
           }
         }
       })();
-      try {
-        await loading;
-      } finally {
-        if (generation === connectionGeneration) {
-          loading = null;
-          connectionAbort = null;
-        }
-      }
+      return loading;
     };
 
     const onConnect = () => {
@@ -93,53 +229,93 @@ export const useTimedActionPlugin = (
           console.warn('Interactive plugin could not start', error);
       });
     };
-    const onPlay = () => void controller?.seek(video.currentTime);
+    const resume = () => {
+      if (!controller || video.paused || video.ended || document.hidden) return;
+      guard(controller.seek(video.currentTime));
+      startTick();
+      statusForController(controller);
+    };
+    const hold = () => {
+      stopTick();
+      guard(controller?.pause());
+    };
     const onTimeUpdate = () => {
-      void controller?.sync(video.currentTime).catch((error: unknown) => {
-        console.warn('Interactive plugin synchronization stopped', error);
-        void controller?.stop();
-      });
+      if (controller && !video.paused) guard(controller.sync(video.currentTime));
     };
-    const onSeek = () => void controller?.seek(video.currentTime);
-    const onPause = () => void controller?.pause();
+    const onRateChange = () => {
+      const active = controller;
+      if (!active) return;
+      guard(
+        active.setRate(video.playbackRate, video.currentTime).then(() => {
+          if (!active.heldForRate) resume();
+          statusForController(active);
+        })
+      );
+    };
     const onVisibility = () => {
-      if (document.hidden) void controller?.pause();
-      else void controller?.seek(video.currentTime);
+      if (document.hidden) hold();
+      else resume();
     };
-    const onEmergencyStop = () => {
-      connectionGeneration += 1;
-      connectionAbort?.abort();
-      connectionAbort = null;
-      loading = null;
-      const activeController = controller;
-      const activeDriver = driver;
-      controller = null;
-      driver = null;
-      void activeController?.stop().finally(() => activeDriver?.disconnect());
-      if (!activeController) void activeDriver?.disconnect();
+    const onEmergencyStop = () => emergencyStop(false);
+
+    actions.current = {
+      connect: onConnect,
+      choose: (axis, key) => {
+        chosen[axis] = key;
+        const activeDriver = driver;
+        const previous = controller;
+        if (!activeDriver || !previous) return;
+        controller = null;
+        stopTick();
+        const generation = ++connectionGeneration;
+        connectionAbort = new AbortController();
+        const signal = connectionAbort.signal;
+        report('connecting');
+        guard(
+          previous.stop().then(() => {
+            driver = activeDriver;
+            return startController(activeDriver, signal, generation);
+          })
+        );
+      },
     };
 
-    video.addEventListener('play', onPlay);
+    video.addEventListener('play', resume);
+    video.addEventListener('playing', resume);
+    video.addEventListener('seeked', resume);
     video.addEventListener('timeupdate', onTimeUpdate);
-    video.addEventListener('seeking', onSeek);
-    for (const event of ['pause', 'waiting', 'ended', 'error'])
-      video.addEventListener(event, onPause);
+    video.addEventListener('ratechange', onRateChange);
+    for (const event of HOLD_EVENTS) video.addEventListener(event, hold);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onEmergencyStop);
     window.addEventListener('velvet:interactive-connect', onConnect);
     window.addEventListener('velvet:interactive-emergency-stop', onEmergencyStop);
     return () => {
       abort.abort();
-      connectionGeneration += 1;
-      connectionAbort?.abort();
-      video.removeEventListener('play', onPlay);
+      video.removeEventListener('play', resume);
+      video.removeEventListener('playing', resume);
+      video.removeEventListener('seeked', resume);
       video.removeEventListener('timeupdate', onTimeUpdate);
-      video.removeEventListener('seeking', onSeek);
-      for (const event of ['pause', 'waiting', 'ended', 'error'])
-        video.removeEventListener(event, onPause);
+      video.removeEventListener('ratechange', onRateChange);
+      for (const event of HOLD_EVENTS) video.removeEventListener(event, hold);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onEmergencyStop);
       window.removeEventListener('velvet:interactive-connect', onConnect);
       window.removeEventListener('velvet:interactive-emergency-stop', onEmergencyStop);
-      void controller?.stop().finally(() => driver?.disconnect());
+      actions.current = { connect: () => undefined, choose: () => undefined };
+      emergencyStop(false);
     };
-  }, [enabled, source, video]);
+  }, [enabled, sessionId, video]);
+
+  const connect = useCallback(() => actions.current.connect(), []);
+  // The stop reaches every player and listener, like a remote's stop button.
+  const stop = useCallback(
+    () => window.dispatchEvent(new CustomEvent('velvet:interactive-emergency-stop')),
+    []
+  );
+  const chooseVariant = useCallback(
+    (axis: TimedActionAxis, key: string) => actions.current.choose(axis, key),
+    []
+  );
+  return { available, canConnect, status, plugin, variants, connect, stop, chooseVariant };
 };

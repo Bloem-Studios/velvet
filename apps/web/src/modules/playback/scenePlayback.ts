@@ -6,7 +6,10 @@ import { getPlaybackSessionManifest } from '../../platform/velvet/timedActionsSd
 import { getSceneResume, listAccountContinue } from '../../platform/velvet/accountStateSdk';
 import { VelvetSdkError } from '../../platform/velvet/sdkTransport';
 import { isSessionAuthenticated } from '../../platform/query/sessionAuthQueryOptions';
-import { loadTimedActionTracks } from '../interactive/timedActionPlugin';
+import {
+  loadTimedActionTracks,
+  selectTimedActionResources,
+} from '../interactive/timedActionScripts';
 import { AccountChangedError, type AccountToken } from '../user-data/accountState';
 import { loadLocalPlaybackProgress } from '../user-data/localPlaybackProgress';
 import { isUserDataUnavailableForPrincipal } from '../user-data/userDataAvailability';
@@ -106,7 +109,9 @@ export async function loadSessionStrokeScript(
   const sessionId = playbackSessionId(source);
   if (!sessionId) return null;
   const manifest = await getPlaybackSessionManifest(sessionId, signal);
-  const stroke = manifest.timedActions.filter((resource) => resource.axis === 'stroke');
+  const stroke = selectTimedActionResources(
+    manifest.timedActions.filter((resource) => resource.axis === 'stroke')
+  );
   if (manifest.status !== 'ready' || stroke.length === 0) return null;
   const [track] = await loadTimedActionTracks(stroke.slice(0, 1), signal);
   if (!track || track.actions.length === 0) return null;
