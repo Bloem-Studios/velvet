@@ -51,7 +51,7 @@ func (diagnostic *slowRequestDiagnostic) track(request *http.Request, route stri
 			return
 		}
 		// Use a separate pool and deadline. The request may complete or be
-		// cancelled while PostgreSQL is producing this snapshot.
+		// canceled while PostgreSQL is producing this snapshot.
 		sampleCtx, cancel := context.WithTimeout(context.Background(), slowRequestSampleTimeout)
 		defer cancel()
 		waits, err := sampler.SampleRequestWaits(sampleCtx, queries)

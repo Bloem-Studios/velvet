@@ -10,7 +10,7 @@ import (
 
 // assertRepairPromoted checks a request under the walk's own key promoted the
 // repair's queued job: the asset is on a new job of the request's priority,
-// and the repair's job is cancelled.
+// and the repair's job is canceled.
 func assertRepairPromoted(t *testing.T, database *storage.Database, libraryID, assetID string, repair,
 	job storage.Job, created bool, err error, sceneOpen bool) {
 	t.Helper()
@@ -88,7 +88,7 @@ func TestAPersonsManifestUnderTheWalksKeyPromotesTheRepairsJob(t *testing.T) {
 }
 
 // The walk's key keeps no job once a scene open has
-// promoted. A scene open promoted the walk's queued preview W (W cancelled,
+// promoted. A scene open promoted the walk's queued preview W (W canceled,
 // still holding the walk's key) to S; S failed and the repair queued B. The
 // next scene open under the walk's key promotes B, never answered with W.
 func TestASecondSceneOpenAfterARepairPromotesTheRepairsJob(t *testing.T) {

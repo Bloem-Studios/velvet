@@ -453,7 +453,7 @@ func (database *Database) addSceneLinkByHandTx(ctx context.Context, tx *sql.Tx, 
 }
 
 // combineSceneLinkProvenanceTx prepares a scene combine (source into
-// canonical) so the combined scene keeps one source per link and honours
+// canonical) so the combined scene keeps one source per link and honors
 // both scenes' manual removals: a link canonical's operator removed is not
 // carried over from source, and a source link canonical already has keeps
 // canonical's source. No removal is ever dropped: when the canonical scene

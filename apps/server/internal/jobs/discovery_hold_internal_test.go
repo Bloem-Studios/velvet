@@ -135,7 +135,7 @@ func TestARateLimitedRepullKeepsItsHold(t *testing.T) {
 }
 
 // A re-pull on a recurring target
-// that ends, here cancelled before it started, wakes its scene like a
+// that ends, here canceled before it started, wakes its scene like a
 // discovery does: the wake follows the recorded cover-holding run, not the
 // purpose.
 func TestAnEndedRecurringRepullWakesItsScene(t *testing.T) {

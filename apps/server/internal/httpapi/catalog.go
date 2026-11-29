@@ -110,7 +110,7 @@ type renditionDolbyVisionResponse struct {
 	Compatibility *int64 `json:"compatibility,omitempty"`
 }
 
-// renditionColourResponse is the first video stream's inspected colour
+// renditionColourResponse is the first video stream's inspected color
 // properties in FFprobe's names; empty fields are omitted.
 type renditionColourResponse struct {
 	Primaries string `json:"primaries,omitempty"`
@@ -251,7 +251,7 @@ type previewSourceResponse struct {
 }
 
 // stereoPreviewLayoutResponse describes a stereo preview clip: two eyes
-// packed left|right, each the centre of a spherical source's eye (crop
+// packed left|right, each the center of a spherical source's eye (crop
 // "centre", square) or a 3D film's whole eye (crop "full_eye").
 type stereoPreviewLayoutResponse struct {
 	Packing            string `json:"packing"`

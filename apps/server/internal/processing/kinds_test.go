@@ -504,7 +504,7 @@ func TestPauseKeepsHeldPermitsAndBlocksEveryKind(t *testing.T) {
 	release()
 }
 
-// A cancelled waiter stops counting as waiting, so it never holds a turn
+// A canceled waiter stops counting as waiting, so it never holds a turn
 // that a live waiter of another kind needs.
 func TestCancelledWaiterGivesUpItsTurn(t *testing.T) {
 	control, _ := controllerIn("low")
@@ -527,14 +527,14 @@ func TestCancelledWaiterGivesUpItsTurn(t *testing.T) {
 	cancel()
 	<-cancelled
 	if control.waitingFor(Fingerprinting) != 0 {
-		t.Fatalf("cancelled waiter still counted: %d", control.waitingFor(Fingerprinting))
+		t.Fatalf("canceled waiter still counted: %d", control.waitingFor(Fingerprinting))
 	}
 	held()
 	select {
 	case release := <-acquired:
 		release()
 	case <-time.After(policyRefreshInterval / 2):
-		t.Fatal("the live hash waiter did not get the permit the cancelled fingerprint waiter gave up")
+		t.Fatal("the live hash waiter did not get the permit the canceled fingerprint waiter gave up")
 	}
 }
 

@@ -631,7 +631,7 @@ func (database *Database) ImportPortableCatalog(ctx context.Context, libraryID s
 			}
 		}
 		if options.EnrollSceneDiscovery {
-			// A Stash import interrupted before its enrolment finishes it now;
+			// A Stash import interrupted before its enrollment finishes it now;
 			// scenes already enrolled are not counted again.
 			tx, err := database.sql.BeginTx(ctx, nil)
 			if err != nil {

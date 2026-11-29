@@ -25,13 +25,13 @@
 # FFmpeg's static oneVPL dispatcher looks for libmfx-gen.so.1.2 only in fixed
 # system directories, so /usr/lib/x86_64-linux-gnu holds a link to it (and to
 # the libmfx-gen/ directory of encode tools the runtime opens beside it). Each
-# component's licence texts, checked against the SHA-256 the lock records, go to
+# component's license texts, checked against the SHA-256 the lock records, go to
 # /usr/share/licenses/velvet-server/intel-media/<component>/, with a SHA256SUMS
 # naming every one; the lock and the SBOM go to /usr/share/velvet/.
 #
 # Every component is compiled with Debian's hardening flags and the build fails
 # unless they took effect: each compile command carries _FORTIFY_SOURCE at
-# Debian's level, optimisation and a stack protector, and each shipped library
+# Debian's level, optimization and a stack protector, and each shipped library
 # is linked with full RELRO (GNU_RELRO and BIND_NOW), imports glibc's fortified
 # functions and carries no debug information or symbol table.
 #
@@ -59,7 +59,7 @@ else:
     print(next(c for c in lock["components"] if c["name"] == sys.argv[2])[sys.argv[3]])' "$lock" "$@"
 }
 
-# The licence files of one component as sha256sum --check lines.
+# The license files of one component as sha256sum --check lines.
 licence_sums() {
 	python3 -I -c 'import json, sys
 lock = json.load(open(sys.argv[1]))
@@ -69,12 +69,12 @@ for entry in component["licenseFiles"]:
 }
 
 # install_licences <name> <source tree> <destination>: checks the component's
-# licence files against the lock and copies each one, keeping its path.
+# license files against the lock and copies each one, keeping its path.
 install_licences() {
 	sums=$work/$1.licences
 	licence_sums "$1" >"$sums"
-	[ -s "$sums" ] || fail "the lock lists no licence file for $1"
-	(cd "$2" && sha256sum --check --strict --quiet) <"$sums" || fail "$1's licence files differ from the lock"
+	[ -s "$sums" ] || fail "the lock lists no license file for $1"
+	(cd "$2" && sha256sum --check --strict --quiet) <"$sums" || fail "$1's license files differ from the lock"
 	while read -r _ path; do
 		mkdir -p "$3/$(dirname "$path")"
 		cp "$2/$path" "$3/$path"
@@ -153,7 +153,7 @@ check_fortify_imports() {
 # command line itself rather than what a project's CMake cache says. Every C
 # and C++ compile command the build ran (compile_commands.json, which CMake
 # writes with CMAKE_EXPORT_COMPILE_COMMANDS and Meson always writes) must end
-# up with _FORTIFY_SOURCE at <level>, an optimisation level above -O0 (fortify
+# up with _FORTIFY_SOURCE at <level>, an optimization level above -O0 (fortify
 # needs one) and a stack protector. "End up" means the last definition and the
 # last -O and -fstack-protector option on the line win, as they do for the
 # compiler: a project adding its own -D_FORTIFY_SOURCE=2 after Debian's flags
@@ -189,14 +189,14 @@ if not counts:
 for line in bad[:20]:
     print(line, file=sys.stderr)
 if bad:
-    sys.exit("%s: %d compile commands lack _FORTIFY_SOURCE=%s, optimisation or a strong stack protector" % (path, len(bad), level))
+    sys.exit("%s: %d compile commands lack _FORTIFY_SOURCE=%s, optimization or a strong stack protector" % (path, len(bad), level))
 print("%s: %d compile commands with _FORTIFY_SOURCE=%s (%s)" % (path, sum(counts.values()), level,
       ", ".join("%s: %d" % (k, v) for k, v in sorted(counts.items()))))
 EOF
 }
 
 # check_sbom <lock> <sbom>: the SBOM lists exactly the lock's components, each
-# at its pinned tag, commit and archive SHA-256, with the lock's licence.
+# at its pinned tag, commit and archive SHA-256, with the lock's license.
 check_sbom() {
 	python3 -I - "$1" "$2" <<'EOF' || fail "$2 does not match $1"
 import json, sys
@@ -249,7 +249,7 @@ main() {
 	lock=$1 sbom=$2 sources=$3 out=$4
 	jobs=$(nproc)
 
-	# Debian's hardening and optimisation flags, as its own packages build with,
+	# Debian's hardening and optimization flags, as its own packages build with,
 	# less debug information (Debian strips it into separate -dbgsym packages;
 	# the image ships none), plus bindnow: Debian's default LDFLAGS give only
 	# -z relro, and full RELRO needs -z now too (hardening=+bindnow, which many
@@ -366,10 +366,10 @@ main() {
 	ln -s "$prefix/lib/libmfx-gen" "$out/usr/lib/x86_64-linux-gnu/libmfx-gen"
 	cp "$lock" "$out/usr/share/velvet/intel-media-stack.lock.json"
 	cp "$sbom" "$out/usr/share/velvet/intel-media-stack.cdx.json"
-	# Every licence text, by the path runtime-rootfs.sh check verifies.
+	# Every license text, by the path runtime-rootfs.sh check verifies.
 	cp "$work/SHA256SUMS" "$licences/SHA256SUMS"
-	(cd "$licences" && sha256sum --check --strict --quiet SHA256SUMS) || fail "the installed licence texts differ from the lock"
-	# Read-only, as FFmpeg's licence texts are.
+	(cd "$licences" && sha256sum --check --strict --quiet SHA256SUMS) || fail "the installed license texts differ from the lock"
+	# Read-only, as FFmpeg's license texts are.
 	find "$licences" -type d -exec chmod 0555 {} +
 	find "$licences" -type f -exec chmod 0444 {} +
 	rm -rf "$work"

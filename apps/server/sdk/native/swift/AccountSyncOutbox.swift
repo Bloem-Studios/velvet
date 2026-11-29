@@ -602,7 +602,7 @@ public actor AccountSyncOutbox {
         }
     }
     /// Calls the generated read transport. A durable ticket rejects late reads
-    /// from another task/owner after a newer read, local edit or acknowledgement.
+    /// from another task/owner after a newer read, local edit or acknowledgment.
     /// The answer's `clearGenerations` are adopted where greater (`onCleared` reports what that
     /// dropped), and its value is kept only when it was read under the journal's generation for
     /// the target's category, no adoption of that category happened while it was out and its epoch is
@@ -737,7 +737,7 @@ public actor AccountSyncOutbox {
         }
     }
     /// Sends due operations in order. Authority is checked before each claim and again
-    /// immediately before each transport call. Cancelling the calling task cancels the
+    /// immediately before each transport call. Canceling the calling task cancels the
     /// in-flight request (the HTTP transport cancels its URLSession task) and stops
     /// before the next operation, throwing CancellationError; the interrupted operation
     /// stays pending under the same identity. `onAcknowledged` runs after each applied
@@ -765,7 +765,7 @@ public actor AccountSyncOutbox {
     /// apply with `adoptConfirmedLowerGeneration` (also `pendingLowerRefusals()`); the category's epoch
     /// rises and its server values and conflict copies go. Each claim records the epochs: the answer to
     /// a send whose category's epoch moved meanwhile teaches nothing about it and stores nothing (no
-    /// conflict copy, no receipt, no acknowledgement); the operation goes back to the queue. Applied and
+    /// conflict copy, no receipt, no acknowledgment); the operation goes back to the queue. Applied and
     /// conflict answers adopt greater generations the same way.
     public func flush(transport: @escaping @Sendable (AccountSyncMutation) async throws -> AccountSyncResult,
         authority: @escaping @Sendable () async -> AccountSyncAuthority,
@@ -821,7 +821,7 @@ public actor AccountSyncOutbox {
             let entry = claimed.entry, generation = claimed.generation, fence = claimed.fence, epoch = fence[category.rawValue] ?? 0
             // The claim awaited storage. Admit again immediately before sending, so a
             // policy that expired or stopped allowing offline storage meanwhile, or a
-            // cancelled task, never sends under the earlier admission.
+            // canceled task, never sends under the earlier admission.
             let sendAt = await clock(), sending = await authority()
             do {
                 try Task.checkCancellation(); try admit(sending, sendAt)

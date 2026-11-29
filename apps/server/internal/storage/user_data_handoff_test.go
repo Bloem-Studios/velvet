@@ -62,7 +62,7 @@ func TestLegacyUserDataPendingRecognizesSubjectScopedTables(t *testing.T) {
 			cancelled, cancel := context.WithCancel(ctx)
 			cancel()
 			if _, err := database.LegacyUserDataPending(cancelled); !errors.Is(err, context.Canceled) {
-				t.Fatalf("cancelled inspection: %v", err)
+				t.Fatalf("canceled inspection: %v", err)
 			}
 		})
 	}
@@ -87,7 +87,7 @@ func TestUserDataHandoffFailurePreservesTables(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := failed.ReconcileUserDataHandoff(ctx); err == nil {
-		t.Fatal("handoff without plugin acknowledgement must fail")
+		t.Fatal("handoff without plugin acknowledgment must fail")
 	}
 	if err := failed.Close(); err != nil {
 		t.Fatal(err)

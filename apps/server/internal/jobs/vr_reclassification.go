@@ -21,7 +21,7 @@ import (
 // still matches what the dry run saw. Both walk in bounded batches in the
 // general lane at background priority: they wait for resource admission and
 // a processing pause before every batch, keeping their lease while they wait,
-// and stop between batches when cancelled. Each batch commits its checkpoint,
+// and stop between batches when canceled. Each batch commits its checkpoint,
 // so a retried run resumes with true totals. An apply changes only
 // presentation layout, rendition labels, and projection evidence: never
 // fingerprints, bytes, generated assets, or playback sessions.

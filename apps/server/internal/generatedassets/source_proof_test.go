@@ -455,7 +455,7 @@ func TestSourceProofIsInterruptible(t *testing.T) {
 		select {
 		case err := <-result:
 			if !errors.Is(err, errSourceUnproven) || !errors.Is(err, context.Canceled) {
-				t.Fatalf("closeUnblocks=%t: interrupted proof = %v, want unproven and cancelled", closeUnblocks, err)
+				t.Fatalf("closeUnblocks=%t: interrupted proof = %v, want unproven and canceled", closeUnblocks, err)
 			}
 		case <-time.After(5 * time.Second):
 			t.Fatalf("closeUnblocks=%t: the proof did not return after cancellation", closeUnblocks)
@@ -664,7 +664,7 @@ func TestAStuckProofReadFreesItsSlot(t *testing.T) {
 }
 
 // TestCancelDuringTheProofIsACancellation cancels the job while a decode
-// failure's proof is reading the source: the asset is cancelled, not
+// failure's proof is reading the source: the asset is canceled, not
 // failed as source_unavailable.
 func TestCancelDuringTheProofIsACancellation(t *testing.T) {
 	fixture := newProofFixture(t)
@@ -681,7 +681,7 @@ func TestCancelDuringTheProofIsACancellation(t *testing.T) {
 	repository := fixture.runWith(ctx, t, "", flakyDecodeGenerator{calls: &calls, payload: fingerprintPayload(t), failures: 2},
 		fixture.digest)
 	if !repository.cancelled || repository.failedAssetCode != "" {
-		t.Fatalf("a cancel during the proof: cancelled %t, failed %q", repository.cancelled, repository.failedAssetCode)
+		t.Fatalf("a cancel during the proof: canceled %t, failed %q", repository.cancelled, repository.failedAssetCode)
 	}
 }
 

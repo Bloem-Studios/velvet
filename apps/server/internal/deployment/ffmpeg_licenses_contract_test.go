@@ -13,9 +13,9 @@ import (
 	"testing"
 )
 
-// The packaged FFmpeg ships the licence texts and copyright notices of itself and of everything
+// The packaged FFmpeg ships the license texts and copyright notices of itself and of everything
 // its build puts in the binary: BSD, MIT, zlib and
-// Apache-2.0 require the texts with the binary, and GPL and LGPL their licence texts. That covers
+// Apache-2.0 require the texts with the binary, and GPL and LGPL their license texts. That covers
 // every lock entry whose code is linked or compiled in from headers, including the sub-dependencies
 // the recipes fetch themselves and the Rust crates rav1e and librsvg link. Build-only and unlinked
 // entries ship nothing. The texts are vendored at each entry's pinned revision (a crate from its
@@ -94,16 +94,16 @@ func TestEveryLinkedLibraryShipsItsLicenceTexts(t *testing.T) {
 		}
 		index, ok := shipped[expected.name]
 		if !ok {
-			t.Errorf("%s is in ffmpeg.lock.json but ships no licence texts; run scripts/vendor-ffmpeg-licenses.mjs", expected.name)
+			t.Errorf("%s is in ffmpeg.lock.json but ships no license texts; run scripts/vendor-ffmpeg-licenses.mjs", expected.name)
 			continue
 		}
 		library := manifest.Libraries[index]
 		if library.Repository != expected.repository || library.Revision != expected.revision || library.Checksum != expected.checksum {
-			t.Errorf("%s licence texts come from %s@%s (%s), but the lock pins %s@%s (%s)", expected.name,
+			t.Errorf("%s license texts come from %s@%s (%s), but the lock pins %s@%s (%s)", expected.name,
 				library.Repository, library.Revision, library.Checksum, expected.repository, expected.revision, expected.checksum)
 		}
 		if len(library.Files) == 0 {
-			t.Errorf("%s ships no licence file", expected.name)
+			t.Errorf("%s ships no license file", expected.name)
 		}
 		directories[library.Directory] = true
 		for _, file := range library.Files {
@@ -119,7 +119,7 @@ func TestEveryLinkedLibraryShipsItsLicenceTexts(t *testing.T) {
 				t.Errorf("%s differs from the text recorded at the pinned revision", relative)
 			}
 			if pointer.Match(payload) {
-				t.Errorf("%s is only a pointer to another file (%q), not a licence text", relative, strings.TrimSpace(string(payload)))
+				t.Errorf("%s is only a pointer to another file (%q), not a license text", relative, strings.TrimSpace(string(payload)))
 			}
 		}
 	}
@@ -128,7 +128,7 @@ func TestEveryLinkedLibraryShipsItsLicenceTexts(t *testing.T) {
 			len(manifest.Libraries), len(manifest.NotShipped), len(want))
 	}
 	if len(manifest.Missing) != 0 {
-		t.Errorf("libraries without licence texts: %v", manifest.Missing)
+		t.Errorf("libraries without license texts: %v", manifest.Missing)
 	}
 	// Nothing in the installed directory is outside the lock and the manifest.
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
@@ -176,7 +176,7 @@ func TestEveryLinkedLibraryShipsItsLicenceTexts(t *testing.T) {
 		"COPY --from=ffmpeg-licenses /out/ /usr/share/licenses/velvet-server/",
 	} {
 		if !strings.Contains(string(dockerfile), fragment) {
-			t.Errorf("Dockerfile does not install the verified licence texts: missing %q", fragment)
+			t.Errorf("Dockerfile does not install the verified license texts: missing %q", fragment)
 		}
 	}
 	notice, err := os.ReadFile("../../media/NOTICE.md")
@@ -184,7 +184,7 @@ func TestEveryLinkedLibraryShipsItsLicenceTexts(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(notice), "/usr/share/licenses/velvet-server/ffmpeg/") {
-		t.Error("media/NOTICE.md does not point at the installed licence texts")
+		t.Error("media/NOTICE.md does not point at the installed license texts")
 	}
 }
 

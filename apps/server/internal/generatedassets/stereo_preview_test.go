@@ -16,7 +16,7 @@ import (
 	"github.com/Velvet-Project/velvet-server/internal/storage"
 )
 
-// rgb is one 8-bit colour, as FFmpeg's rawvideo rgb24 writes it.
+// rgb is one 8-bit color, as FFmpeg's rawvideo rgb24 writes it.
 type rgb struct{ r, g, b int }
 
 var (
@@ -39,9 +39,9 @@ func (colour rgb) near(other rgb) bool {
 }
 
 // writeStereoFixture renders a rights-cleared synthetic stereo source: the
-// left eye red with a green centre, the right eye blue with a yellow centre,
-// each centre exactly the crop the plan should make. A wrong eye, or a crop
-// off centre, shows the other eye's or the outer colour in the preview.
+// left eye red with a green center, the right eye blue with a yellow center,
+// each center exactly the crop the plan should make. A wrong eye, or a crop
+// off center, shows the other eye's or the outer color in the preview.
 func writeStereoFixture(t *testing.T, ffmpegPath, path string, source stereopreview.Source, layout stereopreview.Layout) {
 	t.Helper()
 	leftEye, rightEye := eyeBoxes(source)
@@ -74,7 +74,7 @@ func eyeBoxes(source stereopreview.Source) (stereopreview.Crop, stereopreview.Cr
 // TestStereoPreviewPacksEachEyesCentreSideBySide generates stereo previews
 // of synthetic side-by-side and over-under sources for 180 and 360 with the
 // real FFmpeg and checks the packed frame: its dimensions, no audio, and that
-// the left half is the centre of the left eye and the right half the centre
+// the left half is the center of the left eye and the right half the center
 // of the right eye.
 func TestStereoPreviewPacksEachEyesCentreSideBySide(t *testing.T) {
 	ffmpegPath := pinnedToolOrSkip(t, "VELVET_FFMPEG_PATH", "ffmpeg")
@@ -109,16 +109,16 @@ func TestStereoPreviewPacksEachEyesCentreSideBySide(t *testing.T) {
 			}
 			frame := decodeFrame(t, ffmpegPath, output, int(layout.FrameWidth()), int(layout.FrameHeight()))
 			// Sample each eye's middle and near its corners: every point is
-			// inside the crop, so each must be that eye's centre colour.
+			// inside the crop, so each must be that eye's center color.
 			width, height := int(layout.EyeWidth), int(layout.EyeHeight)
 			inset := 12
 			for _, point := range [][2]int{{width / 2, height / 2}, {inset, inset}, {width - inset, inset},
 				{inset, height - inset}, {width - inset, height - inset}} {
 				if got := frame(point[0], point[1]); !got.near(leftCentre) {
-					t.Fatalf("left eye at %v = %v, want the left eye's centre %v", point, got, leftCentre)
+					t.Fatalf("left eye at %v = %v, want the left eye's center %v", point, got, leftCentre)
 				}
 				if got := frame(width+point[0], point[1]); !got.near(rightCentre) {
-					t.Fatalf("right eye at %v = %v, want the right eye's centre %v", point, got, rightCentre)
+					t.Fatalf("right eye at %v = %v, want the right eye's center %v", point, got, rightCentre)
 				}
 			}
 		})
@@ -168,7 +168,7 @@ func TestStereoPreviewRunsThroughTheGeneratedAssetPipeline(t *testing.T) {
 	}
 }
 
-// decodeFrame returns the colour at a pixel of the clip's first frame.
+// decodeFrame returns the color at a pixel of the clip's first frame.
 func decodeFrame(t *testing.T, ffmpegPath, path string, width, height int) func(x, y int) rgb {
 	t.Helper()
 	raw := filepath.Join(filepath.Dir(path), "frame.rgb")

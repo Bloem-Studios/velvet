@@ -52,7 +52,7 @@ func TestFingerprintValidationAcceptsOnlySupportedRecipePairs(t *testing.T) {
 		t.Fatal("a supported recipe was rejected during a transition")
 	}
 	if validateFingerprint(crossed) == nil {
-		t.Fatal("a value labelled with another recipe's version was accepted")
+		t.Fatal("a value labeled with another recipe's version was accepted")
 	}
 }
 

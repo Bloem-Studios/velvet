@@ -860,7 +860,7 @@ func (database *Database) persistTerminalScanJob(ctx context.Context, executor s
 }
 
 // transitionSharedScanJobTx moves a ScanJob's shared job to running or
-// cancelling in the ScanJob's transaction, after the ScanJob's own guarded
+// canceling in the ScanJob's transaction, after the ScanJob's own guarded
 // update.
 func (database *Database) transitionSharedScanJobTx(ctx context.Context, transaction *sql.Tx, scanID string,
 	status JobStatus, progress JobProgress, eventType string, detail json.RawMessage) error {

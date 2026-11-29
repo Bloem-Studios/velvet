@@ -878,7 +878,7 @@ func probeChromaSubsampling(pixelFormat string) string {
 	}
 }
 
-// probeColourName keeps FFprobe's colour property name ("bt2020nc",
+// probeColourName keeps FFprobe's color property name ("bt2020nc",
 // "smpte2084", "tv"); "unknown", "reserved" and odd values are empty.
 func probeColourName(value string) string {
 	value = strings.ToLower(strings.TrimSpace(value))

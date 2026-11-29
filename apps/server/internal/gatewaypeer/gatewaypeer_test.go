@@ -78,7 +78,7 @@ func TestNamesResolveLazilyAndRefresh(t *testing.T) {
 	}
 }
 
-// A failed or cancelled lookup keeps the addresses a name last resolved to;
+// A failed or canceled lookup keeps the addresses a name last resolved to;
 // one that never resolved matches nothing. Lookups use their own bounded
 // context, never a request's.
 func TestFailedLookupsKeepThePreviousAddresses(t *testing.T) {

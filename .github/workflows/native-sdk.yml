@@ -27,7 +27,7 @@ on:
 permissions:
   contents: read
 
-# One publication at a time, never cancelled once started: a cancelled publication on main would not
+# One publication at a time, never canceled once started: a canceled publication on main would not
 # be retried, as the next push may not touch the native SDKs (the same as release-container.yml's
 # runs on tags). GitHub keeps one run waiting per group; a newer push replaces it, and that newer
 # commit's SDKs are published.

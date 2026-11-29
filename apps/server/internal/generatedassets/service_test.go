@@ -764,7 +764,7 @@ func TestCapabilityDetectionPropagatesCancellationWithoutCachingIt(t *testing.T)
 	}
 	capabilities, err := planner.Capabilities(context.Background())
 	if err != nil || len(capabilities) != 7 {
-		t.Fatalf("cancelled detection poisoned later inspection: %#v, %v", capabilities, err)
+		t.Fatalf("canceled detection poisoned later inspection: %#v, %v", capabilities, err)
 	}
 }
 

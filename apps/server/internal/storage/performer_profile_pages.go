@@ -24,7 +24,7 @@ type performerPageSite struct {
 	shared bool
 }
 
-// performerPageSites are the sites Core recognises a performer page on, by host (a subdomain
+// performerPageSites are the sites Core recognizes a performer page on, by host (a subdomain
 // counts as its site: api.theporndb.net is theporndb.net).
 var performerPageSites = map[string]performerPageSite{
 	// Providers' own sites.

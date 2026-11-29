@@ -27,7 +27,7 @@ type stepImageException struct {
 var releaseImageSources = []string{".github/workflows/release-container.yml", "apps/server/scripts/create-offline-bundle.sh"}
 
 // stepImageExceptions are matched on the name before the digest, and only in
-// their own sources: the release deployment's Alpine images are not a licence
+// their own sources: the release deployment's Alpine images are not a license
 // for a CI step to run Alpine.
 var stepImageExceptions = map[string]stepImageException{
 	"moby/buildkit:v0.34.2": {"the BuildKit engine setup-buildx-action starts; it has no Debian image, " +

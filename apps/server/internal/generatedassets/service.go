@@ -220,7 +220,7 @@ const (
 	// perceptualFingerprintVersion is the generator version of the one pHash
 	// recipe this generator computes, stash-v0.32.0-exact-v1. A fingerprint
 	// asset of any other generator version, including the superseded
-	// stash-video-phash-v1, fails before decoding instead of labelling these
+	// stash-video-phash-v1, fails before decoding instead of labeling these
 	// values with another recipe's version.
 	perceptualFingerprintVersion = "stash-video-phash-v2"
 	seekHeatmapVersion           = "seek-heatmap-v1"
@@ -1921,7 +1921,7 @@ func (generator ffmpegGenerator) generateStereoPreview(ctx context.Context, inpu
 }
 
 // stereoPreviewArgs samples the same segments as segmentedPreviewArgs and,
-// for each, crops the centre of the left and right eye (the layout's
+// for each, crops the center of the left and right eye (the layout's
 // crops), scales each to the eye size and packs them left|right. On a
 // backend with a GPU scaler (hwgraph StereoEyeCrop) no full-size frame is
 // copied to memory, only the two small eyes: VAAPI and VideoToolbox scale

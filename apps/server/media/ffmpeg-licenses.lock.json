@@ -1,5 +1,5 @@
 {
-  "description": "Licence texts and copyright notices of the packaged FFmpeg and of every ffmpeg.lock.json entry whose code is in the binary, each read at the revision (or, for a Rust crate, the .crate SHA-256) the lock pins. Written by scripts/vendor-ffmpeg-licenses.mjs; installed at /usr/share/licenses/velvet-server/ffmpeg/<directory>/<path>.",
+  "description": "License texts and copyright notices of the packaged FFmpeg and of every ffmpeg.lock.json entry whose code is in the binary, each read at the revision (or, for a Rust crate, the .crate SHA-256) the lock pins. Written by scripts/vendor-ffmpeg-licenses.mjs; installed at /usr/share/licenses/velvet-server/ffmpeg/<directory>/<path>.",
   "libraries": [
     {
       "name": "FFmpeg",

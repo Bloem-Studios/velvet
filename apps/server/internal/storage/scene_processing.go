@@ -89,7 +89,7 @@ func (database *Database) GetSceneProcessingStatus(ctx context.Context, libraryI
 		case "failed":
 			message := GeneratedAssetFailureMessage(failureCode)
 			if failureCode == FingerprintDeferredSlowSeek || slowSeekDeferred {
-				// A deferred pHash whose later run was cancelled or abandoned
+				// A deferred pHash whose later run was canceled or abandoned
 				// is still deferred: its marker outlives the code.
 				message = GeneratedAssetFailureMessage(FingerprintDeferredSlowSeek)
 				if next, err := time.Parse(holdTimeLayout, retryAfter); err == nil {

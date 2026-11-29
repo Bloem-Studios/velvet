@@ -35,7 +35,7 @@ import (
 //   - No qualifying measurement (none yet, a failed measurement, a stalled
 //     or failed GPU run) is the CPU.
 //   - A measurement belongs to the job that needs it: it ends when that job
-//     is cancelled (and at graphSpeedBudget, and at shutdown), and a
+//     is canceled (and at graphSpeedBudget, and at shutdown), and a
 //     measurement cut short records nothing.
 //   - A pinned background device (VELVET_BACKGROUND_HARDWARE_DEVICE)
 //     restricts which device may be used; that device must still pass the

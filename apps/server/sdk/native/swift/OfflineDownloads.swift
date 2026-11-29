@@ -213,7 +213,7 @@ public actor OfflineDownloadManager {
     private var droppedGrants: [String: Int64] = [:]
     private var pendingDrops: [String: String] = [:]
     /// Revoked grant ids (to expiry ms), set with `revokedJobs`: any job holding one is denied,
-    /// whichever job the answer was about (a job cancelled and re-added under the same grant).
+    /// whichever job the answer was about (a job canceled and re-added under the same grant).
     private var revokedGrantIds: [String: Int64] = [:]
     /// This manager's fence owner id, decided inside the write that adds an entry. Its own entries
     /// stay playable here while its request is out; `unvalidated` is every entry another owner wrote.
@@ -352,7 +352,7 @@ public actor OfflineDownloadManager {
     /// Ids, state and progress. The catalog snapshot (`scene`: title, library, renditions)
     /// is included while `authority` gives a fresh policy for the job's library that allows
     /// offline storage, or while the job holds an unexpired playback grant (the grant
-    /// authorises playing that one rendition, and the player needs its geometry); else nil.
+    /// authorizes playing that one rendition, and the player needs its geometry); else nil.
     public func list(authority: OfflineDownloadAuthority? = nil) async throws -> [OfflineDownloadStatus] {
         try rejectReentry()
         await enter(.state); defer { leave(.state) }
@@ -452,7 +452,7 @@ public actor OfflineDownloadManager {
             try await sweep(authority)
             installation = try await currentInstallation()
             // Grants under another owner's fence are asked about too: only an answer lifts it. So are
-            // fenced grants no job holds any more (cancelled, replaced): their answer is still owed.
+            // fenced grants no job holds any more (canceled, replaced): their answer is still owed.
             let snapshot = try await document()
             asked = snapshot.jobs.compactMap { job in
                 guard !isRevoked(job), let grant = job.grantId, revokedGrantIds[grant] == nil, droppedGrants[grant] == nil else { return nil }
@@ -820,7 +820,7 @@ public actor OfflineDownloadManager {
             // An expired playback grant goes; the bytes stay for a new grant.
             for index in document.jobs.indices where !holdsGrant(document.jobs[index], time) { document.jobs[index].dropGrant() }
             // Without a fresh policy, what was read from the server goes (the catalog snapshot)
-            // unless the job holds a playback grant, which authorises playing that rendition
+            // unless the job holds a playback grant, which authorizes playing that rendition
             // and needs its geometry. Identity, state, grants and chunks stay; the app passes
             // the scene to `add` again under a fresh policy.
             // No authority at all (a plain `list()`) is no fresh policy.

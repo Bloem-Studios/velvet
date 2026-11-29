@@ -58,7 +58,7 @@ func (fixture sceneOpenAssetFixture) automaticFrameCover(t *testing.T,
 
 // An automatic frame-cover job
 // queued before the gate (or by any path outside it) is checked again at
-// launch: while an agent cover may still come, it never runs; it is cancelled
+// launch: while an agent cover may still come, it never runs; it is canceled
 // and its asset left stale, for the walk to ask again once the gate releases.
 func TestAQueuedFrameCoverJobWaitsForTheGateAtLaunch(t *testing.T) {
 	ctx := context.Background()
@@ -69,7 +69,7 @@ func TestAQueuedFrameCoverJobWaitsForTheGateAtLaunch(t *testing.T) {
 	fixture.service.launchInLane(job, workerLaneForAsset(job, cover))
 	fixture.quiet(t, "an automatic frame cover ran while an agent cover may still come")
 	if held, err := fixture.database.GetJob(ctx, scene.LibraryID, job.ID); err != nil || held.Status != storage.JobCancelled {
-		t.Fatalf("held frame job = %+v, %v; want it cancelled", held, err)
+		t.Fatalf("held frame job = %+v, %v; want it canceled", held, err)
 	}
 	if asset := fixture.asset(t, cover.ID); asset.Status != string(storage.GeneratedAssetStale) {
 		t.Fatalf("held frame cover = %s; want it stale for the walk", asset.Status)
@@ -191,7 +191,7 @@ func TestAWalkPassRecordsDiscoveryRunsAnOlderServerQueued(t *testing.T) {
 	}
 }
 
-// Cancelling a queued scene discovery
+// Canceling a queued scene discovery
 // job never reaches its runner, but may release the scene's frame-cover gate
 // all the same: the cancellation wakes the walk for the scene's blobs.
 func TestCancellingAQueuedDiscoveryJobWakesTheScenesBlobs(t *testing.T) {
@@ -214,7 +214,7 @@ func TestCancellingAQueuedDiscoveryJobWakesTheScenesBlobs(t *testing.T) {
 	_, woken := fixture.service.wokenPresentations[scene.BlobID]
 	fixture.service.mutex.Unlock()
 	if !woken {
-		t.Fatal("cancelling a scene's discovery job did not wake the walk for its blob")
+		t.Fatal("canceling a scene's discovery job did not wake the walk for its blob")
 	}
 }
 

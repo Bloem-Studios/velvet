@@ -106,7 +106,7 @@ func writePhysicalFileError(response http.ResponseWriter, request *http.Request,
 	default:
 		message := "The physical file operation could not be completed."
 		if errors.Is(err, context.Canceled) || strings.Contains(strings.ToLower(err.Error()), "cancel") {
-			message = "The physical file operation was cancelled."
+			message = "The physical file operation was canceled."
 		}
 		writeAPIError(response, request, http.StatusInternalServerError, "physical_operation_failed", message)
 	}

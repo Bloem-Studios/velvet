@@ -79,7 +79,7 @@ jobs:
       # short-lived read-only token for it. Once it is public, leave the client ID
       # unset: the checkout then uses the workflow's own token, which reads any
       # public repository. VELVET_PLUGINS_REF pins the ref (default main); the
-      # commit it resolved to is labelled on the server image and named in the
+      # commit it resolved to is labeled on the server image and named in the
       # release notes.
       - name: Mint a read-only token for the bundled plugins
         id: plugins-token
@@ -372,7 +372,7 @@ jobs:
           docker cp "$container:/usr/share/velvet/ffmpeg.lock.json" "$archive/share/velvet/ffmpeg.lock.json"
           docker cp "$container:/usr/share/velvet/plugins/." "$archive/share/velvet/plugins/"
           docker cp "$container:/usr/share/licenses/velvet-server/." "$archive/share/licenses/"
-          # FFmpeg's and every linked library's licence texts travel with the binaries.
+          # FFmpeg's and every linked library's license texts travel with the binaries.
           test -f "$archive/share/licenses/ffmpeg/FFmpeg/COPYING.GPLv3"
           cp deploy/systemd/velvet-server.service deploy/systemd/velvet-server.env.example deploy/systemd/README.md "$archive/systemd/"
           echo "archive=$archive" >> "$GITHUB_ENV"

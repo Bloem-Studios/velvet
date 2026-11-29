@@ -20,7 +20,7 @@ import (
 //   - a tag's categories, catalog_entities.content_category_tags (the
 //     categories its name names), written with every insert and rename;
 //   - a performer's resolved gender, catalog_entities.content_gender
-//     (normalised) and content_gender_group (contentGender* below): an
+//     (normalized) and content_gender_group (contentGender* below): an
 //     active override, else the best-ranked unexpired provider claim;
 //   - a scene's categories, scenes.content_categories (a contentcategory.Mask,
 //     0 for All only), with content_category_flags (mixed, fallback), and

@@ -385,7 +385,7 @@ func TestPostgresInterruptedRepairKeepsTheDeferralLadder(t *testing.T) {
 }
 
 // assertInterruptedRepairKeepsTheDeferralLadder lets a deferred pHash's
-// first repair come due and then ends it before it ran (cancelled, as a
+// first repair come due and then ends it before it ran (canceled, as a
 // crash or a cancel between recording the repair and running its job
 // leaves it). The wait the repair recorded is the deferral ladder's next
 // rung, 12 hours, not the short ladder's minute, so recovery does not pick
@@ -420,7 +420,7 @@ func TestPostgresDeferralSurvivesCancelledAndAbandonedRuns(t *testing.T) {
 }
 
 // assertDeferralSurvivesCancelledAndAbandonedRuns defers a pHash, then ends
-// its next run by a cancel (its code becomes cancelled) or by abandoning it
+// its next run by a cancel (its code becomes `cancelled`) or by abandoning it
 // until the job's attempts run out (worker_abandoned). Neither is an outcome
 // of the run: the next repair that comes due must still take the deferral
 // ladder (24 h after the second repair), not the short one (2 minutes).
@@ -502,7 +502,7 @@ func TestPostgresFallbackStarvationsCountInARow(t *testing.T) {
 
 // assertFallbackStarvationsCountInARow fails a pHash as starved twice and
 // reads the count each claim hands the generator; a failure for another
-// reason starts it again, a cancelled run keeps it, and a completed run
+// reason starts it again, a canceled run keeps it, and a completed run
 // clears it.
 func assertFallbackStarvationsCountInARow(t *testing.T, database *storage.Database) {
 	ctx := context.Background()

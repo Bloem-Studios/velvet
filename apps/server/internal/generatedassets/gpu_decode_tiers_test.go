@@ -174,7 +174,7 @@ func TestASoftwareRedoNeverMakesAWeakGPUDecodeErrorCount(t *testing.T) {
 // watchdog) that has fired, and is about to publish the stall, loses to a
 // yield that lands first: the decode ends as a yield software redoes, its
 // file is not quarantined and the device counts nothing. The hook holds the
-// watchdog in that window until playback's request has cancelled the decode,
+// watchdog in that window until playback's request has canceled the decode,
 // so the interleaving is forced, not timed.
 func TestAYieldWhileAStallIsDecidedIsNeverBlamed(t *testing.T) {
 	captureWarnings(t)
@@ -238,7 +238,7 @@ func TestAYieldWhileAStallIsDecidedIsNeverBlamed(t *testing.T) {
 
 // TestAStallTakesOnlyWhenNothingCancelledTheDecodeFirst: a yield or a GPU
 // error the decode already printed, landing first, keeps its meaning, so the
-// stall timer does not blame the decode; a job cancelled first whose decode is
+// stall timer does not blame the decode; a job canceled first whose decode is
 // still running at the timer is still a stall; a yield landing after the stall
 // changes nothing.
 func TestAStallTakesOnlyWhenNothingCancelledTheDecodeFirst(t *testing.T) {
@@ -251,7 +251,7 @@ func TestAStallTakesOnlyWhenNothingCancelledTheDecodeFirst(t *testing.T) {
 		{"nothing before", func(context.CancelFunc, context.CancelCauseFunc) {}, true},
 		{"a yield before", func(_ context.CancelFunc, cancel context.CancelCauseFunc) { cancel(errDecodeYielded) }, false},
 		{"a GPU error before", func(_ context.CancelFunc, cancel context.CancelCauseFunc) { cancel(errHardwareDecodeError) }, false},
-		{"the job cancelled before", func(parent context.CancelFunc, _ context.CancelCauseFunc) { parent() }, true},
+		{"the job canceled before", func(parent context.CancelFunc, _ context.CancelCauseFunc) { parent() }, true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			parent, cancelParent := context.WithCancel(context.Background())

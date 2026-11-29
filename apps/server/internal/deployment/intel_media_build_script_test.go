@@ -54,7 +54,7 @@ func buildScriptRun(t *testing.T, dir, body string) (string, error) {
 // when one of its steps fails, under dash: no loop reads a pipe, whose producer's failure dash
 // would not see.
 func TestIntelMediaBuildLoopsFailTheBuild(t *testing.T) {
-	const licence = "MIT licence text\n"
+	const licence = "MIT license text\n"
 	const licenceSHA = "9d0ed8eb2f7b9e1d7f1e5e8a4f52a3e2c2b5f8d0f1c1d0a6a5b9b5b4b3a2a1a0" // not the text's: a mismatch
 	sha := gnuSHA256()
 	if sha == "" {
@@ -73,19 +73,19 @@ func TestIntelMediaBuildLoopsFailTheBuild(t *testing.T) {
 		setup   func(t *testing.T, dir string) string
 		succeed bool
 	}{
-		{"licences copied", func(t *testing.T, dir string) string {
+		{"licenses copied", func(t *testing.T, dir string) string {
 			writeFile(t, filepath.Join(dir, "src/LICENSE"), licence, 0o644)
 			return `licence_sums() { echo "` + sum(t, filepath.Join(dir, "src")) + `  LICENSE"; }; install_licences gmmlib src out; cmp src/LICENSE out/LICENSE`
 		}, true},
-		{"licence lookup fails", func(t *testing.T, dir string) string {
+		{"license lookup fails", func(t *testing.T, dir string) string {
 			writeFile(t, filepath.Join(dir, "src/LICENSE"), licence, 0o644)
 			return `licence_sums() { false; }; install_licences gmmlib src out`
 		}, false},
-		{"licence differs from the lock", func(t *testing.T, dir string) string {
+		{"license differs from the lock", func(t *testing.T, dir string) string {
 			writeFile(t, filepath.Join(dir, "src/LICENSE"), licence, 0o644)
 			return `licence_sums() { echo "` + licenceSHA + `  LICENSE"; }; install_licences gmmlib src out`
 		}, false},
-		{"licence copy fails", func(t *testing.T, dir string) string {
+		{"license copy fails", func(t *testing.T, dir string) string {
 			writeFile(t, filepath.Join(dir, "src/LICENSE"), licence, 0o644)
 			writeFile(t, filepath.Join(dir, "out"), "a file where the directory goes", 0o644)
 			return `licence_sums() { echo "` + sum(t, filepath.Join(dir, "src")) + `  LICENSE"; }; install_licences gmmlib src out`
@@ -155,7 +155,7 @@ func TestIntelMediaBuildLoopsFailTheBuild(t *testing.T) {
 }
 
 // check_compile_flags reads the compile commands themselves: Debian's _FORTIFY_SOURCE level must
-// be the last definition on every C and C++ line, with optimisation and a strong (or all) stack
+// be the last definition on every C and C++ line, with optimization and a strong (or all) stack
 // protector last: a plain -fstack-protector after Debian's flags weakens it, as gmmlib's own
 // Linux.cmake did until the build rewrote it.
 func TestIntelMediaBuildChecksCompileCommands(t *testing.T) {
@@ -173,7 +173,7 @@ func TestIntelMediaBuildChecksCompileCommands(t *testing.T) {
 		{"no flags", "c++ -O2 -c a.cpp", false},
 		{"the project's level after Debian's", "c++ " + debian + " -D_FORTIFY_SOURCE=2 -c a.cpp", false},
 		{"undefined after Debian's", "c++ " + debian + " -U_FORTIFY_SOURCE -c a.cpp", false},
-		{"no optimisation", "c++ " + debian + " -O0 -c a.cpp", false},
+		{"no optimization", "c++ " + debian + " -O0 -c a.cpp", false},
 		{"no stack protector", "c++ " + debian + " -fno-stack-protector -c a.cpp", false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -189,7 +189,7 @@ func TestIntelMediaBuildChecksCompileCommands(t *testing.T) {
 }
 
 // check_sbom holds the shipped SBOM to the lock: the committed pair passes, and an SBOM whose
-// licence or archive hash differs from the lock stops the build.
+// license or archive hash differs from the lock stops the build.
 func TestIntelMediaBuildChecksTheSBOMAgainstTheLock(t *testing.T) {
 	if _, err := exec.LookPath("python3"); err != nil {
 		t.Skip("python3 is not installed (the image build installs it)")
@@ -201,7 +201,7 @@ func TestIntelMediaBuildChecksTheSBOMAgainstTheLock(t *testing.T) {
 		succeed    bool
 	}{
 		{"the committed SBOM", sbom, true},
-		{"a changed licence", strings.Replace(sbom, `"expression": "MIT"`, `"expression": "Apache-2.0"`, 1), false},
+		{"a changed license", strings.Replace(sbom, `"expression": "MIT"`, `"expression": "Apache-2.0"`, 1), false},
 		{"a changed archive hash", strings.Replace(sbom, `"content": "`, `"content": "0`, 1), false},
 	} {
 		t.Run(test.name, func(t *testing.T) {

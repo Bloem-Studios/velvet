@@ -491,7 +491,7 @@ func openInspectedWithin(ctx context.Context, location storage.PlaybackLocation,
 
 // DolbyVisionBackfillGate admits one background read: it waits for the
 // resource admission (memory, I/O or CPU pressure defers it like any
-// background job) and then takes a backfill permit, which honours an
+// background job) and then takes a backfill permit, which honors an
 // administrator's pause. It returns the permit's release.
 func DolbyVisionBackfillGate(admitted func(context.Context) bool,
 	permit func(context.Context) (func(), error)) func(context.Context) (func(), error) {

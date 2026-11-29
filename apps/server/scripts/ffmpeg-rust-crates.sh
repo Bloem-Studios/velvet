@@ -1,9 +1,9 @@
 #!/bin/sh
 # Lists the Rust crates statically linked into the packaged FFmpeg: BtbN's rav1e and
-# librsvg recipes build with cargo, and every crate they link needs its own licence notice. For
+# librsvg recipes build with cargo, and every crate they link needs its own license notice. For
 # each crate it prints one JSON line {parent, name, version, license, checksum}, where checksum is
 # the SHA-256 of the .crate file as Cargo.lock pins it. scripts/vendor-ffmpeg-licenses.mjs vendors
-# the crates' licence files from those exact .crate files.
+# the crates' license files from those exact .crate files.
 #
 # Resolution matches the recipes at the lock's buildRecipe commit: rav1e is built by cargo-c with
 # its default features and capi; librsvg's meson build runs cargo-c for librsvg-c with avif (and

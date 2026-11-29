@@ -83,7 +83,7 @@ func TestSeenHidesAStaysCardUntilItsEvidenceChanges(t *testing.T) {
 	if seenBy != "operator" || seenAt == "" || namespace+":"+external != "theporndb:moving" {
 		t.Fatalf("recorded %q at %q for %s:%s", seenBy, seenAt, namespace, external)
 	}
-	// An acknowledgement only: the ID is where it was, and the card is still pending, not decided.
+	// An acknowledgment only: the ID is where it was, and the card is still pending, not decided.
 	seenRow(t, f, `SELECT review_status FROM metadata_provider_match_candidates WHERE id = ?`, []any{card.ID}, &status)
 	if f.holder("theporndb:moving") != f.entity || status != MetadataMatchPending {
 		t.Fatalf("Seen changed the library: holder %s, card %s", f.holder("theporndb:moving"), status)

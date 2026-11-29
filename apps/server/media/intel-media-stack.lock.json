@@ -1,5 +1,5 @@
 {
-  "description": "Intel's media stack, built from pinned upstream source in the server image (amd64 only) by scripts/build-intel-media.sh, in place of Debian's intel-media-va-driver, libigdgmm12, libva2, libva-drm2 and libmfx-gen1.2. One quarterly Intel media stack release: media-driver and vpl-gpu-rt name the gmmlib and libva they are built against. Each archive is checked against its SHA-256 by the Dockerfile (ADD --checksum) and each licence file against its SHA-256 by the build, which installs them at /usr/share/licenses/velvet-server/intel-media/<name>/<path>. See docs/intel-media-stack.md.",
+  "description": "Intel's media stack, built from pinned upstream source in the server image (amd64 only) by scripts/build-intel-media.sh, in place of Debian's intel-media-va-driver, libigdgmm12, libva2, libva-drm2 and libmfx-gen1.2. One quarterly Intel media stack release: media-driver and vpl-gpu-rt name the gmmlib and libva they are built against. Each archive is checked against its SHA-256 by the Dockerfile (ADD --checksum) and each license file against its SHA-256 by the build, which installs them at /usr/share/licenses/velvet-server/intel-media/<name>/<path>. See docs/intel-media-stack.md.",
   "release": "Intel media stack 2026Q3 (intel-media-26.3.5 / intel-onevpl-26.3.5)",
   "architectures": ["amd64"],
   "components": [

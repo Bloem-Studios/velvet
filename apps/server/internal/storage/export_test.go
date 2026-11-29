@@ -308,7 +308,7 @@ func DisableMetadataProviderForTest(database *Database, providerID string) error
 	return err
 }
 
-// SeedSceneForTest inserts a bare scene so library-wide enrolment has a
+// SeedSceneForTest inserts a bare scene so library-wide enrollment has a
 // scene to page over.
 func SeedSceneForTest(database *Database, libraryID string) error {
 	_, err := SeedLibrarySceneForTest(database, libraryID)
@@ -357,7 +357,7 @@ var metadataRefreshBackfillTables = map[string]string{
 
 // ClearMetadataRefreshBackfillsForTest removes every queued provider
 // backfill, so a test sees only what the next refresh queues and not the
-// enrolment that creating or enabling a provider already did.
+// enrollment that creating or enabling a provider already did.
 func ClearMetadataRefreshBackfillsForTest(database *Database) error {
 	for _, table := range metadataRefreshBackfillTables {
 		if _, err := database.sql.Exec(`DELETE FROM ` + table); err != nil {
@@ -679,7 +679,7 @@ func RevertToDirectPlayRoundZeroForTest(ctx context.Context, database *Database)
 		}
 	}
 	// An earlier direct-play build applied nothing after its first migration:
-	// every later one (its converge and colour steps, and whatever merged after
+	// every later one (its converge and color steps, and whatever merged after
 	// them) is unapplied there.
 	if _, err := database.sql.ExecContext(ctx, database.bind(`DELETE FROM schema_migrations WHERE version>?`),
 		migrationDirectPlayFirst); err != nil {

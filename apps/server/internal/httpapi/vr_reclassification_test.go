@@ -216,11 +216,11 @@ func TestVRLibrarySettingAndReclassificationRoutes(t *testing.T) {
 	if status.DryRun == nil || status.DryRun.ID != dryRun.Run.ID || status.Apply == nil || status.Apply.ID != apply.Run.ID {
 		t.Fatalf("status after apply = %#v", status)
 	}
-	// Cancelling a finished run leaves it as it is.
+	// Canceling a finished run leaves it as it is.
 	var cancelled struct{ Status string }
 	serveVRRequest(t, admin, http.MethodDelete, base+"/"+apply.Run.ID, "", http.StatusAccepted, &cancelled)
 	if cancelled.Status != "succeeded" {
-		t.Fatalf("cancelling a finished run = %#v", cancelled)
+		t.Fatalf("canceling a finished run = %#v", cancelled)
 	}
 	serveVRRequest(t, admin, http.MethodGet, base+"/"+strings.Repeat("0", 8)+"-0000-4000-8000-000000000000", "",
 		http.StatusNotFound, nil)

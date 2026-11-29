@@ -333,10 +333,10 @@ func TestServiceBoundsConcurrencyAndHonorsCancellationWhileWaiting(t *testing.T)
 	_, err = second.Do(cancelled, extensionbroker.Request{RequestID: "second", Method: http.MethodGet,
 		URL: "https://api.themoviedb.org/second"})
 	if !errors.Is(err, context.Canceled) {
-		t.Fatalf("cancelled admission wait returned %v", err)
+		t.Fatalf("canceled admission wait returned %v", err)
 	}
 	if calls.Load() != 1 {
-		t.Fatalf("cancelled queued request reached transport: %d calls", calls.Load())
+		t.Fatalf("canceled queued request reached transport: %d calls", calls.Load())
 	}
 	close(release)
 	if err := <-firstResult; err != nil {

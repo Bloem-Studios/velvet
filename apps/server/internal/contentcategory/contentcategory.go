@@ -103,7 +103,7 @@ const (
 	TransGroup GenderGroup = "trans"
 )
 
-// GenderGroups lists the normalised genders (NormalizeGender) of each group;
+// GenderGroups lists the normalized genders (NormalizeGender) of each group;
 // any other gender, and none, is Unknown.
 var GenderGroups = map[GenderGroup][]string{
 	Woman: {"female", "woman"},
@@ -188,7 +188,7 @@ func TagCategories(name string) Mask {
 
 // NormalizeGender lower-cases a gender and reads each space or hyphen as an
 // underscore, so "Transgender Female", "transgender-female" and
-// TRANSGENDER_FEMALE are one gender. Storage keeps genders normalised.
+// TRANSGENDER_FEMALE are one gender. Storage keeps genders normalized.
 func NormalizeGender(gender string) string {
 	return strings.NewReplacer(" ", "_", "-", "_").Replace(strings.ToLower(gender))
 }

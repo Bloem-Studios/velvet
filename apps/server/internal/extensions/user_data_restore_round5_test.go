@@ -119,9 +119,9 @@ func TestAStalledUploadHoldsNoLock(t *testing.T) {
 }
 
 // Waiting to hold an account (behind a restore that is publishing or an
-// advance) honours the handoff's context: shutting the handoff down returns
+// advance) honors the handoff's context: shutting the handoff down returns
 // at once instead of after the restore. A restore waiting for the publication
-// lock likewise stops when its request is cancelled.
+// lock likewise stops when its request is canceled.
 func TestWaitingForThePublicationLockHonoursCancellation(t *testing.T) {
 	registry := restorableUserDataProvider(t)
 	registry.clearGenerationsMu.Lock()
@@ -139,10 +139,10 @@ func TestWaitingForThePublicationLockHonoursCancellation(t *testing.T) {
 	select {
 	case err := <-held:
 		if !errors.Is(err, context.Canceled) {
-			t.Fatalf("a cancelled hold: %v", err)
+			t.Fatalf("a canceled hold: %v", err)
 		}
 	case <-time.After(10 * time.Second * raceSlowdown):
-		t.Fatal("a cancelled handoff kept waiting for the publication lock")
+		t.Fatal("a canceled handoff kept waiting for the publication lock")
 	}
 
 	waiting := make(chan struct{})
@@ -159,9 +159,9 @@ func TestWaitingForThePublicationLockHonoursCancellation(t *testing.T) {
 	select {
 	case err := <-restored:
 		if !errors.Is(err, context.Canceled) {
-			t.Fatalf("a cancelled restore: %v", err)
+			t.Fatalf("a canceled restore: %v", err)
 		}
 	case <-time.After(10 * time.Second * raceSlowdown):
-		t.Fatal("a cancelled restore kept waiting for the publication lock")
+		t.Fatal("a canceled restore kept waiting for the publication lock")
 	}
 }

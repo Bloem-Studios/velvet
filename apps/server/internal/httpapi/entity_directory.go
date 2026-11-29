@@ -641,7 +641,7 @@ func (handler *Handler) readDirectorySnapshotPage(request *http.Request, query e
 			return nil, "", err
 		}
 		if !stored {
-			// Too large to keep: no snapshot cursor can be honoured, so this walk pages by keyset,
+			// Too large to keep: no snapshot cursor can be honored, so this walk pages by keyset,
 			// which continues while the catalog is unchanged and answers 409 after a change.
 			body, err := handler.readDirectoryKeysetPage(request, query, generation)
 			return body, "", err

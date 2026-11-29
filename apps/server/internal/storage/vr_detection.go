@@ -1060,7 +1060,7 @@ func (database *Database) relabelManagedRenditionsTx(ctx context.Context, tx *sq
 		JOIN scanner_renditions mapping ON mapping.rendition_id = rendition.id AND mapping.managed = ?
 		WHERE rendition.presentation_id = ? FOR NO KEY UPDATE OF rendition SKIP LOCKED`), true, presentationID)
 	if err != nil {
-		return fmt.Errorf("list relabelled vr renditions: %w", err)
+		return fmt.Errorf("list relabeled vr renditions: %w", err)
 	}
 	type relabel struct{ id, label string }
 	relabels := []relabel{}
@@ -1070,7 +1070,7 @@ func (database *Database) relabelManagedRenditionsTx(ctx context.Context, tx *sq
 		var inspection InspectionResult
 		if err := rows.Scan(&id, &inspection.Width, &inspection.Height, &label); err != nil {
 			_ = rows.Close()
-			return fmt.Errorf("scan relabelled vr rendition: %w", err)
+			return fmt.Errorf("scan relabeled vr rendition: %w", err)
 		}
 		held++
 		if next := renditionLabel(inspection, layout); next != label {
@@ -1079,7 +1079,7 @@ func (database *Database) relabelManagedRenditionsTx(ctx context.Context, tx *sq
 	}
 	if err := rows.Err(); err != nil {
 		_ = rows.Close()
-		return fmt.Errorf("iterate relabelled vr renditions: %w", err)
+		return fmt.Errorf("iterate relabeled vr renditions: %w", err)
 	}
 	_ = rows.Close()
 	for _, item := range relabels {
@@ -1094,7 +1094,7 @@ func (database *Database) relabelManagedRenditionsTx(ctx context.Context, tx *sq
 		FROM renditions rendition
 		JOIN scanner_renditions mapping ON mapping.rendition_id = rendition.id AND mapping.managed = ?
 		WHERE rendition.presentation_id = ?`), true, presentationID).Scan(&total, &sceneID); err != nil {
-		return fmt.Errorf("count relabelled vr renditions: %w", err)
+		return fmt.Errorf("count relabeled vr renditions: %w", err)
 	}
 	if total > held && sceneID != "" {
 		return database.queueVRReevaluationTx(ctx, tx, []string{sceneID})
@@ -1242,7 +1242,7 @@ func (database *Database) reevaluateVRScenesTx(ctx context.Context, tx *sql.Tx, 
 				return applied, err
 			}
 		}
-		// A scan that refreshed a rendition labelled it from the layout it
+		// A scan that refreshed a rendition labeled it from the layout it
 		// read; the layout may have changed since, so the drain relabels.
 		if err := database.relabelManagedRenditionsTx(ctx, tx, candidate.presentationID,
 			inferredPresentation{Kind: candidate.kind, Projection: candidate.projection}); err != nil {

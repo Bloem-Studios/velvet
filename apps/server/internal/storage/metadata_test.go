@@ -587,7 +587,7 @@ func TestMetadataProviderAdapterPolicyIsExplicitAndTMDBFailsClosed(t *testing.T)
 		Endpoint: "https://api.themoviedb.org/3", SecretReference: "VELVET_METADATA_TMDB_TOKEN",
 		AllowedFields: []string{"external_alias", "name"}, RequestBudget: 20,
 	}); !errors.Is(err, storage.ErrMetadataProviderInvalid) {
-		t.Fatalf("TMDB provider accepted missing terms/attribution acknowledgement: %v", err)
+		t.Fatalf("TMDB provider accepted missing terms/attribution acknowledgment: %v", err)
 	}
 	acceptedAt := time.Now().UTC()
 	tmdb, err := database.CreateMetadataProvider(ctx, storage.CreateMetadataProviderParams{

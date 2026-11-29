@@ -279,7 +279,7 @@ func configureAncestryBrokers(t *testing.T, database *storage.Database, registry
 }
 
 // Hold only execution admission. Submission still writes the real job row;
-// cancelling the first service leaves it queued for a fresh service to recover.
+// canceling the first service leaves it queued for a fresh service to recover.
 type ancestryClaimGate struct{ *storage.Database }
 
 func (gate ancestryClaimGate) ClaimJob(ctx context.Context, _, _ string, _ time.Duration) (storage.Job, error) {

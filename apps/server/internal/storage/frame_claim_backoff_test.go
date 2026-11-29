@@ -123,7 +123,7 @@ func TestASlowClaimWriteAfterTheGateStillClaims(t *testing.T) {
 	}
 }
 
-// A claim write cancelled by
+// A claim write canceled by
 // the session's own statement bound (an operator's statement_timeout, here
 // 1 s, against a row held 3 s) leaves the job queued and backing off; it is
 // never failed for it. Any job's claim, not only a frame's.
@@ -148,7 +148,7 @@ func TestAClaimWriteThatTimesOutIsDeferred(t *testing.T) {
 	<-released
 	err = claimErr
 	if !errors.Is(err, storage.ErrClaimDeferred) {
-		t.Fatalf("claim write cancelled by the statement timeout = %v; want it deferred", err)
+		t.Fatalf("claim write canceled by the statement timeout = %v; want it deferred", err)
 	}
 	if queued, getErr := scene.database.GetJob(ctx, scene.libraryID, frame.ID); getErr != nil ||
 		queued.Status != storage.JobQueued {

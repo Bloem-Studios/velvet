@@ -54,7 +54,7 @@ func TestKeyKeepsMeaningfulDifferences(t *testing.T) {
 	}
 }
 
-// trickyNames are inputs where one normalisation step can expose work for
+// trickyNames are inputs where one normalization step can expose work for
 // another.
 var trickyNames = []string{"Studio &.", "Studio & !", "& .", "&", " & & ", "Tod &. Jory", "Straße.", "ΣΑΣ",
 	"Ｓｔｕｄｉｏ　＆．", "Say ″Hi″.", "ﬁ & ﬂ", "Ǆemal", "İstanbul", "x – – y ;", "ﬀ...", "ẞ", "a & b",

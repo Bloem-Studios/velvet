@@ -122,7 +122,7 @@ const validPatch = (patch: AccountSyncSettingPatch | undefined): boolean => !!pa
     // A field both set and edited by membership could replace the list the edits apply to.
     patch.members.every(edit => validMemberEdit(edit) && !Object.prototype.hasOwnProperty.call(patch.set, edit.field))));
 /** value is canonical only when valueKnown; localValue is an absolute pending
- * intention, including null deletion. Receipt-only acknowledgements require a
+ * intention, including null deletion. Receipt-only acknowledgments require a
  * refresh for canonical timestamps, but retain the revision for offline edits. */
 export type AccountSyncSnapshot = {
   target: AccountSyncTarget; revision: string; value: AccountSyncMutation['value']; valueKnown: boolean;

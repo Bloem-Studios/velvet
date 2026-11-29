@@ -1007,7 +1007,7 @@ func TestEventCycleAndCancellationAreBounded(t *testing.T) {
 	cancel()
 	registry, _ := NewRegistry(t.TempDir())
 	if _, err := registry.List(ctx); !errors.Is(err, context.Canceled) {
-		t.Fatalf("cancelled registry operation continued: %v", err)
+		t.Fatalf("canceled registry operation continued: %v", err)
 	}
 }
 
@@ -1045,7 +1045,7 @@ func TestOutOfProcessExampleHonorsAuthorizationDisableAndTimeout(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Millisecond)
 	defer cancel()
 	if _, err := runner.Invoke(ctx, manifest.ID, credential, PermissionUserData, request); !errors.Is(err, context.DeadlineExceeded) {
-		t.Fatalf("timed out process was not cancelled: %v", err)
+		t.Fatalf("timed out process was not canceled: %v", err)
 	}
 }
 
@@ -1279,7 +1279,7 @@ func TestCommittedEventsAreDurableOrderedAndCycleSafeAcrossRestart(t *testing.T)
 // Every runner of a registry shares an extension's concurrency slots: while a
 // request holds the one slot, a request through another runner is refused
 // (ErrConflict). It catches a runner admitting past the limit. The slow
-// request's guest runs until cancelled and the admission seam says when it
+// request's guest runs until canceled and the admission seam says when it
 // holds the slot, so the test neither races the clock nor depends on how long
 // a compile takes. One registry, under a second.
 func TestSharedRunnerEnforcesConcurrencyAcrossCapabilityCalls(t *testing.T) {
@@ -1326,7 +1326,7 @@ func TestSharedRunnerEnforcesConcurrencyAcrossCapabilityCalls(t *testing.T) {
 	}
 	stop()
 	if firstErr := <-firstDone; !errors.Is(firstErr, context.Canceled) {
-		t.Fatalf("the slow fixture did not end when cancelled: %v", firstErr)
+		t.Fatalf("the slow fixture did not end when canceled: %v", firstErr)
 	}
 }
 

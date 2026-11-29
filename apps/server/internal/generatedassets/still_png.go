@@ -35,7 +35,7 @@ func stillPNGArgs(input, output string, params GenerateThumbnailParams) []string
 	}
 	if params.Square {
 		// A studio mark is square: the fitted image is padded with
-		// transparent margins, centred, never cropped further.
+		// transparent margins, centered, never cropped further.
 		filter += ",pad=w='max(iw,ih)':h='max(iw,ih)':x='(ow-iw)/2':y='(oh-ih)/2':color=black@0"
 	}
 	return []string{"-nostdin", "-v", "error", "-i", input, "-frames:v", "1", "-vf", filter,

@@ -133,7 +133,7 @@ func Identify(ctx context.Context, ffmpegPath, ffprobePath string, pinned Pinned
 		return fail("ffprobe -version failed: %v", err)
 	}
 	// Every later command is bounded and checked: a binary that answers -version and then floods,
-	// hangs or fails is reported with what was learnt, the error, and the flags the failed command
+	// hangs or fails is reported with what was learned, the error, and the flags the failed command
 	// would have settled left unknown (they were reported false).
 	failures := []string{}
 	known := true

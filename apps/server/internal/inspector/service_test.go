@@ -66,12 +66,12 @@ func TestParseProbeOutputKeepsTheColourProperties(t *testing.T) {
 		 "color_primaries":"bt2020","color_transfer":"smpte2084","color_space":"bt2020nc","color_range":"tv"}]}`))
 	if err != nil || result.Colour != (storage.VideoColour{Primaries: "bt2020", Transfer: "smpte2084",
 		Matrix: "bt2020nc", Range: "tv"}) {
-		t.Fatalf("colour = %#v err=%v", result.Colour, err)
+		t.Fatalf("color = %#v err=%v", result.Colour, err)
 	}
 	result, err = parseProbeOutput("blob-1", []byte(`{"format":{"duration":"10"},"streams":[
 		{"codec_type":"video","codec_name":"vp9","width":640,"height":360,"color_primaries":"unknown","color_range":"x;y"}]}`))
 	if err != nil || result.Colour != (storage.VideoColour{}) {
-		t.Fatalf("unknown colour kept: %#v err=%v", result.Colour, err)
+		t.Fatalf("unknown color kept: %#v err=%v", result.Colour, err)
 	}
 }
 

@@ -19,7 +19,7 @@ import (
 //   - Strong agreement: a full birth date within a day, the same IAFD person, or the same page of
 //     one person on a site Core knows (performerPageOf). A year-only birth date, a social account
 //     (which a couple or a studio may share), a ThePornDB page by slug rather than ID, a country,
-//     height, gender or eye colour is listed and decides nothing.
+//     height, gender or eye color is listed and decides nothing.
 //   - A conflict: a birth date more than a day (or a year) apart, or IAFD person pages of the same
 //     form that name different people, from any one ID of a record, even when another of its IDs
 //     agrees. A perfid person the moving ID and the compared ID give both genders is a conflict

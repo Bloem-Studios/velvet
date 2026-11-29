@@ -90,7 +90,7 @@ func scaleToLongEdge(source image.Image, longEdge int) image.Image {
 	width, height := bounds.Dx(), bounds.Dy()
 	if width <= longEdge && height <= longEdge {
 		// Copied into a plain RGBA so nothing of the source's encoding
-		// (palette, colour profile) is carried forward.
+		// (palette, color profile) is carried forward.
 		target := image.NewRGBA(image.Rect(0, 0, width, height))
 		draw.Draw(target, target.Bounds(), source, bounds.Min, draw.Src)
 		return target

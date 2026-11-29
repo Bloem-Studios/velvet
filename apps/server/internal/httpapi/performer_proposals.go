@@ -387,7 +387,7 @@ type performerProposalSeenRequest struct {
 	Fingerprint string `json:"fingerprint"`
 }
 
-// markPerformerProposalSeen records "Seen" on a stays card: an acknowledgement only,
+// markPerformerProposalSeen records "Seen" on a stays card: an acknowledgment only,
 // which keeps the card out of the pending list while the evidence it showed is unchanged.
 func (handler *Handler) markPerformerProposalSeen(response http.ResponseWriter, request *http.Request) {
 	principal, ok := handler.requireAuthorization(response, request, CommandManageCatalog)

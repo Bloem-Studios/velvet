@@ -29,7 +29,7 @@ type intelMediaLock struct {
 // Intel's media stack is built from pinned upstream source on amd64, not taken from
 // Debian: every archive is the upstream release the lock records, pinned by SHA-256 in the
 // Dockerfile, with nothing mirrored; the driver is the free-kernel build (Intel's closed kernels ship
-// without source); every component ships its licence texts; and the image records the stack it ships.
+// without source); every component ships its license texts; and the image records the stack it ships.
 func TestIntelMediaStackIsPinnedFreeAndNoticed(t *testing.T) {
 	var lock intelMediaLock
 	readJSON(t, "../../media/intel-media-stack.lock.json", &lock)
@@ -57,18 +57,18 @@ func TestIntelMediaStackIsPinnedFreeAndNoticed(t *testing.T) {
 			t.Errorf("%s pins tag %q, version %q and commit %q", component.Name, component.Tag, component.Version, component.Commit)
 		}
 		if !sha.MatchString(component.SHA256) || component.License == "" || len(component.Ships) == 0 {
-			t.Errorf("%s has no SHA-256, licence or shipped files", component.Name)
+			t.Errorf("%s has no SHA-256, license or shipped files", component.Name)
 		}
 		add := "ADD --checksum=sha256:" + component.SHA256 + " \\\n    " + component.URL + " /" + component.Archive + "\n"
 		if !strings.Contains(sources, add) {
 			t.Errorf("the intel-media-sources stage does not ADD %s as the lock pins it:\n%s", component.Name, add)
 		}
 		if len(component.LicenseFiles) == 0 {
-			t.Errorf("%s ships no licence text", component.Name)
+			t.Errorf("%s ships no license text", component.Name)
 		}
 		for _, file := range component.LicenseFiles {
 			if !sha.MatchString(file.SHA256) || file.Path == "" || strings.Contains(file.Path, "..") {
-				t.Errorf("%s licence file %+v", component.Name, file)
+				t.Errorf("%s license file %+v", component.Name, file)
 			}
 		}
 	}
@@ -193,7 +193,7 @@ func TestIntelMediaStackIsPinnedFreeAndNoticed(t *testing.T) {
 	if !strings.Contains(rootfsScript, `debian_forbidden="intel-media-va-driver intel-media-va-driver-non-free libigdgmm12 libva2 libva-drm2 libmfx-gen1.2"`) {
 		t.Error("runtime-rootfs.sh does not refuse Debian's Intel media packages")
 	}
-	// The image check verifies every licence text the lock lists, by path and SHA-256, not just
+	// The image check verifies every license text the lock lists, by path and SHA-256, not just
 	// that a component's directory holds something.
 	for _, text := range []string{
 		`.licenseFiles[] | "\(.sha256)  \($name)/\(.path)"`,
@@ -218,7 +218,7 @@ func TestIntelMediaStackIsPinnedFreeAndNoticed(t *testing.T) {
 	}
 	notice := string(mustRead(t, "../../media/NOTICE.md"))
 	if !strings.Contains(notice, "/usr/share/licenses/velvet-server/intel-media/") {
-		t.Error("media/NOTICE.md does not say where the Intel stack's licence texts are")
+		t.Error("media/NOTICE.md does not say where the Intel stack's license texts are")
 	}
 }
 

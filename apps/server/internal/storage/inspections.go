@@ -22,7 +22,7 @@ const (
 
 var ErrInspectionNotFound = errors.New("media inspection not found")
 
-// VideoColour is a video stream's colour primaries, transfer, matrix and
+// VideoColour is a video stream's color primaries, transfer, matrix and
 // range in FFprobe's names; an empty field is unknown.
 type VideoColour struct {
 	Primaries, Transfer, Matrix, Range string
@@ -105,7 +105,7 @@ type InspectionResult struct {
 	VideoLevel       string
 	// ChromaSubsampling is "420", "422", "444" or "400"; empty when unknown.
 	ChromaSubsampling string
-	// Colour is the first video stream's FFprobe colour properties.
+	// Color is the first video stream's FFprobe color properties.
 	Colour VideoColour
 	// Dolby Vision configuration (profile, level, base-layer compatibility
 	// id); -1 when absent. Zero values from older callers read as absent.

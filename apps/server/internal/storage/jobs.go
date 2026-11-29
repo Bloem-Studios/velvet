@@ -894,7 +894,7 @@ func (database *Database) ListJobEvents(ctx context.Context, libraryID, jobID st
 // a scene's automatic frame-grab
 // cover while an agent cover may still come is not claimed:
 // the gate is evaluated in this transaction, after every admission wait,
-// so it cannot go stale before the claim. The job is cancelled, its asset
+// so it cannot go stale before the claim. The job is canceled, its asset
 // left stale for the walk, and ErrSceneCoverAwaited returned.
 func (database *Database) ClaimJob(ctx context.Context, jobID, workerID string, leaseDuration time.Duration) (Job, error) {
 	workerID = strings.TrimSpace(workerID)
@@ -1065,23 +1065,23 @@ func (database *Database) retryRunningJob(ctx context.Context, jobID, workerID, 
 //   - ClaimJob: queued, or running with an expired lease, to running ("started").
 //   - retryLeasedJobTx: running under the caller's live lease, with attempts
 //     left, to queued ("retry_scheduled").
-//   - cancelJobTx: one of the named statuses to cancelled ("cancelled").
-//   - RequestJobCancellation: queued to cancelled, or running to cancelling.
-//     It refuses a mirrored job, which is cancelled through its owner.
-//   - FinishJob: running or cancelling under the caller's live lease, or
+//   - cancelJobTx: one of the named statuses to canceled ("cancelled").
+//   - RequestJobCancellation: queued to canceled, or running to canceling.
+//     It refuses a mirrored job, which is canceled through its owner.
+//   - FinishJob: running or canceling under the caller's live lease, or
 //     ownerless queued, to a terminal status.
-//   - recoverAbandonedJob: running or cancelling with an expired lease to
-//     queued, failed or cancelled.
+//   - recoverAbandonedJob: running or canceling with an expired lease to
+//     queued, failed or canceled.
 //   - advanceMirroredJobTx: a mirrored job to running ("started",
-//     "progress") or cancelling ("cancellation_requested"). A cancelling
-//     job stays cancelling.
+//     "progress") or canceling ("cancellation_requested"). A canceling
+//     job stays canceling.
 //   - finishMirroredJobTx: a mirrored job to a terminal status.
 //
 // A mirrored job is the OperationalJob of work whose lifecycle another record
 // owns and guards in the same transaction: the shared library-scan job follows
 // its ScanJob. It never holds a lease, so lease recovery passes it by, and its
 // transitions check only that the job of that type exists and that it never
-// moves back from cancelling. The owner's guard decides whether the step may
+// moves back from canceling. The owner's guard decides whether the step may
 // happen.
 //
 // UpdateJobProgress renews a lease without changing status. Reconciliation
@@ -1143,7 +1143,7 @@ func (database *Database) retryLeasedJobTx(ctx context.Context, tx *sql.Tx, retr
 	return job, nil
 }
 
-// jobCancellation names the statuses a job may be cancelled from, and the
+// jobCancellation names the statuses a job may be canceled from, and the
 // terminal error and event detail the cancellation records.
 type jobCancellation struct {
 	JobID  string
@@ -1153,7 +1153,7 @@ type jobCancellation struct {
 	At     time.Time
 }
 
-// cancelJobTx moves a job in one of the From statuses to cancelled and records
+// cancelJobTx moves a job in one of the From statuses to canceled and records
 // its terminal "cancelled" event. It reports false, and writes nothing, when
 // the job has already left those statuses, so a repeated or racing
 // cancellation is a no-op. It does not record a cancellation request.
@@ -1166,7 +1166,7 @@ func (database *Database) cancelJobTx(ctx context.Context, tx *sql.Tx, cancellat
 		cancellation.At.UnixNano(), cancellation.JobID}
 	for _, status := range cancellation.From {
 		if terminalJobStatus(status) {
-			return Job{}, false, fmt.Errorf("%w: a terminal job cannot be cancelled", ErrInvalidJob)
+			return Job{}, false, fmt.Errorf("%w: a terminal job cannot be canceled", ErrInvalidJob)
 		}
 		arguments = append(arguments, status)
 	}
@@ -1189,7 +1189,7 @@ func (database *Database) cancelJobTx(ctx context.Context, tx *sql.Tx, cancellat
 	job, err := scanJob(tx.QueryRowContext(ctx, database.bind(`SELECT `+jobColumns+` FROM operational_jobs WHERE id=?`),
 		cancellation.JobID))
 	if err != nil {
-		return Job{}, false, fmt.Errorf("reload cancelled job: %w", err)
+		return Job{}, false, fmt.Errorf("reload canceled job: %w", err)
 	}
 	if _, err := database.appendJobEventTx(ctx, tx, &job, "cancelled", cancellation.Detail); err != nil {
 		return Job{}, false, fmt.Errorf("record job cancellation: %w", err)
@@ -1209,11 +1209,11 @@ type mirroredJobAdvance struct {
 	At       time.Time
 }
 
-// advanceMirroredJobTx moves a mirrored job to running or cancelling and
+// advanceMirroredJobTx moves a mirrored job to running or canceling and
 // records the step's event. Running reports the given progress, keeping the
 // stored unit when none is given, and counts the first start as attempt 1; a
-// job already cancelling records the progress but stays cancelling, so the
-// event carries the cancelling status. Cancelling keeps the stored progress
+// job already canceling records the progress but stays canceling, so the
+// event carries the canceling status. Canceling keeps the stored progress
 // and records the first request time. A live mirrored job carries no error
 // message. It returns ErrJobNotFound when no job of that type exists.
 func (database *Database) advanceMirroredJobTx(ctx context.Context, tx *sql.Tx, advance mirroredJobAdvance) (Job, error) {
@@ -1414,9 +1414,9 @@ func (database *Database) RequestJobCancellation(ctx context.Context, libraryID,
 		return Job{}, fmt.Errorf("get job for cancellation: %w", err)
 	}
 	if job.Type == JobTypeLibraryScan {
-		// The ScanJob owns its shared job; cancelling the shared job alone
+		// The ScanJob owns its shared job; canceling the shared job alone
 		// would leave the scan running and be overwritten by its next step.
-		return Job{}, fmt.Errorf("%w: a library scan is cancelled through its scan", ErrJobConflict)
+		return Job{}, fmt.Errorf("%w: a library scan is canceled through its scan", ErrJobConflict)
 	}
 	if terminalJobStatus(job.Status) || job.Status == JobCancelling {
 		if err := database.loadJobSubtasksTx(ctx, tx, &job); err != nil {

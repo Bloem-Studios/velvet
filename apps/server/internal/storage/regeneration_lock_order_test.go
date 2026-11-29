@@ -75,7 +75,7 @@ func TestAPromotionAndACancellationNeverDeadlock(t *testing.T) {
 		}
 	}
 	// One of them won, and the asset agrees: on the promoted job, or
-	// cancelled with the job the person cancelled.
+	// canceled with the job the person canceled.
 	current, err := database.GetGeneratedAsset(ctx, libraryID, asset.ID)
 	if err != nil {
 		t.Fatal(err)

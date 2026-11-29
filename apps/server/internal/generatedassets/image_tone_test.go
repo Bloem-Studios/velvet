@@ -8,7 +8,7 @@ import (
 	"github.com/Velvet-Project/velvet-server/internal/storage"
 )
 
-// toneLogo is a 300x60 logo on a transparent background whose hidden colour
+// toneLogo is a 300x60 logo on a transparent background whose hidden color
 // is hidden, with marks painted over it.
 func toneLogo(hidden color.NRGBA, marks ...toneMark) *image.NRGBA {
 	logo := image.NewNRGBA(image.Rect(0, 0, 300, 60))
@@ -39,7 +39,7 @@ var (
 	toneNearBlack   = color.NRGBA{0x18, 0x18, 0x1c, 0xff}
 	toneBrandRed    = color.NRGBA{0xe0, 0x2a, 0x3a, 0xff}
 	toneLettering   = image.Rect(20, 15, 280, 45) // 260x30, the logo's words
-	toneAccent      = image.Rect(0, 15, 20, 45)   // 20x30, a coloured mark
+	toneAccent      = image.Rect(0, 15, 20, 45)   // 20x30, a colored mark
 	toneHalfLetters = image.Rect(20, 15, 150, 45)
 	toneOtherHalf   = image.Rect(150, 15, 280, 45)
 )
@@ -54,17 +54,17 @@ func TestImageToneClassifiesTransparentLogos(t *testing.T) {
 		{"white words with a red mark", toneLogo(toneClear, toneMark{toneLettering, toneWhite},
 			toneMark{toneAccent, toneBrandRed}), storage.ImageToneLight},
 		{"black on transparent", toneLogo(toneClear, toneMark{toneLettering, toneBlack}), storage.ImageToneDark},
-		// Dark words with a coloured mark still need the backdrop: the mark
+		// Dark words with a colored mark still need the backdrop: the mark
 		// is under a quarter of what shows.
 		{"near-black words with a red mark", toneLogo(toneClear, toneMark{toneLettering, toneNearBlack},
 			toneMark{toneAccent, toneBrandRed}), storage.ImageToneDark},
-		// A transparent pixel's hidden colour is not what shows.
+		// A transparent pixel's hidden color is not what shows.
 		{"black on transparent hiding white", toneLogo(color.NRGBA{0xff, 0xff, 0xff, 0x10},
 			toneMark{toneLettering, toneBlack}), storage.ImageToneDark},
 		{"half black, half white", toneLogo(toneClear, toneMark{toneHalfLetters, toneBlack},
 			toneMark{toneOtherHalf, toneWhite}), storage.ImageToneMixed},
 		{"red only", toneLogo(toneClear, toneMark{toneLettering, toneBrandRed}), storage.ImageToneMixed},
-		{"mid grey", toneLogo(toneClear, toneMark{toneLettering, color.NRGBA{0x80, 0x80, 0x80, 0xff}}),
+		{"mid gray", toneLogo(toneClear, toneMark{toneLettering, color.NRGBA{0x80, 0x80, 0x80, 0xff}}),
 			storage.ImageToneMixed},
 		// Opaque: it brings its own background, so no tone.
 		{"opaque black", toneLogo(toneBlack), ""},

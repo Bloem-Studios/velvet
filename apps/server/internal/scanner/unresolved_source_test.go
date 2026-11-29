@@ -88,7 +88,7 @@ func TestAScanOfAnUnresolvedSourceCatalogsNothing(t *testing.T) {
 			t.Fatal(err)
 		}
 		if locations != 0 {
-			t.Fatalf("catalogued %d files for an unresolved source", locations)
+			t.Fatalf("cataloged %d files for an unresolved source", locations)
 		}
 	})
 }

@@ -467,7 +467,7 @@ try {
   while (!resolveNew) await new Promise(resolve => setImmediate(resolve));
   rejectOld(new AccountSyncTransportError('network')); await oldAttempt;
   resolveNew({ status: 'applied', clearGenerations: G, revision: rev('2') }); await newAttempt;
-  assert.deepEqual(await restarted.pending(authority, now), [], 'obsolete lease completion replaced the newer acknowledgement');
+  assert.deepEqual(await restarted.pending(authority, now), [], 'obsolete lease completion replaced the newer acknowledgment');
 
   await assert.rejects(restarted.enqueue(favorite, { favorite: true }, rev('1'), { ...authority, policy: { ...policy, expiresAt: 'invalid-date' } }, 36000, 0), error => error.code === 'denied');
   // A wall-clock snapshot taken before an asynchronous read is not a clock

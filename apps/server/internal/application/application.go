@@ -828,7 +828,7 @@ func startApplication(ctx context.Context, configuration config.Config, info bui
 	}
 	// Dolby Vision files inspected before profiles were stored have their
 	// profile read in the background at the lowest priority, behind the
-	// resource admission and honouring a pause; until then a plan reads it
+	// resource admission and honoring a pause; until then a plan reads it
 	// at play time, or tone-maps.
 	if configuration.FFprobePath != "" {
 		backfill := playback.NewDolbyVisionBackfill(database, playback.FFprobeDolbyVision(configuration.FFprobePath),
@@ -1156,7 +1156,7 @@ func (application *Application) dispatchCatalogEvents(ctx context.Context) {
 // absolutizeSourceLocators handles filesystem library sources whose locator is
 // not an absolute local path. Nothing
 // guesses where a relative one pointed. Every enabled one is disabled first, a
-// state every reader honours, with the reason unresolved_locator. With
+// state every reader honors, with the reason unresolved_locator. With
 // VELVET_LEGACY_SOURCE_BASE set, each relative one Velvet disabled so (never
 // one an administrator disabled) is then made absolute against it, as written,
 // at WARN, enabled again and its waiting work queued. One WARN names those

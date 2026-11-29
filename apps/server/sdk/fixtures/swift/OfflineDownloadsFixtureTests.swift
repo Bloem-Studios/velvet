@@ -200,7 +200,7 @@ private final class OfflineDenialSocket: @unchecked Sendable {
     let port: UInt16
     /// The fixture has read the request and sent its headers and first body byte.
     var hasAnswered: Bool { lock.lock(); defer { lock.unlock() }; return answered }
-    /// The client closed the connection (EOF), as cancelling its request does.
+    /// The client closed the connection (EOF), as canceling its request does.
     var clientClosed: Bool { lock.lock(); defer { lock.unlock() }; return peerClosed }
     init(status: Int) throws {
         self.status = status
@@ -890,7 +890,7 @@ final class OfflineDownloadsFixtureTests: XCTestCase {
         catch { XCTAssertEqual(error as? OfflineDownloadError, .denied) }
     }
     // Revocation follows the grant. While the request about G for job A
-    // is out, A is cancelled, the media added again as job B, G attached to B and B opened; the
+    // is out, A is canceled, the media added again as job B, G attached to B and B opened; the
     // `revoked` answer stops B's reader at once, whether the write is paused or fails.
     func testARevokedGrantStopsAReAddedJobHoldingItWhileTheWriteIsPaused() async throws {
         try await reAddedJobUnderARevokedGrant(failWrite: false)
@@ -1302,7 +1302,7 @@ final class OfflineDownloadsFixtureTests: XCTestCase {
         scene.editions[0].presentations[0].renditions[0].blob.sizeBytes = fixture.media.sizeBytes
         return scene
     }
-    // Cancelling the task cancels the URLSession task itself, not
+    // Canceling the task cancels the URLSession task itself, not
     // only the await, so the request stops on the wire.
     func testSyncTransportCancellationCancelsTheURLSessionTask() async throws {
         let server = try OfflineDenialSocket(status: 200); defer { server.stop() }
@@ -1317,7 +1317,7 @@ final class OfflineDownloadsFixtureTests: XCTestCase {
         XCTAssertTrue(server.hasAnswered)
         let cancelledAt = Date()
         request.cancel()
-        do { _ = try await request.value; XCTFail("A cancelled request completed") } catch { XCTAssertTrue(error is CancellationError, "\(error)") }
+        do { _ = try await request.value; XCTFail("A canceled request completed") } catch { XCTAssertTrue(error is CancellationError, "\(error)") }
         XCTAssertLessThan(Date().timeIntervalSince(cancelledAt), 2)
         for _ in 0..<200 { if server.clientClosed { break }; try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertTrue(server.clientClosed, "The URLSession task kept the connection open")

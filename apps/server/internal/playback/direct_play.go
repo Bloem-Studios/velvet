@@ -28,13 +28,13 @@ const (
 	// DirectPlayFailedStalledUnverified is a stall seen only on the clock
 	// (no frame counters to prove the decoder froze): this session only.
 	DirectPlayFailedStalledUnverified = "stalled_unverified"
-	// DirectPlayFailedHDRDisplay is the viewer's "colours look wrong": the
+	// DirectPlayFailedHDRDisplay is the viewer's "colors look wrong": the
 	// device shows this HDR format badly, so it is tone-mapped on the server
 	// for this device from now on.
 	DirectPlayFailedHDRDisplay = "hdr_display"
 )
 
-// hdrDisplayKey is how a device's "colours look wrong" for one HDR format is
+// hdrDisplayKey is how a device's "colors look wrong" for one HDR format is
 // remembered: by format, whatever the codec or size.
 func hdrDisplayKey(format string) storage.DirectPlayFailureKey {
 	return storage.DirectPlayFailureKey{VideoCodec: DirectPlayFailedHDRDisplay,
@@ -144,7 +144,7 @@ func encodeEnvelope(streams transcode.Plan, source storage.Rendition) string {
 	if streams.ToneMapHDR {
 		toneMap = 1
 	}
-	// Quarter-octave budget bands: neighbours differ by about 19%.
+	// Quarter-octave budget bands: neighbors differ by about 19%.
 	band := "none"
 	if budget := transcode.DeliveredBitrateLimit(streams); budget > 0 {
 		band = strconv.Itoa(int(math.Floor(4 * math.Log2(float64(budget)/250_000))))

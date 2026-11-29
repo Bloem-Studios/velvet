@@ -3,7 +3,7 @@
 // scaled and packed left|right.
 //
 //   - Spherical sources (equirectangular 180 or 360, and fisheye lenses whose
-//     field of view is known) keep the centre of each eye, where projection
+//     field of view is known) keep the center of each eye, where projection
 //     distortion is lowest, as a square eye (crop "centre").
 //   - Rectilinear stereo (3D films) has no distortion to avoid, so each eye
 //     is kept whole and scaled to fit, keeping its aspect (crop "full_eye").
@@ -27,12 +27,12 @@ const (
 	// eye on the left half of the frame, the right eye on the right half.
 	PackingSideBySide = "side_by_side"
 
-	// CropCentre keeps the centre cropDegrees of a spherical eye; CropFullEye
+	// CropCentre keeps the center cropDegrees of a spherical eye; CropFullEye
 	// keeps a rectilinear eye whole.
 	CropCentre  = "centre"
 	CropFullEye = "full_eye"
 
-	// DefaultEyeSize is the width and height of each centre-cropped eye, and
+	// DefaultEyeSize is the width and height of each center-cropped eye, and
 	// the box a whole eye is fitted into, in pixels.
 	DefaultEyeSize int64 = 480
 	MinEyeSize     int64 = 128
@@ -41,7 +41,7 @@ const (
 	MaxEyeSize int64 = 960
 
 	// DefaultCropDegrees is the angle, horizontally and vertically, the
-	// centre crop of each eye covers.
+	// center crop of each eye covers.
 	DefaultCropDegrees int64 = 90
 	MinCropDegrees     int64 = 30
 	MaxCropDegrees     int64 = 180
@@ -103,7 +103,7 @@ type Region struct {
 // A calibration with coefficients is a reviewed one and is used as it is.
 // Without coefficients the catalog only derived FocalScale from the
 // presentation's field of view, which may be generic, so the plan uses the
-// lens's own field of view instead, with the recorded centre and radius.
+// lens's own field of view instead, with the recorded center and radius.
 type Lens struct {
 	FocalScale                         float64
 	CenterX, CenterY, RadiusX, RadiusY float64
@@ -140,12 +140,12 @@ type Layout struct {
 	Crop      string `json:"crop"`
 	EyeWidth  int64  `json:"eyeWidth"`
 	EyeHeight int64  `json:"eyeHeight"`
-	// CropDegrees is the centre crop's angle; zero for a whole eye.
+	// CropDegrees is the center crop's angle; zero for a whole eye.
 	CropDegrees        int64  `json:"cropDegrees,omitempty"`
 	SourceProjection   string `json:"sourceProjection"`
 	SourceStereoLayout string `json:"sourceStereoLayout"`
 	// SourceLens and SourceFieldOfView name the fisheye lens and the field
-	// of view the centre crop was measured against.
+	// of view the center crop was measured against.
 	SourceLens        string  `json:"sourceLens,omitempty"`
 	SourceFieldOfView float64 `json:"sourceFieldOfView,omitempty"`
 	SourceWidth       int64   `json:"sourceWidth"`
@@ -159,7 +159,7 @@ func (layout Layout) FrameWidth() int64  { return 2 * layout.EyeWidth }
 func (layout Layout) FrameHeight() int64 { return layout.EyeHeight }
 
 // Valid reports whether layout is a plan Plan could have made: a side by
-// side packing of two even eyes in bounds, square for a centre crop, with
+// side packing of two even eyes in bounds, square for a center crop, with
 // each crop inside its own half of the source.
 func (layout Layout) Valid() bool {
 	kind, ok := projectionKind(layout.SourceProjection)
@@ -209,7 +209,7 @@ func Eligible(projection, stereoLayout, lensProfile string) bool {
 	return ok
 }
 
-// Plan plans the stereo preview of source: a centre crop of cropDegrees by
+// Plan plans the stereo preview of source: a center crop of cropDegrees by
 // cropDegrees scaled to an eyeSize square for a spherical source, or the
 // whole eye fitted into eyeSize by eyeSize for a rectilinear one. It returns
 // ErrNotStereo for a source that gets no stereo preview, including a fisheye
@@ -310,7 +310,7 @@ func fisheyeFieldOfView(projection, lensProfile string) (string, float64, bool) 
 	return "", fov, ok
 }
 
-// equirectangularCrop is the centre of one eye's region covering degrees of
+// equirectangularCrop is the center of one eye's region covering degrees of
 // a field of view horizontal by vertical. Equirectangular images map angle
 // linearly to distance along both axes, so the crop is the same fraction of
 // the eye as degrees is of its field of view.
@@ -326,7 +326,7 @@ func equirectangularCrop(width, height int64, region Region, degrees, horizontal
 }
 
 // fisheyeCrop is the region of one eye within degrees/2 of the lens axis,
-// by the lens calibration (see Lens): centred on the calibrated centre, and
+// by the lens calibration (see Lens): centered on the calibrated center, and
 // as wide and tall as the calibrated radius at that angle. An angle past the
 // lens's field of view is held to it.
 func fisheyeCrop(width, height int64, region Region, lens Lens, degrees, fieldOfView float64) (Crop, error) {

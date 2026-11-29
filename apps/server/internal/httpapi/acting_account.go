@@ -13,7 +13,7 @@ import (
 // in one Velvet-Acting-Account value: the owner's principal digest, exactly
 // as Core reports it in accountId from GET
 // /api/v1/account/device-credentials/current (64 lowercase hex characters),
-// sent unchanged. Core honours it only from the gateway's service
+// sent unchanged. Core honors it only from the gateway's service
 // credentials: device-token principals with subject protocol-service (the
 // protocol service token) or bootstrap-device (the bootstrap device token).
 // From any other caller, as more than one value, or as any other value, it is

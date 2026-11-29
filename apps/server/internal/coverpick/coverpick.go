@@ -1,12 +1,12 @@
 // Package coverpick chooses the frame that best stands for a scene, from
 // frames that already exist. It is light on compute: pure Go,
-// no model, a few passes over a small grey and colour sample of each frame.
+// no model, a few passes over a small gray and color sample of each frame.
 //
 // A frame is dropped when it is near black, near white or flat (fades, black
 // frames and title cards: mean luma, the spread of luma, the share of
 // pixels near the median luma and the share of clipped pixels), or when it lies in the first or last part of the
 // duration. The rest are scored on sharpness (the variance of a Laplacian of
-// the grey sample), exposure balance, colour variety (the spread of
+// the gray sample), exposure balance, color variety (the spread of
 // saturation and the entropy of a hue histogram), a light people signal (the
 // share of skin-tone pixels in YCbCr, capped so skin alone never wins) and a
 // slight preference for the middle of the timeline. Ties go to the earliest
@@ -47,14 +47,14 @@ var Tuning = struct {
 	ClippedShare      float64
 	ClipLow, ClipHigh float64
 
-	// SharpnessWeight scores the variance of the Laplacian of the grey
+	// SharpnessWeight scores the variance of the Laplacian of the gray
 	// sample, normalized by SharpnessScale (a variance at or above it scores
 	// 1): a blurred frame scores low.
 	SharpnessWeight, SharpnessScale float64
 	// ExposureWeight scores how close mean luma is to IdealMeanLuma, falling
 	// to 0 at ExposureTolerance away.
 	ExposureWeight, IdealMeanLuma, ExposureTolerance float64
-	// ColourWeight scores colour variety: half the saturation spread
+	// ColourWeight scores color variety: half the saturation spread
 	// (normalized by SaturationSpreadScale), half the hue histogram's
 	// entropy over HueBins (normalized by its maximum).
 	ColourWeight, SaturationSpreadScale float64
@@ -65,7 +65,7 @@ var Tuning = struct {
 	// well composed frame on that account.
 	PeopleWeight, PeopleShareFull, SkinOnlyShare float64
 	// CentreWeight prefers the middle of the timeline slightly: 1 at the
-	// centre, 0 at the edges kept.
+	// center, 0 at the edges kept.
 	CentreWeight float64
 
 	// FrameCandidates is how many full-size frames the last-resort cover
@@ -219,7 +219,7 @@ func peopleSignal(share, full, skinOnly float64) float64 {
 }
 
 // sample is a frame reduced to SampleWidth: luma, and per pixel saturation,
-// hue (degrees, -1 for grey) and whether it is skin-toned.
+// hue (degrees, -1 for gray) and whether it is skin-toned.
 type sample struct {
 	width, height int
 	luma          []float64
@@ -301,7 +301,7 @@ func hue(r, g, b, high, low float64) float64 {
 	return degrees
 }
 
-// laplacianVariance is the variance of a 4-neighbour Laplacian of the grey
+// laplacianVariance is the variance of a 4-neighbor Laplacian of the gray
 // sample's interior.
 func laplacianVariance(frame sample) float64 {
 	var sum, sumSquares float64
@@ -334,7 +334,7 @@ func (frame sample) saturationSpread() float64 {
 	return math.Sqrt(math.Max(0, sumSquares/count-mean*mean))
 }
 
-// hueEntropy is the entropy of the hue histogram of the coloured pixels over
+// hueEntropy is the entropy of the hue histogram of the colored pixels over
 // bins, normalized to 0-1.
 func (frame sample) hueEntropy(bins int) float64 {
 	if bins < 2 {

@@ -34,7 +34,7 @@ func pendingCatalogDataRepairSQL(id string) string {
 }
 
 // A batch's transaction is not interrupted when the server stops: a
-// transaction cancelled mid-write is rolled back on another goroutine, which
+// transaction canceled mid-write is rolled back on another goroutine, which
 // can still hold its row locks after the server's Close returns (see
 // beginSceneTitleTx). Its work is bounded instead, so a batch blocked on a
 // lock or a slow statement ends, rolls back and keeps the cursor, and

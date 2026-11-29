@@ -351,7 +351,7 @@ async function main() {
     process.env.SMOKE_FIXTURE_ACK !== "disposable-database-and-media"
   )
     throw new Error(
-      "Fixture smoke requires a disposable database and media acknowledgement",
+      "Fixture smoke requires a disposable database and media acknowledgment",
     );
   const client = createSmokeClient({
     base: process.env.SMOKE_BASE_URL || "http://127.0.0.1:3000",

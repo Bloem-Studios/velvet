@@ -56,7 +56,7 @@ func TestGeneratedAssetHeartbeatRenewsLongRunningJobLease(t *testing.T) {
 		t.Fatalf("generated asset lease was not renewed: %#v, %v", current, err)
 	}
 	if workContext.Err() != nil {
-		t.Fatalf("successful heartbeat cancelled generated work: %v", workContext.Err())
+		t.Fatalf("successful heartbeat canceled generated work: %v", workContext.Err())
 	}
 }
 

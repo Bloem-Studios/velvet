@@ -192,7 +192,7 @@ func (generator ffmpegGenerator) runSeekVideo(ctx context.Context, arguments []s
 	// The stall is published, recorded and on hardware the breaker trips under
 	// stallMu, which the run reads only once wait returns, so the kill is
 	// always read as a stall, never as a generic failure, however quickly
-	// wait returns (as decodeWatch.run does). A yield that cancelled first
+	// wait returns (as decodeWatch.run does). A yield that canceled first
 	// wins (publishStall): a decode stopped for playback is never blamed.
 	var stallMu sync.Mutex
 	stalled := false

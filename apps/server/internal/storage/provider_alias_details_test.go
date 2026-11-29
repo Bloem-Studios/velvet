@@ -312,7 +312,7 @@ func TestProviderAliasDetailsAttributeUnlabelledClaimsToTheOnlyID(t *testing.T) 
 	})
 }
 
-// With two IDs, an unlabelled claim belongs to neither.
+// With two IDs, an unlabeled claim belongs to neither.
 func TestProviderAliasDetailsLeaveUnlabelledClaimsOfTwoIDsUnattributed(t *testing.T) {
 	forEachAliasDetailsDatabase(t, func(t *testing.T, fixture aliasDetailsFixture) {
 		observed := time.Date(2026, 7, 4, 0, 0, 0, 0, time.UTC)

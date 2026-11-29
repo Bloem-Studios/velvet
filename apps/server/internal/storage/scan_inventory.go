@@ -44,10 +44,10 @@ type ScanInventoryPage struct {
 	HasMore bool
 }
 
-// ScanResume is a cancelled scan whose walk already finished. Verified files are
+// ScanResume is a canceled scan whose walk already finished. Verified files are
 // claimed by the new scan. Unverified files stay on their previous scan until they
-// are hashed. UnverifiedScanIDs includes earlier cancelled scans so a resumed scan
-// that is cancelled again does not leave those files behind.
+// are hashed. UnverifiedScanIDs includes earlier canceled scans so a resumed scan
+// that is canceled again does not leave those files behind.
 type ScanResume struct {
 	PriorScanID       string
 	VerifiedFiles     int64
@@ -269,11 +269,11 @@ func (database *Database) PrepareCancelledScanResume(ctx context.Context, librar
 		return ScanResume{}, nil
 	}
 	if err != nil {
-		return ScanResume{}, fmt.Errorf("find cancelled scan to resume: %w", err)
+		return ScanResume{}, fmt.Errorf("find canceled scan to resume: %w", err)
 	}
 	var phase ScanPhase
 	if err := database.sql.QueryRowContext(ctx, database.bind(`SELECT phase FROM scan_jobs WHERE id=?`), priorScanID).Scan(&phase); err != nil {
-		return ScanResume{}, fmt.Errorf("read cancelled scan phase: %w", err)
+		return ScanResume{}, fmt.Errorf("read canceled scan phase: %w", err)
 	}
 	if phase != ScanPhaseVerifying && phase != ScanPhaseReconciling {
 		return ScanResume{}, nil
@@ -281,10 +281,10 @@ func (database *Database) PrepareCancelledScanResume(ctx context.Context, librar
 	var inventoryCount int64
 	if err := database.sql.QueryRowContext(ctx, database.bind(`SELECT COUNT(*) FROM scan_inventory_entries WHERE last_scan_id=?`),
 		priorScanID).Scan(&inventoryCount); err != nil {
-		return ScanResume{}, fmt.Errorf("count cancelled scan inventory: %w", err)
+		return ScanResume{}, fmt.Errorf("count canceled scan inventory: %w", err)
 	}
 	if inventoryCount == 0 {
-		// A cancelled scan of an unchanged library may have recorded its whole
+		// A canceled scan of an unchanged library may have recorded its whole
 		// inventory as presence rather than stamping rows.
 		if inventoryCount, err = database.scanPresenceCount(ctx, priorScanID); err != nil {
 			return ScanResume{}, err
@@ -302,7 +302,7 @@ func (database *Database) PrepareCancelledScanResume(ctx context.Context, librar
 	}
 	transaction, err := database.sql.BeginTx(ctx, nil)
 	if err != nil {
-		return ScanResume{}, fmt.Errorf("begin cancelled scan resume: %w", err)
+		return ScanResume{}, fmt.Errorf("begin canceled scan resume: %w", err)
 	}
 	defer func() { _ = transaction.Rollback() }()
 	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(unverifiedScanIDs)), ",")
@@ -310,7 +310,7 @@ func (database *Database) PrepareCancelledScanResume(ctx context.Context, librar
 	if err := transaction.QueryRowContext(ctx, database.bind(`SELECT COUNT(*) FROM scan_inventory_entries
 		WHERE last_scan_id IN (`+placeholders+`) AND blob_id IS NOT NULL AND verified_at IS NOT NULL`),
 		appendStringArguments(unverifiedScanIDs)...).Scan(&verified); err != nil {
-		return ScanResume{}, fmt.Errorf("count verified cancelled scan inventory: %w", err)
+		return ScanResume{}, fmt.Errorf("count verified canceled scan inventory: %w", err)
 	}
 	now := formatTime(time.Now().UTC())
 	if _, err := transaction.ExecContext(ctx, database.bind(`UPDATE scan_inventory_entries SET last_scan_id=?,updated_at=?
@@ -340,7 +340,7 @@ func (database *Database) PrepareCancelledScanResume(ctx context.Context, librar
 	}
 	verified += carried
 	if err := transaction.Commit(); err != nil {
-		return ScanResume{}, fmt.Errorf("commit cancelled scan resume: %w", err)
+		return ScanResume{}, fmt.Errorf("commit canceled scan resume: %w", err)
 	}
 	return ScanResume{PriorScanID: priorScanID, VerifiedFiles: verified, UnverifiedScanIDs: unverifiedScanIDs}, nil
 }
@@ -351,19 +351,19 @@ func (database *Database) cancelledVerificationScanIDs(ctx context.Context, libr
 		ORDER BY completed_at ASC, id ASC`), libraryID, ScanJobCancelled, sourceID,
 		ScanPhaseVerifying, ScanPhaseReconciling)
 	if err != nil {
-		return nil, fmt.Errorf("list cancelled scans to resume: %w", err)
+		return nil, fmt.Errorf("list canceled scans to resume: %w", err)
 	}
 	defer rows.Close()
 	ids := []string{}
 	for rows.Next() {
 		var id string
 		if err := rows.Scan(&id); err != nil {
-			return nil, fmt.Errorf("scan cancelled scan to resume: %w", err)
+			return nil, fmt.Errorf("scan canceled scan to resume: %w", err)
 		}
 		ids = append(ids, id)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate cancelled scans to resume: %w", err)
+		return nil, fmt.Errorf("iterate canceled scans to resume: %w", err)
 	}
 	return ids, nil
 }

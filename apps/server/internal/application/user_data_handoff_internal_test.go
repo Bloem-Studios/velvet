@@ -525,10 +525,10 @@ func TestEnableReturnsBeforeUserDataHandoffAndCancelDoesNotAbortIt(t *testing.T)
 	}
 	cancel()
 	if err := provider.contextErr(); err != nil {
-		t.Fatal("cancelling Enable aborted the handoff")
+		t.Fatal("canceling Enable aborted the handoff")
 	}
 	unblock()
-	waitFor(t, "handoff to commit after Enable was cancelled", func() bool {
+	waitFor(t, "handoff to commit after Enable was canceled", func() bool {
 		raw := openRaw(t, dsn)
 		defer raw.Close()
 		var tables int

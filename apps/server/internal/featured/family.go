@@ -74,7 +74,7 @@ func nameTokens(name string) []string {
 	return tokens
 }
 
-// FamilyKey is the exact normalisation that finds duplicate tags: the name's
+// FamilyKey is the exact normalization that finds duplicate tags: the name's
 // words (see nameTokens) joined without spaces, so "Doggy Style" and
 // "Doggystyle" agree, then the reviewed equivalence table. A name with no
 // words has no key and joins no family by name.

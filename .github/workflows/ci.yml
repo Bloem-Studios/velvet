@@ -14,7 +14,7 @@ permissions:
 # A newer push to the same branch, or to the same pull request, cancels the run it supersedes. Its
 # changes are not lost: the next run compares with the last successful run, not the previous push
 # (scripts/ci/changed-areas.mjs; docs/ci.md). A manual full run has a group of its own and is never
-# cancelled: a push to main must not cancel it.
+# canceled: a push to main must not cancel it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}

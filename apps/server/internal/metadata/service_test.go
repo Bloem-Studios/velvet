@@ -368,10 +368,10 @@ func TestProviderRunDoesNotFollowRedirectsOrLoseCancellationAudit(t *testing.T) 
 		cancel()
 	}()
 	if _, err := service.Run(ctx, "provider-1", "entity-1", "operator-1"); err == nil {
-		t.Fatal("cancelled provider run should fail")
+		t.Fatal("canceled provider run should fail")
 	}
 	if len(repository.events) != 2 || repository.events[1].Action != storage.MetadataProviderRunFailed {
-		t.Fatalf("cancelled provider run lost its durable terminal audit: %#v", repository.events)
+		t.Fatalf("canceled provider run lost its durable terminal audit: %#v", repository.events)
 	}
 }
 

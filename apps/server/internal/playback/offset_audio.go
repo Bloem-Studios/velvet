@@ -53,7 +53,7 @@ type offsetAudioPolicy struct {
 
 // heightFold folds a height layout into its bed: each output channel keeps
 // its bed channel at unity, and the height channel above it (if any) is added
-// at -3 dB. The bed's level and balance stay those of the same programme
+// at -3 dB. The bed's level and balance stay those of the same program
 // without heights; a channel-linked peak limiter after the fold catches the
 // rare peaks where a bed and its height add up past full scale.
 type heightFold struct {
@@ -119,7 +119,7 @@ func unspecifiedLayout(layout string) bool {
 // 7.1. The bitrate is at most a quarter of the effective bitrate limit.
 //
 // Known limitation: an unspecified eight-channel layout is taken as 7.1 (an
-// unlabelled 7.1 PCM in Matroska is far more common than an unlabelled 5.1.2,
+// unlabeled 7.1 PCM in Matroska is far more common than an unlabeled 5.1.2,
 // whose heights would then play from the side speakers).
 func offsetAudio(stream storage.AudioStream, maxBitrate int64) (offsetAudioPolicy, bool) {
 	layout := strings.ToLower(strings.TrimSpace(stream.ChannelLayout))

@@ -28,7 +28,7 @@ const (
 )
 
 // redactionRule replaces the second of exactly three groups (kept prefix,
-// secret, kept suffix). A rule runs until it changes nothing, so neighbours
+// secret, kept suffix). A rule runs until it changes nothing, so neighbors
 // that share a boundary character are both caught. The same table, in the
 // same order, is Web's src/modules/diagnostics/redact.ts; the shared fixture
 // corpus api/fixtures/problem-report-redaction-cases.json holds both to it.
@@ -566,7 +566,7 @@ func unhex(character byte) byte {
 // the rule's accept rejects has still used up the boundary character after
 // it, which may be the next secret's prefix (file.txt host.org): the search
 // then starts again right after the rejected secret, with the character
-// before it as context, so no neighbour is shadowed. A search from a context
+// before it as context, so no neighbor is shadowed. A search from a context
 // character may find a "match" starting in it (the slice's start reads as the
 // text's): that is no match, and the search moves one character on.
 func applyRule(rule redactionRule, text string, options redactOptions) (string, int) {

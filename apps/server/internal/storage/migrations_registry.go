@@ -2158,7 +2158,7 @@ var migrations = []migration{
 		// Continue, Favorites, and resume belong to the user-data plugin.
 		// This migration only records that Core has stopped treating the
 		// legacy tables as its source of truth. The runtime handoff exports
-		// any remaining rows, waits for acknowledgement, and then drops the
+		// any remaining rows, waits for acknowledgment, and then drops the
 		// tables. Startup stays up when the plugin is not usable yet.
 		version: migrationUserDataHandoff,
 		name:    "hand off home rails to the user-data extension",
@@ -3150,7 +3150,7 @@ var migrations = []migration{
 	{
 		version: migrationDirectPlayFirstColour,
 		name:    "Direct play first: inspected colour properties",
-		// Colour primaries, transfer, matrix and range let a client probe an
+		// Color primaries, transfer, matrix and range let a client probe an
 		// exact VP9 or AV1 codec string. The shared repair is idempotent, so
 		// this also converges a database that applied an earlier direct-play build.
 		statements: []string{`SELECT 1`},
@@ -3354,7 +3354,7 @@ var migrations = []migration{
 		name:    "Scene metadata discovery runs",
 		// Each scene discovery run's job, from its creation, once its
 		// discovery target is gone, until it ends: while one is
-		// queued, running or cancelling, the scene's frame-grab cover waits
+		// queued, running or canceling, the scene's frame-grab cover waits
 		// for the agent's. A finished, failed or pruned job releases it by
 		// itself. One row per job, so a later run never hides an earlier one.
 		// The runs the scheduler dispatched before this migration, their
@@ -3498,7 +3498,7 @@ var migrations = []migration{
 		// every five seconds per open panel. retry_scheduled records that
 		// retry on the job; a constant default adds it without a table
 		// rewrite. Jobs that ended with the deferral before this column
-		// existed are recognised by the message that path always wrote.
+		// existed are recognized by the message that path always wrote.
 		//
 		// operational_jobs_recent_failures_idx covers the failure count: a
 		// range of completed_at over failed jobs only, with the reason and
@@ -4092,7 +4092,7 @@ var migrations = []migration{
 		// "Seen" on a provider ID move card whose every ID stays:
 		// one row per pair the card showed (the provider ID, its current record
 		// and the proposed one), with a fingerprint of the evidence it showed,
-		// who and when. A review acknowledgement only, never identity evidence:
+		// who and when. A review acknowledgment only, never identity evidence:
 		// the identity check and every decision ignore it. The card leaves the
 		// pending list while the fingerprint matches its evidence.
 		statements: []string{

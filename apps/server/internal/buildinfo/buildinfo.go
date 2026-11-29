@@ -41,7 +41,7 @@ type MediaRuntimeInfo struct {
 var mediaManifestJSON []byte
 
 // mediaManifest is the part of ffmpeg.lock.json the diagnostics report: the pinned build, its
-// per-architecture artifact digests, its licence profile and whether it keeps
+// per-architecture artifact digests, its license profile and whether it keeps
 // FFmpeg's network protocols.
 type mediaManifest struct {
 	Version   string `json:"version"`

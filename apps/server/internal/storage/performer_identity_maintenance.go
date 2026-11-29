@@ -545,7 +545,7 @@ func (maintenance *PerformerIdentityMaintenance) fail(job Job, err error) error 
 	if len(message) > 900 {
 		message = message[:900]
 	}
-	// The job ends even when the run's context was cancelled.
+	// The job ends even when the run's context was canceled.
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	_, _ = maintenance.database.FinishJob(ctx, job.ID, FinishJobParams{WorkerID: performerIdentityMaintenanceWorker,

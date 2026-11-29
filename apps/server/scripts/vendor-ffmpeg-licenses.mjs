@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Vendors the licence texts and copyright notices of the packaged FFmpeg and of everything its
+// Vendors the license texts and copyright notices of the packaged FFmpeg and of everything its
 // build puts in the binary (internal/buildinfo/ffmpeg.lock.json) into media/licenses/<library>/,
 // each read at the exact revision the lock pins. It writes
 // media/ffmpeg-licenses.lock.json (every file's path, revision and SHA-256) and
@@ -9,17 +9,17 @@
 // What ships: every lock entry whose code is linked or compiled in from headers (`use` linked or
 // headers), including the sub-dependencies the recipes fetch themselves and the Rust crates rav1e
 // and librsvg link (scripts/ffmpeg-rust-crates.sh lists those). Build-only and unlinked entries
-// ship nothing and are recorded as such. For a git source: its top-level licence files, a REUSE
-// LICENSES/ directory, and the licence files of code vendored inside it (third_party/ and the
+// ship nothing and are recorded as such. For a git source: its top-level license files, a REUSE
+// LICENSES/ directory, and the license files of code vendored inside it (third_party/ and the
 // like), at their original paths, with symlinks resolved to the text they point at. For a crate:
-// the licence files of the .crate file whose SHA-256 the lock records.
+// the license files of the .crate file whose SHA-256 the lock records.
 //
 // Run it by hand whenever the lock changes; CI and the image build never fetch:
 //   node scripts/vendor-ffmpeg-licenses.mjs            # rewrite media/licenses
 //   node scripts/vendor-ffmpeg-licenses.mjs --check    # refetch and compare, change nothing
 //
 // It exits non-zero if a pinned revision or crate cannot be fetched or verified, or if any shipped
-// entry has no licence text at its pinned revision. Commands run through execFile with argument
+// entry has no license text at its pinned revision. Commands run through execFile with argument
 // arrays, never a shell.
 
 import { execFile } from 'node:child_process';
@@ -38,16 +38,16 @@ const outputDir = path.join(root, 'media/licenses');
 const manifestPath = path.join(root, 'media/ffmpeg-licenses.lock.json');
 const check = process.argv.includes('--check');
 
-// Licence and notice files by name: COPYING, COPYING.LGPLv2.1, LICENSE, LICENSE.md, LICENCE,
-// LICENSE-MIT, NOTICE, COPYRIGHT, PATENTS (AOM's patent licence), UNLICENSE, and REUSE LICENSES/.
+// License and notice files by name: COPYING, COPYING.LGPLv2.1, LICENSE, LICENSE.md, LICENCE,
+// LICENSE-MIT, NOTICE, COPYRIGHT, PATENTS (AOM's patent license), UNLICENSE, and REUSE LICENSES/.
 const LICENCE_FILE = /^(copying|licen[cs]e|notice|copyright|patents|unlicense)([._-][^/]*)?$/i;
 const LICENCE_DIR = /^licenses$/i;
 const AUTHORS_FILE = /^(authors|contributors|credits)([._-][^/]*)?$/i;
-// Code vendored inside a source tree, whose own licence files ship with it.
+// Code vendored inside a source tree, whose own license files ship with it.
 const VENDORED_DIR = /^(third_party|third-party|thirdparty|3rdparty|extern|external|deps|vendor|contrib|subprojects)$/i;
 const SHIPPED_USES = new Set(['linked', 'headers']);
 
-// Entries with no licence file at their pinned revision: their terms are in a README or in the
+// Entries with no license file at their pinned revision: their terms are in a README or in the
 // header comment of the files the build uses, so that text ships (marked as an excerpt).
 const NOTICE_SOURCES = {
   libglvnd: [{ path: 'README.md' }],
@@ -59,7 +59,7 @@ const NOTICE_SOURCES = {
   ],
 };
 
-// Crates whose .crate has no licence file and records no source commit: where their notice is.
+// Crates whose .crate has no license file and records no source commit: where their notice is.
 const CRATE_NOTICE_SOURCES = {
   // The release commit that set av_metrics/Cargo.toml to 0.9.1 (no v0.9.1 tag exists).
   'av-metrics 0.9.1': {
@@ -67,7 +67,7 @@ const CRATE_NOTICE_SOURCES = {
     commit: '1d43898f3e3cc843dd7a8898370f16e6fb5f9546',
     files: ['LICENSE'],
   },
-  // MPL-2.0: its source files carry the licence notice; stylo has no licence file for it.
+  // MPL-2.0: its source files carry the license notice; stylo has no license file for it.
   'selectors 0.40.0': { crateFile: 'lib.rs', leadingComment: true },
 };
 
@@ -149,7 +149,7 @@ const licenceFilesIn = async (work, commit, name) => {
   let chosen = topLevel.filter((file) => LICENCE_FILE.test(file));
   chosen.push(...tree.filter((file) => LICENCE_DIR.test(file.split('/')[0]) && file.split('/').length === 2));
   if (chosen.length === 0 && !NOTICE_SOURCES[name]) {
-    // Nothing at the top: the shallowest licence files elsewhere (e.g. doc/COPYING).
+    // Nothing at the top: the shallowest license files elsewhere (e.g. doc/COPYING).
     const nested = tree.filter((file) => LICENCE_FILE.test(path.posix.basename(file)) && file.split('/').length <= 3);
     const depth = Math.min(...nested.map((file) => file.split('/').length));
     chosen = nested.filter((file) => file.split('/').length === depth);
@@ -165,7 +165,7 @@ const licenceFilesIn = async (work, commit, name) => {
       });
     }
   } else {
-    // Code vendored inside the tree: <dir>/<component>/<licence file>, one level deeper at most.
+    // Code vendored inside the tree: <dir>/<component>/<license file>, one level deeper at most.
     chosen.push(
       ...tree.filter((file) => {
         const parts = file.split('/');
@@ -177,7 +177,7 @@ const licenceFilesIn = async (work, commit, name) => {
       files.push({ path: file, data: await readFollowing(work, commit, file, modes) });
     }
   }
-  // AUTHORS goes with the licence when the licence relies on it for its copyright holders.
+  // AUTHORS goes with the license when the license relies on it for its copyright holders.
   if (files.some(({ data }) => /\bAUTHORS\b/.test(data.toString('utf8')))) {
     for (const file of topLevel.filter((entry) => AUTHORS_FILE.test(entry))) {
       files.push({ path: file, data: await readFollowing(work, commit, file, modes) });
@@ -248,7 +248,7 @@ const untar = (archive) => {
   return entries;
 };
 
-// A crate's licence files, from the .crate file the lock pins by SHA-256.
+// A crate's license files, from the .crate file the lock pins by SHA-256.
 const crateFiles = async (library) => {
   const crate = library.repository.split('/').pop();
   const url = `https://static.crates.io/crates/${crate}/${crate}-${library.revision}.crate`;
@@ -285,7 +285,7 @@ const crateFiles = async (library) => {
     return { commit: null, files, noticeFromSource: true };
   }
   if (files.length === 0 && override?.repository) {
-    const work = await mkdtemp(path.join(tmpdir(), 'velvet-licence-'));
+    const work = await mkdtemp(path.join(tmpdir(), 'velvet-license-'));
     try {
       const commit = await fetchRevision(work, override.repository, override.commit);
       for (const file of override.files) files.push({ path: file, data: await git(work, 'show', `${commit}:${file}`) });
@@ -295,14 +295,14 @@ const crateFiles = async (library) => {
     }
   }
   if (files.length === 0) {
-    // A .crate without licence files records the commit it was packaged from: read the licence
+    // A .crate without license files records the commit it was packaged from: read the license
     // files of its repository at that commit (beside the crate's path, else at the root).
     const vcs = byPath.get('.cargo_vcs_info.json');
     const manifest = byPath.get('Cargo.toml')?.toString('utf8') ?? '';
     const repository = /^repository\s*=\s*"([^"]+)"/m.exec(manifest)?.[1];
     const info = vcs ? JSON.parse(vcs.toString('utf8')) : null;
     if (repository && info?.git?.sha1) {
-      const work = await mkdtemp(path.join(tmpdir(), 'velvet-licence-'));
+      const work = await mkdtemp(path.join(tmpdir(), 'velvet-license-'));
       try {
         const commit = await fetchRevision(work, repository.replace(/\/+$/, ''), info.git.sha1);
         const listing = (await git(work, 'ls-tree', '-r', '--name-only', commit)).toString().split('\n').filter(Boolean);
@@ -326,7 +326,7 @@ const collect = async (library) => {
   if (library.repository.includes('svn.')) {
     return { commit: null, files: await svnFiles(library.repository, library.revision) };
   }
-  const work = await mkdtemp(path.join(tmpdir(), 'velvet-licence-'));
+  const work = await mkdtemp(path.join(tmpdir(), 'velvet-license-'));
   try {
     const commit = library.branch
       ? await fetchShortCommit(work, library.repository, library.branch, library.revision)
@@ -380,7 +380,7 @@ const slugs = new Map();
 for (const library of shipped) {
   let slug = library.name === 'FFmpeg' ? 'FFmpeg' : slugFor(library);
   if (slugs.has(slug)) slug = `${slug}-${slugify(library.name)}`;
-  if (slugs.has(slug)) throw new Error(`duplicate licence directory ${slug}`);
+  if (slugs.has(slug)) throw new Error(`duplicate license directory ${slug}`);
   slugs.set(slug, library.name);
   library.directory = slug;
 }
@@ -393,11 +393,11 @@ const collected = await mapLimited(shipped, 8, async (library) => {
 
 const manifest = {
   description:
-    'Licence texts and copyright notices of the packaged FFmpeg and of every ffmpeg.lock.json entry whose code is in the binary, each read at the revision (or, for a Rust crate, the .crate SHA-256) the lock pins. Written by scripts/vendor-ffmpeg-licenses.mjs; installed at /usr/share/licenses/velvet-server/ffmpeg/<directory>/<path>.',
+    'License texts and copyright notices of the packaged FFmpeg and of every ffmpeg.lock.json entry whose code is in the binary, each read at the revision (or, for a Rust crate, the .crate SHA-256) the lock pins. Written by scripts/vendor-ffmpeg-licenses.mjs; installed at /usr/share/licenses/velvet-server/ffmpeg/<directory>/<path>.',
   libraries: [],
   // Build-only and unlinked entries: nothing of them is in the binary, so nothing ships.
   notShipped,
-  // No licence file at the pinned revision; the README or header notice ships instead.
+  // No license file at the pinned revision; the README or header notice ships instead.
   noLicenceFile: [],
   missing: [],
 };
@@ -436,7 +436,7 @@ if (check) {
     process.stderr.write('media/ffmpeg-licenses.lock.json differs from the pinned revisions\n');
     process.exitCode = 1;
   } else {
-    process.stderr.write('vendored licence texts match the pinned revisions\n');
+    process.stderr.write('vendored license texts match the pinned revisions\n');
   }
 } else {
   await rm(outputDir, { recursive: true, force: true });
@@ -448,9 +448,9 @@ if (check) {
   await writeFile(manifestPath, manifestText);
 }
 if (manifest.noLicenceFile.length) {
-  process.stderr.write(`no licence file, notice from README or header: ${manifest.noLicenceFile.join(', ')}\n`);
+  process.stderr.write(`no license file, notice from README or header: ${manifest.noLicenceFile.join(', ')}\n`);
 }
 if (manifest.missing.length) {
-  process.stderr.write(`no licence text at the pinned revision: ${manifest.missing.join(', ')}\n`);
+  process.stderr.write(`no license text at the pinned revision: ${manifest.missing.join(', ')}\n`);
   process.exitCode = 1;
 }

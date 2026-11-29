@@ -101,7 +101,7 @@ func TestPathFilterContractCatchesEveryGap(t *testing.T) {
 
 // supersededRunsCancelled is the only cancellation a filtered workflow may
 // use: a push or a pull request cancels the run it supersedes, and a manual
-// full run is never cancelled.
+// full run is never canceled.
 const supersededRunsCancelled = "${{ github.event_name != 'workflow_dispatch' }}"
 
 type pathFilteredWorkflow struct {

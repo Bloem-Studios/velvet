@@ -274,7 +274,7 @@ func TestOfflineBundlePinsOverrideOperatorDefaultsAndAreChecksummed(t *testing.T
 
 // The packaged media runtime is BtbN FFmpeg-Builds' static GPL build of FFmpeg
 // release/8.1, downloaded, never compiled. The Dockerfile pins exactly the lock's per-architecture
-// artifacts and checks the shipped binary against the lock's licence contract.
+// artifacts and checks the shipped binary against the lock's license contract.
 func TestContainerMediaManifestMatchesPinnedSource(t *testing.T) {
 	lock, err := os.ReadFile("../buildinfo/ffmpeg.lock.json")
 	if err != nil {
@@ -325,7 +325,7 @@ func TestContainerMediaManifestMatchesPinnedSource(t *testing.T) {
 		}
 	}
 	if manifest.License != "GPL-3.0-or-later" || manifest.LicenseProfile != "gpl-compatible" || manifest.Nonfree {
-		t.Errorf("FFmpeg lock licence = %q/%q nonfree=%v, want GPL-3.0-or-later without nonfree parts",
+		t.Errorf("FFmpeg lock license = %q/%q nonfree=%v, want GPL-3.0-or-later without nonfree parts",
 			manifest.License, manifest.LicenseProfile, manifest.Nonfree)
 	}
 	if manifest.BuildRecipe.Repository != "https://github.com/BtbN/FFmpeg-Builds" || len(manifest.BuildRecipe.Commit) != 40 {
@@ -347,7 +347,7 @@ func TestContainerMediaManifestMatchesPinnedSource(t *testing.T) {
 			t.Errorf("FFmpeg lock lists nonfree library %q", library.Name)
 		}
 		if library.License == "" || library.Revision == "" {
-			t.Errorf("FFmpeg lock library %q has no licence or revision", library.Name)
+			t.Errorf("FFmpeg lock library %q has no license or revision", library.Name)
 		}
 	}
 	// Each listing is written to a file and must exit 0 (`! ffmpeg ... | grep`

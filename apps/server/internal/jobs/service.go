@@ -282,7 +282,7 @@ type metadataProviderRequest struct {
 	// run that holds the scene's frame cover, whose intent is written back if
 	// it ends without trying the scene.
 	CoverRepull bool `json:"coverRepull,omitempty"`
-	// SceneMatchTransferID binds the work to an undoable enrolment.
+	// SceneMatchTransferID binds the work to an undoable enrollment.
 	SceneMatchTransferID string `json:"sceneMatchTransferId,omitempty"`
 	// Interactive runs a system refresh on the interactive metadata lane,
 	// for a lookup a person's scene open or play queued.
@@ -504,7 +504,7 @@ func (service *Service) SetStereoPreviewWorkers(total int) {
 }
 
 // StereoPreviewSettings configure the stereo previews of stereo VR scenes:
-// the square size of each eye, the angle each eye's centre crop
+// the square size of each eye, the angle each eye's center crop
 // covers, and how many stereo preview jobs the presentation walk keeps queued
 // or running at once. A backlog of zero stops the walk requesting them.
 type StereoPreviewSettings struct {
@@ -1760,7 +1760,7 @@ func (service *Service) fingerprintSoftwareGate(ctx context.Context, lane worker
 // requestSoftwareRetry makes jobID's next claimed run in this process decode
 // its pHash in software only (and, in the fingerprint lane, take a software
 // fingerprint slot). The request lasts until a run claims the job, the job
-// reaches a terminal state, or it is cancelled.
+// reaches a terminal state, or it is canceled.
 func (service *Service) requestSoftwareRetry(jobID string) {
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
@@ -1779,7 +1779,7 @@ func (service *Service) softwareRetryRequested(jobID string) bool {
 }
 
 // dropSoftwareRetryUnlessQueued handles a run that lost its claim: a
-// request registered after the job was cancelled, finished or replaced
+// request registered after the job was canceled, finished or replaced
 // would otherwise never be consumed, so it is dropped unless the job is
 // still queued for a later run.
 func (service *Service) dropSoftwareRetryUnlessQueued(queued storage.Job) {
@@ -1858,7 +1858,7 @@ func (service *Service) recoveryLoop(ctx context.Context) {
 }
 
 // cancelledByShutdown reports whether a recovery pass ended only because
-// Close cancelled the loop's context mid-flight. That is the shutdown, not a
+// Close canceled the loop's context mid-flight. That is the shutdown, not a
 // recovery failure, and Close must not report it as one. A cancellation while
 // the loop's context is still live, or any other error during shutdown, is a
 // real failure.
@@ -2029,7 +2029,7 @@ func (service *Service) Cancel(ctx context.Context, libraryID, jobID string) (st
 	if err != nil {
 		return storage.Job{}, err
 	}
-	// A cancelled queued discovery never reaches its runner's wake, but may
+	// A canceled queued discovery never reaches its runner's wake, but may
 	// release the scene's frame-cover gate.
 	service.wakeSceneCoverAfterDiscovery(ctx, job)
 	service.mutex.Lock()

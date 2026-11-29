@@ -112,7 +112,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends xz-utils && \
     cp /tmp/ffmpeg/LICENSE.txt /out/licenses/FFmpeg-COPYING.GPLv3 && \
     rm -rf /tmp/ffmpeg /tmp/ffmpeg.tar.xz
 
-# The licence texts and copyright notices of FFmpeg and of every library its build links,
+# The license texts and copyright notices of FFmpeg and of every library its build links,
 # vendored by scripts/vendor-ffmpeg-licenses.mjs at the revisions ffmpeg.lock.json pins
 # and recorded in media/ffmpeg-licenses.lock.json. The build fails closed: every file must match
 # its recorded SHA-256 and no unrecorded file may be present. Installed read-only.
@@ -142,7 +142,7 @@ ADD --checksum=sha256:92867a0f8c09d81419102a61713e9f98dfd2af3fc9c91c6f4fb6d0c784
     https://github.com/intel/vpl-gpu-rt/archive/refs/tags/intel-onevpl-26.3.5.tar.gz /vpl-gpu-rt.tar.gz
 
 # scripts/build-intel-media.sh builds the four into /opt/velvet-media with Debian's hardening flags,
-# checks each licence file and the SBOM against the lock, and fails unless the hardening took effect
+# checks each license file and the SBOM against the lock, and fails unless the hardening took effect
 # (fortify, stack protector, full RELRO) and the driver was configured without its non-free kernels.
 FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS intel-media-amd64
 RUN apt-get update && apt-get install -y --no-install-recommends \

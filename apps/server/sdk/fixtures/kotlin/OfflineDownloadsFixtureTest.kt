@@ -661,7 +661,7 @@ class OfflineDownloadsFixtureTest : StringSpec({
     }
 
     // Revocation follows the grant. While the request about G for job A
-    // is out, A is cancelled, the media added again as job B, G attached to B and B opened; the
+    // is out, A is canceled, the media added again as job B, G attached to B and B opened; the
     // `revoked` answer stops B's reader at once, whether the write is paused or fails.
     "a revoked grant stops a re-added job holding it while the write is paused" {reAddedJobUnderARevokedGrant(javaClass,false)}
     "a revoked grant stops a re-added job holding it when the write fails" {reAddedJobUnderARevokedGrant(javaClass,true)}

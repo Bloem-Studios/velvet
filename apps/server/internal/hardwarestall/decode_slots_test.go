@@ -151,7 +151,7 @@ func TestGeneratedDecodesWaitForTheSlot(t *testing.T) {
 	cancel()
 	hold, _ := slots.Acquire(ctx, intelNode, DecodeClassHEVCBeyondUHD, 0, nil)
 	if _, err := slots.Acquire(cancelled, intelNode, DecodeClassHEVCBeyondUHD, time.Minute, nil); !errors.Is(err, context.Canceled) {
-		t.Fatalf("a cancelled wait = %v", err)
+		t.Fatalf("a canceled wait = %v", err)
 	}
 	hold()
 }

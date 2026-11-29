@@ -90,7 +90,7 @@ func (service *Service) fetchFromPlugin(ctx, runContext context.Context, provide
 				DisplayName: candidate.DisplayName, EvidenceJSON: pluginEvidence(result.Plugin, result.Contract, candidate.Evidence),
 				Unavailable: pluginCandidateUnavailable(requestBody.Entity.Kind, candidate.Evidence)})
 		}
-		// The candidates outlive a run cancelled after the plugin answered.
+		// The candidates outlive a run canceled after the plugin answered.
 		recordCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 		stop := service.review.await(recordCtx, reviewRun{provider: provider, entityID: entityID,
 			entity: requestBody.Entity}, candidates)

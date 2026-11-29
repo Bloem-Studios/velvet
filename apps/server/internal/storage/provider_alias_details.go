@@ -396,7 +396,7 @@ func (database *Database) describeProviderAliases(ctx context.Context, source pr
 		}
 		record.order = min(record.order, int(recordOrder))
 		if stateRank == 1 {
-			// Claims the record names and unlabelled claims attributed to it
+			// Claims the record names and unlabeled claims attributed to it
 			// are ranked apart; the later instant of the two wins.
 			switch {
 			case observedAt.After(record.lastSeen):

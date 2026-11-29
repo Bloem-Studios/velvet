@@ -61,7 +61,7 @@ type Command struct {
 
 	// killDelivered records that the context's end killed the running
 	// process. It is final once exited is closed: exec's Wait returns only
-	// after it has either cancelled the process or seen it exit first.
+	// after it has either canceled the process or seen it exit first.
 	killDelivered atomic.Bool
 
 	mu        sync.Mutex

@@ -292,14 +292,14 @@ check() {
 		[ -f "$rootfs/usr/share/velvet/intel-media-stack.lock.json" ] &&
 			[ -f "$rootfs/usr/share/velvet/intel-media-stack.cdx.json" ] ||
 			{ echo "$0: the image does not record its Intel media stack (lock and SBOM)" >&2; failed=1; }
-		# Every licence text the lock lists, at its path and with its SHA-256.
+		# Every license text the lock lists, at its path and with its SHA-256.
 		expected=$(mktemp)
 		if jq -r '.components[] | .name as $name | .licenseFiles[] | "\(.sha256)  \($name)/\(.path)"' \
 			"$rootfs/usr/share/velvet/intel-media-stack.lock.json" >"$expected" && [ -s "$expected" ]; then
 			(cd "$rootfs/usr/share/licenses/velvet-server/intel-media" && sha256sum --check --strict --quiet) <"$expected" ||
-				{ echo "$0: the Intel stack's licence texts are not all the lock lists" >&2; failed=1; }
+				{ echo "$0: the Intel stack's license texts are not all the lock lists" >&2; failed=1; }
 		else
-			echo "$0: cannot read the licence files the Intel stack's lock lists" >&2
+			echo "$0: cannot read the license files the Intel stack's lock lists" >&2
 			failed=1
 		fi
 		rm -f "$expected"

@@ -135,7 +135,7 @@ test('a push to main is compared with the last successful run, not the previous 
   try {
     run('init', '-q');
     green = commit('apps/web/src/a.ts', 'checked');
-    // A server change whose run was cancelled by the next push, then a Web
+    // A server change whose run was canceled by the next push, then a Web
     // change: the server change is still checked.
     commit('apps/server/internal/a.go', 'cancelled');
     const head = commit('apps/web/src/b.ts', 'newest');
@@ -174,7 +174,7 @@ test('the result job passes only what had to run and passed, and what was rightl
   assert.deepEqual(verify(needs(['success', 'skipped', 'success']), expected), []);
   for (const [name, input, problems] of [
     ['a failed job', needs(['failure', 'skipped', 'success']), 1],
-    ['a cancelled job', needs(['cancelled', 'skipped', 'success']), 1],
+    ['a canceled job', needs(['cancelled', 'skipped', 'success']), 1],
     ['a needed job skipped', needs(['skipped', 'skipped', 'success']), 1],
     ['an always-on job skipped', needs(['success', 'skipped', 'skipped']), 1],
     ['an unneeded job that ran anyway', needs(['success', 'success', 'success']), 1],

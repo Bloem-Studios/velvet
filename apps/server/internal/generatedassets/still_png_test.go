@@ -98,7 +98,7 @@ func stillPNGRunWith(t *testing.T, name string, source image.Image, parameters s
 }
 
 // whiteOnTransparent is a 327x57 logo like the reported one: opaque white
-// lettering and a red mark on a transparent background whose hidden colour
+// lettering and a red mark on a transparent background whose hidden color
 // is white, which a JPEG flattens into the lettering.
 func whiteOnTransparent() *image.NRGBA {
 	logo := image.NewNRGBA(image.Rect(0, 0, 327, 57))

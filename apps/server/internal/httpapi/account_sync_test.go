@@ -71,7 +71,7 @@ func TestSettingsWritesForAnotherAccountAreRefusedBeforeTheProvider(t *testing.T
 	if provider.request.Operation != userdata.OpSyncApply || provider.request.Sync.OperationID != "operation-1" {
 		t.Fatalf("the signed-in account's write was not forwarded: %#v", provider.request)
 	}
-	// An omitted account keeps the previous behaviour; a malformed or empty one is refused
+	// An omitted account keeps the previous behavior; a malformed or empty one is refused
 	// before the provider too.
 	provider.request = userdata.Request{}
 	omitted := apply(bob)

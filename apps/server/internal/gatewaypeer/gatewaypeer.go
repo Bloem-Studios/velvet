@@ -1,4 +1,4 @@
-// Package gatewaypeer recognises the Velvet Web gateway as a direct network
+// Package gatewaypeer recognizes the Velvet Web gateway as a direct network
 // peer of Velvet Server.
 //
 // Behind the gateway every browser request arrives from the gateway's own
@@ -25,7 +25,7 @@ import (
 const MaxEntries = 16
 
 // refreshAfter is how long resolved DNS names are reused; a recreated
-// gateway container is recognised again within it.
+// gateway container is recognized again within it.
 const refreshAfter = 30 * time.Second
 
 // lookupTimeout bounds one resolution of every configured name.
@@ -83,7 +83,7 @@ func Parse(entries []string, resolve Resolver) (*Set, error) {
 
 // Contains reports whether remoteAddr (a request's RemoteAddr) is a
 // configured gateway peer. Name lookups never use a request's context: a
-// cancelled request must not cost the gateway its exemption.
+// canceled request must not cost the gateway its exemption.
 func (set *Set) Contains(remoteAddr string) bool {
 	if set == nil || len(set.prefixes) == 0 && len(set.names) == 0 {
 		return false

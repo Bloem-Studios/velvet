@@ -202,7 +202,7 @@ func requireCancelledJob(t *testing.T, label string, job storage.Job, code, mess
 	t.Helper()
 	if job.Status != storage.JobCancelled || job.Error.Code != code || job.Error.Message != message ||
 		job.CompletedAt == nil || job.LeaseOwner != "" || job.LeaseExpiresAt != nil || job.CancellationRequestedAt != nil {
-		t.Fatalf("%s: job %#v, want cancelled %s %q", label, job, code, message)
+		t.Fatalf("%s: job %#v, want canceled %s %q", label, job, code, message)
 	}
 }
 
@@ -269,12 +269,12 @@ func TestGeneratedAssetReprioritizeCancelsQueuedJob(t *testing.T) {
 					t.Fatalf("duplicate promote: %#v %#v %v %v", again, againJob, againCreated, err)
 				}
 				if count := len(fixture.events(t, background.ID)); count != 2 {
-					t.Fatalf("duplicate promote appended to the cancelled job: %d", count)
+					t.Fatalf("duplicate promote appended to the canceled job: %d", count)
 				}
 				if count := len(fixture.events(t, promoted.ID)); count != 1 {
 					t.Fatalf("duplicate promote appended to the promoted job: %d", count)
 				}
-				// A duplicate terminal call on the cancelled job is idempotent.
+				// A duplicate terminal call on the canceled job is idempotent.
 				finished, err := fixture.database.FinishJob(fixture.ctx, background.ID,
 					storage.FinishJobParams{Status: storage.JobCancelled})
 				if err != nil || finished.Status != storage.JobCancelled || len(fixture.events(t, background.ID)) != 2 {

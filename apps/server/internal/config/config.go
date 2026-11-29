@@ -40,7 +40,7 @@ const (
 	defaultSpriteWorkers              = 2
 	maxSpriteWorkers                  = 16
 	// Stereo previews of VR scenes: the square size of each
-	// eye, the angle its centre crop covers, and how many stereo preview
+	// eye, the angle its center crop covers, and how many stereo preview
 	// jobs the presentation walk keeps queued at once (0 stops it).
 	defaultStereoPreviewEyeSize        = 480
 	minStereoPreviewEyeSize            = 128
