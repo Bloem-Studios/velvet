@@ -177,7 +177,7 @@ export const createOidcSessionRenewal = ({ getOidcClient, settings, now = Date.n
       const refreshToken = currentSession?.tokens?.refresh_token;
       if (!isNonEmptyString(refreshToken)) return { tokens: null };
       if (!oidcClient?.refreshTokenGrant) {
-        // OIDC is not initialised (startup discovery failed): the provider is unreachable.
+        // OIDC is not initialized (startup discovery failed): the provider is unreachable.
         await markCheckFailed(currentSession);
         return { tokens: null, failed: true };
       }

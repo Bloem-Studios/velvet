@@ -5,7 +5,7 @@ import type {
   VelvetLibrary,
 } from '../platform/velvet/canonicalScenesSdk';
 
-// An in-memory stand-in for the canonical scene list endpoint. It honours the server's
+// An in-memory stand-in for the canonical scene list endpoint. It honors the server's
 // library, cursor, limit, performer, studio, and tag filters, so tests can put a scene far past
 // the first page of a large library and check that a screen still finds it.
 

@@ -191,7 +191,7 @@ msgstr "{0, plural, one {Einen Fingerabdruck-Auftrag für # Video ohne Fingerabd
 
 #. placeholder {0}: data?.failed ?? 0
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:64
-msgid "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
+msgid "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
 msgstr "{0, plural, one {# fehlgeschlagenen Fingerabdruck-Auftrag erneut einreihen, einschließlich abgebrochener und solcher über dem automatischen Wiederholungslimit?} other {# fehlgeschlagene Fingerabdruck-Aufträge erneut einreihen, einschließlich abgebrochener und solcher über dem automatischen Wiederholungslimit?}}"
 
 #. placeholder {0}: detail.serverRedactions
@@ -515,7 +515,7 @@ msgid "{label}: matches the proposed record ({value})"
 msgstr "{label}: stimmt mit dem vorgeschlagenen Eintrag überein ({value})"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:108
-msgid "{libraryName} scan cancelled"
+msgid "{libraryName} scan canceled"
 msgstr "Scan von {libraryName} abgebrochen"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:104
@@ -2250,23 +2250,23 @@ msgstr "Aufgabe abbrechen"
 msgid "Cancel upload"
 msgstr "Hochladen abbrechen"
 
-#: src/app/pages/admin/JobOperationsAdmin.tsx:374
-msgid "Cancellation requested"
-msgstr "Abbruch angefordert"
-
 #: src/app/pages/admin/JobOperationsAdmin.tsx:36
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:84
-msgid "Cancelled"
+msgid "Canceled"
 msgstr "Abgebrochen"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:33
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:78
-msgid "Cancelling"
+msgid "Canceling"
 msgstr "Wird abgebrochen"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:102
-msgid "Cancelling {libraryName} scan"
+msgid "Canceling {libraryName} scan"
 msgstr "Scan von {libraryName} wird abgebrochen"
+
+#: src/app/pages/admin/JobOperationsAdmin.tsx:374
+msgid "Cancellation requested"
+msgstr "Abbruch angefordert"
 
 #: src/app/pages/Images.tsx:240
 msgid "Captured at"
@@ -4873,14 +4873,14 @@ msgstr "GPU/CPU-Arbeit pausiert"
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "Erteilen Sie dem Plugin http.fetch, oder aktualisieren oder ersetzen Sie es. Wenn Sie {name} ausschalten, werden sie ebenfalls freigegeben."
 
+#: src/utils/performerFilterData.ts:35
+#: src/utils/performerFilterData.ts:46
+msgid "Gray"
+msgstr "Grau"
+
 #: src/utils/performerFilterData.ts:33
 msgid "Green"
 msgstr "Grün"
-
-#: src/utils/performerFilterData.ts:35
-#: src/utils/performerFilterData.ts:46
-msgid "Grey"
-msgstr "Grau"
 
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:472
 msgid "Group A"

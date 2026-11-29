@@ -470,7 +470,7 @@ const UPDATE_GOLDEN = process.env.JELLYFIN_GOLDEN_UPDATE === '1';
 // A stack frame: a JavaScript or TypeScript file and a line, with or without a column, or a Node
 // internal module.
 const STACK_FRAME = /\.(?:[cm]?[jt]s|[jt]sx)(?::\d+){1,2}(?!\d)|\bnode:internal\//;
-// Cases labelled with a route an earlier route shadows: the route the case is labelled with,
+// Cases labeled with a route an earlier route shadows: the route the case is labeled with,
 // and the route that answers instead. The case records the shadowing (see its knownBroken reason
 // and its intended answer).
 const SHADOWED_ROUTE_CASES = {
@@ -665,7 +665,7 @@ describe('Jellyfin/Emby golden fixtures (the protocol-jellyfin contract)', () =>
     expect(answeringRoute(router, 'DELETE', '/jellyfin/anything')?.label).toBe('ALL /anything');
     expect(answeringRoute(router, 'GET', '/jellyfin/elsewhere')).toBeNull();
     expect(() => servedRoutes(mixed)).toThrow(/all\(\) alongside get/);
-    // A router mounted at a path nobody recorded cannot be labelled.
+    // A router mounted at a path nobody recorded cannot be labeled.
     const unrecorded = express.Router();
     unrecorded.use('/sub', express.Router().get('/x', ok));
     expect(() => servedRoutes(unrecorded)).toThrow(/withMountPaths/);
@@ -818,7 +818,7 @@ describe('Jellyfin/Emby golden fixtures (the protocol-jellyfin contract)', () =>
       const answered = answeringRoute(router, request.method, request.path)?.label;
       const shadowed = SHADOWED_ROUTE_CASES[goldenCase.id];
       if (shadowed && goldenCase.route !== shadowed.route) {
-        return [`${goldenCase.id}: labelled ${goldenCase.route}, not ${shadowed.route}`];
+        return [`${goldenCase.id}: labeled ${goldenCase.route}, not ${shadowed.route}`];
       }
       const expected = shadowed?.answeredBy ?? goldenCase.route;
       return answered === expected ? [] : [`${goldenCase.id}: ${goldenCase.route} (${answered})`];

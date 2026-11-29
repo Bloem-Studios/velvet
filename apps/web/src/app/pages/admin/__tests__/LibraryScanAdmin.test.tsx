@@ -166,7 +166,7 @@ describe('LibraryScanAdmin', () => {
     expect(screen.getByText('5s')).toBeTruthy();
   });
 
-  it('requires inline confirmation before cancelling an active scan', async () => {
+  it('requires inline confirmation before canceling an active scan', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = input instanceof Request ? input : new Request(String(input), init);
       if (request.method === 'DELETE') {
@@ -190,6 +190,6 @@ describe('LibraryScanAdmin', () => {
         )
       ).toBe(true)
     );
-    expect(await screen.findByText('Cancelling Main Collection scan')).toBeTruthy();
+    expect(await screen.findByText('Canceling Main Collection scan')).toBeTruthy();
   });
 });

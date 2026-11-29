@@ -191,7 +191,7 @@ msgstr "{0, plural, one {להוסיף לתור משימת טביעת אצבע ל
 
 #. placeholder {0}: data?.failed ?? 0
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:64
-msgid "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
+msgid "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
 msgstr "{0, plural, one {להחזיר לתור משימת טביעת אצבע אחת שנכשלה, כולל משימות שבוטלו ומשימות שעברו את מגבלת הניסיונות האוטומטיים?} two {להחזיר לתור שתי משימות טביעת אצבע שנכשלו, כולל משימות שבוטלו ומשימות שעברו את מגבלת הניסיונות האוטומטיים?} other {להחזיר לתור # משימות טביעת אצבע שנכשלו, כולל משימות שבוטלו ומשימות שעברו את מגבלת הניסיונות האוטומטיים?}}"
 
 #. placeholder {0}: detail.serverRedactions
@@ -515,7 +515,7 @@ msgid "{label}: matches the proposed record ({value})"
 msgstr "{label}: תואם לרשומה המוצעת ({value})"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:108
-msgid "{libraryName} scan cancelled"
+msgid "{libraryName} scan canceled"
 msgstr "הסריקה של {libraryName} בוטלה"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:104
@@ -2250,23 +2250,23 @@ msgstr "בטל משימה"
 msgid "Cancel upload"
 msgstr "בטל העלאה"
 
-#: src/app/pages/admin/JobOperationsAdmin.tsx:374
-msgid "Cancellation requested"
-msgstr "התבקש ביטול"
-
 #: src/app/pages/admin/JobOperationsAdmin.tsx:36
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:84
-msgid "Cancelled"
+msgid "Canceled"
 msgstr "בוטל"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:33
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:78
-msgid "Cancelling"
+msgid "Canceling"
 msgstr "מבטל"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:102
-msgid "Cancelling {libraryName} scan"
+msgid "Canceling {libraryName} scan"
 msgstr "מבטל את הסריקה של {libraryName}"
+
+#: src/app/pages/admin/JobOperationsAdmin.tsx:374
+msgid "Cancellation requested"
+msgstr "התבקש ביטול"
 
 #: src/app/pages/Images.tsx:240
 msgid "Captured at"
@@ -4873,14 +4873,14 @@ msgstr "עבודת GPU/CPU מושהית"
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "הענק לתוסף את http.fetch, או עדכן או החלף אותו. כיבוי של {name} משחרר אותן גם כן."
 
+#: src/utils/performerFilterData.ts:35
+#: src/utils/performerFilterData.ts:46
+msgid "Gray"
+msgstr "אפור"
+
 #: src/utils/performerFilterData.ts:33
 msgid "Green"
 msgstr "ירוק"
-
-#: src/utils/performerFilterData.ts:35
-#: src/utils/performerFilterData.ts:46
-msgid "Grey"
-msgstr "אפור"
 
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:472
 msgid "Group A"

@@ -222,7 +222,7 @@ msgstr "{0, plural, one {HaSta ngu'meH ngoq ghajbe'bogh # HaStavaD ngoq chenmoHm
 
 #. placeholder {0}: data?.failed ?? 0
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:64
-msgid "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
+msgid "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
 msgstr "{0, plural, one {QapHa'ta'bogh # HaSta ngu'meH ngoq Qu' tetlhDaq Dachelqa' DaneH'a'? qIlta'bogh Qu', pat nIDqa'meH veH juSta'bogh Qu' ghap yIchel je.} other {QapHa'ta'bogh # HaSta ngu'meH ngoq Qu'mey tetlhDaq Dachelqa' DaneH'a'? qIlta'bogh Qu'mey, pat nIDqa'meH veH juSta'bogh Qu'mey je tIchel.}}"
 
 #. placeholder {0}: detail.serverRedactions
@@ -546,7 +546,7 @@ msgid "{label}: matches the proposed record ({value})"
 msgstr "{label}: qonta'ghach chup rap ({value})"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:108
-msgid "{libraryName} scan cancelled"
+msgid "{libraryName} scan canceled"
 msgstr "{libraryName} nejmeH Qu' qIllu'ta'"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:104
@@ -2281,23 +2281,23 @@ msgstr "Qu' yIqIl"
 msgid "Cancel upload"
 msgstr "ngeHmeH Qu' yIqIl"
 
-#: src/app/pages/admin/JobOperationsAdmin.tsx:374
-msgid "Cancellation requested"
-msgstr "qIlmeH tlhoblu'ta'"
-
 #: src/app/pages/admin/JobOperationsAdmin.tsx:36
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:84
-msgid "Cancelled"
+msgid "Canceled"
 msgstr "qIllu'ta'"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:33
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:78
-msgid "Cancelling"
+msgid "Canceling"
 msgstr "qIltaH"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:102
-msgid "Cancelling {libraryName} scan"
+msgid "Canceling {libraryName} scan"
 msgstr "{libraryName} nejmeH Qu' qIltaH"
+
+#: src/app/pages/admin/JobOperationsAdmin.tsx:374
+msgid "Cancellation requested"
+msgstr "qIlmeH tlhoblu'ta'"
 
 #: src/app/pages/Images.tsx:240
 msgid "Captured at"
@@ -4904,14 +4904,14 @@ msgstr "GPU/CPU Qu'mey mevmoHlu'ta'"
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "De' chelmeH mIwvaD http.fetch chaw' yInob, pagh Segh chu' yIjom, pagh mIw yIqa'moH. {name} Dachu'Ha'chugh, mIlloghmey lI'lu' je."
 
+#: src/utils/performerFilterData.ts:35
+#: src/utils/performerFilterData.ts:46
+msgid "Gray"
+msgstr "qIj 'ej wov"
+
 #: src/utils/performerFilterData.ts:33
 msgid "Green"
 msgstr "SuD 'ej por rur"
-
-#: src/utils/performerFilterData.ts:35
-#: src/utils/performerFilterData.ts:46
-msgid "Grey"
-msgstr "qIj 'ej wov"
 
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:472
 msgid "Group A"

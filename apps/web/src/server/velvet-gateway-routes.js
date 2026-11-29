@@ -748,7 +748,7 @@ export const GATEWAY_ROUTES = Object.freeze(
     // VR detection, administrator only in Core. A presentation's projection read
     // carries the revision a correction must name, and run status changes as a run proceeds,
     // so neither is ever cached. Correcting or resetting a projection changes catalog reads;
-    // starting or cancelling a reclassification run does not (an apply changes them later,
+    // starting or canceling a reclassification run does not (an apply changes them later,
     // through its job).
     route('GET', '/api/v1/libraries/{libraryId}/presentations/{presentationId}/projection', {
       tier: 'admin',

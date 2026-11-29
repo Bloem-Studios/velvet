@@ -28,7 +28,7 @@ interface Decision {
 
 type LocalEntity = NonNullable<MetadataMatchCandidate['localEntities']>[number];
 
-// crimson is the velvet plum family; there is no plum colour token.
+// crimson is the velvet plum family; there is no plum color token.
 const primaryButton =
   'min-h-[44px] rounded-md bg-crimson-600 px-3 text-sm text-pearl-50 hover:bg-crimson-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400 disabled:opacity-50';
 const secondaryButton =

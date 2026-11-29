@@ -191,8 +191,8 @@ msgstr "{0, plural, one {Queue a fingerprint job for # video that has none?} oth
 
 #. placeholder {0}: data?.failed ?? 0
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:64
-msgid "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
-msgstr "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
+msgid "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
+msgstr "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
 
 #. placeholder {0}: detail.serverRedactions
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:471
@@ -515,8 +515,8 @@ msgid "{label}: matches the proposed record ({value})"
 msgstr "{label}: matches the proposed record ({value})"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:108
-msgid "{libraryName} scan cancelled"
-msgstr "{libraryName} scan cancelled"
+msgid "{libraryName} scan canceled"
+msgstr "{libraryName} scan canceled"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:104
 msgid "{libraryName} scan completed"
@@ -2250,23 +2250,23 @@ msgstr "Cancel task"
 msgid "Cancel upload"
 msgstr "Cancel upload"
 
-#: src/app/pages/admin/JobOperationsAdmin.tsx:374
-msgid "Cancellation requested"
-msgstr "Cancellation requested"
-
 #: src/app/pages/admin/JobOperationsAdmin.tsx:36
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:84
-msgid "Cancelled"
-msgstr "Cancelled"
+msgid "Canceled"
+msgstr "Canceled"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:33
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:78
-msgid "Cancelling"
-msgstr "Cancelling"
+msgid "Canceling"
+msgstr "Canceling"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:102
-msgid "Cancelling {libraryName} scan"
-msgstr "Cancelling {libraryName} scan"
+msgid "Canceling {libraryName} scan"
+msgstr "Canceling {libraryName} scan"
+
+#: src/app/pages/admin/JobOperationsAdmin.tsx:374
+msgid "Cancellation requested"
+msgstr "Cancellation requested"
 
 #: src/app/pages/Images.tsx:240
 msgid "Captured at"
@@ -4873,14 +4873,14 @@ msgstr "GPU/CPU work paused"
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 
+#: src/utils/performerFilterData.ts:35
+#: src/utils/performerFilterData.ts:46
+msgid "Gray"
+msgstr "Gray"
+
 #: src/utils/performerFilterData.ts:33
 msgid "Green"
 msgstr "Green"
-
-#: src/utils/performerFilterData.ts:35
-#: src/utils/performerFilterData.ts:46
-msgid "Grey"
-msgstr "Grey"
 
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:472
 msgid "Group A"

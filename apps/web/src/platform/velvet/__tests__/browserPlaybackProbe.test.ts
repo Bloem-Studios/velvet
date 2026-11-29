@@ -268,7 +268,7 @@ describe('codec string exactness', () => {
     };
     // Without the chroma subsampling the string is only approximate.
     expect(videoCodecDescriptor(vp9)?.exact).toBe(false);
-    // Chroma alone is not enough: colour comes from the HDR format until inspected.
+    // Chroma alone is not enough: color comes from the HDR format until inspected.
     expect(videoCodecDescriptor({ ...vp9, chromaSubsampling: '420' })?.exact).toBe(false);
     const inspected = {
       ...vp9,

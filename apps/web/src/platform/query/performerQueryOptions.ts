@@ -11,7 +11,7 @@ interface PerformerBrowseInfiniteQueryInput {
   performerFilter?: PerformerBrowseFilter;
 }
 
-// Route sorts the performer directory can honour; anything else falls back to newest first.
+// Route sorts the performer directory can honor; anything else falls back to newest first.
 const toEntityViewSort = (sortBy: string): EntityViewSort => {
   if (sortBy === 'name') return 'name';
   if (sortBy === 'scene_count' || sortBy === 'scenes_count') return 'scene_count';

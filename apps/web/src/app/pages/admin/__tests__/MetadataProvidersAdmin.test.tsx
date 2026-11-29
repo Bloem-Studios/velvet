@@ -1331,7 +1331,7 @@ describe('MetadataProvidersAdmin', () => {
       }
     );
 
-    it('saves nothing when the question is cancelled', async () => {
+    it('saves nothing when the question is canceled', async () => {
       const setupBodies = stubSetup();
       renderPage();
       fireEvent.click(await screen.findByRole('button', { name: 'Add provider' }));

@@ -143,7 +143,7 @@ describe('Velvet SDK transport', () => {
   });
 
   it('preserves cancellation as AbortError', async () => {
-    const cancellation = new DOMException('Cancelled', 'AbortError');
+    const cancellation = new DOMException('Canceled', 'AbortError');
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(cancellation));
     await expect(
       callVelvetSdk(() =>

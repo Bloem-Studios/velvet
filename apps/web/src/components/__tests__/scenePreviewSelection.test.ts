@@ -166,7 +166,7 @@ describe('oneEyeCropStyle', () => {
     ).toMatchObject({ width: '200%', left: '-100%' });
   });
 
-  it('centres a wide 360 eye horizontally', () => {
+  it('centers a wide 360 eye horizontally', () => {
     // A 360 eye is 2:1, wider than the card: it fills the height and overflows across.
     expect(
       oneEyeCropStyle({ width: 640, height: 160 }, card, { stereoLayout: 'side_by_side', index: 0 })

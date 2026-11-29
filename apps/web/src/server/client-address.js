@@ -23,7 +23,7 @@ import {
 //   speak for the client only on a request carrying it, and, when VELVET_WEB_TRUSTED_PROXIES is
 //   set without behind-proxy, only from a listed address as well. With behind-proxy the list keeps
 //   its CDN meaning. Every other request is served as from its direct peer. The value alone is
-//   the supported setup behind a proxy on a shared network: neighbours on it cannot send it.
+//   the supported setup behind a proxy on a shared network: neighbors on it cannot send it.
 //
 // The client address keys every per-client budget (sign-in, API browse and playback, the
 // personalization PIN, media player sign-in, the hub tracker, CSP reports, the viewport beacon)

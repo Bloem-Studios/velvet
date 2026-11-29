@@ -17,7 +17,7 @@ export interface PlaybackProbeSource {
     dolbyVision?: { profile: number; level?: number; compatibility?: number };
     /** "420", "422", "444" or "400" from inspection. */
     chromaSubsampling?: string;
-    /** Inspected colour properties in FFprobe's names. */
+    /** Inspected color properties in FFprobe's names. */
     colour?: { primaries?: string; transfer?: string; matrix?: string; range?: string };
   };
   presentation: { kind: string; projection: string; stereoLayout?: string };
@@ -86,7 +86,7 @@ const displayIsHdr = (): boolean => {
   }
 };
 
-// ISO/IEC 23091-2 code points for FFprobe's colour property names.
+// ISO/IEC 23091-2 code points for FFprobe's color property names.
 const COLOUR_PRIMARIES: Record<string, number> = {
   bt709: 1,
   bt470m: 4,
@@ -137,7 +137,7 @@ const COLOUR_MATRIX: Record<string, number> = {
 const COLOUR_RANGE: Record<string, number> = { tv: 0, pc: 1 };
 
 /**
- * The optional colour fields of a VP9 or AV1 string (primaries, transfer,
+ * The optional color fields of a VP9 or AV1 string (primaries, transfer,
  * matrix, full range), exact when inspection gave all four. Without them the
  * fields follow the HDR format (BT.709 for SDR, BT.2020 with PQ or HLG,
  * limited range) and the string is approximate.

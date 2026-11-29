@@ -80,7 +80,7 @@ export interface EyeCropStyle {
 }
 
 /**
- * Places a stereo-packed video in a container so that one eye covers the container, centred, and
+ * Places a stereo-packed video in a container so that one eye covers the container, centered, and
  * the other eye is outside it. Sizes are percentages of the container, so the crop follows the
  * container's size; the video element itself must not letterbox (object-fit: fill).
  */

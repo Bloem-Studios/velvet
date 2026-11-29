@@ -191,7 +191,7 @@ msgstr "{0, plural, zero {إضافة مهام بصمة إلى قائمة الا�
 
 #. placeholder {0}: data?.failed ?? 0
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:64
-msgid "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
+msgid "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
 msgstr "{0, plural, zero {إعادة # مهمة بصمة فاشلة إلى قائمة الانتظار، بما فيها الملغاة وتلك التي تجاوزت حد إعادة المحاولة التلقائية؟} one {إعادة مهمة بصمة فاشلة واحدة إلى قائمة الانتظار، بما فيها الملغاة وتلك التي تجاوزت حد إعادة المحاولة التلقائية؟} two {إعادة مهمتي بصمة فاشلتين إلى قائمة الانتظار، بما فيها الملغاة وتلك التي تجاوزت حد إعادة المحاولة التلقائية؟} few {إعادة # مهام بصمة فاشلة إلى قائمة الانتظار، بما فيها الملغاة وتلك التي تجاوزت حد إعادة المحاولة التلقائية؟} many {إعادة # مهمة بصمة فاشلة إلى قائمة الانتظار، بما فيها الملغاة وتلك التي تجاوزت حد إعادة المحاولة التلقائية؟} other {إعادة # مهمة بصمة فاشلة إلى قائمة الانتظار، بما فيها الملغاة وتلك التي تجاوزت حد إعادة المحاولة التلقائية؟}}"
 
 #. placeholder {0}: detail.serverRedactions
@@ -515,7 +515,7 @@ msgid "{label}: matches the proposed record ({value})"
 msgstr "{label}: يطابق السجل المقترح ({value})"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:108
-msgid "{libraryName} scan cancelled"
+msgid "{libraryName} scan canceled"
 msgstr "ألغي فحص {libraryName}"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:104
@@ -2250,23 +2250,23 @@ msgstr "إلغاء المهمة"
 msgid "Cancel upload"
 msgstr "إلغاء الرفع"
 
-#: src/app/pages/admin/JobOperationsAdmin.tsx:374
-msgid "Cancellation requested"
-msgstr "طلب الإلغاء"
-
 #: src/app/pages/admin/JobOperationsAdmin.tsx:36
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:84
-msgid "Cancelled"
+msgid "Canceled"
 msgstr "ملغاة"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:33
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:78
-msgid "Cancelling"
+msgid "Canceling"
 msgstr "جار الإلغاء"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:102
-msgid "Cancelling {libraryName} scan"
+msgid "Canceling {libraryName} scan"
 msgstr "جار إلغاء فحص {libraryName}"
+
+#: src/app/pages/admin/JobOperationsAdmin.tsx:374
+msgid "Cancellation requested"
+msgstr "طلب الإلغاء"
 
 #: src/app/pages/Images.tsx:240
 msgid "Captured at"
@@ -4873,14 +4873,14 @@ msgstr "عمل GPU/CPU متوقف مؤقتا"
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "امنح الإضافة http.fetch، أو حدثها أو استبدلها. إيقاف {name} يحررها أيضا."
 
+#: src/utils/performerFilterData.ts:35
+#: src/utils/performerFilterData.ts:46
+msgid "Gray"
+msgstr "رمادي"
+
 #: src/utils/performerFilterData.ts:33
 msgid "Green"
 msgstr "أخضر"
-
-#: src/utils/performerFilterData.ts:35
-#: src/utils/performerFilterData.ts:46
-msgid "Grey"
-msgstr "رمادي"
 
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:472
 msgid "Group A"

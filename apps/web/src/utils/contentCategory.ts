@@ -90,7 +90,7 @@ export const TAG_KEYWORDS: Record<SelectingCategory, string[]> = {
 
 export type GenderGroup = 'woman' | 'man' | 'trans' | 'unknown';
 
-/** The normalised genders of each group; any other gender, and none, is unknown. */
+/** The normalized genders of each group; any other gender, and none, is unknown. */
 export const GENDER_GROUPS: Record<Exclude<GenderGroup, 'unknown'>, string[]> = {
   woman: ['female', 'woman'],
   man: ['male', 'man'],

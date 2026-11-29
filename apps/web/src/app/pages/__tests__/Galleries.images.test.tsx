@@ -149,7 +149,7 @@ describe('Galleries page', () => {
     );
   });
 
-  it('keeps bulk selection behind an explicit mode and clears it when cancelled', async () => {
+  it('keeps bulk selection behind an explicit mode and clears it when canceled', async () => {
     renderGalleries();
     await screen.findByRole('button', { name: 'Open Gallery One' });
     expect(screen.queryByRole('checkbox')).toBeNull();

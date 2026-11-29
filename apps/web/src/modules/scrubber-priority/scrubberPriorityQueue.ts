@@ -3,7 +3,7 @@
  * generate them first, in few, small requests:
  *
  * - each scene is asked for at most once per page session, whatever the answer;
- * - a batch waits `debounceMs` for its neighbours to scroll in, then names at most `batchSize`
+ * - a batch waits `debounceMs` for its neighbors to scroll in, then names at most `batchSize`
  *   scenes of one library;
  * - one request is in flight at a time, and the next starts `intervalMs` after the last;
  * - a 429 puts its scenes back and waits for Retry-After; a 403 saying images are not allowed

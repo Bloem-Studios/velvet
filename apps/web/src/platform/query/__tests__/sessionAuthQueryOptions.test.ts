@@ -164,7 +164,7 @@ describe('session verification bounds', () => {
   });
   const viewer = { id: 'user-1', email: '', name: 'Viewer' };
 
-  it('a lookup cancelled after its answer was read settles nothing', async () => {
+  it('a lookup canceled after its answer was read settles nothing', async () => {
     vi.resetModules();
     let finishBody: (() => void) | undefined;
     vi.stubGlobal(

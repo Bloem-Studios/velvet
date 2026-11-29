@@ -191,7 +191,7 @@ msgstr "{0, plural, one {Mettre en file une tâche d’empreinte pour # vidéo q
 
 #. placeholder {0}: data?.failed ?? 0
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:64
-msgid "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
+msgid "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
 msgstr "{0, plural, one {Remettre en file # tâche d’empreinte en échec, y compris celles annulées et celles au-delà de la limite de nouvelles tentatives automatiques ?} many {Remettre en file # de tâches d’empreinte en échec, y compris celles annulées et celles au-delà de la limite de nouvelles tentatives automatiques ?} other {Remettre en file # tâches d’empreinte en échec, y compris celles annulées et celles au-delà de la limite de nouvelles tentatives automatiques ?}}"
 
 #. placeholder {0}: detail.serverRedactions
@@ -515,7 +515,7 @@ msgid "{label}: matches the proposed record ({value})"
 msgstr "{label} : correspond à la fiche proposée ({value})"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:108
-msgid "{libraryName} scan cancelled"
+msgid "{libraryName} scan canceled"
 msgstr "Analyse de {libraryName} annulée"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:104
@@ -2250,23 +2250,23 @@ msgstr "Annuler la tâche"
 msgid "Cancel upload"
 msgstr "Annuler l’envoi"
 
-#: src/app/pages/admin/JobOperationsAdmin.tsx:374
-msgid "Cancellation requested"
-msgstr "Annulation demandée"
-
 #: src/app/pages/admin/JobOperationsAdmin.tsx:36
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:84
-msgid "Cancelled"
+msgid "Canceled"
 msgstr "Annulé"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:33
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:78
-msgid "Cancelling"
+msgid "Canceling"
 msgstr "Annulation"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:102
-msgid "Cancelling {libraryName} scan"
+msgid "Canceling {libraryName} scan"
 msgstr "Annulation de l’analyse de {libraryName}"
+
+#: src/app/pages/admin/JobOperationsAdmin.tsx:374
+msgid "Cancellation requested"
+msgstr "Annulation demandée"
 
 #: src/app/pages/Images.tsx:240
 msgid "Captured at"
@@ -4873,14 +4873,14 @@ msgstr "Tâches GPU/CPU en pause"
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "Accordez http.fetch au plugin, ou mettez-le à jour ou remplacez-le. Désactiver {name} les libère également."
 
+#: src/utils/performerFilterData.ts:35
+#: src/utils/performerFilterData.ts:46
+msgid "Gray"
+msgstr "Gris"
+
 #: src/utils/performerFilterData.ts:33
 msgid "Green"
 msgstr "Vert"
-
-#: src/utils/performerFilterData.ts:35
-#: src/utils/performerFilterData.ts:46
-msgid "Grey"
-msgstr "Gris"
 
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:472
 msgid "Group A"

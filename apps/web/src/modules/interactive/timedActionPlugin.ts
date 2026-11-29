@@ -229,7 +229,7 @@ class IncludedPreviewDriver implements TimedActionDriver {
   readonly id = 'app.velvet.interactive.preview';
 
   async connect(signal: AbortSignal): Promise<void> {
-    if (signal.aborted) throw new DOMException('Connection cancelled.', 'AbortError');
+    if (signal.aborted) throw new DOMException('Connection canceled.', 'AbortError');
   }
 
   capabilities(): TimedActionDriverCapabilities {
@@ -253,7 +253,7 @@ class IncludedPreviewDriver implements TimedActionDriver {
   }
 
   async send(axis: TimedActionAxis, position: number, signal: AbortSignal): Promise<void> {
-    if (signal.aborted) throw new DOMException('Command cancelled.', 'AbortError');
+    if (signal.aborted) throw new DOMException('Command canceled.', 'AbortError');
     window.dispatchEvent(
       new CustomEvent('velvet:interactive-preview', { detail: { axis, position } })
     );

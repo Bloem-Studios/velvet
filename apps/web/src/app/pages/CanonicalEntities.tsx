@@ -66,7 +66,7 @@ interface CanonicalEntitiesProps {
   kind: Extract<CatalogEntityKind, 'performer' | 'studio' | 'tag'>;
   /**
    * The Categories page: featured tiles above the tag directory, which keeps its
-   * behaviour under an "All tags" heading.
+   * behavior under an "All tags" heading.
    */
   featured?: boolean;
 }

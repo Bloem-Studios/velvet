@@ -25,7 +25,7 @@ describe('content category rule v2 shared with Core', () => {
     expect(GENDER_GROUPS).toEqual(fixture.genderGroups);
   });
 
-  // The browser normalises names with Core's match key, step for step, before splitting words.
+  // The browser normalizes names with Core's match key, step for step, before splitting words.
   it.each(fixture.keys)("name $name has Core's match key $key", ({ name, key }) => {
     expect(nameMatchKey(name)).toBe(key);
   });

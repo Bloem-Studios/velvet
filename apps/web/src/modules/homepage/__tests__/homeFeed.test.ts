@@ -37,7 +37,7 @@ describe('home feed rules', () => {
       ['b', 'You Might Like'],
       ['c', null],
     ]);
-    // The heading that travelled with "a" is gone once it is no longer first.
+    // The heading that traveled with "a" is gone once it is no longer first.
     const moved = markFeedSections([feed[1], feed[2], feed[0]], 12);
     expect(moved.map((item) => item.sectionBreak ?? false)).toEqual([true, false, false]);
     expect(feed[0].sectionBreak).toBe(true);

@@ -191,7 +191,7 @@ msgstr "{0, plural, one {Поставить в очередь задание о�
 
 #. placeholder {0}: data?.failed ?? 0
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:64
-msgid "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
+msgid "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
 msgstr "{0, plural, one {Снова поставить в очередь # неудачное задание отпечатка, включая отменённые и превысившие лимит автоматических повторов?} few {Снова поставить в очередь # неудачных задания отпечатков, включая отменённые и превысившие лимит автоматических повторов?} many {Снова поставить в очередь # неудачных заданий отпечатков, включая отменённые и превысившие лимит автоматических повторов?} other {Снова поставить в очередь # неудачного задания отпечатков, включая отменённые и превысившие лимит автоматических повторов?}}"
 
 #. placeholder {0}: detail.serverRedactions
@@ -515,7 +515,7 @@ msgid "{label}: matches the proposed record ({value})"
 msgstr "{label}: совпадает с предложенной записью ({value})"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:108
-msgid "{libraryName} scan cancelled"
+msgid "{libraryName} scan canceled"
 msgstr "Сканирование «{libraryName}» отменено"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:104
@@ -2250,23 +2250,23 @@ msgstr "Отменить задачу"
 msgid "Cancel upload"
 msgstr "Отменить загрузку"
 
-#: src/app/pages/admin/JobOperationsAdmin.tsx:374
-msgid "Cancellation requested"
-msgstr "Запрошена отмена"
-
 #: src/app/pages/admin/JobOperationsAdmin.tsx:36
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:84
-msgid "Cancelled"
+msgid "Canceled"
 msgstr "Отменено"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:33
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:78
-msgid "Cancelling"
+msgid "Canceling"
 msgstr "Отмена"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:102
-msgid "Cancelling {libraryName} scan"
+msgid "Canceling {libraryName} scan"
 msgstr "Отмена сканирования «{libraryName}»"
+
+#: src/app/pages/admin/JobOperationsAdmin.tsx:374
+msgid "Cancellation requested"
+msgstr "Запрошена отмена"
 
 #: src/app/pages/Images.tsx:240
 msgid "Captured at"
@@ -4873,14 +4873,14 @@ msgstr "Работа GPU/CPU приостановлена"
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "Предоставьте плагину http.fetch либо обновите или замените его. Выключение {name} тоже освобождает их."
 
+#: src/utils/performerFilterData.ts:35
+#: src/utils/performerFilterData.ts:46
+msgid "Gray"
+msgstr "Серый"
+
 #: src/utils/performerFilterData.ts:33
 msgid "Green"
 msgstr "Зеленый"
-
-#: src/utils/performerFilterData.ts:35
-#: src/utils/performerFilterData.ts:46
-msgid "Grey"
-msgstr "Серый"
 
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:472
 msgid "Group A"

@@ -43,7 +43,7 @@ const FILE_ENV = 'VELVET_WEB_PROXY_SECRET_FILE';
 const HEADER_ENV = 'VELVET_WEB_PROXY_SECRET_HEADER';
 const GENERATE = 'Generate one with `openssl rand -hex 32`.';
 
-// Every name a proxy hop value has travelled under in this process: withoutForwardedHeaders drops
+// Every name a proxy hop value has traveled under in this process: withoutForwardedHeaders drops
 // them from copied header bags even when no value is configured.
 const hopHeaderNames = new Set([DEFAULT_PROXY_SECRET_HEADER]);
 

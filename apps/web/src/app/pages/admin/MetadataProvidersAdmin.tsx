@@ -403,7 +403,7 @@ const ProviderSearchExistingScenes: React.FC<{
 
 /**
  * Asked when an administrator connects a provider that declares scene discovery: search the
- * library's existing scenes now, or leave them to future scans. Cancelling saves nothing.
+ * library's existing scenes now, or leave them to future scans. Canceling saves nothing.
  */
 const SearchExistingScenesDialog: React.FC<{
   providerName: string;

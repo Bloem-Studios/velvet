@@ -225,7 +225,7 @@ it('offers Generate all missing only when something is missing or failed', async
   expect(screen.getByRole('button', { name: 'Regenerate all' })).toBeEnabled();
 });
 
-it('asks before regenerating every output and does nothing when cancelled', async () => {
+it('asks before regenerating every output and does nothing when canceled', async () => {
   const writes = serveScene(scene, { status: 'ready', assetId: 'cover-1' });
   renderPanel();
 

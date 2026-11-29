@@ -478,7 +478,7 @@ body::-webkit-scrollbar {
 }
 
 /*
- * Tailwind utilities compile to literal colours, so changing the variables alone
+ * Tailwind utilities compile to literal colors, so changing the variables alone
  * only reaches the few rules that read them. The utility overrides below lift
  * the faint text tiers one step and strengthen default dividers.
  */

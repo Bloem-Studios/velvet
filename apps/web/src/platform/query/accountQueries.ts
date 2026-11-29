@@ -16,7 +16,7 @@ import {
  * `[root, 'list',
  * subject, epoch]`. Another account, a sign-out or a re-session moves the epoch, so a page never
  * reads an earlier account's answer from the cache, a read runs only for the account its key
- * names, and the earlier epochs' queries are cancelled and dropped.
+ * names, and the earlier epochs' queries are canceled and dropped.
  */
 export interface AccountKey {
   readonly subject: string | null;

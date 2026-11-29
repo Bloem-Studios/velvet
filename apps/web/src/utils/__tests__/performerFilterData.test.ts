@@ -113,7 +113,7 @@ describe('EYE_COLOR_OPTIONS', () => {
     expect(EYE_COLOR_OPTIONS.some((o) => o.value === 'Hazel')).toBe(true);
   });
 
-  it('contains Grey option', () => {
+  it('contains Gray option', () => {
     expect(EYE_COLOR_OPTIONS.some((o) => o.value === 'Grey')).toBe(true);
   });
 
@@ -163,7 +163,7 @@ describe('HAIR_COLOR_OPTIONS', () => {
     expect(HAIR_COLOR_OPTIONS.some((o) => o.value === 'Auburn')).toBe(true);
   });
 
-  it('contains Grey option', () => {
+  it('contains Gray option', () => {
     expect(HAIR_COLOR_OPTIONS.some((o) => o.value === 'Grey')).toBe(true);
   });
 

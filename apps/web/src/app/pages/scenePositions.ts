@@ -4,7 +4,7 @@
 // never on parts of a name, so "Standing Ovation" or "Cowgirl Costume" match nothing.
 //
 // Changing this table changes what every scene page shows: add names only after checking them
-// against the library's tag directory, and keep each group to postures a viewer recognises from
+// against the library's tag directory, and keep each group to postures a viewer recognizes from
 // its icon.
 
 export type PositionGroup = 'riding' | 'fromBehind' | 'lying' | 'standing';

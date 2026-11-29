@@ -245,7 +245,7 @@ describe('Velvet Server gateway route table', () => {
     ).toBe('HEAD');
   });
 
-  it('keeps per-entry behaviour consistent', () => {
+  it('keeps per-entry behavior consistent', () => {
     for (const route of GATEWAY_ROUTES) {
       const label = `${route.method} ${route.path}`;
       expect(['read', 'admin', 'native'], label).toContain(route.tier);

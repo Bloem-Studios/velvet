@@ -65,7 +65,7 @@ const kept: Entry = {
 const failing: Entry = {
   ...heavy,
   blobId: 'blob-failing',
-  sceneTitle: 'Harbour at dusk',
+  sceneTitle: 'Harbor at dusk',
   sceneId: 'scene-dusk',
   fileName: 'harbour.mp4',
   decision: 'gpu_failing',
@@ -161,7 +161,7 @@ it('lists each quarantined file with its scene, source, work, device, time, coun
   expect(rows[2]).toHaveTextContent('The GPU has recovered since');
   expect(first).not.toHaveTextContent('The GPU has recovered since');
   expect(
-    within(rows[2]).getByRole('button', { name: 'Keep Harbour at dusk on CPU' })
+    within(rows[2]).getByRole('button', { name: 'Keep Harbor at dusk on CPU' })
   ).toBeVisible();
   // A file no scene uses is named by its file; without media its class shows as sent.
   const third = rows[3];
@@ -212,7 +212,7 @@ it('pages through every file and narrows the list by status', async () => {
       within(screen.getByRole('table', { name: 'Files kept off the GPU' })).getAllByRole('row')
     ).toHaveLength(2)
   );
-  expect(screen.getByRole('link', { name: 'Harbour at dusk' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Harbor at dusk' })).toBeVisible();
 
   fireEvent.change(screen.getByRole('combobox', { name: 'Filter by status' }), {
     target: { value: 'keep_cpu' },

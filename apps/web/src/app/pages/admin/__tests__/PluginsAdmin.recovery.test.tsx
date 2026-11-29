@@ -117,7 +117,7 @@ it('disables a stuck migration, reviews fresh abort evidence after busy/conflict
   await waitFor(() => expect(actions.at(-1)).toBe('enable'));
 });
 
-it('shows a quarantined event subscriber and requires explicit discard acknowledgement', async () => {
+it('shows a quarantined event subscriber and requires explicit discard acknowledgment', async () => {
   const submitted: unknown[] = [];
   let resolved = false;
   vi.stubGlobal(
