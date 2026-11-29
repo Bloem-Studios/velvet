@@ -43,10 +43,6 @@ vi.mock('../context/SettingsProvider', () => ({
 vi.mock('../context/SurfaceProvider', () => ({
   SurfaceProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-vi.mock('../context/HapticProvider', () => ({
-  HapticProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
-
 vi.mock('../../components/Layout', () => ({ default: () => <div>Layout</div> }));
 vi.mock('../../components/PrivateRoute', () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

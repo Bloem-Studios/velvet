@@ -48,15 +48,6 @@ vi.mock('../../app/context/SettingsProvider', () => ({
   }),
 }));
 
-vi.mock('../../app/context/HapticProvider', () => ({
-  useHaptics: () => ({
-    state: { handy: { connected: false }, lovense: { connected: false }, funscriptLoaded: false },
-    loadFunscript: vi.fn(),
-    startSync: vi.fn(),
-    stopSync: vi.fn(),
-  }),
-}));
-
 vi.mock('../../hooks/useFocusTrap', () => ({
   useFocusTrap: () => ({ containerRef: { current: null } }),
 }));

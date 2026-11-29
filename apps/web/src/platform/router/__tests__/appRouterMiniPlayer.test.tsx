@@ -59,15 +59,6 @@ vi.mock('../../../modules/help/HelpLauncher', () => ({ default: () => null }));
 vi.mock('../../../components/BackgroundTaskMonitor', () => ({ default: () => null }));
 vi.mock('../../../app/pages/admin/FirstRunPluginSetup', () => ({ default: () => null }));
 
-vi.mock('../../../app/context/HapticProvider', () => ({
-  useHaptics: () => ({
-    state: { handy: { connected: false }, lovense: { connected: false }, funscriptLoaded: false },
-    loadFunscript: vi.fn(),
-    startSync: vi.fn(),
-    stopSync: vi.fn(),
-  }),
-}));
-
 vi.mock('../../velvet/canonicalScenesSdk', () => ({
   resolveCanonicalPlayback: vi.fn(async () => ({
     sessionId: 'session-1',

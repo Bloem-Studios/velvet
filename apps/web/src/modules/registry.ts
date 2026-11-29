@@ -1,11 +1,10 @@
-import { HAPTICS_MODULE_NAME } from './haptics';
 import { HELP_MODULE_NAME } from './help';
 import { WEBXR_MODULE_NAME } from './webxr';
 
 export type ModuleRegistryName =
   | 'browse'
   | 'help'
-  | 'haptics'
+  | 'interactive'
   | 'webxr'
   | 'playback'
   | 'search'
@@ -41,9 +40,9 @@ export const MODULE_REGISTRY: ModuleRegistryRecord[] = [
     description: 'Guided help tour launcher and walkthrough steps.',
   },
   {
-    name: HAPTICS_MODULE_NAME,
+    name: 'interactive',
     enabled: true,
-    description: 'Haptic device adapters and synchronization orchestration.',
+    description: 'Interactive device drivers and playback safety.',
   },
   {
     name: WEBXR_MODULE_NAME,

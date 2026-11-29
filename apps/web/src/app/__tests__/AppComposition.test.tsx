@@ -31,10 +31,6 @@ vi.mock('../context/SurfaceProvider', () => ({
   SurfaceProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-vi.mock('../context/HapticProvider', () => ({
-  HapticProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
 vi.mock('../context/FavoritesProvider', () => ({
   FavoritesProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));

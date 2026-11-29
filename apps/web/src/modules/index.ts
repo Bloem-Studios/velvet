@@ -1,7 +1,7 @@
 export const MODULE_NAME = {
   browse: 'browse',
   help: 'help',
-  haptics: 'haptics',
+  interactive: 'interactive',
   webxr: 'webxr',
   playback: 'playback',
   search: 'search',
@@ -12,14 +12,12 @@ export const MODULE_NAME = {
 export type ModuleName = (typeof MODULE_NAME)[keyof typeof MODULE_NAME];
 
 export { HELP_MODULE_NAME } from './help';
-export { HAPTICS_MODULE_NAME } from './haptics';
 export { WEBXR_MODULE_NAME } from './webxr';
 export { PLAYBACK_MODULE_NAME } from './playback';
 export { MODULE_REGISTRY, isModuleEnabled, getModuleRecord } from './registry';
 
 export * as browse from './browse/sceneBrowseRouteState';
 export * as help from './help';
-export * as haptics from './haptics';
 export * as search from './search/searchSession';
 export * as searchExperience from './search/searchExperience';
 export * as searchRoute from './search/searchRoute';

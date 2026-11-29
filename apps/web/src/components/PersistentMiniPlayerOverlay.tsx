@@ -4,7 +4,6 @@ import { useLocation, useNavigate } from '@tanstack/react-router';
 import ConditionalVideoPlayer from './LazyConditionalVideoPlayer';
 import { loadConditionalVideoPlayer } from './playerChunks';
 import { usePersistentMiniPlayer } from '../app/context/PersistentMiniPlayerProvider';
-import { useHaptics } from '../app/context/HapticProvider';
 import { useMiniPlayerDrag } from '../hooks/useMiniPlayerDrag';
 import { useMiniPlayerResize } from '../hooks/useMiniPlayerResize';
 import { shouldShowMiniPlayerOverlay } from '../utils/miniPlayerContinuity';
@@ -37,7 +36,6 @@ const PersistentMiniPlayerOverlay: React.FC = () => {
     updateSessionPlaybackState,
   } = usePersistentMiniPlayer();
   const subtitleTracks = useSceneSubtitleTracks(session?.libraryId, session?.sceneId);
-  const { state: hapticState, loadFunscript, startSync, stopSync } = useHaptics();
   const miniPlayerDragHandlers = useMiniPlayerDrag({
     sceneId: session?.sceneId,
     playerRef: miniPlayerShellRef,
@@ -55,19 +53,6 @@ const PersistentMiniPlayerOverlay: React.FC = () => {
     // browse-away does not wait on a network fetch.
     if (hasSession) loadConditionalVideoPlayer().catch(() => undefined);
   }, [hasSession]);
-
-  useEffect(() => {
-    const hasDevice = hapticState.handy.connected || hapticState.lovense.connected;
-    if (!session?.sceneId || !hasDevice) return;
-    loadFunscript(session.sceneId);
-  }, [session?.sceneId, hapticState.handy.connected, hapticState.lovense.connected, loadFunscript]);
-
-  useEffect(() => {
-    const video = videoElementRef.current;
-    if (!video || !hapticState.funscriptLoaded) return;
-    startSync(video);
-    return () => stopSync();
-  }, [hapticState.funscriptLoaded, session?.sceneId, startSync, stopSync]);
 
   if (!session) return null;
   if (!shouldShowMiniPlayerOverlay(session, location.pathname)) {

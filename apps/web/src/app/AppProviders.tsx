@@ -4,7 +4,6 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { SessionAuthProvider } from './context/SessionAuthProvider';
 import { SettingsProvider } from './context/SettingsProvider';
 import { SurfaceProvider } from './context/SurfaceProvider';
-import { HapticProvider } from './context/HapticProvider';
 import { CollectionsProvider } from './context/CollectionsProvider';
 import { FavoritesProvider } from './context/FavoritesProvider';
 import { queryClient } from '../platform/query/client';
@@ -28,9 +27,7 @@ export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children
                 <CollectionsProvider>
                   <ReleaseFollowingPoller />
                   <FavoritesProvider>
-                    <SceneCardProgressProvider>
-                      <HapticProvider>{children}</HapticProvider>
-                    </SceneCardProgressProvider>
+                    <SceneCardProgressProvider>{children}</SceneCardProgressProvider>
                   </FavoritesProvider>
                 </CollectionsProvider>
               </SettingsProvider>
