@@ -248,7 +248,7 @@ func startApplication(ctx context.Context, configuration config.Config, info bui
 	}
 	scanService, err := start(life, "scanner", func() (*scanner.Service, error) {
 		scanService := scanner.NewWithOptions(database, scanner.Options{CompatibilityMD5: configuration.MediaMD5Enabled,
-			PathMappings: configuration.WhisparrPathMappings})
+			PathMappings: configuration.WebhookPathMappings})
 		scanService.SetInspectionNotifier(inspectionService)
 		return scanService, nil
 	}, (*scanner.Service).Close)

@@ -106,13 +106,31 @@ func TestPProfConfiguration(t *testing.T) {
 
 func TestAutomationWebhookConfiguration(t *testing.T) {
 	t.Setenv("VELVET_AUTOMATION_DEVICE_TOKEN", "0123456789abcdef0123456789abcdef")
-	t.Setenv("VELVET_WHISPARR_PATH_MAPPINGS", "/downloads=/media,/incoming=/archive")
+	t.Setenv("VELVET_WEBHOOK_PATH_MAPPINGS", "/downloads=/media,/incoming=/archive")
 	configuration, err := Load()
 	if err != nil {
 		t.Fatalf("load automation configuration: %v", err)
 	}
-	if configuration.AutomationDeviceToken == "" || len(configuration.WhisparrPathMappings) != 2 {
-		t.Fatalf("automation configuration was not loaded: %#v", configuration.WhisparrPathMappings)
+	if configuration.AutomationDeviceToken == "" || len(configuration.WebhookPathMappings) != 2 {
+		t.Fatalf("automation configuration was not loaded: %#v", configuration.WebhookPathMappings)
+	}
+}
+
+func TestWebhookPathMappingsFallBackToDeprecatedVariable(t *testing.T) {
+	t.Setenv("VELVET_WHISPARR_PATH_MAPPINGS", "/downloads=/media")
+	configuration, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(configuration.WebhookPathMappings) != 1 || configuration.WebhookPathMappings[0] != "/downloads=/media" {
+		t.Fatalf("deprecated mappings were not read: %#v", configuration.WebhookPathMappings)
+	}
+	t.Setenv("VELVET_WEBHOOK_PATH_MAPPINGS", "/incoming=/archive")
+	if configuration, err = Load(); err != nil {
+		t.Fatal(err)
+	}
+	if len(configuration.WebhookPathMappings) != 1 || configuration.WebhookPathMappings[0] != "/incoming=/archive" {
+		t.Fatalf("new mappings did not win: %#v", configuration.WebhookPathMappings)
 	}
 }
 
@@ -135,9 +153,14 @@ func TestAutomationWebhookConfigurationRejectsInvalidValues(t *testing.T) {
 		t.Fatalf("expected short automation token error, got %v", err)
 	}
 	t.Setenv("VELVET_AUTOMATION_DEVICE_TOKEN", "0123456789abcdef0123456789abcdef")
+	t.Setenv("VELVET_WEBHOOK_PATH_MAPPINGS", "relative=/media")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "WEBHOOK_PATH_MAPPINGS") {
+		t.Fatalf("expected invalid path mapping error, got %v", err)
+	}
+	t.Setenv("VELVET_WEBHOOK_PATH_MAPPINGS", "")
 	t.Setenv("VELVET_WHISPARR_PATH_MAPPINGS", "relative=/media")
 	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "WHISPARR_PATH_MAPPINGS") {
-		t.Fatalf("expected invalid path mapping error, got %v", err)
+		t.Fatalf("expected the deprecated variable named, got %v", err)
 	}
 }
 

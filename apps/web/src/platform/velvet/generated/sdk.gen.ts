@@ -747,6 +747,9 @@ import type {
   ReadAccountSyncResourceData,
   ReadAccountSyncResourceErrors,
   ReadAccountSyncResourceResponses,
+  ReceiveLibraryChangeWebhookData,
+  ReceiveLibraryChangeWebhookErrors,
+  ReceiveLibraryChangeWebhookResponses,
   ReceiveWhisparrWebhookData,
   ReceiveWhisparrWebhookErrors,
   ReceiveWhisparrWebhookResponses,
@@ -5801,9 +5804,37 @@ export const startSyntheticMediaJob = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * Queue a selective scan for a path delivered by Whisparr
+ * Queue selective scans for changed library paths
  *
- * Requires the dedicated scan:trigger automation scope. The translated path must resolve inside an enabled filesystem source. This job inventories only the delivered file or directory and never marks unvisited library files missing; downstream inspection, fingerprinting, artwork, and metadata work continues asynchronously.
+ * Requires the dedicated scan:trigger automation scope. Each path, after path mapping, must resolve inside an enabled filesystem source. Each queued job inventories only that file or directory and never marks unvisited library files missing. A `test` event scans nothing; a `deleted` path that no longer exists is skipped. The key is `idempotencyKey`, else the X-Webhook-ID header, else the event and file identity.
+ */
+export const receiveLibraryChangeWebhook = <ThrowOnError extends boolean = false>(
+  options: Options<ReceiveLibraryChangeWebhookData, ThrowOnError>
+): RequestResult<
+  ReceiveLibraryChangeWebhookResponses,
+  ReceiveLibraryChangeWebhookErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).post<
+    ReceiveLibraryChangeWebhookResponses,
+    ReceiveLibraryChangeWebhookErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/libraries/{libraryId}/webhooks/library-change',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Deprecated; use receiveLibraryChangeWebhook with format=arr
+ *
+ * Deprecated alias, removed in the next API release. Takes an *arr webhook body and queues a scan of its first path only. Requires the dedicated scan:trigger automation scope. The translated path must resolve inside an enabled filesystem source. This job inventories only the delivered file or directory and never marks unvisited library files missing; downstream inspection, fingerprinting, artwork, and metadata work continues asynchronously.
+ *
+ * @deprecated
  */
 export const receiveWhisparrWebhook = <ThrowOnError extends boolean = false>(
   options: Options<ReceiveWhisparrWebhookData, ThrowOnError>

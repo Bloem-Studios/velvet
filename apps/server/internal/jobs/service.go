@@ -1895,15 +1895,46 @@ func (service *Service) StartPathScan(ctx context.Context, libraryID string,
 				"\x00" + fmt.Sprint(identity.Size) + "\x00" + fmt.Sprint(identity.ModifiedUnixNano)))
 			idempotencyKey = hex.EncodeToString(digest[:])
 		}
-		idempotencyKey = "whisparr:" + idempotencyKey
-		requestJSON, err := json.Marshal(pathScanRequest{Path: identity.Path, Interactive: params.Interactive})
+		request := pathScanRequest{Path: identity.Path, Interactive: params.Interactive}
+		requestJSON, err := json.Marshal(request)
 		if err != nil {
 			return storage.Job{}, false, fmt.Errorf("encode path scan request: %w", err)
 		}
+		if existing, found, err := service.legacyPathScan(ctx, libraryID, idempotencyKey, request); err != nil || found {
+			return existing, false, err
+		}
+		idempotencyKey = pathScanKeyPrefix + idempotencyKey
 		return service.repository.CreateJob(ctx, storage.CreateJobParams{LibraryID: libraryID,
 			Type: storage.JobTypePathScan, IdempotencyKey: idempotencyKey, MaxAttempts: defaultMaxRetries,
 			ProgressTotal: 1, ProgressUnit: "path", RequestJSON: requestJSON})
 	})
+}
+
+const (
+	pathScanKeyPrefix = "path-scan:"
+	// legacyPathScanKeyPrefix is the prefix older servers stored path scan keys under.
+	legacyPathScanKeyPrefix = "whisparr:"
+)
+
+// legacyPathScan finds a path scan an older server queued for the same delivery.
+func (service *Service) legacyPathScan(ctx context.Context, libraryID, key string,
+	request pathScanRequest) (storage.Job, bool, error) {
+	finder, ok := service.repository.(jobByKeyFinder)
+	if !ok {
+		return storage.Job{}, false, nil
+	}
+	job, err := finder.GetJobByIdempotencyKey(ctx, libraryID, storage.JobTypePathScan, legacyPathScanKeyPrefix+key)
+	if errors.Is(err, storage.ErrJobNotFound) {
+		return storage.Job{}, false, nil
+	}
+	if err != nil {
+		return storage.Job{}, false, fmt.Errorf("find path scan job: %w", err)
+	}
+	var stored pathScanRequest
+	if json.Unmarshal(job.RequestJSON, &stored) != nil || stored != request {
+		return storage.Job{}, false, fmt.Errorf("%w: idempotency key belongs to a different request", storage.ErrJobConflict)
+	}
+	return job, true, nil
 }
 
 func (service *Service) StartAssistedApply(ctx context.Context, libraryID string,

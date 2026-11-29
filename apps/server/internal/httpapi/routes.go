@@ -22,7 +22,7 @@ const (
 	readImages
 	readGalleries
 	writeCatalog
-	// triggerScan is the Whisparr delivery route's dedicated automation scope.
+	// triggerScan is the library-change webhook's dedicated automation scope.
 	triggerScan
 	useExtension
 	downloadOriginal
@@ -312,7 +312,9 @@ func (handler *Handler) routeTable() []route {
 		{post, "/api/v1/libraries/{libraryId}/dedupe/candidates/{candidateId}/review", handler.reviewDedupeCandidate, administer, unversioned},
 		{get, "/api/v1/libraries/{libraryId}/dedupe/candidates/{candidateId}/decisions", handler.listDedupeDecisions, administer, unversioned},
 		{post, "/api/v1/libraries/{libraryId}/jobs/synthetic-media", handler.startSyntheticMediaJob, administer, unversioned},
-		{post, "/api/v1/libraries/{libraryId}/webhooks/whisparr", handler.receiveWhisparrWebhook, triggerScan, unversioned},
+		{post, "/api/v1/libraries/{libraryId}/webhooks/library-change", handler.receiveLibraryChangeWebhook, triggerScan, unversioned},
+		// Deprecated alias for *arr senders; removed after one release.
+		{post, "/api/v1/libraries/{libraryId}/webhooks/whisparr", handler.receiveDeprecatedArrWebhook, triggerScan, unversioned},
 		{post, "/api/v1/libraries/{libraryId}/generated-assets/thumbnails", handler.startThumbnailGeneration, administer, unversioned},
 		{post, "/api/v1/libraries/{libraryId}/generated-assets/clips", handler.startClipGeneration, administer, unversioned},
 		{post, "/api/v1/libraries/{libraryId}/generated-assets/seek", handler.startSeekAssetGeneration, administer, unversioned},

@@ -102,6 +102,8 @@ services:
       VELVET_OIDC_CLIENT_ID: "${VELVET_OIDC_CLIENT_ID:-}"
       VELVET_OIDC_ADDITIONAL_CLIENTS: '${VELVET_OIDC_ADDITIONAL_CLIENTS:-[]}'
       VELVET_AUTOMATION_DEVICE_TOKEN: "${VELVET_AUTOMATION_DEVICE_TOKEN:-}"
+      VELVET_WEBHOOK_PATH_MAPPINGS: "${VELVET_WEBHOOK_PATH_MAPPINGS:-}"
+      # Deprecated; read only when VELVET_WEBHOOK_PATH_MAPPINGS is empty.
       VELVET_WHISPARR_PATH_MAPPINGS: "${VELVET_WHISPARR_PATH_MAPPINGS:-}"
       # Prefer the file form (for example /data/secrets/personalization-pin, mode 0400); Core
       # removes the plain variable from its environment once read. Set only one of the two.

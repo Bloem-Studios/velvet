@@ -61,15 +61,22 @@ After adding filesystem locations to a library, start and inspect its background
 `POST /api/v1/libraries/{libraryId}/scans`, `GET /api/v1/libraries/{libraryId}/scans/{scanId}`,
 and `GET /api/v1/libraries/{libraryId}/files`.
 
-Whisparr can trigger a selective asynchronous scan through
-`POST /api/v1/libraries/{libraryId}/webhooks/whisparr`. Give its bearer device token the
-dedicated `VELVET_AUTOMATION_DEVICE_TOKEN` and send Whisparr's final imported path as either `path` or
-`movieFile.path`. Velvet accepts connection-test events, deduplicates repeat deliveries, and only
-inventories paths that resolve inside an enabled filesystem source. Selective scans do not mark
-unvisited library files missing. Use `VELVET_WHISPARR_PATH_MAPPINGS` when the two containers use
-different path namespaces, for example `/downloads=/media,/incoming=/archive`. The returned job
-tracks the selective scan; normal inspection, fingerprinting, generated artwork, and metadata work
-continues asynchronously after the new catalog location is committed.
+Media managers and scripts trigger selective scans through
+`POST /api/v1/libraries/{libraryId}/webhooks/library-change`, authenticated with the dedicated
+`VELVET_AUTOMATION_DEVICE_TOKEN`. Send `{"event":"added","paths":["/downloads/Studio/Scene.mp4"]}`;
+events are `added`, `upgraded`, `renamed` (send the new paths), `deleted`, `changed` and `test`.
+An optional `idempotencyKey` (or `X-Webhook-ID` header) deduplicates repeat deliveries. Radarr,
+Sonarr and compatible senders post their own webhook body with `?format=arr`.
+
+Each path must resolve inside an enabled filesystem source. Selective scans do not mark unvisited
+library files missing; a `deleted` path that is already gone is skipped until the next full scan.
+Use `VELVET_WEBHOOK_PATH_MAPPINGS` when sender and Velvet see different paths, for example
+`/downloads=/media,/incoming=/archive`. Each returned job tracks one path; inspection,
+fingerprinting, artwork and metadata work continue asynchronously.
+
+`POST …/webhooks/whisparr` and `VELVET_WHISPARR_PATH_MAPPINGS` are deprecated aliases for one
+release: the route takes an *arr body and scans its first path; the old variable is read only when
+the new one is empty.
 
 Relational catalog identities are managed through
 `/api/v1/libraries/{libraryId}/entities`; scene relationships and ranged markers use the bounded
@@ -159,8 +166,8 @@ The optional, permissioned out-of-process package boundary is documented in
 | `VELVET_JOB_RETENTION_DAYS`     | `30`        | Days finished jobs and per-run metadata provider history are kept; `0` keeps them indefinitely |
 | `VELVET_BOOTSTRAP_DEVICE_TOKEN` | empty       | Optional 32+ character bootstrap device credential                  |
 | `VELVET_BOOTSTRAP_DEVICE_TOKEN_SCOPES` | empty | Comma-separated `catalog:read`/`catalog:write`; read-only by default |
-| `VELVET_AUTOMATION_DEVICE_TOKEN` | empty | Dedicated 32+ character Whisparr token with only `scan:trigger` access |
-| `VELVET_WHISPARR_PATH_MAPPINGS` | empty | Comma-separated absolute Whisparr-to-Velvet `source=destination` prefixes |
+| `VELVET_AUTOMATION_DEVICE_TOKEN` | empty | Dedicated 32+ character webhook token with only `scan:trigger` access |
+| `VELVET_WEBHOOK_PATH_MAPPINGS` | empty | Comma-separated absolute sender-to-Velvet `source=destination` prefixes (deprecated alias: `VELVET_WHISPARR_PATH_MAPPINGS`) |
 | `VELVET_PERSONALIZATION_PIN`    | empty       | Optional deployment-wide personalization PIN (1-64 printable characters) clients ask for before switching personalization back on; a deterrent, not access control. Only a keyed digest stays in memory |
 | `VELVET_PERSONALIZATION_PIN_FILE` | empty     | Absolute path to a file holding the PIN instead (a container secret, for example); surrounding whitespace is ignored. Setting both, or an empty file, fails startup. Preferred: the plain variable is removed from the process environment once read, but the file never enters it |
 | `VELVET_WEB_GATEWAY_PEERS`      | empty       | IP addresses, CIDR prefixes or DNS names of the Velvet Web gateway as this server sees it; its requests are not charged to the per-address personalization PIN budget (the gateway limits each browser). Forwarded headers are never trusted |

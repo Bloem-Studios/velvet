@@ -110,6 +110,7 @@ describe('Velvet Server gateway route table', () => {
 
   it.each([
     // Published, but answered only for native clients the Server authorizes directly.
+    ['POST', '/api/v1/libraries/library-1/webhooks/library-change'],
     ['POST', '/api/v1/libraries/library-1/webhooks/whisparr'],
     ['GET', '/api/v1/libraries/library-1/continue'],
     ['GET', '/api/v1/playback-grants/grant/media.mp4'],

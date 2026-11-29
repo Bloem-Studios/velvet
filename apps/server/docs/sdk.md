@@ -28,6 +28,15 @@ under `api/baselines/`, the script's default moves to it, and the file's lines a
 
 ### Contract notes
 
+**Library-change webhook** (2026-11-29). Additive; no break is acknowledged.
+
+- `receiveLibraryChangeWebhook` (`POST /api/v1/libraries/{libraryId}/webhooks/library-change`) takes
+  `{event, paths, idempotencyKey}`, or an *arr webhook body with `?format=arr`, and answers
+  `LibraryChangeWebhookResult` with one job per path.
+- `receiveWhisparrWebhook` (`…/webhooks/whisparr`) is deprecated and is removed in the next API
+  release. It keeps its single-job response. Its request schema is now `ArrWebhookRequest`.
+- `VELVET_WHISPARR_PATH_MAPPINGS` is deprecated in favor of `VELVET_WEBHOOK_PATH_MAPPINGS`.
+
 **Cross-provider duplicate performers** (2026-11-18). One breaking change, pending owner
 approval as the earlier one was: the backfill runs show in the jobs list, so `OperationalJobType` gains
 `performer_identity_backfill`. oasdiff reports it once per response that carries an

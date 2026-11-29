@@ -5036,20 +5036,61 @@ export type StartSyntheticMediaJobRequest = {
 };
 
 /**
- * Whisparr webhook payload. Velvet accepts a top-level path or the standard movieFile.path, movie.path, or movie.folderPath fields and ignores unrelated Whisparr fields.
+ * What changed. For `renamed`, send the new paths.
  */
-export type WhisparrWebhookRequest = {
+export type LibraryChangeEvent = 'added' | 'upgraded' | 'renamed' | 'deleted' | 'changed' | 'test';
+
+/**
+ * Provider-neutral library-change webhook body.
+ */
+export type LibraryChangeWebhookRequest = {
+  event: LibraryChangeEvent;
+  /**
+   * Absolute changed file or directory paths in the sender's namespace. Required unless the event is `test`.
+   */
+  paths?: Array<string>;
+  idempotencyKey?: string;
+};
+
+export type LibraryChangeWebhookResult = {
+  accepted: boolean;
+  event: LibraryChangeEvent;
+  /**
+   * One path scan job per scanned path.
+   */
+  jobs: Array<OperationalJob>;
+  /**
+   * Paths of a `deleted` event that no longer exist.
+   */
+  skippedPaths: number;
+};
+
+/**
+ * *arr webhook body. Core scans the top-level path, movieFile.path, episodeFile.path, episodeFiles[].path and renamed file paths; with none, the movie or series folder. eventType Test is a connection test; Download is added (upgraded with isUpgrade); Rename is renamed; any *Delete event is deleted. Other fields are ignored.
+ */
+export type ArrWebhookRequest = {
   eventType?: string;
+  isUpgrade?: boolean;
   path?: string;
-  movieFile?: {
-    path?: string;
-    [key: string]: unknown;
-  };
+  movieFile?: ArrWebhookFile;
+  episodeFile?: ArrWebhookFile;
+  episodeFiles?: Array<ArrWebhookFile>;
+  renamedMovieFiles?: Array<ArrWebhookFile>;
+  renamedEpisodeFiles?: Array<ArrWebhookFile>;
   movie?: {
     path?: string;
     folderPath?: string;
     [key: string]: unknown;
   };
+  series?: {
+    path?: string;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+};
+
+export type ArrWebhookFile = {
+  path?: string;
   [key: string]: unknown;
 };
 
@@ -20719,8 +20760,69 @@ export type StartSyntheticMediaJobResponses = {
 export type StartSyntheticMediaJobResponse =
   StartSyntheticMediaJobResponses[keyof StartSyntheticMediaJobResponses];
 
+export type ReceiveLibraryChangeWebhookData = {
+  body: LibraryChangeWebhookRequest | ArrWebhookRequest;
+  path: {
+    /**
+     * Opaque logical library identifier.
+     */
+    libraryId: string;
+  };
+  query?: {
+    /**
+     * Body format. Omit for LibraryChangeWebhookRequest; `arr` accepts an *arr (Radarr, Sonarr and compatible) webhook body.
+     */
+    format?: 'arr';
+  };
+  url: '/api/v1/libraries/{libraryId}/webhooks/library-change';
+};
+
+export type ReceiveLibraryChangeWebhookErrors = {
+  /**
+   * The request is invalid.
+   */
+  400: ApiError;
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The request is invalid.
+   */
+  422: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type ReceiveLibraryChangeWebhookError =
+  ReceiveLibraryChangeWebhookErrors[keyof ReceiveLibraryChangeWebhookErrors];
+
+export type ReceiveLibraryChangeWebhookResponses = {
+  /**
+   * Nothing new to queue; existing idempotent jobs are listed.
+   */
+  200: LibraryChangeWebhookResult;
+  /**
+   * At least one durable path scan job accepted.
+   */
+  202: LibraryChangeWebhookResult;
+};
+
+export type ReceiveLibraryChangeWebhookResponse =
+  ReceiveLibraryChangeWebhookResponses[keyof ReceiveLibraryChangeWebhookResponses];
+
 export type ReceiveWhisparrWebhookData = {
-  body: WhisparrWebhookRequest;
+  body: ArrWebhookRequest;
   path: {
     /**
      * Opaque logical library identifier.

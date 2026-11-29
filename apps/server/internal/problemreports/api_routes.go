@@ -286,6 +286,7 @@ var APIRoutes = []string{
 	"POST /api/v1/libraries/{libraryId}/studios/{studioId}/fingerprints",
 	"POST /api/v1/libraries/{libraryId}/studios/{studioId}/metadata/refreshes",
 	"POST /api/v1/libraries/{libraryId}/vr-reclassifications",
+	"POST /api/v1/libraries/{libraryId}/webhooks/library-change",
 	"POST /api/v1/libraries/{libraryId}/webhooks/whisparr",
 	"POST /api/v1/library-sources",
 	"POST /api/v1/offline-playback-grants",

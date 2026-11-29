@@ -6499,19 +6499,54 @@ paths:
         '403': { $ref: '#/components/responses/CommandForbidden' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/v1/libraries/{libraryId}/webhooks/whisparr:
+  /api/v1/libraries/{libraryId}/webhooks/library-change:
     parameters:
       - $ref: '#/components/parameters/LibraryID'
+      - name: format
+        in: query
+        required: false
+        description: Body format. Omit for LibraryChangeWebhookRequest; `arr` accepts an *arr (Radarr, Sonarr and compatible) webhook body.
+        schema: { type: string, enum: [arr] }
     post:
-      operationId: receiveWhisparrWebhook
-      summary: Queue a selective scan for a path delivered by Whisparr
-      description: Requires the dedicated scan:trigger automation scope. The translated path must resolve inside an enabled filesystem source. This job inventories only the delivered file or directory and never marks unvisited library files missing; downstream inspection, fingerprinting, artwork, and metadata work continues asynchronously.
+      operationId: receiveLibraryChangeWebhook
+      summary: Queue selective scans for changed library paths
+      description: Requires the dedicated scan:trigger automation scope. Each path, after path mapping, must resolve inside an enabled filesystem source. Each queued job inventories only that file or directory and never marks unvisited library files missing. A `test` event scans nothing; a `deleted` path that no longer exists is skipped. The key is `idempotencyKey`, else the X-Webhook-ID header, else the event and file identity.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/WhisparrWebhookRequest' }
+            schema:
+              anyOf:
+                - $ref: '#/components/schemas/LibraryChangeWebhookRequest'
+                - $ref: '#/components/schemas/ArrWebhookRequest'
+      responses:
+        '200':
+          description: Nothing new to queue; existing idempotent jobs are listed.
+          content: { application/json: { schema: { $ref: '#/components/schemas/LibraryChangeWebhookResult' } } }
+        '202':
+          description: At least one durable path scan job accepted.
+          content: { application/json: { schema: { $ref: '#/components/schemas/LibraryChangeWebhookResult' } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '422': { $ref: '#/components/responses/InvalidRequest' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/libraries/{libraryId}/webhooks/whisparr:
+    parameters:
+      - $ref: '#/components/parameters/LibraryID'
+    post:
+      operationId: receiveWhisparrWebhook
+      deprecated: true
+      summary: Deprecated; use receiveLibraryChangeWebhook with format=arr
+      description: Deprecated alias, removed in the next API release. Takes an *arr webhook body and queues a scan of its first path only. Requires the dedicated scan:trigger automation scope. The translated path must resolve inside an enabled filesystem source. This job inventories only the delivered file or directory and never marks unvisited library files missing; downstream inspection, fingerprinting, artwork, and metadata work continues asynchronously.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ArrWebhookRequest' }
       responses:
         '200':
           description: Existing idempotent path scan job.
@@ -15611,24 +15646,71 @@ components:
       properties:
         idempotencyKey: { type: string, minLength: 1, maxLength: 128 }
         parentJobId: { type: string, format: uuid }
-    WhisparrWebhookRequest:
+    LibraryChangeEvent:
+      type: string
+      description: What changed. For `renamed`, send the new paths.
+      enum: [added, upgraded, renamed, deleted, changed, test]
+    LibraryChangeWebhookRequest:
       type: object
-      description: Whisparr webhook payload. Velvet accepts a top-level path or the standard movieFile.path, movie.path, or movie.folderPath fields and ignores unrelated Whisparr fields.
+      description: Provider-neutral library-change webhook body.
+      additionalProperties: false
+      required: [event]
+      properties:
+        event: { $ref: '#/components/schemas/LibraryChangeEvent' }
+        paths:
+          type: array
+          description: Absolute changed file or directory paths in the sender's namespace. Required unless the event is `test`.
+          maxItems: 100
+          items: { type: string, minLength: 1, maxLength: 4096 }
+        idempotencyKey: { type: string, minLength: 1, maxLength: 96 }
+    LibraryChangeWebhookResult:
+      type: object
+      additionalProperties: false
+      required: [accepted, event, jobs, skippedPaths]
+      properties:
+        accepted: { type: boolean }
+        event: { $ref: '#/components/schemas/LibraryChangeEvent' }
+        jobs:
+          type: array
+          description: One path scan job per scanned path.
+          items: { $ref: '#/components/schemas/OperationalJob' }
+        skippedPaths:
+          type: integer
+          minimum: 0
+          description: Paths of a `deleted` event that no longer exist.
+    ArrWebhookRequest:
+      type: object
+      description: >-
+        *arr webhook body. Core scans the top-level path, movieFile.path, episodeFile.path,
+        episodeFiles[].path and renamed file paths; with none, the movie or series folder.
+        eventType Test is a connection test; Download is added (upgraded with isUpgrade);
+        Rename is renamed; any *Delete event is deleted. Other fields are ignored.
       additionalProperties: true
       properties:
         eventType: { type: string, maxLength: 80 }
+        isUpgrade: { type: boolean }
         path: { type: string, maxLength: 4096 }
-        movieFile:
-          type: object
-          additionalProperties: true
-          properties:
-            path: { type: string, maxLength: 4096 }
+        movieFile: { $ref: '#/components/schemas/ArrWebhookFile' }
+        episodeFile: { $ref: '#/components/schemas/ArrWebhookFile' }
+        episodeFiles: { type: array, items: { $ref: '#/components/schemas/ArrWebhookFile' } }
+        renamedMovieFiles: { type: array, items: { $ref: '#/components/schemas/ArrWebhookFile' } }
+        renamedEpisodeFiles: { type: array, items: { $ref: '#/components/schemas/ArrWebhookFile' } }
         movie:
           type: object
           additionalProperties: true
           properties:
             path: { type: string, maxLength: 4096 }
             folderPath: { type: string, maxLength: 4096 }
+        series:
+          type: object
+          additionalProperties: true
+          properties:
+            path: { type: string, maxLength: 4096 }
+    ArrWebhookFile:
+      type: object
+      additionalProperties: true
+      properties:
+        path: { type: string, maxLength: 4096 }
     OperationalJobEvent:
       type: object
       additionalProperties: false

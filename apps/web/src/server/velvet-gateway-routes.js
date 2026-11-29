@@ -743,6 +743,8 @@ export const GATEWAY_ROUTES = Object.freeze(
       tier: 'admin',
       params: opaque('libraryId', 'jobId'),
     }),
+    route('POST', '/api/v1/libraries/{libraryId}/webhooks/library-change', { tier: 'native' }),
+    // Deprecated alias of library-change for *arr senders.
     route('POST', '/api/v1/libraries/{libraryId}/webhooks/whisparr', { tier: 'native' }),
 
     // VR detection, administrator only in Core. A presentation's projection read
