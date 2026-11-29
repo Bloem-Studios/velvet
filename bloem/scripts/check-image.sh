@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: check-image.sh server <image> <full-commit>
+# Usage: check-image.sh server|web <image> <full-commit>
 # Exits 0 when every check passes; otherwise prints the failing check and exits 1.
 set -eu
 
@@ -42,10 +42,35 @@ check_server() {
   check_path /opt/velvet-media/bin/ffmpeg
 }
 
-[ $# -eq 3 ] || { echo "usage: $0 server <image> <full-commit>" >&2; exit 2; }
+# Reads a file out of the image with docker create + docker cp (no shell in the image).
+read_path() {
+  cid=$(docker create "$image" version)
+  if out=$(docker cp "$cid:$1" - 2>/dev/null | tar -xOf - 2>/dev/null); then rc=0; else rc=1; fi
+  docker rm "$cid" >/dev/null
+  [ "$rc" -eq 0 ] || fail "$1 is missing from $image"
+  printf '%s\n' "$out"
+}
+
+check_web() {
+  check_labels
+  guard=/app/src/server/cross-site-request-guard.js
+  read_path "$guard" | grep -F "origin === 'null' && req.headers['sec-fetch-site'] === 'same-origin'" >/dev/null \
+    || fail "$guard lacks the sign-out (null Origin) fix"
+  check_path /app/dist/index.html
+  # The build stamps package.json with a build-time date version, so the version
+  # field cannot be compared. The runtime dependency block is what node_modules must match.
+  deps='/^  "dependencies": {/,/^  }/p'
+  got_deps=$(read_path /app/package.json | sed -n "$deps")
+  want_deps=$(git -C "$here" show "$UPSTREAM_TAG:apps/web/package.json" | sed -n "$deps")
+  [ -n "$want_deps" ] || fail "cannot read the dependencies of apps/web/package.json at $UPSTREAM_TAG"
+  [ "$got_deps" = "$want_deps" ] || fail "package.json dependencies differ from $UPSTREAM_TAG, so node_modules would not match"
+}
+
+[ $# -eq 3 ] || { echo "usage: $0 server|web <image> <full-commit>" >&2; exit 2; }
 mode=$1 image=$2 commit=$3
 case "$mode" in
   server) check_server ;;
-  *) echo "unknown mode '$mode' (expected: server)" >&2; exit 2 ;;
+  web) check_web ;;
+  *) echo "unknown mode '$mode' (expected: server, web)" >&2; exit 2 ;;
 esac
 echo "PASS: $mode checks on $image"
