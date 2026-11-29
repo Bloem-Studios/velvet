@@ -17,6 +17,9 @@ Please include:
 Do not include your own media, paths, credentials, access tokens, device identifiers or server
 addresses. Use placeholders.
 
+A report must describe a problem you have reproduced, with a proof of concept or exact steps.
+Reports produced by automated or AI tools and not verified by a person are closed.
+
 Reports are acknowledged as soon as possible. Fixes are released as new image tags, and the
 advisory is published once a fix is available. Reporters are credited unless they prefer not to be.
 
@@ -48,4 +51,5 @@ Out of scope:
 - denial of service by volume alone, and reports from automated scanners without a demonstrated
   impact.
 
-The first-party plugins live in their own repository, which has its own security policy.
+The first-party plugins live in their own repository. Until it is public, report their
+vulnerabilities here too.

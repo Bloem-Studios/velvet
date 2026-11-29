@@ -1,0 +1,22 @@
+name: Question
+description: Ask for help with setup or use. Chat is coming soon; until then, ask here.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Velvet version, how you run it, and what you have tried. Leave out private details.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I read the installation guide and searched the existing issues.
+          required: true

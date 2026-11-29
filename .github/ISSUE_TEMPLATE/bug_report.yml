@@ -1,0 +1,81 @@
+name: Bug report
+description: Something in Velvet does not work as it should.
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing Velvet. Leave out anything that identifies your setup: media file
+        names and paths, library metadata, credentials, tokens and server addresses. Use
+        placeholders. Security problems go to the private report form, not here.
+  - type: input
+    id: version
+    attributes:
+      label: Velvet version
+      description: Settings → About, or the image tag you run.
+      placeholder: v0.1.0-beta.1
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you run Velvet
+      options:
+        - Compose stack in deploy/rc
+        - Offline bundle
+        - Direct install (systemd)
+        - Built from source
+        - Other (describe below)
+    validations:
+      required: true
+  - type: dropdown
+    id: arch
+    attributes:
+      label: Server architecture
+      options: [amd64, arm64]
+    validations:
+      required: true
+  - type: dropdown
+    id: gpu
+    attributes:
+      label: Hardware acceleration
+      options: [None (software), Intel, AMD, NVIDIA, Apple, ARM, Not sure]
+  - type: input
+    id: client
+    attributes:
+      label: Client
+      description: For playback or display problems, the browser, app or headset, and its OS.
+      placeholder: Firefox 150 on Windows 11, DeoVR on Quest 3, ...
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: From `docker compose logs velvet-server velvet-web`. Remove private details first.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: I removed file names, paths, credentials and addresses from everything above.
+          required: true
+        - label: A person reproduced this problem; it is not an unverified report from a tool.
+          required: true

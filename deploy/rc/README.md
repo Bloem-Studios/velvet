@@ -141,7 +141,7 @@ refused: Web serves it as from its direct peer and ignores its forwarded headers
   change. Web takes the entries that proxy wrote, the rightmost ones, and trusts no hop beyond it.
 - **`VELVET_WEB_TRUSTED_PROXIES`** is optional: IP addresses or CIDR prefixes (comma- or
   space-separated; `/0` is refused). With behind-proxy it lists a CDN's egress ranges, the hops
-  between the user and the proxy. On its own it keeps the earlier list-only behaviour.
+  between the user and the proxy. On its own it keeps the earlier list-only behavior.
 - **Neither set** trusts no forwarded header: clients share the proxy's rate-limit budgets, the
   session cookie is never `Secure`, and the same-origin check accepts only `PUBLIC_URL`'s origin
   (and `ALLOWED_ORIGINS`).

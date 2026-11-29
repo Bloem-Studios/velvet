@@ -6,7 +6,7 @@ media delivery. Customer media and library data remain on infrastructure control
 customer.
 
 Velvet Server is part of the Velvet monorepo; see the repository root `README.md` to run it with the
-Web app, and `LICENSING.md` for its licences.
+Web app, and `LICENSING.md` for its licenses.
 
 ## Foundation status
 
@@ -139,7 +139,7 @@ The optional, permissioned out-of-process package boundary is documented in
 | `VELVET_PLAYBACK_SOFTWARE_VR_MAX_WIDTH` | `2880` | Longer-edge cap of a software VR playback transcode, which is also held to the area of a 2:1 frame that wide (`960`-`8192`); flat video and derived 2D eyes are unchanged |
 | `VELVET_PLAYBACK_SOFTWARE_PRESET` | `superfast` | x264 preset of a software playback transcode: `ultrafast`, `superfast`, `veryfast`, `faster` or `fast` |
 | `VELVET_PLAYBACK_SOFTWARE_THREADS` | `0` | Thread budget of a software playback transcode, shared between decoder and encoder (`0`-`256`); `0` is every CPU the server may use |
-| `VELVET_FINGERPRINT_LOW_PRIORITY` | `true`    | Runs every software FFmpeg a pHash starts (Stash's frame grabs, its accurate-seek fallback, the one-thread check on VR sources) at the lowest CPU priority through `nice -n 19` (and the idle I/O class through `ionice -c 3 -t` where present, which only BFQ honours), FFmpeg's arguments unchanged, so playback and other work go first; GPU decodes are unchanged. Without `nice` on the host the decodes run at normal priority (logged once); `false` restores normal priority. Give the server container a CPU weight (for example `cpu_shares`) rather than a hard `cpus` cap: under a hard cap low-priority decodes still use up the group's quota and playback is throttled with them (see `docs/media-fingerprints.md`). No pHash value changes either way (see `docs/media-fingerprints.md`) |
+| `VELVET_FINGERPRINT_LOW_PRIORITY` | `true`    | Runs every software FFmpeg a pHash starts (Stash's frame grabs, its accurate-seek fallback, the one-thread check on VR sources) at the lowest CPU priority through `nice -n 19` (and the idle I/O class through `ionice -c 3 -t` where present, which only BFQ honors), FFmpeg's arguments unchanged, so playback and other work go first; GPU decodes are unchanged. Without `nice` on the host the decodes run at normal priority (logged once); `false` restores normal priority. Give the server container a CPU weight (for example `cpu_shares`) rather than a hard `cpus` cap: under a hard cap low-priority decodes still use up the group's quota and playback is throttled with them (see `docs/media-fingerprints.md`). No pHash value changes either way (see `docs/media-fingerprints.md`) |
 | `VELVET_FINGERPRINT_SLOW_SEEK_BUDGET` | `10m` | Longest the software accurate-seek fallback of one pHash may run, from `1m` through `1h`, and never past 15 seconds before the job's own deadline (one left less than a minute of that ends as the retryable `fingerprint_fallback_starved`, and the third such attempt in a row is deferred); a fallback still running then is killed and the pHash deferred as `fingerprint_deferred_slow_seek`, keeping any older value and retried after 6 hours, doubling up to 7 days |
 | `VELVET_FINGERPRINT_WORKERS`    | `2`         | Concurrent pHash fingerprint jobs, from 1 through 16                |
 | `VELVET_SOFTWARE_FINGERPRINT_WORKERS` | `1`   | How many of those may decode frames in software (no usable GPU), from 1 through `VELVET_FINGERPRINT_WORKERS`; each software job can use every CPU core |

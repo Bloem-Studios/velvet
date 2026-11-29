@@ -2,7 +2,7 @@
 
 Velvet is a self-hosted player for your own video library. You run it on your own hardware, point
 it at media you already have, and watch in a browser, on a TV or in a VR headset. Velvet never
-hosts, provides or links to content: it only organises and plays what is already on your disks.
+hosts, provides or links to content: it only organizes and plays what is already on your disks.
 
 **Status: early pre-release.** Expect rough edges and breaking changes between releases. Testers
 are very welcome: see [Contributing](CONTRIBUTING.md) for how to report what you find.
@@ -138,11 +138,11 @@ images from a clean checkout; the published server image bundles the first-party
 build without the plugins repository uses `--build-arg BUNDLED_PLUGINS=optional`, which leaves them
 out and changes nothing else.
 
-## Contributing, security and licences
+## Contributing, security and licenses
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): bug reports, questions, building and testing, and the
-  [Contributor Licence Agreement](CLA.md).
+  [Contributor License Agreement](CLA.md).
 - [SECURITY.md](SECURITY.md): report vulnerabilities privately.
 - [LICENSING.md](LICENSING.md): the server and Web app are `AGPL-3.0-only`; the API
   specification and SDKs are `Apache-2.0`; documentation is `CC-BY-4.0`; bundled third-party
-  components, including FFmpeg, keep their own licences.
+  components, including FFmpeg, keep their own licenses.
