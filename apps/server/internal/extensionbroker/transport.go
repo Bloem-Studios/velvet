@@ -126,9 +126,22 @@ var instanceMetadataAddresses = []netip.Prefix{
 	netip.MustParsePrefix("fd20:ce::254/128"),
 }
 
-// localDialRules are the local-network dial rules: internal addresses are
-// allowed except instance metadata, unspecified, multicast, broadcast and
-// Core's own ports on this host.
+// localAddressPrefixes are the only destinations local-network mode dials:
+// private, ULA, CGNAT, loopback and link-local unicast.
+var localAddressPrefixes = []netip.Prefix{
+	netip.MustParsePrefix("10.0.0.0/8"),
+	netip.MustParsePrefix("172.16.0.0/12"),
+	netip.MustParsePrefix("192.168.0.0/16"),
+	netip.MustParsePrefix("100.64.0.0/10"),
+	netip.MustParsePrefix("127.0.0.0/8"),
+	netip.MustParsePrefix("169.254.0.0/16"),
+	netip.MustParsePrefix("fc00::/7"),
+	netip.MustParsePrefix("::1/128"),
+	netip.MustParsePrefix("fe80::/10"),
+}
+
+// localDialRules are the local-network dial rules: local addresses only,
+// never instance metadata, broadcast or Core's own ports.
 type localDialRules struct {
 	selfPorts  []int
 	interfaces func() ([]net.Addr, error)
@@ -178,6 +191,7 @@ func localDialContext(resolver AddressResolver, dialContext DialContextFunc, rul
 			}
 		}
 		own := rules.ownAddresses()
+		// One refused address refuses the whole answer.
 		for _, ip := range addresses {
 			if !rules.allowed(ip, port, own) {
 				return nil, fmt.Errorf("%w: host resolved to a refused address", ErrDenied)
@@ -196,8 +210,11 @@ func localDialContext(resolver AddressResolver, dialContext DialContextFunc, rul
 }
 
 // ownAddresses are this host's interface addresses and their IPv4
-// broadcast addresses.
-type ownAddresses struct{ hosts, broadcasts map[netip.Addr]struct{} }
+// broadcast addresses; known is false when they could not be listed.
+type ownAddresses struct {
+	hosts, broadcasts map[netip.Addr]struct{}
+	known             bool
+}
 
 func (rules localDialRules) ownAddresses() ownAddresses {
 	own := ownAddresses{hosts: map[netip.Addr]struct{}{}, broadcasts: map[netip.Addr]struct{}{}}
@@ -207,7 +224,7 @@ func (rules localDialRules) ownAddresses() ownAddresses {
 	}
 	addresses, err := list()
 	if err != nil {
-		return own
+		return ownAddresses{}
 	}
 	for _, item := range addresses {
 		network, ok := item.(*net.IPNet)
@@ -231,13 +248,14 @@ func (rules localDialRules) ownAddresses() ownAddresses {
 			}
 		}
 	}
+	own.known = len(own.hosts) > 0
 	return own
 }
 
 func (rules localDialRules) allowed(ip netip.Addr, port int, own ownAddresses) bool {
 	ip = ip.Unmap()
-	if !ip.IsValid() || ip.IsUnspecified() || ip.IsMulticast() || ip == netip.AddrFrom4([4]byte{255, 255, 255, 255}) ||
-		netip.MustParsePrefix("0.0.0.0/8").Contains(ip) || netip.MustParsePrefix("240.0.0.0/4").Contains(ip) {
+	if !ip.IsValid() || ip.Zone() != "" || !localAddress(ip) ||
+		ip.IsUnspecified() || ip.IsMulticast() || ip == netip.AddrFrom4([4]byte{255, 255, 255, 255}) {
 		return false
 	}
 	if _, broadcast := own.broadcasts[ip]; broadcast {
@@ -248,8 +266,9 @@ func (rules localDialRules) allowed(ip netip.Addr, port int, own ownAddresses) b
 			return false
 		}
 	}
+	// Unknown interfaces could hide Core behind any address.
 	_, ownHost := own.hosts[ip]
-	if ip.IsLoopback() || ownHost {
+	if ip.IsLoopback() || ownHost || !own.known {
 		for _, self := range rules.selfPorts {
 			if port == self {
 				return false
@@ -257,4 +276,13 @@ func (rules localDialRules) allowed(ip netip.Addr, port int, own ownAddresses) b
 		}
 	}
 	return true
+}
+
+func localAddress(ip netip.Addr) bool {
+	for _, prefix := range localAddressPrefixes {
+		if prefix.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }

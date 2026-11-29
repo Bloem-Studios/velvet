@@ -100,6 +100,10 @@ func newApplication(ctx context.Context, configuration config.Config, info build
 
 func startApplication(ctx context.Context, configuration config.Config, info buildinfo.Info,
 	options Options, life *lifetimes) (*Application, error) {
+	selfPorts, err := listenPorts(configuration.HTTPAddress)
+	if err != nil {
+		return nil, err
+	}
 	deployment, err := resolveDeploymentInfo(ctx, configuration)
 	if err != nil {
 		return nil, err
@@ -196,7 +200,7 @@ func startApplication(ctx context.Context, configuration config.Config, info bui
 	}
 	extensionBroker, err := start(life, "extension HTTP broker", func() (*extensionbroker.Service, error) {
 		broker, err := extensionbroker.New(extensionbroker.Config{Credentials: credentialStore, Audit: database,
-			MaxConcurrentRequests: 8, SelfPorts: listenPorts(configuration.HTTPAddress)})
+			MaxConcurrentRequests: 8, SelfPorts: selfPorts})
 		if err != nil {
 			return nil, fmt.Errorf("initialize extension broker: %w", err)
 		}
@@ -1202,11 +1206,11 @@ func absolutizeSourceLocators(ctx context.Context, database *storage.Database, b
 
 // listenPorts is the TCP port of a listen address, for the broker's
 // local-network rules.
-func listenPorts(address string) []int {
+func listenPorts(address string) ([]int, error) {
 	_, text, err := net.SplitHostPort(address)
 	port, convErr := strconv.Atoi(text)
 	if err != nil || convErr != nil || port < 1 || port > 65535 {
-		return nil
+		return nil, fmt.Errorf("VELVET_HTTP_ADDR must name a numeric port from 1 to 65535")
 	}
-	return []int{port}
+	return []int{port}, nil
 }

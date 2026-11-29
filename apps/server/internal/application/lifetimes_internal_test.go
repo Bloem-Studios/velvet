@@ -129,7 +129,7 @@ func TestLoopStopWaitsForTheLoopToExit(t *testing.T) {
 // own and an extension root can start without media tools.
 func applicationConfiguration(t *testing.T) config.Config {
 	return config.Config{
-		HTTPAddress: ":0", ShutdownTimeout: time.Second, LogLevel: "info",
+		HTTPAddress: ":8080", ShutdownTimeout: time.Second, LogLevel: "info",
 		DatabaseDriver: "postgres", DatabaseDSN: storagetest.DSN(t),
 		ExtensionRoot: t.TempDir(),
 	}
@@ -213,5 +213,20 @@ func TestTheQuarantineDrainStopsAfterEveryStallProducer(t *testing.T) {
 	}
 	if storage := slices.Index(recorded.stopped, "storage"); storage < drain {
 		t.Fatalf("storage closed before the quarantine drain: %v", recorded.stopped)
+	}
+}
+
+func TestStartupRejectsUnusableListenPorts(t *testing.T) {
+	for _, address := range []string{":0", "127.0.0.1:0", ":65536", ":http", "localhost", "[::1]"} {
+		recorded := recordLifetimes("", nil)
+		configuration := applicationConfiguration(t)
+		configuration.HTTPAddress = address
+		app, err := newApplication(context.Background(), configuration, buildinfo.Info{Version: "test"}, Options{}, recorded.life)
+		if app != nil {
+			_ = app.Close()
+		}
+		if err == nil || !strings.Contains(err.Error(), "VELVET_HTTP_ADDR") || len(recorded.started) != 0 {
+			t.Fatalf("%q: err = %v, started = %v", address, err, recorded.started)
+		}
 	}
 }

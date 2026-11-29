@@ -64,7 +64,7 @@ func relativeLocatorAtStartup(t *testing.T, withBase bool) {
 		base = t.TempDir()
 	}
 	app, err := application.NewWithOptions(ctx, config.Config{
-		HTTPAddress: ":0", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: dsn,
+		HTTPAddress: ":8080", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: dsn,
 		LogLevel: "info", BootstrapDeviceToken: testAdminDeviceToken, LegacySourceBase: base,
 		BootstrapDeviceScopes: []string{"catalog:read", "catalog:write"},
 	}, buildinfo.Info{Version: "test"}, application.Options{IdentityResolver: adminIdentityResolver{}})

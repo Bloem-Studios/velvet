@@ -91,16 +91,20 @@ the plugin's answer separately.
 
 A confirmed local-network base URL may use `http` or `https`, any port, and a domain, single-label or IP
 host. Requests must keep its scheme, port and path. Every new connection resolves the name again and
-checks each address:
+checks each address; one refused address refuses the whole answer. Core dials the checked address.
 
 | Address | Allowed |
 | --- | --- |
-| Private (10/8, 172.16/12, 192.168/16), CGNAT (100.64/10), IPv6 ULA (fc00::/7) | yes |
-| Loopback (127/8, ::1) and link-local (169.254/16, fe80::/10) | yes, except Core's own ports |
-| Public | yes |
-| This host's interface addresses | yes, except Core's own ports |
+| Private (10/8, 172.16/12, 192.168/16), CGNAT (100.64/10), IPv6 ULA (fc00::/7), link-local (169.254/16, fe80::/10) | yes |
+| Loopback (127/8, ::1) and this host's interface addresses | yes, except Core's own ports |
+| Public, documentation, benchmark and every other range | no |
 | Instance metadata (169.254.169.254, 169.254.169.253, 169.254.169.123, 169.254.170.2, 169.254.170.23, fd00:ec2::/64, fd20:ce::254, 100.100.100.200, 168.63.129.16, 192.0.0.192) | no |
 | Unspecified (0.0.0.0/8, ::), multicast, 240.0.0.0/4, 255.255.255.255, this host's subnet broadcasts | no |
+
+IPv4-mapped IPv6 addresses are checked as IPv4. If this host's interfaces cannot be listed, Core's own
+ports are refused on every address. Core's own port comes from `VELVET_HTTP_ADDR`, which must name a
+numeric port from 1 to 65535; Core does not start otherwise. A public service uses the HTTPS base URL
+setup instead.
 
 Image hosts and every other host keep the public-address rules.
 

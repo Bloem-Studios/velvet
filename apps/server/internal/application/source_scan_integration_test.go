@@ -24,7 +24,7 @@ func TestSourceScanHTTPReusesSameScopeAndRejectsConflicts(t *testing.T) {
 	ctx := context.Background()
 	dsn := storagetest.DSN(t)
 	app, err := application.NewWithOptions(ctx, config.Config{
-		HTTPAddress: ":0", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: dsn,
+		HTTPAddress: ":8080", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: dsn,
 		LogLevel: "error", BootstrapDeviceToken: testAdminDeviceToken, BootstrapDeviceScopes: []string{"catalog:read", "catalog:write"},
 	}, buildinfo.Info{Version: "test"}, application.Options{IdentityResolver: adminIdentityResolver{}})
 	if err != nil {

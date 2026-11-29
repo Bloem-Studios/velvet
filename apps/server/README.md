@@ -60,7 +60,7 @@ The optional, permissioned out-of-process package boundary is documented in
 
 | Variable                        | Default     | Purpose                                                             |
 | ------------------------------- | ----------- | ------------------------------------------------------------------- |
-| `VELVET_HTTP_ADDR`              | `:8080`     | HTTP listen address                                                 |
+| `VELVET_HTTP_ADDR`              | `:8080`     | HTTP listen address; needs a numeric port (1–65535)                 |
 | `VELVET_SHUTDOWN_TIMEOUT`       | `10s`       | Graceful shutdown deadline                                          |
 | `VELVET_DATABASE_DRIVER`        | `postgres`  | Persistence driver: only `postgres` (`sqlite` and `mysql` are refused at startup) |
 | `VELVET_DATABASE_DSN`           | `host=localhost port=5432 user=velvet dbname=velvet sslmode=disable` | PostgreSQL connection string, URL or keyword/value |

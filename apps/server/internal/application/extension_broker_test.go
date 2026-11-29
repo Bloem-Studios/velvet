@@ -16,7 +16,7 @@ import (
 func TestApplicationComposesFailClosedExtensionBroker(t *testing.T) {
 	t.Setenv("VELVET_PLUGIN_CREDENTIAL_FIXTURE", "provider-secret")
 	app, err := application.NewWithOptions(context.Background(), config.Config{
-		HTTPAddress: ":0", ShutdownTimeout: time.Second, DatabaseDriver: "postgres",
+		HTTPAddress: ":8080", ShutdownTimeout: time.Second, DatabaseDriver: "postgres",
 		DatabaseDSN: storagetest.DSN(t), LogLevel: "info",
 	}, buildinfo.Info{Version: "test"}, application.Options{
 		ExtensionCredentialBindings: []extensionbroker.EnvironmentCredentialBinding{{

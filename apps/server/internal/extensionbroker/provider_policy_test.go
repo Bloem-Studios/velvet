@@ -32,7 +32,7 @@ func TestProviderBaseURLConfinesRequestsToItsPath(t *testing.T) {
 		seen = append(seen, request.URL.String())
 		return okResponse(request), nil
 	})
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
 		RoundTripper: transport, MaxConcurrentRequests: 2})
 	if err != nil {
 		t.Fatal(err)
@@ -84,7 +84,7 @@ func TestProviderBaseURLPolicyIsValidated(t *testing.T) {
 }
 
 func TestProviderBaseURLKeepsTheConnectTimeAddressCheck(t *testing.T) {
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
 		MaxConcurrentRequests: 1,
 		Resolver: resolverFunc(func(context.Context, string) ([]net.IPAddr, error) {
 			return []net.IPAddr{{IP: net.ParseIP("192.168.1.20")}}, nil
@@ -115,7 +115,7 @@ func TestProviderBaseURLRefusesRedirects(t *testing.T) {
 		t.Fatalf("followed a redirect to %s", request.URL)
 		return nil, nil
 	})
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
 		RoundTripper: transport, MaxConcurrentRequests: 1})
 	if err != nil {
 		t.Fatal(err)
@@ -146,7 +146,7 @@ func TestRequestPacingSpacesRequestsPerExtensionAndHostAcrossInvocations(t *test
 		mu.Unlock()
 		return okResponse(request), nil
 	})
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
 		RoundTripper: transport, MaxConcurrentRequests: 8})
 	if err != nil {
 		t.Fatal(err)
@@ -201,7 +201,7 @@ func TestRequestPacingSpacesRequestsPerExtensionAndHostAcrossInvocations(t *test
 }
 
 func TestRequestPacingWaitHonorsCancellation(t *testing.T) {
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentialStoreFunc(nil), Audit: &auditRecorder{},
 		RoundTripper:          roundTripFunc(func(request *http.Request) (*http.Response, error) { return okResponse(request), nil }),
 		MaxConcurrentRequests: 2})
 	if err != nil {

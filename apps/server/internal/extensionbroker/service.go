@@ -49,8 +49,9 @@ type Config struct {
 	Resolver              AddressResolver
 	DialContext           DialContextFunc
 	MaxConcurrentRequests int
-	// SelfPorts are the TCP ports Core listens on; local-network dials never
-	// reach them on this host.
+	// SelfPorts are the TCP ports Core listens on (required); local-network
+	// dials never reach them on this host, or anywhere if its interfaces
+	// cannot be listed.
 	SelfPorts []int
 	// LocalAddresses lists this host's interface addresses; nil uses
 	// net.InterfaceAddrs.
@@ -91,6 +92,9 @@ type compiledPolicy struct {
 
 func New(config Config) (*Service, error) {
 	if config.Credentials == nil || config.Audit == nil || config.MaxConcurrentRequests < 1 || config.MaxConcurrentRequests > 32 {
+		return nil, fmt.Errorf("%w: invalid broker configuration", ErrDenied)
+	}
+	if len(config.SelfPorts) == 0 {
 		return nil, fmt.Errorf("%w: invalid broker configuration", ErrDenied)
 	}
 	for _, port := range config.SelfPorts {

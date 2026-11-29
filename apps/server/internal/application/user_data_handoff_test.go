@@ -35,7 +35,7 @@ func TestLegacyRowsWithoutPluginStartsAndRejectsUserData(t *testing.T) {
 	t.Cleanup(func() { slog.SetDefault(previous) })
 
 	app, err := application.NewWithOptions(ctx, config.Config{
-		HTTPAddress: ":0", ShutdownTimeout: time.Second, DatabaseDriver: "postgres",
+		HTTPAddress: ":8080", ShutdownTimeout: time.Second, DatabaseDriver: "postgres",
 		DatabaseDSN: dsn, LogLevel: "info",
 	}, buildinfo.Info{Version: "test"}, application.Options{IdentityResolver: adminIdentityResolver{}})
 	if err != nil {

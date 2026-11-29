@@ -99,7 +99,7 @@ func bundleDir(t *testing.T, wrongChecksum bool) string {
 func startWithBundle(t *testing.T, dsn, root, bundle string, autoUpgrade bool) {
 	t.Helper()
 	app, err := application.New(context.Background(), config.Config{
-		HTTPAddress: ":0", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: dsn,
+		HTTPAddress: ":8080", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: dsn,
 		ExtensionRoot: root, LogLevel: "info",
 		PluginSources: pluginsources.Config{BundledDir: bundle, AutoUpgradeBundled: autoUpgrade},
 		// A released server version: bundled versions must satisfy its minimum.

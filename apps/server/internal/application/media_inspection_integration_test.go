@@ -216,7 +216,7 @@ func newInspectionTestApplication(t *testing.T, probePath string) *application.A
 func newInspectionTestApplicationWithTimeout(t *testing.T, probePath string, timeout time.Duration) *application.Application {
 	t.Helper()
 	app, err := application.NewWithOptions(context.Background(), config.Config{
-		HTTPAddress:           ":0",
+		HTTPAddress:           ":8080",
 		ShutdownTimeout:       time.Second,
 		DatabaseDriver:        "postgres",
 		DatabaseDSN:           storagetest.DSN(t),

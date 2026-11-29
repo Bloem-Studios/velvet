@@ -17,7 +17,7 @@ import (
 
 func TestNewApplicationIsReadyWithPostgresStorage(t *testing.T) {
 	app, err := application.New(context.Background(), config.Config{
-		HTTPAddress:     ":0",
+		HTTPAddress:     ":8080",
 		ShutdownTimeout: time.Second,
 		DatabaseDriver:  "postgres",
 		DatabaseDSN:     storagetest.DSN(t),
@@ -41,7 +41,7 @@ func TestNewApplicationIsReadyWithPostgresStorage(t *testing.T) {
 func TestFailedStartupReleasesEverythingItOpened(t *testing.T) {
 	before := runtime.NumGoroutine()
 	_, err := application.New(context.Background(), config.Config{
-		HTTPAddress:     ":0",
+		HTTPAddress:     ":8080",
 		ShutdownTimeout: time.Second,
 		DatabaseDriver:  "postgres",
 		DatabaseDSN:     storagetest.DSN(t),
@@ -67,7 +67,7 @@ func TestFailedStartupReleasesEverythingItOpened(t *testing.T) {
 func TestAutomationTokenOnlyReachesWebhookRoutes(t *testing.T) {
 	const token = "0123456789abcdef0123456789abcdef"
 	app, err := application.New(context.Background(), config.Config{
-		HTTPAddress: ":0", ShutdownTimeout: time.Second, DatabaseDriver: "postgres",
+		HTTPAddress: ":8080", ShutdownTimeout: time.Second, DatabaseDriver: "postgres",
 		DatabaseDSN: storagetest.DSN(t), LogLevel: "info",
 		AutomationDeviceToken: token,
 	}, buildinfo.Info{Version: "test"})

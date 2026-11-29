@@ -63,7 +63,7 @@ func TestInvocationUsesAllowedHostAndOpaqueCredential(t *testing.T) {
 		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": {"application/json"}},
 			Body: io.NopCloser(strings.NewReader(`{"id":11}`)), Request: request}, nil
 	})
-	service, err := extensionbroker.New(extensionbroker.Config{
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080},
 		Credentials: credentials, Audit: audits, RoundTripper: transport, MaxConcurrentRequests: 2,
 	})
 	if err != nil {
@@ -105,7 +105,7 @@ func TestInvocationDeniesUnapprovedHostsAndExhaustedBudgets(t *testing.T) {
 	}
 	audits := &auditRecorder{}
 	requests := 0
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: audits,
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: audits,
 		RoundTripper: roundTripFunc(func(request *http.Request) (*http.Response, error) {
 			requests++
 			return &http.Response{StatusCode: http.StatusNoContent, Header: make(http.Header),
@@ -148,7 +148,7 @@ func TestPolicyRejectsNormalizedDuplicateHostsAndMethods(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create credential store: %v", err)
 	}
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: &auditRecorder{},
 		RoundTripper: roundTripFunc(func(*http.Request) (*http.Response, error) {
 			t.Fatal("invalid policy reached transport")
 			return nil, nil
@@ -197,7 +197,7 @@ func TestInvocationRejectsOversizedResponsesAndCredentialedCrossHostRedirects(t 
 		return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header),
 			Body: io.NopCloser(strings.NewReader(strings.Repeat("x", 65))), Request: request}, nil
 	})
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: audits,
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: audits,
 		RoundTripper: transport, MaxConcurrentRequests: 1})
 	if err != nil {
 		t.Fatalf("create broker: %v", err)
@@ -226,7 +226,7 @@ func TestInvocationRejectsPrivateResolvedAddressesBeforeDial(t *testing.T) {
 		t.Fatalf("create credential store: %v", err)
 	}
 	dials := 0
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: &auditRecorder{},
 		Resolver: resolverFunc(func(_ context.Context, host string) ([]net.IPAddr, error) {
 			if host != "api.themoviedb.org" {
 				t.Fatalf("unexpected DNS name: %s", host)
@@ -264,7 +264,7 @@ func TestInvocationFailureDoesNotExposeRequestPathOrCredential(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create credential store: %v", err)
 	}
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: &auditRecorder{},
 		RoundTripper: roundTripFunc(func(*http.Request) (*http.Response, error) {
 			return nil, errors.New("provider-secret leaked from /private/provider/path")
 		}), MaxConcurrentRequests: 1})
@@ -295,7 +295,7 @@ func TestServiceBoundsConcurrencyAndHonorsCancellationWhileWaiting(t *testing.T)
 	started := make(chan struct{})
 	release := make(chan struct{})
 	var calls atomic.Int64
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: &auditRecorder{},
 		RoundTripper: roundTripFunc(func(request *http.Request) (*http.Response, error) {
 			calls.Add(1)
 			close(started)
@@ -370,7 +370,7 @@ func TestInvocationCredentialsReplaceTheServiceStoreForThatInvocationOnly(t *tes
 		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{}`)),
 			Request: request}, nil
 	})
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: serviceStore, Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: serviceStore, Audit: &auditRecorder{},
 		RoundTripper: transport, MaxConcurrentRequests: 1})
 	if err != nil {
 		t.Fatalf("create broker: %v", err)
@@ -418,7 +418,7 @@ func TestProviderHostsWidenOneInvocationAndCredentialsReachOnlyCredentialedHosts
 			Request: request}, nil
 	})
 	audits := &auditRecorder{}
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: store, Audit: audits,
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: store, Audit: audits,
 		RoundTripper: transport, MaxConcurrentRequests: 1})
 	if err != nil {
 		t.Fatalf("create broker: %v", err)
@@ -500,7 +500,7 @@ func TestRetryAfterReachesTheExtensionAsCoreMeasuredSeconds(t *testing.T) {
 	}
 	var status atomic.Int64
 	var retryAfter atomic.Value
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: &auditRecorder{},
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: &auditRecorder{},
 		RoundTripper: roundTripFunc(func(request *http.Request) (*http.Response, error) {
 			value := retryAfter.Load().(string)
 			if value == "an hour ahead" {

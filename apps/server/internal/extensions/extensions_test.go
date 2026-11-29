@@ -118,7 +118,7 @@ func TestRegistryDerivesBrokerPolicyFromReviewedManifestAndGrants(t *testing.T) 
 	if err != nil {
 		t.Fatalf("create credential store: %v", err)
 	}
-	broker, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: extensionBrokerAudit{},
+	broker, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: extensionBrokerAudit{},
 		RoundTripper: extensionBrokerRoundTrip(func(request *http.Request) (*http.Response, error) {
 			if request.Header.Get("Authorization") != "Bearer provider-secret" {
 				t.Fatal("reviewed credential handle was not injected")
@@ -183,7 +183,7 @@ func TestWASIExtensionUsesBrokerContinuationWithoutReceivingCredential(t *testin
 	if err != nil {
 		t.Fatalf("create credential store: %v", err)
 	}
-	broker, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: extensionBrokerAudit{},
+	broker, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: extensionBrokerAudit{},
 		RoundTripper: extensionBrokerRoundTrip(func(request *http.Request) (*http.Response, error) {
 			if request.Header.Get("Authorization") != "Bearer provider-secret" {
 				t.Fatal("broker did not inject the credential outside the WASI process")
