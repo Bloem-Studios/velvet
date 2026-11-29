@@ -41,6 +41,7 @@ var APIRoutes = []string{
 	"DELETE /api/v1/saved-searches/{savedSearchId}",
 	"DELETE /api/v1/scenes/{sceneId}/markers/bulk",
 	"DELETE /api/v1/scenes/{sceneId}/markers/{markerId}",
+	"DELETE /api/v1/timed-action-choices/{sceneId}/{axis}",
 	"DELETE /api/v1/user-data",
 	"DELETE /api/v1/user-settings/{document}",
 	"GET /api/v1/account/device-credentials",
@@ -179,6 +180,7 @@ var APIRoutes = []string{
 	"GET /api/v1/system/media-capabilities",
 	"GET /api/v1/system/media-devices",
 	"GET /api/v1/system/source-directories",
+	"GET /api/v1/timed-action-choices/{sceneId}",
 	"GET /api/v1/timed-action-links/{token}/{file}",
 	"GET /api/v1/user-data",
 	"GET /api/v1/user-settings/{document}",
@@ -333,5 +335,6 @@ var APIRoutes = []string{
 	"PUT /api/v1/processing",
 	"PUT /api/v1/saved-searches/{savedSearchId}",
 	"PUT /api/v1/scenes/{sceneId}/relationships/{kind}",
+	"PUT /api/v1/timed-action-choices/{sceneId}/{axis}",
 	"PUT /api/v1/user-settings/{document}",
 }

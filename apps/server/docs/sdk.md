@@ -103,6 +103,12 @@ Scope is left out, and a put naming one answers 404 `scene_not_found`. A put of 
 `saved_search_limit_reached`, over home-rails.v8; neither means user data is unavailable. Playing a clip plays its scene from
 `startMs` and loops the range. A v7 plugin's maps carry the other eleven categories.
 
+**Timed-action choices** add `GET /api/v1/timed-action-choices/{sceneId}` and `PUT`/`DELETE
+/api/v1/timed-action-choices/{sceneId}/{axis}` (body `{variant}`, `""` for the unnamed script). They are the
+script variant a viewer picked per scene and axis, stored by the user-data plugin's `home-rails.v9` (0.7.0). Use them
+only when `capabilities.userData.timedActionChoicesAvailable` is true; otherwise keep the choice on the device.
+Writes carry the `settings` generation, and the scene must be in Account Scope (404 `scene_not_found`).
+
 - Categories (`ClearGenerationCategory`, canonical order): `resume`, `scene_favorites`,
   `entity_favorites.performers`, `entity_favorites.studios`, `entity_favorites.tags`, `playlists`,
   `history`, `settings`, `recommendation_feedback`, `release_following`, `saved_searches` (home-rails.v7),

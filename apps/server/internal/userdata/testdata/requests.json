@@ -46,5 +46,9 @@
   "put_clip": {"operation": "put_clip", "at": "2026-11-19T12:00:00Z", "clipId": "clip-1", "clip": {"sceneId": "scene-1", "startMs": 754000, "endMs": 790500, "name": "Beach 12:34–13:10"}, "clearGeneration": 3},
   "put_clip_from_zero": {"operation": "put_clip", "at": "2026-11-19T12:00:00Z", "clipId": "clip-2", "clip": {"sceneId": "scene-1", "startMs": 0, "endMs": 1, "name": "Opening"}, "clearGeneration": 0},
   "delete_clip": {"operation": "delete_clip", "clipId": "clip-1", "clearGeneration": 3},
-  "clear_categories_clips": {"operation": "clear_categories", "categories": ["clips"]}
+  "clear_categories_clips": {"operation": "clear_categories", "categories": ["clips"]},
+  "get_timed_action_choices": {"operation": "get_timed_action_choices", "sceneId": "scene-1"},
+  "put_timed_action_choice": {"operation": "put_timed_action_choice", "at": "2026-11-29T12:00:00Z", "sceneId": "scene-1", "axis": "stroke", "variant": "soft", "clearGeneration": 4},
+  "put_timed_action_choice_unnamed": {"operation": "put_timed_action_choice", "at": "2026-11-29T12:00:00Z", "sceneId": "scene-1", "axis": "vibrate", "variant": "", "clearGeneration": 4},
+  "delete_timed_action_choice": {"operation": "delete_timed_action_choice", "sceneId": "scene-1", "axis": "stroke", "clearGeneration": 4}
 }

@@ -216,6 +216,9 @@ import type {
   DeleteSceneSubtitleData,
   DeleteSceneSubtitleErrors,
   DeleteSceneSubtitleResponses,
+  DeleteTimedActionChoiceData,
+  DeleteTimedActionChoiceErrors,
+  DeleteTimedActionChoiceResponses,
   DeleteUserSettingsData,
   DeleteUserSettingsErrors,
   DeleteUserSettingsResponses,
@@ -450,6 +453,9 @@ import type {
   GetSystemInfoData,
   GetSystemInfoErrors,
   GetSystemInfoResponses,
+  GetTimedActionChoicesData,
+  GetTimedActionChoicesErrors,
+  GetTimedActionChoicesResponses,
   GetTimedActionDeviceLinkData,
   GetTimedActionDeviceLinkErrors,
   GetTimedActionDeviceLinkResponses,
@@ -744,6 +750,9 @@ import type {
   PutSceneResumeData,
   PutSceneResumeErrors,
   PutSceneResumeResponses,
+  PutTimedActionChoiceData,
+  PutTimedActionChoiceErrors,
+  PutTimedActionChoiceResponses,
   PutUserSettingsData,
   PutUserSettingsErrors,
   PutUserSettingsResponses,
@@ -3696,6 +3705,64 @@ export const putClip = <ThrowOnError extends boolean = false>(
   (options.client ?? client).put<PutClipResponses, PutClipErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clips/{clipId}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * List the script variants the caller picked for a scene
+ *
+ * User data the user-data plugin stores (home-rails.v9); Core stores none of it. One choice per axis; an axis without one plays its default variant. Use only when capabilities.userData.timedActionChoicesAvailable is true; otherwise keep choices on the device. The scene must be one the caller can list.
+ *
+ */
+export const getTimedActionChoices = <ThrowOnError extends boolean = false>(
+  options: Options<GetTimedActionChoicesData, ThrowOnError>
+): RequestResult<GetTimedActionChoicesResponses, GetTimedActionChoicesErrors, ThrowOnError> =>
+  (options.client ?? client).get<
+    GetTimedActionChoicesResponses,
+    GetTimedActionChoicesErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/timed-action-choices/{sceneId}',
+    ...options,
+  });
+
+/**
+ * Idempotently forget the caller's choice for one axis of a scene
+ */
+export const deleteTimedActionChoice = <ThrowOnError extends boolean = false>(
+  options: Options<DeleteTimedActionChoiceData, ThrowOnError>
+): RequestResult<DeleteTimedActionChoiceResponses, DeleteTimedActionChoiceErrors, ThrowOnError> =>
+  (options.client ?? client).delete<
+    DeleteTimedActionChoiceResponses,
+    DeleteTimedActionChoiceErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/timed-action-choices/{sceneId}/{axis}',
+    ...options,
+  });
+
+/**
+ * Save the script variant the caller picked for one axis of a scene
+ *
+ * A setting: writes carry the settings clear generation, and clearing settings removes every choice. At most 2,000 choices; a new one past that replaces the least recently changed.
+ *
+ */
+export const putTimedActionChoice = <ThrowOnError extends boolean = false>(
+  options: Options<PutTimedActionChoiceData, ThrowOnError>
+): RequestResult<PutTimedActionChoiceResponses, PutTimedActionChoiceErrors, ThrowOnError> =>
+  (options.client ?? client).put<
+    PutTimedActionChoiceResponses,
+    PutTimedActionChoiceErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/timed-action-choices/{sceneId}/{axis}',
     ...options,
     headers: {
       'Content-Type': 'application/json',

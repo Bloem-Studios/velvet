@@ -3811,6 +3811,93 @@ paths:
         '503': { $ref: '#/components/responses/UserDataCollectionsUnavailable' }
         '409': { $ref: '#/components/responses/UserDataConflict' }
         '428': { $ref: '#/components/responses/ClearGenerationRequired' }
+  /api/v1/timed-action-choices/{sceneId}:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+      - name: sceneId
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9-]{0,63}$' }
+    get:
+      operationId: getTimedActionChoices
+      summary: List the script variants the caller picked for a scene
+      description: >
+        User data the user-data plugin stores (home-rails.v9); Core stores none of it. One choice per axis; an axis
+        without one plays its default variant. Use only when capabilities.userData.timedActionChoicesAvailable is true;
+        otherwise keep choices on the device. The scene must be one the caller can list.
+      responses:
+        '200':
+          description: The scene's choices, by axis.
+          headers: { Velvet-Clear-Generations: { $ref: '#/components/headers/VelvetClearGenerations' }, Velvet-Account: { $ref: '#/components/headers/VelvetAccount' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TimedActionChoiceList' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '404': { $ref: '#/components/responses/SceneNotFound' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/UserDataCollectionsUnavailable' }
+  /api/v1/timed-action-choices/{sceneId}/{axis}:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+      - name: sceneId
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9-]{0,63}$' }
+      - name: axis
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/TimedActionAxis' }
+    put:
+      operationId: putTimedActionChoice
+      summary: Save the script variant the caller picked for one axis of a scene
+      description: >
+        A setting: writes carry the settings clear generation, and clearing settings removes every choice. At most
+        2,000 choices; a new one past that replaces the least recently changed.
+      parameters:
+        - $ref: '#/components/parameters/ExpectedAccountWriteQuery'
+        - $ref: '#/components/parameters/ClearGenerationQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TimedActionChoiceInput' }
+      responses:
+        '200':
+          description: The stored choice.
+          headers: { Velvet-Clear-Generations: { $ref: '#/components/headers/VelvetClearGenerations' }, Velvet-Account: { $ref: '#/components/headers/VelvetAccount' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TimedActionChoice' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '404': { $ref: '#/components/responses/SceneNotFound' }
+        '409': { $ref: '#/components/responses/UserDataConflict' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '428': { $ref: '#/components/responses/ClearGenerationRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/UserDataCollectionsUnavailable' }
+    delete:
+      operationId: deleteTimedActionChoice
+      summary: Idempotently forget the caller's choice for one axis of a scene
+      parameters:
+        - $ref: '#/components/parameters/ClearGenerationQuery'
+        - $ref: '#/components/parameters/ExpectedAccountRemovalQuery'
+      responses:
+        '204':
+          description: Choice removed or was already absent
+          headers: { Velvet-Clear-Generations: { $ref: '#/components/headers/VelvetClearGenerations' }, Velvet-Account: { $ref: '#/components/headers/VelvetAccount' } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '409': { $ref: '#/components/responses/UserDataConflict' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '428': { $ref: '#/components/responses/ClearGenerationRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/UserDataCollectionsUnavailable' }
   /api/v1/history:
     parameters:
       - $ref: '#/components/parameters/APIVersionHeader'
@@ -9627,6 +9714,9 @@ components:
         clipsAvailable:
           type: boolean
           description: Whether the personal provider stores saved clips (home-rails.v8). Missing or false means hide them.
+        timedActionChoicesAvailable:
+          type: boolean
+          description: Whether the personal provider stores timed-action variant choices (home-rails.v9). Missing or false means keep them on the device.
         syncAvailable:
           type: boolean
           description: Whether the explicitly server-storing user-data provider supports atomic revision/idempotency synchronization (home-rails.v6). Missing means unsupported; never queue device-only data for upload.
@@ -12318,6 +12408,29 @@ components:
       description: One of up to four scripts on an axis; a rendition holds at most ten in all. Empty is the unnamed script.
       maxLength: 40
       pattern: '^([a-z0-9][a-z0-9-]{0,39})?$'
+    TimedActionChoice:
+      type: object
+      additionalProperties: false
+      required: [axis, variant, updatedAt]
+      properties:
+        axis: { $ref: '#/components/schemas/TimedActionAxis' }
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
+        updatedAt: { type: string, format: date-time }
+    TimedActionChoiceList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/TimedActionChoice' }
+    TimedActionChoiceInput:
+      type: object
+      additionalProperties: false
+      required: [variant]
+      properties:
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
     RenditionTimedActionList:
       type: object
       additionalProperties: false

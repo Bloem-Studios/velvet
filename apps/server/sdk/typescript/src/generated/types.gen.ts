@@ -627,6 +627,10 @@ export type UserDataCapabilities = {
      */
     clipsAvailable?: boolean;
     /**
+     * Whether the personal provider stores timed-action variant choices (home-rails.v9). Missing or false means keep them on the device.
+     */
+    timedActionChoicesAvailable?: boolean;
+    /**
      * Whether the explicitly server-storing user-data provider supports atomic revision/idempotency synchronization (home-rails.v6). Missing means unsupported; never queue device-only data for upload.
      */
     syncAvailable?: boolean;
@@ -2244,6 +2248,20 @@ export type TimedActionAxis = 'stroke' | 'surge' | 'sway' | 'twist' | 'roll' | '
  * One of up to four scripts on an axis; a rendition holds at most ten in all. Empty is the unnamed script.
  */
 export type TimedActionVariant = string;
+
+export type TimedActionChoice = {
+    axis: TimedActionAxis;
+    variant: TimedActionVariant;
+    updatedAt: string;
+};
+
+export type TimedActionChoiceList = {
+    items: Array<TimedActionChoice>;
+};
+
+export type TimedActionChoiceInput = {
+    variant: TimedActionVariant;
+};
 
 export type RenditionTimedActionList = {
     items: Array<RenditionTimedAction>;
@@ -14545,6 +14563,220 @@ export type PutClipResponses = {
 };
 
 export type PutClipResponse = PutClipResponses[keyof PutClipResponses];
+
+export type GetTimedActionChoicesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+         */
+        'Velvet-API-Version'?: 'v1';
+    };
+    path: {
+        sceneId: string;
+    };
+    query?: never;
+    url: '/api/v1/timed-action-choices/{sceneId}';
+};
+
+export type GetTimedActionChoicesErrors = {
+    /**
+     * The request is invalid.
+     */
+    400: ApiError;
+    /**
+     * A valid OIDC access token or Velvet device token is required.
+     */
+    401: ApiError;
+    /**
+     * The authenticated identity lacks the required user/admin role or device command scope.
+     */
+    403: ApiError;
+    /**
+     * The canonical scene does not exist.
+     */
+    404: ApiError;
+    /**
+     * The requested API version is not supported.
+     */
+    426: ApiError;
+    /**
+     * The operation failed without exposing internal details.
+     */
+    500: ApiError;
+    /**
+     * User data is unavailable (`user_data_unavailable`), or the enabled user-data plugin must be upgraded to serve home-rails.v6, which every user-data operation needs, home-rails.v7, which saved searches need, or home-rails.v8, which clips need (`user_data_upgrade_required`).
+     *
+     */
+    503: ApiError;
+};
+
+export type GetTimedActionChoicesError = GetTimedActionChoicesErrors[keyof GetTimedActionChoicesErrors];
+
+export type GetTimedActionChoicesResponses = {
+    /**
+     * The scene's choices, by axis.
+     */
+    200: TimedActionChoiceList;
+};
+
+export type GetTimedActionChoicesResponse = GetTimedActionChoicesResponses[keyof GetTimedActionChoicesResponses];
+
+export type DeleteTimedActionChoiceData = {
+    body?: never;
+    headers?: {
+        /**
+         * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+         */
+        'Velvet-API-Version'?: 'v1';
+    };
+    path: {
+        sceneId: string;
+        axis: TimedActionAxis;
+    };
+    query: {
+        /**
+         * The clear generation of the category this write changes (ClearGenerationCategory), as the client last learned it from GET /api/v1/user-data, a Velvet-Clear-Generations header, or a 409 user_data_erased. The user-data plugin applies the write only while that is the category's current generation, so a write made before a clear can never bring cleared data back: an earlier (or later) generation answers 409 user_data_erased and nothing is written. Missing, it answers 428 clear_generation_required; malformed (not 1 to 15 decimal digits, or given twice), 400 invalid_request. Both are checked before expectedAccount (409 account_mismatch), Account Scope (404) and the plugin.
+         *
+         */
+        clearGeneration: ClearGeneration;
+        /**
+         * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
+         *
+         */
+        expectedAccount?: ExpectedAccount;
+    };
+    url: '/api/v1/timed-action-choices/{sceneId}/{axis}';
+};
+
+export type DeleteTimedActionChoiceErrors = {
+    /**
+     * The request is invalid.
+     */
+    400: ApiError;
+    /**
+     * A valid OIDC access token or Velvet device token is required.
+     */
+    401: ApiError;
+    /**
+     * The authenticated identity lacks the required user/admin role or device command scope.
+     */
+    403: ApiError;
+    /**
+     * account_mismatch: expectedAccount names another account than the authenticated principal; nothing was read or written (see AccountMismatch). user_data_erased: the category was cleared after the write was made; nothing was written, and error.details and the Velvet-Clear-Generations header carry the category and the account's clear generations (see UserDataErased).
+     *
+     */
+    409: ApiError;
+    /**
+     * The requested API version is not supported.
+     */
+    426: ApiError;
+    /**
+     * clear_generation_required: the write did not name the clear generation of the category it changes. Nothing was written; read the generations (GET /api/v1/user-data) and send the write with clearGeneration.
+     *
+     */
+    428: ApiError;
+    /**
+     * The operation failed without exposing internal details.
+     */
+    500: ApiError;
+    /**
+     * User data is unavailable (`user_data_unavailable`), or the enabled user-data plugin must be upgraded to serve home-rails.v6, which every user-data operation needs, home-rails.v7, which saved searches need, or home-rails.v8, which clips need (`user_data_upgrade_required`).
+     *
+     */
+    503: ApiError;
+};
+
+export type DeleteTimedActionChoiceError = DeleteTimedActionChoiceErrors[keyof DeleteTimedActionChoiceErrors];
+
+export type DeleteTimedActionChoiceResponses = {
+    /**
+     * Choice removed or was already absent
+     */
+    204: void;
+};
+
+export type DeleteTimedActionChoiceResponse = DeleteTimedActionChoiceResponses[keyof DeleteTimedActionChoiceResponses];
+
+export type PutTimedActionChoiceData = {
+    body: TimedActionChoiceInput;
+    headers?: {
+        /**
+         * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+         */
+        'Velvet-API-Version'?: 'v1';
+    };
+    path: {
+        sceneId: string;
+        axis: TimedActionAxis;
+    };
+    query: {
+        /**
+         * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
+         *
+         */
+        expectedAccount?: ExpectedAccount;
+        /**
+         * The clear generation of the category this write changes (ClearGenerationCategory), as the client last learned it from GET /api/v1/user-data, a Velvet-Clear-Generations header, or a 409 user_data_erased. The user-data plugin applies the write only while that is the category's current generation, so a write made before a clear can never bring cleared data back: an earlier (or later) generation answers 409 user_data_erased and nothing is written. Missing, it answers 428 clear_generation_required; malformed (not 1 to 15 decimal digits, or given twice), 400 invalid_request. Both are checked before expectedAccount (409 account_mismatch), Account Scope (404) and the plugin.
+         *
+         */
+        clearGeneration: ClearGeneration;
+    };
+    url: '/api/v1/timed-action-choices/{sceneId}/{axis}';
+};
+
+export type PutTimedActionChoiceErrors = {
+    /**
+     * The request is invalid.
+     */
+    400: ApiError;
+    /**
+     * A valid OIDC access token or Velvet device token is required.
+     */
+    401: ApiError;
+    /**
+     * The authenticated identity lacks the required user/admin role or device command scope.
+     */
+    403: ApiError;
+    /**
+     * The canonical scene does not exist.
+     */
+    404: ApiError;
+    /**
+     * account_mismatch: expectedAccount names another account than the authenticated principal; nothing was read or written (see AccountMismatch). user_data_erased: the category was cleared after the write was made; nothing was written, and error.details and the Velvet-Clear-Generations header carry the category and the account's clear generations (see UserDataErased).
+     *
+     */
+    409: ApiError;
+    /**
+     * The requested API version is not supported.
+     */
+    426: ApiError;
+    /**
+     * clear_generation_required: the write did not name the clear generation of the category it changes. Nothing was written; read the generations (GET /api/v1/user-data) and send the write with clearGeneration.
+     *
+     */
+    428: ApiError;
+    /**
+     * The operation failed without exposing internal details.
+     */
+    500: ApiError;
+    /**
+     * User data is unavailable (`user_data_unavailable`), or the enabled user-data plugin must be upgraded to serve home-rails.v6, which every user-data operation needs, home-rails.v7, which saved searches need, or home-rails.v8, which clips need (`user_data_upgrade_required`).
+     *
+     */
+    503: ApiError;
+};
+
+export type PutTimedActionChoiceError = PutTimedActionChoiceErrors[keyof PutTimedActionChoiceErrors];
+
+export type PutTimedActionChoiceResponses = {
+    /**
+     * The stored choice.
+     */
+    200: TimedActionChoice;
+};
+
+export type PutTimedActionChoiceResponse = PutTimedActionChoiceResponses[keyof PutTimedActionChoiceResponses];
 
 export type ClearViewingHistoryData = {
     body?: never;

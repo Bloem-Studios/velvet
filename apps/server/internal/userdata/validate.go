@@ -76,6 +76,27 @@ func validSavedSearchPut(request Request) bool {
 	return !request.At.IsZero() && idPattern.MatchString(request.SavedSearchID) && ValidSavedSearchInput(request.SavedSearch)
 }
 
+// timedActionVariantPattern is the rendition variant form; "" is the unnamed
+// script.
+var timedActionVariantPattern = regexp.MustCompile(`^([a-z0-9][a-z0-9-]{0,39})?$`)
+
+func validTimedActionScene(request Request) bool { return idPattern.MatchString(request.SceneID) }
+
+func validTimedActionChoiceTarget(request Request) bool {
+	return idPattern.MatchString(request.SceneID) && containsString(TimedActionAxes, request.Axis)
+}
+
+func validTimedActionChoicePut(request Request) bool {
+	return !request.At.IsZero() && validTimedActionChoiceTarget(request) && request.Variant != nil &&
+		timedActionVariantPattern.MatchString(*request.Variant)
+}
+
+// ValidTimedActionChoice checks one choice the plugin answered for sceneID.
+func ValidTimedActionChoice(choice TimedActionChoice, sceneID string) bool {
+	return choice.SceneID == sceneID && containsString(TimedActionAxes, choice.Axis) &&
+		timedActionVariantPattern.MatchString(choice.Variant) && !choice.UpdatedAt.IsZero()
+}
+
 func validClipID(request Request) bool { return idPattern.MatchString(request.ClipID) }
 
 func validClipPut(request Request) bool {

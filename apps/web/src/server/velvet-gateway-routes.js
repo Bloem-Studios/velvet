@@ -406,6 +406,18 @@ export const GATEWAY_ROUTES = Object.freeze(
     ...['PUT', 'DELETE'].map((method) =>
       route(method, '/api/v1/clips/{clipId}', { tier: 'read', invalidates: false })
     ),
+    // Timed-action variant choices, checked writes like clips.
+    route('GET', '/api/v1/timed-action-choices/{sceneId}', {
+      tier: 'read',
+      params: opaque('sceneId'),
+    }),
+    ...['PUT', 'DELETE'].map((method) =>
+      route(method, '/api/v1/timed-action-choices/{sceneId}/{axis}', {
+        tier: 'read',
+        params: { ...opaque('sceneId'), axis: TIMED_ACTION_AXIS },
+        invalidates: false,
+      })
+    ),
     route('GET', '/api/v1/history', { tier: 'read' }),
     route('DELETE', '/api/v1/history', { tier: 'read', invalidates: false }),
     route('PUT', '/api/v1/history/{sceneId}', {

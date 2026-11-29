@@ -358,6 +358,11 @@ account's map, Core checks it strictly (the write's own category, a whole limit 
 `userdata.ErrLimitReached`, and answers 409 `clip_limit_reached` (`saved_search_limit_reached`). An `ok:false` answer
 stays unavailability (503 `user_data_unavailable`), so a full collection never reads as user data being gone.
 
+A timed-action choice (`home-rails.v9`, user-data 0.7.0: `get_timed_action_choices`, `put_timed_action_choice`,
+`delete_timed_action_choice`) is the variant a person picked for one axis of one scene. It is a setting: writes are
+checked under `settings`, clearing `settings` removes the choices, and v9 maps carry the same twelve keys as v8. Core
+refuses reads and puts that name a scene outside Account Scope as a missing scene and forwards the rest.
+
 Each user-data category has a clear generation, a counter the plugin bumps when the category is cleared
 : `resume`, `scene_favorites`, `entity_favorites.performers`, `entity_favorites.studios`,
 `entity_favorites.tags`, `playlists`, `history`, `settings`, `recommendation_feedback` and
