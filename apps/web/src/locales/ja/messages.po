@@ -1476,7 +1476,7 @@ msgid "Any length"
 msgstr "すべての長さ"
 
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
-#: src/app/pages/admin/PluginConnectionSetup.tsx:202
+#: src/app/pages/admin/PluginConnectionSetup.tsx:210
 msgid "API key"
 msgstr "API キー"
 
@@ -2379,7 +2379,7 @@ msgstr "GPU へのアクセス、ドライバーの状態、および下にあ�
 
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
-#: src/app/pages/admin/PluginConnectionSetup.tsx:244
+#: src/app/pages/admin/PluginConnectionSetup.tsx:252
 msgid "Check plugin"
 msgstr "プラグインを確認"
 
@@ -2800,7 +2800,7 @@ msgstr "Connect an installed metadata plugin to one library. Velvet asks only fo
 msgid "Connect interactive output"
 msgstr "インタラクティブ出力を接続"
 
-#: src/app/pages/admin/PluginConnectionSetup.tsx:251
+#: src/app/pages/admin/PluginConnectionSetup.tsx:259
 msgid "Connect plugin"
 msgstr "Connect plugin"
 
@@ -3963,7 +3963,7 @@ msgid "ended or not this person's"
 msgstr "終了済み、またはこの人のものではありません"
 
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:707
-#: src/app/pages/admin/PluginConnectionSetup.tsx:188
+#: src/app/pages/admin/PluginConnectionSetup.tsx:196
 msgid "Endpoint"
 msgstr "エンドポイント"
 
@@ -8341,7 +8341,7 @@ msgstr "プラグインパッケージ"
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
-#: src/app/pages/admin/PluginConnectionSetup.tsx:255
+#: src/app/pages/admin/PluginConnectionSetup.tsx:263
 msgid "Plugin ready"
 msgstr "プラグインの準備完了"
 
@@ -9846,7 +9846,7 @@ msgstr "保存すると、すべてのライブラリでこのプロバイダー
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:547
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
-#: src/app/pages/admin/PluginConnectionSetup.tsx:251
+#: src/app/pages/admin/PluginConnectionSetup.tsx:259
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:205
 #: src/components/CatalogEntityEditDialog.tsx:121
 #: src/components/ClipRow.tsx:56
@@ -11446,6 +11446,10 @@ msgstr "GPU が 24 時間利用できないため、負荷の高い VR 処理を
 msgid "The GPU has recovered since"
 msgstr "GPU はその後回復しました"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:175
+msgid "The host and port must be on this computer or your local network. Velvet looks up the name on each new connection and refuses public addresses. Any key goes only to this host and port. Turn this on only for a server you run."
+msgstr "The host and port must be on this computer or your local network. Velvet looks up the name on each new connection and refuses public addresses. Any key goes only to this host and port. Turn this on only for a server you run."
+
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:283
 msgid "The host approval could not be saved for every library. Check the status and try again."
 msgstr "一部のライブラリでホストの承認を保存できませんでした。状態を確認して、もう一度お試しください。"
@@ -11847,6 +11851,10 @@ msgstr "このアクティビティには、拒否されたフィールドや根
 msgid "This address doesn't match a page in Velvet."
 msgstr "このアドレスに一致する Velvet のページはありません。"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:183
+msgid "This address uses HTTP, so requests and any key travel unencrypted on that network."
+msgstr "This address uses HTTP, so requests and any key travel unencrypted on that network."
+
 #: src/components/problemReports/ProblemReportDialog.tsx:74
 msgid "This app's own view as it is now. Video shows as black."
 msgstr "現在のこのアプリの画面です。動画は黒く表示されます。"
@@ -11890,10 +11898,6 @@ msgstr "このファイルを再生できませんでした。"
 #: src/app/pages/admin/PluginsAdmin.tsx:50
 msgid "This is a downgrade from {installedVersion} to {version}. Older versions may not understand data written by newer versions."
 msgstr "これは {installedVersion} から {version} へのダウングレードです。古いバージョンは、新しいバージョンが書き込んだデータを理解できない場合があります。"
-
-#: src/app/pages/admin/PluginConnectionSetup.tsx:175
-msgid "This lets Velvet connect to a server on your local network, including this computer, over HTTP or HTTPS on any port. Turn it on only for a server you run. Velvet sends this plugin's API key only to this address."
-msgstr "This lets Velvet connect to a server on your local network, including this computer, over HTTP or HTTPS on any port. Turn it on only for a server you run. Velvet sends this plugin's API key only to this address."
 
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:71
 msgid "This library still has {locations} and {scenes}. Deleting it removes those locations and its entire catalog from Velvet. Files on disk stay in place."

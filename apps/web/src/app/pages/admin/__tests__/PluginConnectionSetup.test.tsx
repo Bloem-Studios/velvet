@@ -203,12 +203,16 @@ describe('PluginConnectionSetup', () => {
       </QueryClientProvider>
     );
     fireEvent.change(await screen.findByLabelText('Base URL'), {
+      target: { value: 'https://192.168.1.20' },
+    });
+    expect(screen.getByText(/refuses public addresses/)).toBeTruthy();
+    expect(screen.getByText(/only to this host and port/)).toBeTruthy();
+    expect(screen.queryByText(/travel unencrypted/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('Base URL'), {
       target: { value: 'http://192.168.1.20:6969' },
     });
     fireEvent.change(screen.getByLabelText('API key'), { target: { value: 'instance-key' } });
-    expect(
-      screen.getByText(/lets Velvet connect to a server on your local network/)
-    ).toBeTruthy();
+    expect(screen.getByText(/travel unencrypted on that network/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText(/Allow a server on my local network/));
     fireEvent.click(screen.getByLabelText(/Also search online/));
     fireEvent.click(screen.getByRole('button', { name: 'Connect plugin' }));

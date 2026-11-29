@@ -1476,7 +1476,7 @@ msgid "Any length"
 msgstr "أي مدة"
 
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
-#: src/app/pages/admin/PluginConnectionSetup.tsx:202
+#: src/app/pages/admin/PluginConnectionSetup.tsx:210
 msgid "API key"
 msgstr "مفتاح API"
 
@@ -2379,7 +2379,7 @@ msgstr "تحقّق من إمكانية الوصول إلى وحدة معالجة
 
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
-#: src/app/pages/admin/PluginConnectionSetup.tsx:244
+#: src/app/pages/admin/PluginConnectionSetup.tsx:252
 msgid "Check plugin"
 msgstr "التحقق من الإضافة"
 
@@ -2800,7 +2800,7 @@ msgstr "Connect an installed metadata plugin to one library. Velvet asks only fo
 msgid "Connect interactive output"
 msgstr "توصيل الإخراج التفاعلي"
 
-#: src/app/pages/admin/PluginConnectionSetup.tsx:251
+#: src/app/pages/admin/PluginConnectionSetup.tsx:259
 msgid "Connect plugin"
 msgstr "Connect plugin"
 
@@ -3963,7 +3963,7 @@ msgid "ended or not this person's"
 msgstr "منتهية أو ليست لهذا الشخص"
 
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:707
-#: src/app/pages/admin/PluginConnectionSetup.tsx:188
+#: src/app/pages/admin/PluginConnectionSetup.tsx:196
 msgid "Endpoint"
 msgstr "نقطة النهاية"
 
@@ -8341,7 +8341,7 @@ msgstr "حزمة الإضافة"
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
-#: src/app/pages/admin/PluginConnectionSetup.tsx:255
+#: src/app/pages/admin/PluginConnectionSetup.tsx:263
 msgid "Plugin ready"
 msgstr "الإضافة جاهزة"
 
@@ -9846,7 +9846,7 @@ msgstr "يؤدي الحفظ إلى تحديث هذا المزود في كل مك
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:547
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
-#: src/app/pages/admin/PluginConnectionSetup.tsx:251
+#: src/app/pages/admin/PluginConnectionSetup.tsx:259
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:205
 #: src/components/CatalogEntityEditDialog.tsx:121
 #: src/components/ClipRow.tsx:56
@@ -11446,6 +11446,10 @@ msgstr "وحدة معالجة الرسومات غير متاحة منذ 24 سا�
 msgid "The GPU has recovered since"
 msgstr "تعافت وحدة GPU منذ ذلك الحين"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:175
+msgid "The host and port must be on this computer or your local network. Velvet looks up the name on each new connection and refuses public addresses. Any key goes only to this host and port. Turn this on only for a server you run."
+msgstr "The host and port must be on this computer or your local network. Velvet looks up the name on each new connection and refuses public addresses. Any key goes only to this host and port. Turn this on only for a server you run."
+
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:283
 msgid "The host approval could not be saved for every library. Check the status and try again."
 msgstr "تعذر حفظ اعتماد المضيف لكل مكتبة. راجع الحالة وحاول مرة أخرى."
@@ -11847,6 +11851,10 @@ msgstr "لم يسجل هذا النشاط الحقل المرفوض ولا ال�
 msgid "This address doesn't match a page in Velvet."
 msgstr "لا يطابق هذا العنوان أي صفحة في Velvet."
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:183
+msgid "This address uses HTTP, so requests and any key travel unencrypted on that network."
+msgstr "This address uses HTTP, so requests and any key travel unencrypted on that network."
+
 #: src/components/problemReports/ProblemReportDialog.tsx:74
 msgid "This app's own view as it is now. Video shows as black."
 msgstr "عرض التطبيق نفسه كما هو الآن. يظهر الفيديو بلون أسود."
@@ -11890,10 +11898,6 @@ msgstr "تعذر تشغيل هذا الملف."
 #: src/app/pages/admin/PluginsAdmin.tsx:50
 msgid "This is a downgrade from {installedVersion} to {version}. Older versions may not understand data written by newer versions."
 msgstr "هذا رجوع من {installedVersion} إلى {version}. قد لا تفهم الإصدارات الأقدم البيانات التي كتبتها الإصدارات الأحدث."
-
-#: src/app/pages/admin/PluginConnectionSetup.tsx:175
-msgid "This lets Velvet connect to a server on your local network, including this computer, over HTTP or HTTPS on any port. Turn it on only for a server you run. Velvet sends this plugin's API key only to this address."
-msgstr "This lets Velvet connect to a server on your local network, including this computer, over HTTP or HTTPS on any port. Turn it on only for a server you run. Velvet sends this plugin's API key only to this address."
 
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:71
 msgid "This library still has {locations} and {scenes}. Deleting it removes those locations and its entire catalog from Velvet. Files on disk stay in place."
