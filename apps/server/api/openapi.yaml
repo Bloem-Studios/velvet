@@ -8898,7 +8898,14 @@ components:
             provider's endpoint host and the image hosts an administrator approved for it.
         maxRequests: { type: integer, minimum: 1, maximum: 16 }
         maxRequestBytes: { type: integer, format: int64, minimum: 0, maximum: 1048576 }
-        maxResponseBytes: { type: integer, format: int64, minimum: 1, maximum: 8388608 }
+        maxResponseBytes:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 16777216
+          description: >-
+            The per-response HTTP budget. For a metadata provider it is separate from the connection's
+            result limit, which bounds the plugin's answer.
         timeoutSeconds: { type: integer, minimum: 1, maximum: 30 }
         maxRedirects: { type: integer, minimum: 0, maximum: 3 }
         credentialPlacements:
@@ -8922,7 +8929,22 @@ components:
             The provider endpoint is a base URL an administrator enters for a self-hosted service. Requests
             to its host must stay under its path and follow no redirects. Requires providerEndpointHosts and
             maxRedirects 0. The URL must be https on the default port with a domain name, and every
-            connection is still checked for a public address.
+            connection is still checked for a public address, unless administratorBaseUrlLocalNetwork applies.
+        administratorBaseUrlLocalNetwork:
+          type: boolean
+          description: >-
+            Requires administratorBaseUrl. A connection whose administrator confirms localNetwork may use
+            http or https, any port, and an internal address, including loopback and link-local. Every
+            connection is checked when dialed: instance-metadata, unspecified, multicast and broadcast
+            addresses and Velvet's own ports on this host are refused.
+    ExtensionConnectionOption:
+      type: object
+      additionalProperties: false
+      required: [key, label]
+      properties:
+        key: { type: string, pattern: '^[a-z][A-Za-z0-9]{0,39}$' }
+        label: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 300 }
     ExtensionCredentialPlacement:
       type: object
       additionalProperties: false
@@ -9013,6 +9035,11 @@ components:
           uniqueItems: true
           maxItems: 4
           items: { type: string, minLength: 1, maxLength: 2048 }
+        connectionOptions:
+          type: array
+          maxItems: 8
+          description: Metadata providers only. Per-connection switches, off by default; Core sends the enabled keys to the plugin as provider.options.
+          items: { $ref: '#/components/schemas/ExtensionConnectionOption' }
         migrations:
           type: array
           maxItems: 1000
@@ -10691,6 +10718,23 @@ components:
             The scene's stable number for players that key state by a number (DeoVR's video id). Assigned on
             the first scene read, never reused or changed; resolve it with resolveSceneNumber. Absent on older
             servers.
+        credits:
+          type: array
+          maxItems: 200
+          description: >-
+            Cast and crew from the best-ranked provider that sends them, on scene reads. A credit links to a
+            performer only when its provider person ID is that performer's alias. Absent on older servers and
+            when the scene has none.
+          items: { $ref: '#/components/schemas/SceneCredit' }
+    SceneCredit:
+      type: object
+      additionalProperties: false
+      required: [role, name]
+      properties:
+        role: { type: string, enum: [cast, director, writer, producer] }
+        name: { type: string, minLength: 1, maxLength: 240 }
+        character: { type: string, maxLength: 240, description: Cast only. }
+        performerId: { type: string, format: uuid, description: The known performer this credit's provider person ID names. }
     ResumeInput:
       type: object
       additionalProperties: false
@@ -13069,6 +13113,15 @@ components:
           description: End of the provider's active Provider Hold, set when the provider asked Core to wait; null when it is not held. No run is queued for a held provider until then, unless an administrator clears the hold.
           type: [string, 'null']
           format: date-time
+        localNetworkConfirmedAt:
+          type: string
+          format: date-time
+          description: When an administrator allowed this plugin connection's base URL on the local network. Absent otherwise.
+        connectionOptions:
+          type: array
+          maxItems: 8
+          description: The plugin connection options turned on. Absent on older servers.
+          items: { type: string, pattern: '^[a-z][A-Za-z0-9]{0,39}$' }
         attribution: { type: string, minLength: 1, maxLength: 500 }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
@@ -13209,7 +13262,17 @@ components:
         endpoint:
           type: string
           maxLength: 2048
-          description: For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
+          description: For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment, unless localNetwork); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
+        localNetwork:
+          type: boolean
+          default: false
+          description: For plugin only, when the manifest declares administratorBaseUrlLocalNetwork. The administrator confirms that Velvet may connect to this base URL on the local network. Recorded with the connection.
+        connectionOptions:
+          type: array
+          maxItems: 8
+          uniqueItems: true
+          description: For plugin only. Connection options from the manifest to turn on; all are off by default.
+          items: { type: string, pattern: '^[a-z][A-Za-z0-9]{0,39}$' }
         acceptTerms: { type: boolean }
         includeImages: { type: boolean }
         includeFingerprints:

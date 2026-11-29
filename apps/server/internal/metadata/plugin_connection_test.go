@@ -157,3 +157,87 @@ func TestPluginConnectionStoresAKeyTheVaultResolvesForItsHost(t *testing.T) {
 		t.Fatalf("approved hosts = %q %v", endpoint, images)
 	}
 }
+
+func localNetworkPlugin() extensions.MetadataProviderPlugin {
+	return extensions.MetadataProviderPlugin{ID: "app.velvet.metadata.self-hosted", Name: "Self Hosted", Version: "0.1.0",
+		State: extensions.MetadataPluginReady, ProviderEndpointHosts: true, AdministratorBaseURL: true, LocalNetwork: true,
+		CredentialHandles: []string{"provider-key"},
+		ConnectionOptions: []extensions.ConnectionOption{{Key: "searchUpstream", Label: "Also search online"}}}
+}
+
+func TestPluginConnectionOnTheLocalNetworkNeedsTheConfirmation(t *testing.T) {
+	service, repository, _ := pluginConnectionService(t, localNetworkPlugin())
+	request := metadata.ProviderSetupRequest{Preset: metadata.ProviderPresetPlugin, PluginID: localNetworkPlugin().ID,
+		APIKey: "instance-key", Endpoint: "http://192.168.1.20:6969/", LocalNetwork: true, Options: []string{"searchUpstream"}}
+	if _, err := service.Create(context.Background(), "library-1", request, "metadata-admin"); err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	params := repository.params
+	if params.Endpoint != "http://192.168.1.20:6969" || params.Connection.LocalNetworkConfirmedAt == nil ||
+		len(params.Connection.Options) != 1 || params.Connection.Options[0] != "searchUpstream" ||
+		len(params.HostApprovals) != 1 || params.HostApprovals[0] != "192.168.1.20" {
+		t.Fatalf("unexpected connection: %#v", params)
+	}
+	unconfirmed := request
+	unconfirmed.LocalNetwork = false
+	optedOut := localNetworkPlugin()
+	optedOut.LocalNetwork = false
+	optedOutService, _, _ := pluginConnectionService(t, optedOut)
+	if err := optedOutService.TestCredential(context.Background(), request); !errors.Is(err, metadata.ErrProviderSetupInvalid) {
+		t.Fatalf("a plugin without the opt-in took a local-network confirmation: %v", err)
+	}
+	for _, bad := range []metadata.ProviderSetupRequest{
+		unconfirmed,
+		{Preset: metadata.ProviderPresetPlugin, PluginID: request.PluginID, APIKey: "k", Endpoint: "http://whisparr:6969",
+			LocalNetwork: true, Options: []string{"undeclared"}},
+		{Preset: metadata.ProviderPresetPlugin, PluginID: request.PluginID, APIKey: "k", Endpoint: "http://whisparr:6969",
+			LocalNetwork: true, Options: []string{"searchUpstream", "searchUpstream"}},
+		{Preset: metadata.ProviderPresetPlugin, PluginID: request.PluginID, APIKey: "k", Endpoint: "ftp://whisparr", LocalNetwork: true},
+		{Preset: metadata.ProviderPresetStashDB, APIKey: "k", LocalNetwork: true},
+		{Preset: metadata.ProviderPresetStashDB, APIKey: "k", Options: []string{"searchUpstream"}},
+	} {
+		if err := service.TestCredential(context.Background(), bad); !errors.Is(err, metadata.ErrProviderSetupInvalid) {
+			t.Fatalf("%#v: err = %v", bad, err)
+		}
+	}
+}
+
+func TestPluginConnectionRecordsTheLocalNetworkConfirmation(t *testing.T) {
+	database, err := storage.Open(context.Background(), storage.Config{DSN: storagetest.DSN(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+	vault, err := metadata.NewCredentialVault(database, []byte("0123456789abcdef0123456789abcdef"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	service := metadata.NewProviderSetupService(database, vault, nil)
+	plugins := readyPlugin()
+	plugins.status = localNetworkPlugin()
+	service.SetPlugins(plugins)
+	created, err := service.Create(context.Background(), storage.DefaultLibraryID, metadata.ProviderSetupRequest{
+		Preset: metadata.ProviderPresetPlugin, PluginID: plugins.status.ID, APIKey: "instance-key",
+		Endpoint: "http://whisparr:6969", LocalNetwork: true, Options: []string{"searchUpstream"}}, "metadata-admin")
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	stored, err := database.GetMetadataProvider(context.Background(), created.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !stored.Connection.LocalNetwork() || stored.Connection.LocalNetworkConfirmedBy != "metadata-admin" ||
+		len(stored.Connection.Options) != 1 || stored.Endpoint != "http://whisparr:6969" {
+		t.Fatalf("stored connection = %#v", stored)
+	}
+	if key, err := vault.ResolveForProvider(context.Background(), stored.SecretReference, stored.Endpoint); err != nil || key != "instance-key" {
+		t.Fatalf("stored key = %q, %v", key, err)
+	}
+	if _, err := database.CreateMetadataProvider(context.Background(), storage.CreateMetadataProviderParams{
+		LibraryID: storage.DefaultLibraryID, Key: "plain-http", Name: "Plain", Version: "1", Endpoint: "http://whisparr:6969",
+		Adapter: storage.MetadataProviderAdapterPlugin, PluginID: plugins.status.ID, AllowedFields: []string{"title"},
+		Timeout: 5_000_000_000, MaxResultBytes: 1 << 20, RequestBudget: 5, RefreshIntervalHours: 24,
+	}); !errors.Is(err, storage.ErrMetadataProviderInvalid) {
+		t.Fatalf("an http endpoint without the confirmation was stored: %v", err)
+	}
+}

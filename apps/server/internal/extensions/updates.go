@@ -197,6 +197,9 @@ func UpdateAuthorityWideningFrom(next Manifest, current Installation, origin Upd
 			check("httpBroker.allowedMethods", subsetOf(broker.AllowedMethods, was.AllowedMethods))
 			check("httpBroker.credentialHandles", subsetOf(broker.CredentialHandles, was.CredentialHandles))
 			check("httpBroker.providerEndpointHosts", !broker.ProviderEndpointHosts || was.ProviderEndpointHosts)
+			check("httpBroker.administratorBaseUrl", !broker.AdministratorBaseURL || was.AdministratorBaseURL)
+			check("httpBroker.administratorBaseUrlLocalNetwork",
+				!broker.AdministratorBaseURLLocalNetwork || was.AdministratorBaseURLLocalNetwork)
 			check("httpBroker.maxRequests", broker.MaxRequests <= was.MaxRequests)
 			check("httpBroker.maxRequestBytes", broker.MaxRequestBytes <= was.MaxRequestBytes)
 			check("httpBroker.maxResponseBytes", broker.MaxResponseBytes <= was.MaxResponseBytes)

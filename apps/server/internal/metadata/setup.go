@@ -52,6 +52,11 @@ type ProviderSetupRequest struct {
 	// SearchExisting asks the connection to search every library's existing
 	// scenes now. Only a preset that declares scene discovery can.
 	SearchExisting bool
+	// LocalNetwork is the administrator's confirmation that a plugin
+	// connection's base URL may be on the local network.
+	LocalNetwork bool
+	// Options are the plugin connection options to turn on.
+	Options []string
 }
 
 type ProviderSetupRepository interface {
@@ -93,7 +98,7 @@ func (service *ProviderSetupService) TestCredential(ctx context.Context, request
 		_, err := service.pluginConnectionFor(ctx, request)
 		return err
 	}
-	if strings.TrimSpace(request.PluginID) != "" {
+	if strings.TrimSpace(request.PluginID) != "" || request.LocalNetwork || len(request.Options) > 0 {
 		return ErrProviderSetupInvalid
 	}
 	definition, err := normalizeProviderSetup(request, false)
@@ -179,7 +184,7 @@ func (service *ProviderSetupService) Create(ctx context.Context, libraryID strin
 	if request.Preset == ProviderPresetPlugin {
 		return service.createPluginConnection(ctx, libraryID, request, actor)
 	}
-	if strings.TrimSpace(request.PluginID) != "" {
+	if strings.TrimSpace(request.PluginID) != "" || request.LocalNetwork || len(request.Options) > 0 {
 		return storage.MetadataProvider{}, ErrProviderSetupInvalid
 	}
 	definition, err := normalizeProviderSetup(request, true)
@@ -235,7 +240,7 @@ func (service *ProviderSetupService) Create(ctx context.Context, libraryID strin
 	}
 	if definition.preset == ProviderPresetTMDB {
 		pluginID, profile, version = storage.MetadataTMDBPluginID, storage.MetadataContentProfileGeneral, "tmdb-v3-credits-v1"
-		fields = []string{"external_alias", "name", "overview", "poster_path", "release_date", "studio", "performers"}
+		fields = []string{"external_alias", "name", "overview", "poster_path", "release_date", "studio", "performers", "credits"}
 		if definition.includeImages {
 			imageHosts = []string{"image.tmdb.org"}
 		}

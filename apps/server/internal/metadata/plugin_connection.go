@@ -23,7 +23,7 @@ const ProviderPresetPlugin ProviderPreset = "plugin"
 // connection accepts. Image fields are left out: a plugin connection has no
 // image hosts.
 var pluginConnectionFields = []string{"external_alias", "name", "title", "details", "overview", "release_date", "studio",
-	"tags", "performers", "cast_names", "director", "code", "aliases", "urls", "disambiguation", "gender", "birth_date",
+	"tags", "performers", "cast_names", "credits", "director", "code", "aliases", "urls", "disambiguation", "gender", "birth_date",
 	"death_date", "ethnicity", "country", "eye_color", "hair_color", "height_cm", "cup_size", "band_size", "waist_size",
 	"hip_size", "breast_type", "career_start_year", "career_end_year", "tattoos", "piercings", "marker_set"}
 
@@ -36,9 +36,11 @@ type PluginConnectionRepository interface {
 
 // pluginConnection is a validated plugin connection request.
 type pluginConnection struct {
-	plugin   extensions.MetadataProviderPlugin
-	endpoint string
-	apiKey   string
+	plugin       extensions.MetadataProviderPlugin
+	endpoint     string
+	apiKey       string
+	localNetwork bool
+	options      []string
 }
 
 var pluginKeyPattern = regexp.MustCompile(`[^a-z0-9]+`)
@@ -62,18 +64,42 @@ func (service *ProviderSetupService) pluginConnectionFor(ctx context.Context, re
 	if (len(plugin.CredentialHandles) > 0) != (apiKey != "") || len(apiKey) > 4096 {
 		return pluginConnection{}, ErrProviderSetupInvalid
 	}
-	endpoint, ok := pluginConnectionEndpoint(plugin, request.Endpoint)
-	if !ok {
+	if request.LocalNetwork && !plugin.LocalNetwork {
 		return pluginConnection{}, ErrProviderSetupInvalid
 	}
-	return pluginConnection{plugin: plugin, endpoint: endpoint, apiKey: apiKey}, nil
+	endpoint, ok := pluginConnectionEndpoint(plugin, request.Endpoint, request.LocalNetwork)
+	options, optionsOK := pluginConnectionOptions(plugin, request.Options)
+	if !ok || !optionsOK {
+		return pluginConnection{}, ErrProviderSetupInvalid
+	}
+	return pluginConnection{plugin: plugin, endpoint: endpoint, apiKey: apiKey, localNetwork: request.LocalNetwork,
+		options: options}, nil
+}
+
+// pluginConnectionOptions accepts each option once, only when the manifest declares it.
+func pluginConnectionOptions(plugin extensions.MetadataProviderPlugin, requested []string) ([]string, bool) {
+	declared := map[string]bool{}
+	for _, option := range plugin.ConnectionOptions {
+		declared[option.Key] = true
+	}
+	options := []string{}
+	for _, option := range requested {
+		if !declared[option] || slices.Contains(options, option) {
+			return nil, false
+		}
+		options = append(options, option)
+	}
+	return options, true
 }
 
 // pluginConnectionEndpoint is the administrator's base URL for a plugin that
 // declares one, and otherwise an https URL on one of the plugin's own hosts
 // (its first host when none is given).
-func pluginConnectionEndpoint(plugin extensions.MetadataProviderPlugin, raw string) (string, bool) {
+func pluginConnectionEndpoint(plugin extensions.MetadataProviderPlugin, raw string, localNetwork bool) (string, bool) {
 	raw = strings.TrimSpace(raw)
+	if plugin.AdministratorBaseURL && localNetwork {
+		return extensionbroker.ParseLocalProviderBaseURL(raw)
+	}
 	if plugin.AdministratorBaseURL {
 		return extensionbroker.ParseProviderBaseURL(raw)
 	}
@@ -122,10 +148,15 @@ func (service *ProviderSetupService) createPluginConnection(ctx context.Context,
 	if version == "" {
 		version = "plugin"
 	}
+	now := time.Now().UTC()
 	var terms *time.Time
 	if request.AcceptTerms {
-		now := time.Now().UTC()
 		terms = &now
+	}
+	settings := storage.MetadataProviderConnectionSettings{Options: connection.options}
+	if connection.localNetwork {
+		// The administrator confirmed the local-network warning.
+		settings.LocalNetworkConfirmedAt = &now
 	}
 	approvals := []string{}
 	if connection.plugin.AdministratorBaseURL {
@@ -147,7 +178,7 @@ func (service *ProviderSetupService) createPluginConnection(ctx context.Context,
 		PluginID: connection.plugin.ID, ContentProfile: storage.MetadataContentProfileUnspecified, Endpoint: connection.endpoint,
 		AllowedFields: append([]string(nil), pluginConnectionFields...), HostApprovals: approvals, Timeout: 15 * time.Second,
 		MaxResultBytes: 1 << 20, RequestBudget: 25, RefreshIntervalHours: 24, TermsAcceptedAt: terms,
-		RefreshPolicy: storage.MetadataRefreshPolicyOnInterest,
+		RefreshPolicy: storage.MetadataRefreshPolicyOnInterest, Connection: settings,
 	}, seal, actor)
 }
 

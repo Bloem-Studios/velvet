@@ -171,8 +171,24 @@ type MetadataProvider struct {
 	// HoldUntil is the end of the provider's Provider Hold as stored, or
 	// nil when it has none. A past end means the hold is over.
 	HoldUntil            *time.Time
+	Connection           MetadataProviderConnectionSettings
 	CreatedAt, UpdatedAt time.Time
 }
+
+// MetadataProviderConnectionSettings are a plugin connection's settings: the
+// administrator's local-network confirmation and the enabled connection options.
+type MetadataProviderConnectionSettings struct {
+	LocalNetworkConfirmedAt *time.Time `json:"localNetworkConfirmedAt,omitempty"`
+	LocalNetworkConfirmedBy string     `json:"localNetworkConfirmedBy,omitempty"`
+	Options                 []string   `json:"options,omitempty"`
+}
+
+// LocalNetwork reports whether an administrator confirmed a local-network base URL.
+func (settings MetadataProviderConnectionSettings) LocalNetwork() bool {
+	return settings.LocalNetworkConfirmedAt != nil
+}
+
+var metadataConnectionOptionPattern = regexp.MustCompile(`^[a-z][A-Za-z0-9]{0,39}$`)
 
 type CreateMetadataProviderParams struct {
 	LibraryID, Key, Name, Version, Endpoint, SecretReference string
@@ -190,6 +206,9 @@ type CreateMetadataProviderParams struct {
 	MaxResultBytes                                      int64
 	TermsAcceptedAt                                     *time.Time
 	RefreshPolicy                                       string
+	// Connection holds a plugin connection's settings; the confirmation
+	// actor is the creating actor.
+	Connection MetadataProviderConnectionSettings
 	// IdentityURLs are profile URL patterns from the provider plugin's
 	// manifest; setup links performers whose stored URLs match.
 	IdentityURLs []string
@@ -414,7 +433,7 @@ func (database *Database) inheritMetadataProviderConnections(ctx context.Context
 	rows, err := tx.QueryContext(ctx, database.bind(`SELECT id, library_id, provider_key, name,
 		provider_version, endpoint, secret_reference, allowed_fields_json, enabled, outbound_enabled,
 		include_drafts, include_fingerprints, timeout_ms, max_retries, max_result_bytes, created_at, updated_at,
-		adapter_kind, content_profile, request_budget, auto_gallery_pull, refresh_interval_hours, terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until
+		adapter_kind, content_profile, request_budget, auto_gallery_pull, refresh_interval_hours, terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until, connection_settings_json
 		FROM metadata_providers WHERE provider_key IN (`+sqlPlaceholders(len(metadataConnectionProviderKeys))+`)
 		ORDER BY provider_key, created_at, id`), metadataConnectionProviderKeyArguments()...)
 	if err != nil {
@@ -514,21 +533,30 @@ func (database *Database) createMetadataProvider(ctx context.Context, params Cre
 	provider.CreatedAt = time.Now().UTC()
 	provider.UpdatedAt = provider.CreatedAt
 	stampMetadataHostApprovals(provider.HostApprovals, actor, provider.CreatedAt)
+	if provider.Connection.LocalNetwork() {
+		provider.Connection.LocalNetworkConfirmedBy = actor
+	}
 	allowed, _ := json.Marshal(provider.AllowedFields)
+	// The settings column is named only when set, so a provider without
+	// settings is created the same way on every schema.
+	settingsColumn, settingsValue, settings := "", "", []any{}
+	if encoded := provider.Connection.encoded(); encoded != nil {
+		settingsColumn, settingsValue, settings = ", connection_settings_json", ", ?", []any{encoded}
+	}
 	if _, err := tx.ExecContext(ctx, database.bind(`INSERT INTO metadata_providers
 		(id, library_id, provider_key, name, provider_version, endpoint, secret_reference,
 		allowed_fields_json, enabled, outbound_enabled, include_drafts, include_fingerprints,
 		timeout_ms, max_retries, max_result_bytes, created_at, updated_at, adapter_kind, content_profile,
 		request_budget, auto_gallery_pull, refresh_interval_hours, terms_accepted_at, image_hosts_json, plugin_id,
-		approved_hosts_json, refresh_policy)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`), provider.ID, provider.LibraryID,
+		approved_hosts_json, refresh_policy`+settingsColumn+`)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?`+settingsValue+`)`), append([]any{provider.ID, provider.LibraryID,
 		provider.Key, provider.Name, provider.Version, provider.Endpoint, provider.SecretReference, string(allowed),
 		provider.Enabled, provider.OutboundEnabled, provider.IncludeDrafts, provider.IncludeFingerprints,
 		provider.Timeout.Milliseconds(), provider.MaxRetries, provider.MaxResultBytes,
 		formatTime(provider.CreatedAt), formatTime(provider.UpdatedAt), provider.Adapter, provider.ContentProfile,
 		provider.RequestBudget, provider.AutoGalleryPull, provider.RefreshIntervalHours,
 		nullableTime(provider.TermsAcceptedAt), mustMetadataJSON(provider.ImageHosts), provider.PluginID,
-		mustMetadataJSON(provider.HostApprovals), provider.RefreshPolicy); err != nil {
+		mustMetadataJSON(provider.HostApprovals), provider.RefreshPolicy}, settings...)...); err != nil {
 		if isUniqueConstraintError(err) {
 			return MetadataProvider{}, ErrMetadataProviderInvalid
 		}
@@ -752,7 +780,7 @@ func (database *Database) UpdateMetadataProviderPolicy(ctx context.Context, id s
 		provider_key, name, provider_version, endpoint, secret_reference, allowed_fields_json, enabled,
 		outbound_enabled, include_drafts, include_fingerprints, timeout_ms, max_retries, max_result_bytes,
 		created_at, updated_at, adapter_kind, content_profile, request_budget, auto_gallery_pull, refresh_interval_hours,
-		terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until FROM metadata_providers WHERE id = ?`), id))
+		terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until, connection_settings_json FROM metadata_providers WHERE id = ?`), id))
 	if err != nil {
 		return MetadataProvider{}, err
 	}
@@ -921,9 +949,14 @@ func normalizeMetadataProvider(params CreateMetadataProviderParams) (MetadataPro
 	if !metadataAdapterFieldsValid(metadataClaimAdapter(adapter, pluginID), fields, false) {
 		return MetadataProvider{}, ErrMetadataProviderInvalid
 	}
+	connection, valid := normalizedMetadataConnection(params.Connection, adapter)
+	if !valid {
+		return MetadataProvider{}, ErrMetadataProviderInvalid
+	}
 	if endpoint != "" {
 		parsed, err := url.Parse(endpoint)
-		if err != nil || parsed.Scheme != "https" || parsed.Host == "" || parsed.User != nil || parsed.Fragment != "" {
+		if err != nil || (parsed.Scheme != "https" && !(connection.LocalNetwork() && parsed.Scheme == "http")) ||
+			parsed.Host == "" || parsed.User != nil || parsed.Fragment != "" {
 			return MetadataProvider{}, ErrMetadataProviderInvalid
 		}
 	}
@@ -943,6 +976,7 @@ func normalizeMetadataProvider(params CreateMetadataProviderParams) (MetadataPro
 		RefreshIntervalHours: refreshIntervalHours,
 		RefreshPolicy:        refreshPolicy,
 		ImageHosts:           imageHosts,
+		Connection:           connection,
 		OutboundEnabled:      params.OutboundEnabled, IncludeDrafts: params.IncludeDrafts,
 		IncludeFingerprints: params.IncludeFingerprints, Timeout: timeout,
 		AutoGalleryPull: false, MaxRetries: params.MaxRetries, MaxResultBytes: maxBytes}, nil
@@ -1202,7 +1236,7 @@ func (database *Database) GetMetadataProvider(ctx context.Context, id string) (M
 		provider_key, name, provider_version, endpoint, secret_reference, allowed_fields_json, enabled,
 		outbound_enabled, include_drafts, include_fingerprints, timeout_ms, max_retries, max_result_bytes,
 		created_at, updated_at, adapter_kind, content_profile, request_budget, auto_gallery_pull, refresh_interval_hours,
-		terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until FROM metadata_providers WHERE id = ?`), id))
+		terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until, connection_settings_json FROM metadata_providers WHERE id = ?`), id))
 }
 
 func (database *Database) ListMetadataProviders(ctx context.Context, libraryID string) ([]MetadataProvider, error) {
@@ -1212,7 +1246,7 @@ func (database *Database) ListMetadataProviders(ctx context.Context, libraryID s
 	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT id, library_id, provider_key, name,
 		provider_version, endpoint, secret_reference, allowed_fields_json, enabled, outbound_enabled,
 		include_drafts, include_fingerprints, timeout_ms, max_retries, max_result_bytes, created_at, updated_at,
-		adapter_kind, content_profile, request_budget, auto_gallery_pull, refresh_interval_hours, terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until
+		adapter_kind, content_profile, request_budget, auto_gallery_pull, refresh_interval_hours, terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until, connection_settings_json
 		FROM metadata_providers WHERE library_id = ? ORDER BY provider_key, id LIMIT 200`), libraryID)
 	if err != nil {
 		return nil, fmt.Errorf("list metadata providers: %w", err)
@@ -1236,14 +1270,14 @@ func (database *Database) scanMetadataProvider(row rowScanner) (MetadataProvider
 	var provider MetadataProvider
 	var allowed, created, updated string
 	var timeoutMS int64
-	var termsAccepted, holdUntil sql.NullString
+	var termsAccepted, holdUntil, connection sql.NullString
 	var imageHosts, approvedHosts string
 	if err := row.Scan(&provider.ID, &provider.LibraryID, &provider.Key, &provider.Name, &provider.Version,
 		&provider.Endpoint, &provider.SecretReference, &allowed, &provider.Enabled, &provider.OutboundEnabled,
 		&provider.IncludeDrafts, &provider.IncludeFingerprints, &timeoutMS, &provider.MaxRetries,
 		&provider.MaxResultBytes, &created, &updated, &provider.Adapter, &provider.ContentProfile,
 		&provider.RequestBudget, &provider.AutoGalleryPull, &provider.RefreshIntervalHours, &termsAccepted, &imageHosts,
-		&provider.PluginID, &approvedHosts, &provider.RefreshPolicy, &holdUntil); err != nil {
+		&provider.PluginID, &approvedHosts, &provider.RefreshPolicy, &holdUntil, &connection); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return MetadataProvider{}, ErrMetadataProviderNotFound
 		}
@@ -1257,6 +1291,11 @@ func (database *Database) scanMetadataProvider(row rowScanner) (MetadataProvider
 	}
 	if err := json.Unmarshal([]byte(approvedHosts), &provider.HostApprovals); err != nil {
 		return MetadataProvider{}, fmt.Errorf("decode metadata provider host approvals: %w", err)
+	}
+	if connection.Valid && connection.String != "" {
+		if err := json.Unmarshal([]byte(connection.String), &provider.Connection); err != nil {
+			return MetadataProvider{}, fmt.Errorf("decode metadata provider connection settings: %w", err)
+		}
 	}
 	var err error
 	if provider.CreatedAt, err = parseTime(created); err != nil {
@@ -1302,7 +1341,7 @@ func (database *Database) AccumulateMetadataClaims(ctx context.Context, provider
 		provider_key, name, provider_version, endpoint, secret_reference, allowed_fields_json, enabled,
 		outbound_enabled, include_drafts, include_fingerprints, timeout_ms, max_retries, max_result_bytes,
 		created_at, updated_at, adapter_kind, content_profile, request_budget, auto_gallery_pull, refresh_interval_hours,
-		terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until FROM metadata_providers WHERE id = ?`), providerID))
+		terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until, connection_settings_json FROM metadata_providers WHERE id = ?`), providerID))
 	if err != nil {
 		return nil, err
 	}
@@ -1448,7 +1487,7 @@ func (database *Database) AccumulateSceneMetadataClaims(ctx context.Context, pro
 		provider_key, name, provider_version, endpoint, secret_reference, allowed_fields_json, enabled,
 		outbound_enabled, include_drafts, include_fingerprints, timeout_ms, max_retries, max_result_bytes,
 		created_at, updated_at, adapter_kind, content_profile, request_budget, auto_gallery_pull, refresh_interval_hours,
-		terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until FROM metadata_providers WHERE id = ?`), providerID))
+		terms_accepted_at, image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until, connection_settings_json FROM metadata_providers WHERE id = ?`), providerID))
 	if err != nil {
 		return err
 	}
@@ -1908,6 +1947,8 @@ func validProviderClaim(value ProviderMetadataClaim) bool {
 	// reject the whole profile it arrived with.
 	case "marker_set", "images", "performer_image_set", "studio_image_set", "scene_image_set":
 		maxValueBytes = 256 << 10
+	case "credits":
+		maxValueBytes = 64 << 10
 	}
 	return strings.TrimSpace(value.Field) != "" && len(value.Field) <= 80 && len(value.ValueJSON) <= maxValueBytes &&
 		len(value.EvidenceJSON) <= 64<<10 && json.Valid(value.ValueJSON) && json.Valid(value.EvidenceJSON) &&
@@ -2173,4 +2214,36 @@ func (database *Database) insertMetadataProviderEvent(ctx context.Context, tx *s
 		return fmt.Errorf("record metadata provider event: %w", err)
 	}
 	return nil
+}
+
+// normalizedMetadataConnection accepts settings only on a plugin connection:
+// up to 8 unique option keys, sorted.
+func normalizedMetadataConnection(settings MetadataProviderConnectionSettings, adapter string) (MetadataProviderConnectionSettings, bool) {
+	if adapter != MetadataProviderAdapterPlugin && (settings.LocalNetwork() || len(settings.Options) > 0) {
+		return MetadataProviderConnectionSettings{}, false
+	}
+	options := slices.Clone(settings.Options)
+	slices.Sort(options)
+	if len(options) > 8 || len(slices.Compact(slices.Clone(options))) != len(options) {
+		return MetadataProviderConnectionSettings{}, false
+	}
+	for _, option := range options {
+		if !metadataConnectionOptionPattern.MatchString(option) {
+			return MetadataProviderConnectionSettings{}, false
+		}
+	}
+	settings.Options = options
+	if settings.LocalNetworkConfirmedAt != nil {
+		confirmed := settings.LocalNetworkConfirmedAt.UTC()
+		settings.LocalNetworkConfirmedAt = &confirmed
+	}
+	return settings, true
+}
+
+// encoded is the stored settings, or NULL when there are none.
+func (settings MetadataProviderConnectionSettings) encoded() any {
+	if !settings.LocalNetwork() && len(settings.Options) == 0 {
+		return nil
+	}
+	return mustMetadataJSON(settings)
 }

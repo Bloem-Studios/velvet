@@ -70,6 +70,7 @@ func (registry *Registry) beginHTTPBrokerInvocation(ctx context.Context, item In
 		}
 		if declaration.AdministratorBaseURL {
 			policy.ProviderBaseURL = options.providerBaseURL
+			policy.ProviderBaseURLLocalNetwork = declaration.AdministratorBaseURLLocalNetwork && options.providerBaseURLLocal
 		}
 		if options.maxRequests > 0 && options.maxRequests < policy.MaxRequests {
 			policy.MaxRequests = options.maxRequests

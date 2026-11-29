@@ -198,6 +198,9 @@ export type ExtensionHttpBrokerDeclaration = {
     providerEndpointHosts?: boolean;
     maxRequests: number;
     maxRequestBytes: number;
+    /**
+     * The per-response HTTP budget. For a metadata provider it is separate from the connection's result limit, which bounds the plugin's answer.
+     */
     maxResponseBytes: number;
     timeoutSeconds: number;
     maxRedirects: number;
@@ -210,9 +213,19 @@ export type ExtensionHttpBrokerDeclaration = {
      */
     requestPacing?: Array<ExtensionRequestPacing>;
     /**
-     * The provider endpoint is a base URL an administrator enters for a self-hosted service. Requests to its host must stay under its path and follow no redirects. Requires providerEndpointHosts and maxRedirects 0. The URL must be https on the default port with a domain name, and every connection is still checked for a public address.
+     * The provider endpoint is a base URL an administrator enters for a self-hosted service. Requests to its host must stay under its path and follow no redirects. Requires providerEndpointHosts and maxRedirects 0. The URL must be https on the default port with a domain name, and every connection is still checked for a public address, unless administratorBaseUrlLocalNetwork applies.
      */
     administratorBaseUrl?: boolean;
+    /**
+     * Requires administratorBaseUrl. A connection whose administrator confirms localNetwork may use http or https, any port, and an internal address, including loopback and link-local. Every connection is checked when dialed: instance-metadata, unspecified, multicast and broadcast addresses and Velvet's own ports on this host are refused.
+     */
+    administratorBaseUrlLocalNetwork?: boolean;
+};
+
+export type ExtensionConnectionOption = {
+    key: string;
+    label: string;
+    description?: string;
 };
 
 export type ExtensionCredentialPlacement = {
@@ -261,6 +274,10 @@ export type ExtensionManifest = {
      *
      */
     identityUrls?: Array<string>;
+    /**
+     * Metadata providers only. Per-connection switches, off by default; Core sends the enabled keys to the plugin as provider.options.
+     */
+    connectionOptions?: Array<ExtensionConnectionOption>;
     migrations?: Array<ExtensionMigration>;
     httpBroker?: ExtensionHttpBrokerDeclaration;
     requiredBrokers?: Array<ExtensionBrokerCapability>;
@@ -1245,6 +1262,23 @@ export type CanonicalScene = {
      * The scene's stable number for players that key state by a number (DeoVR's video id). Assigned on the first scene read, never reused or changed; resolve it with resolveSceneNumber. Absent on older servers.
      */
     numericId?: number;
+    /**
+     * Cast and crew from the best-ranked provider that sends them, on scene reads. A credit links to a performer only when its provider person ID is that performer's alias. Absent on older servers and when the scene has none.
+     */
+    credits?: Array<SceneCredit>;
+};
+
+export type SceneCredit = {
+    role: 'cast' | 'director' | 'writer' | 'producer';
+    name: string;
+    /**
+     * Cast only.
+     */
+    character?: string;
+    /**
+     * The known performer this credit's provider person ID names.
+     */
+    performerId?: string;
 };
 
 export type ResumeInput = {
@@ -2856,6 +2890,14 @@ export type MetadataProvider = {
      * End of the provider's active Provider Hold, set when the provider asked Core to wait; null when it is not held. No run is queued for a held provider until then, unless an administrator clears the hold.
      */
     holdUntil: string | null;
+    /**
+     * When an administrator allowed this plugin connection's base URL on the local network. Absent otherwise.
+     */
+    localNetworkConfirmedAt?: string;
+    /**
+     * The plugin connection options turned on. Absent on older servers.
+     */
+    connectionOptions?: Array<string>;
     attribution: string;
     createdAt: string;
     updatedAt: string;
@@ -2968,9 +3010,17 @@ export type MetadataProviderSetupRequest = {
      */
     pluginId?: string;
     /**
-     * For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
+     * For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment, unless localNetwork); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
      */
     endpoint: string;
+    /**
+     * For plugin only, when the manifest declares administratorBaseUrlLocalNetwork. The administrator confirms that Velvet may connect to this base URL on the local network. Recorded with the connection.
+     */
+    localNetwork?: boolean;
+    /**
+     * For plugin only. Connection options from the manifest to turn on; all are off by default.
+     */
+    connectionOptions?: Array<string>;
     acceptTerms: boolean;
     includeImages: boolean;
     /**
@@ -5878,9 +5928,17 @@ export type MetadataProviderSetupRequestWritable = {
      */
     pluginId?: string;
     /**
-     * For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
+     * For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment, unless localNetwork); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
      */
     endpoint: string;
+    /**
+     * For plugin only, when the manifest declares administratorBaseUrlLocalNetwork. The administrator confirms that Velvet may connect to this base URL on the local network. Recorded with the connection.
+     */
+    localNetwork?: boolean;
+    /**
+     * For plugin only. Connection options from the manifest to turn on; all are off by default.
+     */
+    connectionOptions?: Array<string>;
     acceptTerms: boolean;
     includeImages: boolean;
     /**

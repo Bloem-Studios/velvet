@@ -45,6 +45,9 @@ type metadataProviderSetupRequest struct {
 	IncludeImages       bool   `json:"includeImages"`
 	IncludeFingerprints bool   `json:"includeFingerprints"`
 	SearchExisting      bool   `json:"searchExisting"`
+	// LocalNetwork confirms a plugin base URL on the local network.
+	LocalNetwork      bool     `json:"localNetwork"`
+	ConnectionOptions []string `json:"connectionOptions"`
 }
 
 type metadataProviderPolicyRequest struct {
@@ -239,10 +242,13 @@ type metadataProviderResponse struct {
 	TermsAcceptedAt *time.Time `json:"termsAcceptedAt"`
 	// HoldUntil is the end of the provider's active Provider Hold, or null
 	// when it is not held.
-	HoldUntil   *time.Time `json:"holdUntil"`
-	Attribution string     `json:"attribution"`
-	CreatedAt   time.Time  `json:"createdAt"`
-	UpdatedAt   time.Time  `json:"updatedAt"`
+	HoldUntil *time.Time `json:"holdUntil"`
+	// LocalNetworkConfirmedAt is when an administrator allowed a local-network base URL.
+	LocalNetworkConfirmedAt *time.Time `json:"localNetworkConfirmedAt,omitempty"`
+	ConnectionOptions       []string   `json:"connectionOptions"`
+	Attribution             string     `json:"attribution"`
+	CreatedAt               time.Time  `json:"createdAt"`
+	UpdatedAt               time.Time  `json:"updatedAt"`
 
 	// Plugin-backed providers name their plugin and report its readiness;
 	// both are null for built-in adapters.
@@ -376,7 +382,8 @@ func toProviderSetupRequest(body metadataProviderSetupRequest) metadataservice.P
 	return metadataservice.ProviderSetupRequest{Preset: metadataservice.ProviderPreset(body.Provider), PluginID: body.PluginID,
 		APIKey:   body.APIKey,
 		Endpoint: body.Endpoint, AcceptTerms: body.AcceptTerms, IncludeImages: body.IncludeImages,
-		IncludeFingerprints: body.IncludeFingerprints, SearchExisting: body.SearchExisting}
+		IncludeFingerprints: body.IncludeFingerprints, SearchExisting: body.SearchExisting,
+		LocalNetwork: body.LocalNetwork, Options: body.ConnectionOptions}
 }
 
 func (handler *Handler) writeMetadataSetupError(response http.ResponseWriter, request *http.Request, err error) {
@@ -1090,9 +1097,11 @@ func toMetadataProviderResponse(provider storage.MetadataProvider) metadataProvi
 		AutoGalleryPull: provider.AutoGalleryPull, RefreshIntervalHours: provider.RefreshIntervalHours,
 		RefreshPolicy:   provider.RefreshPolicy,
 		RetentionPolicy: "permanent", TermsAcceptedAt: provider.TermsAcceptedAt,
-		SceneDiscovery: provider.Capabilities().SceneDiscovery,
-		HoldUntil:      activeProviderHold(provider.HoldUntil, time.Now()),
-		Attribution:    provider.Attribution(), HostGrants: metadataProviderHostGrants(provider),
+		SceneDiscovery:          provider.Capabilities().SceneDiscovery,
+		HoldUntil:               activeProviderHold(provider.HoldUntil, time.Now()),
+		LocalNetworkConfirmedAt: provider.Connection.LocalNetworkConfirmedAt,
+		ConnectionOptions:       append([]string{}, provider.Connection.Options...),
+		Attribution:             provider.Attribution(), HostGrants: metadataProviderHostGrants(provider),
 		CreatedAt: provider.CreatedAt, UpdatedAt: provider.UpdatedAt}
 }
 

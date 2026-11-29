@@ -189,7 +189,9 @@ const (
 	migrationScrubberPriority               int64 = 20261124003500
 	migrationDevicePairings                 int64 = 20261128100000
 	migrationPerformerStaysSeen             int64 = 20261129200000
-	currentSchemaVersion                          = migrationPerformerStaysSeen
+	migrationMetadataConnectionSettings     int64 = 20261129210000
+	migrationMetadataSceneCredits           int64 = 20261129210100
+	currentSchemaVersion                          = migrationMetadataSceneCredits
 )
 
 const defaultLibraryID = "00000000-0000-4000-8000-000000000001"
@@ -4107,6 +4109,23 @@ var migrations = []migration{
 				seen_at VARCHAR(35) NOT NULL,
 				PRIMARY KEY (library_id, namespace, external_id, source_id, destination_id)
 			)`,
+		},
+	},
+	{
+		version: migrationMetadataConnectionSettings,
+		name:    "metadata provider connection settings",
+		// A plugin connection's local-network confirmation and enabled options.
+		statements: []string{`ALTER TABLE metadata_providers ADD COLUMN IF NOT EXISTS connection_settings_json TEXT`},
+	},
+	{
+		version: migrationMetadataSceneCredits,
+		name:    "metadata scene credits",
+		// TMDB and plugin connections with the default fields also accept credits.
+		statements: []string{
+			`UPDATE metadata_providers SET allowed_fields_json='["credits","external_alias","name","overview","performers","poster_path","release_date","studio"]'
+				WHERE provider_key='tmdb' AND allowed_fields_json IN ('["external_alias","name","overview","performers","poster_path","release_date","studio"]','["external_alias","name","overview","poster_path","release_date","studio","performers"]')`,
+			`UPDATE metadata_providers SET allowed_fields_json='["aliases","band_size","birth_date","breast_type","career_end_year","career_start_year","cast_names","code","country","credits","cup_size","death_date","details","director","disambiguation","ethnicity","external_alias","eye_color","gender","hair_color","height_cm","hip_size","marker_set","name","overview","performers","piercings","release_date","studio","tags","tattoos","title","urls","waist_size"]'
+				WHERE provider_key LIKE 'plugin-%' AND allowed_fields_json='["aliases","band_size","birth_date","breast_type","career_end_year","career_start_year","cast_names","code","country","cup_size","death_date","details","director","disambiguation","ethnicity","external_alias","eye_color","gender","hair_color","height_cm","hip_size","marker_set","name","overview","performers","piercings","release_date","studio","tags","tattoos","title","urls","waist_size"]'`,
 		},
 	},
 }

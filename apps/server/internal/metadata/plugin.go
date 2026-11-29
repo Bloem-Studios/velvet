@@ -61,7 +61,8 @@ func (service *Service) fetchFromPlugin(ctx, runContext context.Context, provide
 	}
 	result, err := service.plugins.InvokeMetadataProvider(runContext, provider.PluginID, extensions.MetadataProviderCall{
 		Request: pluginFetchRequest(provider, requestBody), Credential: secret, ApprovedHosts: approvedPluginHosts(provider),
-		MaxRequests: provider.RequestBudget, MaxResponseBytes: provider.MaxResultBytes,
+		MaxRequests: provider.RequestBudget, MaxResultBytes: provider.MaxResultBytes,
+		LocalNetwork: provider.Connection.LocalNetwork(),
 	})
 	service.holdForThrottle(ctx, provider, result.Throttle, time.Now().UTC())
 	switch {
@@ -122,8 +123,15 @@ func approvedPluginHosts(provider storage.MetadataProvider) extensions.MetadataA
 
 // pluginFetchProvider is the provider configuration every operation discloses.
 func pluginFetchProvider(provider storage.MetadataProvider) extensions.MetadataFetchProvider {
-	return extensions.MetadataFetchProvider{Key: provider.Key, Name: provider.Name, Endpoint: provider.Endpoint,
+	fetch := extensions.MetadataFetchProvider{Key: provider.Key, Name: provider.Name, Endpoint: provider.Endpoint,
 		AllowedFields: append([]string(nil), provider.AllowedFields...), IncludeDrafts: provider.IncludeDrafts}
+	for _, option := range provider.Connection.Options {
+		if fetch.Options == nil {
+			fetch.Options = map[string]bool{}
+		}
+		fetch.Options[option] = true
+	}
+	return fetch
 }
 
 // pluginFetchRequest discloses only the bounded, path-free entity description
@@ -270,7 +278,8 @@ func (service *Service) pluginCandidateImageURL(ctx context.Context, provider st
 	result, err := service.plugins.InvokeMetadataCandidateImages(ctx, provider.PluginID, extensions.MetadataCandidateImagesCall{
 		Provider: pluginFetchProvider(provider), Candidate: extensions.MetadataCandidate{Kind: candidate.EntityKind,
 			ExternalID: candidate.ExternalID}, Credential: secret, ApprovedHosts: approvedPluginHosts(provider),
-		MaxRequests: provider.RequestBudget, MaxResponseBytes: provider.MaxResultBytes})
+		MaxRequests: provider.RequestBudget, MaxResultBytes: provider.MaxResultBytes,
+		LocalNetwork: provider.Connection.LocalNetwork()})
 	service.holdForThrottle(ctx, provider, result.Throttle, time.Now().UTC())
 	switch {
 	case errors.Is(err, extensions.ErrMetadataProviderUpgradeRequired):

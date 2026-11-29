@@ -35,6 +35,8 @@ type canonicalSceneResponse struct {
 	ArtworkWaiting *artworkWaitingResponse `json:"artworkWaiting,omitempty"`
 	// NumericID is the scene's stable number, on scene reads.
 	NumericID int64 `json:"numericId,omitempty"`
+	// Credits are the scene's cast and crew, on scene reads.
+	Credits []sceneCreditResponse `json:"credits,omitempty"`
 }
 
 type canonicalLibraryResponse struct {
@@ -301,6 +303,7 @@ func (handler *Handler) getCanonicalScene(response http.ResponseWriter, request 
 	handler.queueSceneOpenLookups(request, view.Graph.Scene.ID)
 	result := toCanonicalSceneViewResponse(view)
 	result.NumericID = handler.sceneNumericID(request.Context(), view.Graph.Scene.ID)
+	result.Credits = handler.sceneCredits(request.Context(), view.Graph.Scene.ID)
 	writeJSON(response, http.StatusOK, result)
 	handler.requestNominalFrameRates(nominalFrameRateAccount(request, principal), view.Graph)
 }

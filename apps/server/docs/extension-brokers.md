@@ -58,7 +58,7 @@ request time from the separately managed environment variable.
 
 ## Metadata provider declarations
 
-A metadata provider's manifest can declare three more `httpBroker` fields. Core reviews them with the rest
+A metadata provider's manifest can declare four more `httpBroker` fields. Core reviews them with the rest
 of the manifest; none names a provider in Core.
 
 - `credentialPlacements`: for one of the plugin's own `credentialHandles`, where the broker sends the
@@ -75,6 +75,34 @@ of the manifest; none names a provider in Core.
   port with a domain name and a plain path (no query, fragment, user information, escapes, or dot
   segments). Requests to its host must stay under that path, and the invocation follows no redirects.
   The address checks above still apply at every connection.
+- `administratorBaseUrlLocalNetwork`: with `administratorBaseUrl`, a connection whose administrator
+  confirms it may use a base URL on the local network (see below). Core records the confirmation with the
+  connection.
+
+The manifest's top-level `connectionOptions` lists up to 8 per-connection switches (`key`, `label`,
+optional `description`), all off by default. Core sends the ones an administrator turned on as
+`provider.options`.
+
+A metadata provider's `httpBroker.maxResponseBytes` is its per-response HTTP budget, up to 16 MiB: the
+body is buffered and handed to a module capped at 256 MiB of memory. The connection's result limit bounds
+the plugin's answer separately.
+
+### Local-network base URLs
+
+A confirmed local-network base URL may use `http` or `https`, any port, and a domain, single-label or IP
+host. Requests must keep its scheme, port and path. Every new connection resolves the name again and
+checks each address:
+
+| Address | Allowed |
+| --- | --- |
+| Private (10/8, 172.16/12, 192.168/16), CGNAT (100.64/10), IPv6 ULA (fc00::/7) | yes |
+| Loopback (127/8, ::1) and link-local (169.254/16, fe80::/10) | yes, except Core's own ports |
+| Public | yes |
+| This host's interface addresses | yes, except Core's own ports |
+| Instance metadata (169.254.169.254, 169.254.169.253, 169.254.169.123, 169.254.170.2, 169.254.170.23, fd00:ec2::/64, fd20:ce::254, 100.100.100.200, 168.63.129.16, 192.0.0.192) | no |
+| Unspecified (0.0.0.0/8, ::), multicast, 240.0.0.0/4, 255.255.255.255, this host's subnet broadcasts | no |
+
+Image hosts and every other host keep the public-address rules.
 
 Setup connects such a plugin with provider `plugin` and its `pluginId`: the form asks for an API key only
 when the manifest declares a credential handle, and for a base URL only when it declares
@@ -118,13 +146,14 @@ continuation as the plugin-side conformance example.
 | methods per policy | 4 (GET/POST only) |
 | requests per invocation | 16 |
 | request body | 1 MiB |
-| decoded response body | 8 MiB |
+| decoded response body | 16 MiB |
 | request headers | 32 / 16 KiB total |
 | HTTP continuation state | 64 KiB |
 | response headers | 64 KiB |
 | redirects | 3 |
 | paced hosts per policy / interval | 16 / 60 seconds |
 | credential placements per manifest | 8 |
+| connection options per manifest | 8 |
 | invocation request timeout | 30 seconds |
 | resolved addresses per dial | 16 |
 | application-wide concurrent requests | 8 |
