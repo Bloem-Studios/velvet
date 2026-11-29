@@ -10,6 +10,12 @@ disks.
 **Status: early pre-release (`v0.1.0-beta.1`).** Expect rough edges, and changes that need manual
 steps between releases. Testers are very welcome: see [Help and feedback](#help-and-feedback).
 
+> **Built with AI tools.** Velvet is developed with AI coding tools, openly and on purpose. We
+> don't avoid them, and contributors are welcome to use them too. People direct the work and stand
+> behind it: a maintainer approves every change before it's merged, and whoever submits a change is
+> responsible for every line. We may decline any pull request. See
+> [AI tools](CONTRIBUTING.md#ai-tools).
+
 ## Features
 
 - **Scans your folders** and fingerprints each video (pHash and OSHash, with the same values Stash
