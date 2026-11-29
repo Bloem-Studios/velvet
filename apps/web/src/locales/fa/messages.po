@@ -1784,8 +1784,8 @@ msgstr "محور"
 msgid "Back"
 msgstr "برگشت"
 
-#: src/components/VidstackVideoPlayer.tsx:1479
 #: src/components/VidstackVideoPlayer.tsx:1480
+#: src/components/VidstackVideoPlayer.tsx:1481
 msgid "Back 10 seconds"
 msgstr "10 ثانیه عقب"
 
@@ -2651,7 +2651,7 @@ msgstr "مجموعه"
 msgid "Collections are unavailable on this server."
 msgstr "مجموعه‌ها در این سرور در دسترس نیستند."
 
-#: src/components/NativeVideoPlayer.tsx:640
+#: src/components/NativeVideoPlayer.tsx:641
 #: src/components/PlayConvertedMenuItem.tsx:41
 msgid "Colors look wrong? Play converted"
 msgstr "رنگ‌ها اشتباه به نظر می‌رسند؟ پخش نسخهٔ تبدیل‌شده"
@@ -4024,8 +4024,8 @@ msgstr "نشانی Stash را وارد کنید. Velvet مسیر /graphql را �
 msgid "Enter the username, and the 12-character code as the password"
 msgstr "نام کاربری و کد 12 کاراکتری را به عنوان رمز عبور وارد کنید"
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Enter VR view"
 msgstr "ورود به نمای VR"
 
@@ -4150,8 +4150,8 @@ msgstr "شناسهٔ دارایی موجود"
 msgid "Existing provider IDs are kept. When ThePornDB or TMDB is connected, Velvet also checks imported scenes that are missing that service's ID."
 msgstr "شناسه‌های موجود ارائه‌دهنده حفظ می‌شوند. وقتی ThePornDB یا TMDB متصل باشد، Velvet صحنه‌های درون‌ریزی‌شده‌ای را که شناسهٔ آن سرویس را ندارند نیز بررسی می‌کند."
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Exit VR view"
 msgstr "خروج از نمای VR"
 
@@ -4467,6 +4467,10 @@ msgstr "اثر انگشت‌ها همیشه روی CPU رمزگشایی می‌�
 msgid "Finishing {libraryName} scan"
 msgstr "در حال پایان دادن اسکن {libraryName}"
 
+#: src/modules/interactive/drivers/descriptors.ts:22
+msgid "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+msgstr "فعلاً فریمور ۴ به شناسه برنامه Handy نیاز دارد. بدون آن، Handy از حالت قدیمی (فریمور ۳) استفاده می‌کند."
+
 #: src/app/pages/admin/PerformanceAdmin.tsx:93
 msgid "First segment to served"
 msgstr "اولین بخش ارائه شده"
@@ -4572,8 +4576,8 @@ msgstr "فراموش کردن خرابی‌های پخش مستقیم"
 msgid "Format"
 msgstr "قالب"
 
-#: src/components/VidstackVideoPlayer.tsx:1489
 #: src/components/VidstackVideoPlayer.tsx:1490
+#: src/components/VidstackVideoPlayer.tsx:1491
 msgid "Forward 10 seconds"
 msgstr "10 ثانیه جلو"
 
@@ -6269,7 +6273,7 @@ msgstr "صف استعلام‌ها برای {0}"
 msgid "Lookups run on their own, apart from GPU/CPU work. A scene that is opened or played is looked up right away when it is due. A hold means the service asked Velvet to wait: no lookups are sent to it until the hold ends, and the lookups that came due wait for that time. A hold that has ended has no effect."
 msgstr "استعلام‌ها جدا از کار GPU/CPU اجرا می‌شوند. صحنه‌ای که باز یا پخش می‌شود، وقتی سررسیدش برسد بی‌درنگ استعلام می‌شود. توقف موقت یعنی سرویس از Velvet خواسته صبر کند: تا پایان توقف هیچ استعلامی برای آن فرستاده نمی‌شود و استعلام‌هایی که سررسیدشان رسیده تا آن زمان منتظر می‌مانند. توقفی که پایان یافته اثری ندارد."
 
-#: src/modules/interactive/drivers/descriptors.ts:70
+#: src/modules/interactive/drivers/descriptors.ts:71
 msgid "Lovense Connect address"
 msgstr "نشانی Lovense Connect"
 
@@ -7505,7 +7509,7 @@ msgstr "نصب نشده"
 msgid "Not installed. {reason}"
 msgstr "نصب نشد. {reason}"
 
-#: src/components/NativeVideoPlayer.tsx:631
+#: src/components/NativeVideoPlayer.tsx:632
 #: src/components/PlayConvertedMenuItem.tsx:33
 msgid "Not playing well? Play converted"
 msgstr "خوب پخش نمی‌شود؟ پخش نسخهٔ تبدیل‌شده"
@@ -7748,10 +7752,6 @@ msgstr "تطبیق چهرهٔ محلی و اختیاری برای ایجاد ه�
 #: src/components/SceneSubtitles.tsx:161
 msgid "Optional. Leave blank if unknown."
 msgstr "اختیاری. اگر نمی‌دانید خالی بگذارید."
-
-#: src/modules/interactive/drivers/descriptors.ts:22
-msgid "Optional. Use the ID from Handy's developer portal if your device asks for one."
-msgstr "اختیاری. اگر دستگاهتان شناسه خواست، شناسهٔ درگاه توسعه‌دهندگان Handy را وارد کنید."
 
 #: src/components/CatalogRelationshipField.tsx:153
 msgid "Options could not be loaded."
@@ -8267,8 +8267,8 @@ msgstr "ارائهٔ پخش"
 msgid "Playback delivery statistics are not available from this server."
 msgstr "آمار ارائهٔ پخش از این سرور در دسترس نیست."
 
-#: src/components/NativeVideoPlayer.tsx:656
-#: src/components/VidstackVideoPlayer.tsx:1569
+#: src/components/NativeVideoPlayer.tsx:657
+#: src/components/VidstackVideoPlayer.tsx:1570
 msgid "Playback interrupted"
 msgstr "پخش قطع شد"
 
@@ -8887,9 +8887,9 @@ msgstr "توصیه می شود"
 msgid "Recommended Performers"
 msgstr "مجریان پیشنهادی"
 
-#: src/components/NativeVideoPlayer.tsx:650
+#: src/components/NativeVideoPlayer.tsx:651
 #: src/components/PlayerLoadingOverlay.tsx:45
-#: src/components/VidstackVideoPlayer.tsx:1553
+#: src/components/VidstackVideoPlayer.tsx:1554
 msgid "Reconnecting stream…"
 msgstr "در حال اتصال مجدد جریان…"
 
@@ -9433,7 +9433,7 @@ msgstr "گردش‌های کار بازنشستهٔ Stash"
 #: src/components/PlayerLoadingOverlay.tsx:76
 #: src/components/RouteBoundaryStates.tsx:30
 #: src/components/settings/AccountSyncSettings.tsx:178
-#: src/components/VidstackVideoPlayer.tsx:1563
+#: src/components/VidstackVideoPlayer.tsx:1564
 msgid "Retry"
 msgstr "تلاش دوباره"
 
@@ -10634,7 +10634,7 @@ msgstr "نمایش 30 روز گذشته"
 msgid "Showing the last 7 days."
 msgstr "نمایش 7 روز گذشته"
 
-#: src/modules/interactive/drivers/descriptors.ts:73
+#: src/modules/interactive/drivers/descriptors.ts:74
 msgid "Shown in the Lovense Remote app under Game Mode."
 msgstr "در برنامهٔ Lovense Remote بخش Game Mode نمایش داده می‌شود."
 
@@ -10921,9 +10921,9 @@ msgstr "تور کمکی را شروع کنید"
 msgid "Start here to get back to your main recommendations and library entry points."
 msgstr "از اینجا شروع کنید تا به توصیه های اصلی و نقاط ورودی کتابخانه خود بازگردید."
 
-#: src/modules/interactive/drivers/descriptors.ts:53
-msgid "Start the server in Intiface Central first. Bluetooth devices connect there."
-msgstr "ابتدا سرور را در Intiface Central راه‌اندازی کنید. دستگاه‌های بلوتوث آنجا وصل می‌شوند."
+#: src/modules/interactive/drivers/descriptors.ts:54
+msgid "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
+msgstr "ابتدا سرور را در Intiface Central راه‌اندازی کنید. دستگاه‌های بلوتوث، از جمله اسباب‌بازی‌های Lovense، آنجا وصل می‌شوند."
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:409
 msgid "Started"
@@ -11370,7 +11370,7 @@ msgstr "نام کلیپ تغییر نکرد. دوباره تلاش کنید."
 msgid "The clip could not be saved. Try again."
 msgstr "کلیپ ذخیره نشد. دوباره تلاش کنید."
 
-#: src/components/VidstackVideoPlayer.tsx:1570
+#: src/components/VidstackVideoPlayer.tsx:1571
 msgid "The connection dropped while streaming. Try reconnecting the stream."
 msgstr "اتصال هنگام پخش جریانی قطع شد. اتصال دوبارهٔ جریان را امتحان کنید."
 
@@ -11397,10 +11397,6 @@ msgstr "تصمیم ذخیره نشد."
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:221
 msgid "The decision could not be saved. Try again."
 msgstr "تصمیم ذخیره نشد. دوباره تلاش کنید."
-
-#: src/modules/interactive/drivers/descriptors.ts:33
-msgid "The device can fetch from this server only when the server has a public HTTPS address."
-msgstr "دستگاه فقط وقتی می‌تواند از این سرور دریافت کند که سرور نشانی HTTPS عمومی داشته باشد."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:590
 msgid "The download couldn't be made."
@@ -12938,11 +12934,11 @@ msgstr "طبقه‌بندی دوبارهٔ VR"
 msgid "VR view"
 msgstr "نمای VR"
 
-#: src/components/VidstackVideoPlayer.tsx:659
+#: src/components/VidstackVideoPlayer.tsx:660
 msgid "VR view is unavailable on this device."
 msgstr "نمای VR در این دستگاه در دسترس نیست."
 
-#: src/components/VidstackVideoPlayer.tsx:660
+#: src/components/VidstackVideoPlayer.tsx:661
 msgid "VR view is unavailable on this device. Playing the flat left-eye view."
 msgstr "نمای VR در این دستگاه در دسترس نیست. نمای تخت چشم چپ پخش می‌شود."
 
@@ -13109,6 +13105,10 @@ msgstr "چرا این صحنه؟"
 #: src/components/SceneAdvancedGeneration.tsx:143
 msgid "Width"
 msgstr "عرض"
+
+#: src/modules/interactive/drivers/descriptors.ts:33
+msgid "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
+msgstr "با شناسه برنامه، این فقط وقتی کار می‌کند که این سرور یک نشانی HTTPS عمومی داشته باشد. در غیر این صورت اسکریپت بارگذاری می‌شود."
 
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:104
 msgid "With fingerprint"

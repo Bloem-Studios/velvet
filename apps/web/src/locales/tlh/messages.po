@@ -1815,8 +1815,8 @@ msgstr "rober"
 msgid "Back"
 msgstr "yIchegh"
 
-#: src/components/VidstackVideoPlayer.tsx:1479
 #: src/components/VidstackVideoPlayer.tsx:1480
+#: src/components/VidstackVideoPlayer.tsx:1481
 msgid "Back 10 seconds"
 msgstr "10 lup yIchegh"
 
@@ -2682,7 +2682,7 @@ msgstr "Dochmey polta'bogh lo'wI'"
 msgid "Collections are unavailable on this server."
 msgstr "turwI'vamDaq Dochmey polta'bogh lo'wI' lo'laHbe'."
 
-#: src/components/NativeVideoPlayer.tsx:640
+#: src/components/NativeVideoPlayer.tsx:641
 #: src/components/PlayConvertedMenuItem.tsx:41
 msgid "Colors look wrong? Play converted"
 msgstr "qarbe''''a' nguv? De' pat choHta'bogh HaSta yImuch"
@@ -4055,8 +4055,8 @@ msgstr "Stash Quv yIghItlh. /graphql chel Velvet."
 msgid "Enter the username, and the 12-character code as the password"
 msgstr "lo'wI' pong yIghItlh. mu' peghvaD 12 Degh ngaSbogh ngoq yIghItlh."
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Enter VR view"
 msgstr "VR yI'el"
 
@@ -4181,8 +4181,8 @@ msgstr "Doch tu'lu'bogh ID"
 msgid "Existing provider IDs are kept. When ThePornDB or TMDB is connected, Velvet also checks imported scenes that are missing that service's ID."
 msgstr "Hal IDmey ngo' pol Velvet. ThePornDB TMDB ghap rarlu'DI', HaSta 'ay'mey Qay'lu'ta'bogh nuD. Halvetlh ID ghajbe'bogh HaSta 'ay'mey neH nuD."
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Exit VR view"
 msgstr "VR yImej"
 
@@ -4498,6 +4498,10 @@ msgstr "reH CPU lo' HaSta ngu'meH ngoq laDwI'"
 msgid "Finishing {libraryName} scan"
 msgstr "{libraryName} nejmeH Qu' rInmoHtaH"
 
+#: src/modules/interactive/drivers/descriptors.ts:22
+msgid "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+msgstr "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+
 #: src/app/pages/admin/PerformanceAdmin.tsx:93
 msgid "First segment to served"
 msgstr "'ay' wa'DIch chenmoHlu'pu'DI', lI'moHlu'"
@@ -4603,8 +4607,8 @@ msgstr "HaSta choHbe'lu'taHvIS muchmeH Qagh tamey tIteq"
 msgid "Format"
 msgstr "De' pat"
 
-#: src/components/VidstackVideoPlayer.tsx:1489
 #: src/components/VidstackVideoPlayer.tsx:1490
+#: src/components/VidstackVideoPlayer.tsx:1491
 msgid "Forward 10 seconds"
 msgstr "10 lup yIvegh"
 
@@ -6300,7 +6304,7 @@ msgstr "{0} nejmeH Qu'mey loStaHbogh"
 msgid "Lookups run on their own, apart from GPU/CPU work. A scene that is opened or played is looked up right away when it is due. A hold means the service asked Velvet to wait: no lookups are sent to it until the hold ends, and the lookups that came due wait for that time. A hold that has ended has no effect."
 msgstr "GPU/CPU Qu'meyvo' pIm nejmeH Qu'mey, 'ej nIteb ta'lu'. HaSta 'ay' nejmeH poH SIchlu'pu'chugh, HaSta 'ay'vetlh poSmoHDI' pagh bejDI' lo'wI', SIbI' nej Velvet. Velvet loSmoH De' Hal 'e' Del loSmeH poH. poHvetlh rInpa', HalvaD nejmeH QInmey ngeHbe' Velvet, 'ej poH wIvlu'ta'bogh SIchpu'bogh Qu'mey loStaH je. rInta'DI' loSmeH poH, Qu'mey mevmoHbe'."
 
-#: src/modules/interactive/drivers/descriptors.ts:70
+#: src/modules/interactive/drivers/descriptors.ts:71
 msgid "Lovense Connect address"
 msgstr "Lovense Connect address"
 
@@ -7536,7 +7540,7 @@ msgstr "jomlu'be'"
 msgid "Not installed. {reason}"
 msgstr "jomlu'be'. {reason}"
 
-#: src/components/NativeVideoPlayer.tsx:631
+#: src/components/NativeVideoPlayer.tsx:632
 #: src/components/PlayConvertedMenuItem.tsx:33
 msgid "Not playing well? Play converted"
 msgstr "QapHa''''a' HaSta? De' pat choHta'bogh HaSta yImuch"
@@ -7779,10 +7783,6 @@ msgstr "naDev qabmey rap SammeH pat Dalo'laH. ngu'meH tamey chenmoHlaH, qabmey g
 #: src/components/SceneSubtitles.tsx:161
 msgid "Optional. Leave blank if unknown."
 msgstr "bIneHchugh De' yIghItlh. De'vetlh DaSovbe'chugh, pagh yIghItlh."
-
-#: src/modules/interactive/drivers/descriptors.ts:22
-msgid "Optional. Use the ID from Handy's developer portal if your device asks for one."
-msgstr "Optional. Use the ID from Handy's developer portal if your device asks for one."
 
 #: src/components/CatalogRelationshipField.tsx:153
 msgid "Options could not be loaded."
@@ -8298,8 +8298,8 @@ msgstr "HaSta muchmeH De' lI'meH"
 msgid "Playback delivery statistics are not available from this server."
 msgstr "turwI'vamvo' HaSta muchmeH De' lI'meH mI'mey SuqlaHbe' pat."
 
-#: src/components/NativeVideoPlayer.tsx:656
-#: src/components/VidstackVideoPlayer.tsx:1569
+#: src/components/NativeVideoPlayer.tsx:657
+#: src/components/VidstackVideoPlayer.tsx:1570
 msgid "Playback interrupted"
 msgstr "mev HaSta"
 
@@ -8918,9 +8918,9 @@ msgstr "chupbogh Dochmey"
 msgid "Recommended Performers"
 msgstr "DawI'pu''''e' chupbogh Velvet"
 
-#: src/components/NativeVideoPlayer.tsx:650
+#: src/components/NativeVideoPlayer.tsx:651
 #: src/components/PlayerLoadingOverlay.tsx:45
-#: src/components/VidstackVideoPlayer.tsx:1553
+#: src/components/VidstackVideoPlayer.tsx:1554
 msgid "Reconnecting stream…"
 msgstr "HaSta SuqmeH rar'eghmoHqa'taH…"
 
@@ -9464,7 +9464,7 @@ msgstr "Stash mIwmey lo'be'lu'choHbogh"
 #: src/components/PlayerLoadingOverlay.tsx:76
 #: src/components/RouteBoundaryStates.tsx:30
 #: src/components/settings/AccountSyncSettings.tsx:178
-#: src/components/VidstackVideoPlayer.tsx:1563
+#: src/components/VidstackVideoPlayer.tsx:1564
 msgid "Retry"
 msgstr "yInIDqa'"
 
@@ -10665,7 +10665,7 @@ msgstr "30 jaj vorgh cha'lu'."
 msgid "Showing the last 7 days."
 msgstr "7 jaj vorgh cha'lu'."
 
-#: src/modules/interactive/drivers/descriptors.ts:73
+#: src/modules/interactive/drivers/descriptors.ts:74
 msgid "Shown in the Lovense Remote app under Game Mode."
 msgstr "Shown in the Lovense Remote app under Game Mode."
 
@@ -10952,9 +10952,9 @@ msgstr "DevmeH mIw yItaghmoH"
 msgid "Start here to get back to your main recommendations and library entry points."
 msgstr "De' polmeH pa' DuHmey SoHvaD chupbogh HaSta je Datu'meH, naDev yItagh."
 
-#: src/modules/interactive/drivers/descriptors.ts:53
-msgid "Start the server in Intiface Central first. Bluetooth devices connect there."
-msgstr "Start the server in Intiface Central first. Bluetooth devices connect there."
+#: src/modules/interactive/drivers/descriptors.ts:54
+msgid "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
+msgstr "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:409
 msgid "Started"
@@ -11401,7 +11401,7 @@ msgstr "HaSta 'ay'Hom pong choHlaHbe'. yInIDqa'."
 msgid "The clip could not be saved. Try again."
 msgstr "HaSta 'ay'Hom pollaHbe'. yInIDqa'."
 
-#: src/components/VidstackVideoPlayer.tsx:1570
+#: src/components/VidstackVideoPlayer.tsx:1571
 msgid "The connection dropped while streaming. Try reconnecting the stream."
 msgstr "HaSta SuqtaHvIS rarmeH tlhegh ghorlu'. yIrarqa' 'e' yInID."
 
@@ -11428,10 +11428,6 @@ msgstr "wuqta'ghach pollaHbe' pat."
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:221
 msgid "The decision could not be saved. Try again."
 msgstr "wuqta'ghach pollaHbe' pat. yInIDqa'."
-
-#: src/modules/interactive/drivers/descriptors.ts:33
-msgid "The device can fetch from this server only when the server has a public HTTPS address."
-msgstr "The device can fetch from this server only when the server has a public HTTPS address."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:590
 msgid "The download couldn't be made."
@@ -12969,11 +12965,11 @@ msgstr "VR Segh yIwIvqa'"
 msgid "VR view"
 msgstr "VR HaSta"
 
-#: src/components/VidstackVideoPlayer.tsx:659
+#: src/components/VidstackVideoPlayer.tsx:660
 msgid "VR view is unavailable on this device."
 msgstr "janvamDaq VR lo'laHbe'."
 
-#: src/components/VidstackVideoPlayer.tsx:660
+#: src/components/VidstackVideoPlayer.tsx:661
 msgid "VR view is unavailable on this device. Playing the flat left-eye view."
 msgstr "janvamDaq VR lo'laHbe'. poS mIn HaSta beQ muchtaH."
 
@@ -13140,6 +13136,10 @@ msgstr "qatlh HaSta 'ay'vam?"
 #: src/components/SceneAdvancedGeneration.tsx:143
 msgid "Width"
 msgstr "juchmeH mI'"
+
+#: src/modules/interactive/drivers/descriptors.ts:33
+msgid "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
+msgstr "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
 
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:104
 msgid "With fingerprint"

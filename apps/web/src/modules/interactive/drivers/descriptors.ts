@@ -19,7 +19,7 @@ export const handyTimedActionPlugin: TimedActionPluginDescriptor = {
       label: () => t`Application ID`,
       kind: 'text',
       help: () =>
-        t`Optional. Use the ID from Handy's developer portal if your device asks for one.`,
+        t`Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3).`,
     },
     {
       key: 'delivery',
@@ -30,7 +30,7 @@ export const handyTimedActionPlugin: TimedActionPluginDescriptor = {
         { value: 'link', label: () => t`Let the device fetch it from this server` },
       ],
       help: () =>
-        t`The device can fetch from this server only when the server has a public HTTPS address.`,
+        t`With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded.`,
     },
   ],
   createDriver: (context) =>
@@ -50,7 +50,8 @@ export const intifaceTimedActionPlugin: TimedActionPluginDescriptor = {
       label: () => t`Intiface address`,
       kind: 'text',
       placeholder: 'ws://127.0.0.1:12345',
-      help: () => t`Start the server in Intiface Central first. Bluetooth devices connect there.`,
+      help: () =>
+        t`Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there.`,
     },
   ],
   createDriver: (context) =>
@@ -61,7 +62,7 @@ export const intifaceTimedActionPlugin: TimedActionPluginDescriptor = {
 
 export const lovenseTimedActionPlugin: TimedActionPluginDescriptor = {
   id: 'app.velvet.interactive.lovense',
-  name: 'Lovense Connect',
+  name: 'Lovense (Game Mode)',
   included: true,
   defaultEnabled: false,
   settings: [

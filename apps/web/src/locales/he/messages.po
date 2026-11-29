@@ -1784,8 +1784,8 @@ msgstr "ציר"
 msgid "Back"
 msgstr "חזרה"
 
-#: src/components/VidstackVideoPlayer.tsx:1479
 #: src/components/VidstackVideoPlayer.tsx:1480
+#: src/components/VidstackVideoPlayer.tsx:1481
 msgid "Back 10 seconds"
 msgstr "אחורה 10 שניות"
 
@@ -2651,7 +2651,7 @@ msgstr "אוסף"
 msgid "Collections are unavailable on this server."
 msgstr "אוספים אינם זמינים בשרת הזה."
 
-#: src/components/NativeVideoPlayer.tsx:640
+#: src/components/NativeVideoPlayer.tsx:641
 #: src/components/PlayConvertedMenuItem.tsx:41
 msgid "Colors look wrong? Play converted"
 msgstr "הצבעים נראים שגויים? נגן גרסה מומרת"
@@ -4024,8 +4024,8 @@ msgstr "הזינו את כתובת Stash. Velvet יוסיף את /graphql באו
 msgid "Enter the username, and the 12-character code as the password"
 msgstr "הזן את שם המשתמש ואת הקוד בן 12 התווים כסיסמה"
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Enter VR view"
 msgstr "היכנס לתצוגת VR"
 
@@ -4150,8 +4150,8 @@ msgstr "מזהה נכס קיים"
 msgid "Existing provider IDs are kept. When ThePornDB or TMDB is connected, Velvet also checks imported scenes that are missing that service's ID."
 msgstr "מזהי ספקים קיימים נשמרים. כאשר ThePornDB או TMDB מחוברים, Velvet בודק גם סצנות מיובאות שחסר בהן המזהה של אותו שירות."
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Exit VR view"
 msgstr "צא מתצוגת VR"
 
@@ -4467,6 +4467,10 @@ msgstr "טביעות אצבע תמיד מפוענחות ב-CPU"
 msgid "Finishing {libraryName} scan"
 msgstr "מסיים את הסריקה של {libraryName}"
 
+#: src/modules/interactive/drivers/descriptors.ts:22
+msgid "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+msgstr "קושחה 4 דורשת כרגע מזהה אפליקציה של Handy. בלעדיו, ה-Handy משתמש במצב Legacy (קושחה 3)."
+
 #: src/app/pages/admin/PerformanceAdmin.tsx:93
 msgid "First segment to served"
 msgstr "קטע ראשון להגשה"
@@ -4572,8 +4576,8 @@ msgstr "שכח כשלי ניגון ישיר"
 msgid "Format"
 msgstr "פורמט"
 
-#: src/components/VidstackVideoPlayer.tsx:1489
 #: src/components/VidstackVideoPlayer.tsx:1490
+#: src/components/VidstackVideoPlayer.tsx:1491
 msgid "Forward 10 seconds"
 msgstr "קדימה 10 שניות"
 
@@ -6269,7 +6273,7 @@ msgstr "תור השאילתות עבור {0}"
 msgid "Lookups run on their own, apart from GPU/CPU work. A scene that is opened or played is looked up right away when it is due. A hold means the service asked Velvet to wait: no lookups are sent to it until the hold ends, and the lookups that came due wait for that time. A hold that has ended has no effect."
 msgstr "שאילתות רצות בנפרד מעבודת GPU/CPU. סצנה שנפתחת או מתנגנת נשאלת מיד כשמגיע מועדה. השהיה פירושה שהשירות ביקש מ-Velvet להמתין: לא נשלחות אליו שאילתות עד שההשהיה מסתיימת, והשאילתות שהגיע מועדן ממתינות עד אז. להשהיה שהסתיימה אין השפעה."
 
-#: src/modules/interactive/drivers/descriptors.ts:70
+#: src/modules/interactive/drivers/descriptors.ts:71
 msgid "Lovense Connect address"
 msgstr "כתובת Lovense Connect"
 
@@ -7505,7 +7509,7 @@ msgstr "לא מותקן"
 msgid "Not installed. {reason}"
 msgstr "לא הותקן. {reason}"
 
-#: src/components/NativeVideoPlayer.tsx:631
+#: src/components/NativeVideoPlayer.tsx:632
 #: src/components/PlayConvertedMenuItem.tsx:33
 msgid "Not playing well? Play converted"
 msgstr "הניגון לא תקין? נגן גרסה מומרת"
@@ -7748,10 +7752,6 @@ msgstr "זיהוי פנים מקומי ואופציונלי לזריעת זהו�
 #: src/components/SceneSubtitles.tsx:161
 msgid "Optional. Leave blank if unknown."
 msgstr "אופציונלי. השאר ריק אם לא ידוע."
-
-#: src/modules/interactive/drivers/descriptors.ts:22
-msgid "Optional. Use the ID from Handy's developer portal if your device asks for one."
-msgstr "אופציונלי. השתמשו במזהה מפורטל המפתחים של Handy אם המכשיר מבקש."
 
 #: src/components/CatalogRelationshipField.tsx:153
 msgid "Options could not be loaded."
@@ -8267,8 +8267,8 @@ msgstr "מסירת ניגון"
 msgid "Playback delivery statistics are not available from this server."
 msgstr "סטטיסטיקות מסירת הניגון אינן זמינות בשרת הזה."
 
-#: src/components/NativeVideoPlayer.tsx:656
-#: src/components/VidstackVideoPlayer.tsx:1569
+#: src/components/NativeVideoPlayer.tsx:657
+#: src/components/VidstackVideoPlayer.tsx:1570
 msgid "Playback interrupted"
 msgstr "ההשמעה הופסקה"
 
@@ -8887,9 +8887,9 @@ msgstr "מומלץ"
 msgid "Recommended Performers"
 msgstr "מבצעים מומלצים"
 
-#: src/components/NativeVideoPlayer.tsx:650
+#: src/components/NativeVideoPlayer.tsx:651
 #: src/components/PlayerLoadingOverlay.tsx:45
-#: src/components/VidstackVideoPlayer.tsx:1553
+#: src/components/VidstackVideoPlayer.tsx:1554
 msgid "Reconnecting stream…"
 msgstr "מחבר מחדש את הזרם..."
 
@@ -9433,7 +9433,7 @@ msgstr "תהליכי Stash שהוצאו משימוש"
 #: src/components/PlayerLoadingOverlay.tsx:76
 #: src/components/RouteBoundaryStates.tsx:30
 #: src/components/settings/AccountSyncSettings.tsx:178
-#: src/components/VidstackVideoPlayer.tsx:1563
+#: src/components/VidstackVideoPlayer.tsx:1564
 msgid "Retry"
 msgstr "נסה שוב"
 
@@ -10634,7 +10634,7 @@ msgstr "מציג את 30 הימים האחרונים."
 msgid "Showing the last 7 days."
 msgstr "מציג את 7 הימים האחרונים."
 
-#: src/modules/interactive/drivers/descriptors.ts:73
+#: src/modules/interactive/drivers/descriptors.ts:74
 msgid "Shown in the Lovense Remote app under Game Mode."
 msgstr "מוצג באפליקציית Lovense Remote תחת Game Mode."
 
@@ -10921,9 +10921,9 @@ msgstr "התחל סיור עזרה"
 msgid "Start here to get back to your main recommendations and library entry points."
 msgstr "התחל כאן כדי לחזור להמלצות העיקריות שלך ולנקודות הכניסה לספרייה."
 
-#: src/modules/interactive/drivers/descriptors.ts:53
-msgid "Start the server in Intiface Central first. Bluetooth devices connect there."
-msgstr "הפעילו קודם את השרת ב-Intiface Central. מכשירי Bluetooth מתחברים שם."
+#: src/modules/interactive/drivers/descriptors.ts:54
+msgid "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
+msgstr "הפעילו קודם את השרת ב-Intiface Central. מכשירי Bluetooth, כולל צעצועי Lovense, מתחברים שם."
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:409
 msgid "Started"
@@ -11370,7 +11370,7 @@ msgstr "לא ניתן היה לשנות את שם הקליפ. נסה שוב."
 msgid "The clip could not be saved. Try again."
 msgstr "לא ניתן היה לשמור את הקליפ. נסה שוב."
 
-#: src/components/VidstackVideoPlayer.tsx:1570
+#: src/components/VidstackVideoPlayer.tsx:1571
 msgid "The connection dropped while streaming. Try reconnecting the stream."
 msgstr "החיבור נותק במהלך הזרמה. נסה לחבר מחדש את הזרם."
 
@@ -11397,10 +11397,6 @@ msgstr "לא ניתן היה לשמור את ההחלטה."
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:221
 msgid "The decision could not be saved. Try again."
 msgstr "לא ניתן היה לשמור את ההחלטה. נסה שוב."
-
-#: src/modules/interactive/drivers/descriptors.ts:33
-msgid "The device can fetch from this server only when the server has a public HTTPS address."
-msgstr "המכשיר יכול להוריד מהשרת הזה רק אם יש לשרת כתובת HTTPS ציבורית."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:590
 msgid "The download couldn't be made."
@@ -12938,11 +12934,11 @@ msgstr "סיווג מחדש של VR"
 msgid "VR view"
 msgstr "תצוגת VR"
 
-#: src/components/VidstackVideoPlayer.tsx:659
+#: src/components/VidstackVideoPlayer.tsx:660
 msgid "VR view is unavailable on this device."
 msgstr "תצוגת VR אינה זמינה במכשיר זה."
 
-#: src/components/VidstackVideoPlayer.tsx:660
+#: src/components/VidstackVideoPlayer.tsx:661
 msgid "VR view is unavailable on this device. Playing the flat left-eye view."
 msgstr "תצוגת VR אינה זמינה במכשיר זה. מוצגת התצוגה השטוחה של העין השמאלית."
 
@@ -13109,6 +13105,10 @@ msgstr "למה הסצנה הזאת?"
 #: src/components/SceneAdvancedGeneration.tsx:143
 msgid "Width"
 msgstr "רוחב"
+
+#: src/modules/interactive/drivers/descriptors.ts:33
+msgid "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
+msgstr "עם מזהה אפליקציה, זה עובד רק כשלשרת הזה יש כתובת HTTPS ציבורית. אחרת הסקריפט מועלה."
 
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:104
 msgid "With fingerprint"

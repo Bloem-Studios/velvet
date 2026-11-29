@@ -7,12 +7,19 @@ import type {
   TimedActionTrack,
 } from '../timedActionPlugin';
 
-// Handy over Wi-Fi through Handy's cloud API v3 (firmware 4), using HSSP.
+// Handy over Wi-Fi through Handy's cloud, using HSSP. With the user's own Application ID it uses
+// API v3 (firmware 4). Without one it uses the legacy API v2, which only firmware 3 supports.
+// Specs: https://www.handyfeeling.com/api/handy-rest/v3/docs/spec.yaml and
+// https://www.handyfeeling.com/api/handy/v2/docs/spec.yaml
 export const HANDY_API = 'https://www.handyfeeling.com/api/handy-rest/v3';
+export const HANDY_API_V2 = 'https://www.handyfeeling.com/api/handy/v2';
 export const HANDY_HOSTING_UPLOAD = 'https://www.handyfeeling.com/api/hosting/v2/upload';
 const HSSP_MODE = 1;
 const TIME_SAMPLES = 30;
 const TIME_RECHECK_MS = 60 * 60 * 1000;
+
+export const FIRMWARE_4_NEEDS_KEY =
+  'Firmware 4 needs a Handy Application ID for now. Add one in Settings.';
 
 export const handyCsv = (actions: TimedActionPoint[]): string =>
   actions.map((action) => `${Math.round(action.at)},${Math.round(action.pos)}`).join('\n') + '\n';
@@ -32,10 +39,46 @@ export const averageClockOffset = (
   return kept.reduce((sum, sample) => sum + sample.offset, 0) / kept.length;
 };
 
+// The major firmware version from /info ("3.1.0-a28b8bb" is 3), or 0 when unreadable.
+export const handyFirmwareMajor = (version: unknown): number => {
+  const match = typeof version === 'string' ? version.trim().match(/^(\d+)/) : null;
+  return match ? Number(match[1]) : 0;
+};
+
+const privateSuffixes = ['.localhost', '.local', '.internal', '.lan', '.home.arpa'];
+
+// True for an https URL on a public host. Handy's v3 servers fetch scripts themselves.
+export const publicHttpsUrl = (value: string): boolean => {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (url.protocol !== 'https:') return false;
+  if (host.includes(':')) return !/^(::1?$|f[cd]|fe[89ab])/.test(host);
+  if (!host.includes('.') || privateSuffixes.some((suffix) => host.endsWith(suffix))) return false;
+  const ipv4 = host.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (!ipv4) return true;
+  const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+  return !(
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+};
+
 interface HandyEnvelope {
   result?: unknown;
   error?: { message?: string } | string;
   server_time?: number;
+  serverTime?: number;
+  fwVersion?: unknown;
 }
 
 export class HandyDriver implements TimedActionDriver {
@@ -49,6 +92,8 @@ export class HandyDriver implements TimedActionDriver {
   private readonly context: TimedActionDriverContext;
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
+  // v3 with an Application ID; the legacy v2 (firmware 3) without one.
+  readonly api: 'v2' | 'v3';
 
   constructor(
     context: TimedActionDriverContext,
@@ -59,6 +104,7 @@ export class HandyDriver implements TimedActionDriver {
     this.key = (context.settings.connectionKey ?? '').trim();
     this.applicationId = (context.settings.applicationId ?? '').trim();
     this.delivery = context.settings.delivery === 'link' ? 'link' : 'upload';
+    this.api = this.applicationId ? 'v3' : 'v2';
     this.fetchImpl = fetchImpl;
     this.now = now;
   }
@@ -70,47 +116,45 @@ export class HandyDriver implements TimedActionDriver {
       maximumPosition: 100,
       maximumPositionChangePerSecond: 500,
       mode: 'schedule',
-      rateScaling: true,
+      // v2 HSSP has no playback rate.
+      rateScaling: this.api === 'v3',
     };
   }
 
   async connect(signal: AbortSignal): Promise<void> {
     if (this.key.length < 5) throw new Error('Enter the Handy connection key in Settings.');
-    const info = await this.request('GET', '/info', undefined, signal);
+    const info = (await this.request('GET', '/info', undefined, signal)) as HandyEnvelope | null;
     if (!info || typeof info !== 'object') throw new Error('The Handy did not answer.');
+    if (this.api === 'v2') {
+      const major = handyFirmwareMajor(info.fwVersion);
+      if (major >= 4) throw new Error(FIRMWARE_4_NEEDS_KEY);
+      if (major !== 3) throw new Error('Update the Handy to firmware 3 or later.');
+    }
     await this.sampleClock(signal);
   }
 
   async load(tracks: TimedActionTrack[], signal: AbortSignal): Promise<void> {
     const track = tracks.find((item) => item.axis === 'stroke');
     if (!track) throw new Error('The Handy plays stroke scripts only.');
-    let url: string;
-    if (this.delivery === 'link' && track.resource) {
-      url = (await this.context.mintDeviceLink(track.resource, signal)).csvUrl;
-    } else {
-      url = await this.upload(track.actions, signal);
-    }
-    await this.request('PUT', '/mode2', { mode: HSSP_MODE }, signal);
+    const url = (await this.linkUrl(track, signal)) ?? (await this.upload(track.actions, signal));
+    await this.request('PUT', this.api === 'v2' ? '/mode' : '/mode2', { mode: HSSP_MODE }, signal);
     await this.request('PUT', '/hssp/setup', { url }, signal);
   }
 
   async play(timelineMs: number, rate: number, signal: AbortSignal): Promise<void> {
     this.recheckClock();
-    await this.request(
-      'PUT',
-      '/hssp/play',
-      {
-        start_time: Math.max(0, Math.round(timelineMs)),
-        server_time: this.serverTime(),
-        playback_rate: rate,
-        loop: false,
-      },
-      signal
-    );
+    const start = Math.max(0, Math.round(timelineMs));
+    const body =
+      this.api === 'v2'
+        ? { estimatedServerTime: this.serverTime(), startTime: start }
+        : { start_time: start, server_time: this.serverTime(), playback_rate: rate, loop: false };
+    await this.request('PUT', '/hssp/play', body, signal);
   }
 
   async resync(timelineMs: number, _rate: number, signal: AbortSignal): Promise<void> {
     this.recheckClock();
+    // v2 has no synctime; the device keeps its own clock sync.
+    if (this.api === 'v2') return;
     await this.request(
       'PUT',
       '/hssp/synctime',
@@ -133,6 +177,19 @@ export class HandyDriver implements TimedActionDriver {
 
   async disconnect(): Promise<void> {
     this.syncedAt = 0;
+  }
+
+  // The device link, when chosen and usable. On v3 Handy's servers fetch it, so it needs a public
+  // HTTPS address; on v2 the device fetches it. Otherwise the driver uploads instead.
+  private async linkUrl(track: TimedActionTrack, signal: AbortSignal): Promise<string | null> {
+    if (this.delivery !== 'link' || !track.resource) return null;
+    try {
+      const { csvUrl } = await this.context.mintDeviceLink(track.resource, signal);
+      return this.api === 'v3' && !publicHttpsUrl(csvUrl) ? null : csvUrl;
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return null;
+    }
   }
 
   private serverTime(): number {
@@ -161,9 +218,9 @@ export class HandyDriver implements TimedActionDriver {
       )) as HandyEnvelope;
       const receivedAt = this.now();
       const serverTime =
-        typeof body.server_time === 'number'
-          ? body.server_time
-          : (body.result as { server_time?: number } | undefined)?.server_time;
+        body.serverTime ??
+        body.server_time ??
+        (body.result as { server_time?: number } | undefined)?.server_time;
       if (typeof serverTime === 'number' && Number.isFinite(serverTime)) {
         samples.push({ sentAt, receivedAt, serverTime });
       }
@@ -199,9 +256,10 @@ export class HandyDriver implements TimedActionDriver {
       Accept: 'application/json',
       'X-Connection-Key': this.key,
     };
-    if (this.applicationId) headers['X-Api-Key'] = this.applicationId;
+    if (this.api === 'v3') headers['X-Api-Key'] = this.applicationId;
     if (body) headers['Content-Type'] = 'application/json';
-    const response = await this.fetchImpl(`${HANDY_API}${path}`, {
+    const base = this.api === 'v2' ? HANDY_API_V2 : HANDY_API;
+    const response = await this.fetchImpl(`${base}${path}`, {
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
@@ -212,6 +270,7 @@ export class HandyDriver implements TimedActionDriver {
     if (!response.ok || envelope.error) {
       throw new Error(`Handy ${method} ${path} failed.`);
     }
-    return raw ? envelope : envelope.result;
+    // v2 answers at the top level; v3 wraps the answer in result.
+    return raw || this.api === 'v2' ? envelope : envelope.result;
   }
 }

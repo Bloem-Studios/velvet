@@ -1784,8 +1784,8 @@ msgstr "Axis"
 msgid "Back"
 msgstr "Back"
 
-#: src/components/VidstackVideoPlayer.tsx:1479
 #: src/components/VidstackVideoPlayer.tsx:1480
+#: src/components/VidstackVideoPlayer.tsx:1481
 msgid "Back 10 seconds"
 msgstr "Back 10 seconds"
 
@@ -2651,7 +2651,7 @@ msgstr "Collection"
 msgid "Collections are unavailable on this server."
 msgstr "Collections are unavailable on this server."
 
-#: src/components/NativeVideoPlayer.tsx:640
+#: src/components/NativeVideoPlayer.tsx:641
 #: src/components/PlayConvertedMenuItem.tsx:41
 msgid "Colors look wrong? Play converted"
 msgstr "Colors look wrong? Play converted"
@@ -4024,8 +4024,8 @@ msgstr "Enter the Stash address. Velvet adds /graphql automatically."
 msgid "Enter the username, and the 12-character code as the password"
 msgstr "Enter the username, and the 12-character code as the password"
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Enter VR view"
 msgstr "Enter VR view"
 
@@ -4150,8 +4150,8 @@ msgstr "Existing asset ID"
 msgid "Existing provider IDs are kept. When ThePornDB or TMDB is connected, Velvet also checks imported scenes that are missing that service's ID."
 msgstr "Existing provider IDs are kept. When ThePornDB or TMDB is connected, Velvet also checks imported scenes that are missing that service's ID."
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Exit VR view"
 msgstr "Exit VR view"
 
@@ -4467,6 +4467,10 @@ msgstr "fingerprints always decode on the CPU"
 msgid "Finishing {libraryName} scan"
 msgstr "Finishing {libraryName} scan"
 
+#: src/modules/interactive/drivers/descriptors.ts:22
+msgid "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+msgstr "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+
 #: src/app/pages/admin/PerformanceAdmin.tsx:93
 msgid "First segment to served"
 msgstr "First segment to served"
@@ -4572,8 +4576,8 @@ msgstr "Forget direct-play failures"
 msgid "Format"
 msgstr "Format"
 
-#: src/components/VidstackVideoPlayer.tsx:1489
 #: src/components/VidstackVideoPlayer.tsx:1490
+#: src/components/VidstackVideoPlayer.tsx:1491
 msgid "Forward 10 seconds"
 msgstr "Forward 10 seconds"
 
@@ -6269,7 +6273,7 @@ msgstr "Lookup backlog for {0}"
 msgid "Lookups run on their own, apart from GPU/CPU work. A scene that is opened or played is looked up right away when it is due. A hold means the service asked Velvet to wait: no lookups are sent to it until the hold ends, and the lookups that came due wait for that time. A hold that has ended has no effect."
 msgstr "Lookups run on their own, apart from GPU/CPU work. A scene that is opened or played is looked up right away when it is due. A hold means the service asked Velvet to wait: no lookups are sent to it until the hold ends, and the lookups that came due wait for that time. A hold that has ended has no effect."
 
-#: src/modules/interactive/drivers/descriptors.ts:70
+#: src/modules/interactive/drivers/descriptors.ts:71
 msgid "Lovense Connect address"
 msgstr "Lovense Connect address"
 
@@ -7505,7 +7509,7 @@ msgstr "Not installed"
 msgid "Not installed. {reason}"
 msgstr "Not installed. {reason}"
 
-#: src/components/NativeVideoPlayer.tsx:631
+#: src/components/NativeVideoPlayer.tsx:632
 #: src/components/PlayConvertedMenuItem.tsx:33
 msgid "Not playing well? Play converted"
 msgstr "Not playing well? Play converted"
@@ -7748,10 +7752,6 @@ msgstr "Optional, local face matching for identity seeding, clustering, and mult
 #: src/components/SceneSubtitles.tsx:161
 msgid "Optional. Leave blank if unknown."
 msgstr "Optional. Leave blank if unknown."
-
-#: src/modules/interactive/drivers/descriptors.ts:22
-msgid "Optional. Use the ID from Handy's developer portal if your device asks for one."
-msgstr "Optional. Use the ID from Handy's developer portal if your device asks for one."
 
 #: src/components/CatalogRelationshipField.tsx:153
 msgid "Options could not be loaded."
@@ -8267,8 +8267,8 @@ msgstr "Playback delivery"
 msgid "Playback delivery statistics are not available from this server."
 msgstr "Playback delivery statistics are not available from this server."
 
-#: src/components/NativeVideoPlayer.tsx:656
-#: src/components/VidstackVideoPlayer.tsx:1569
+#: src/components/NativeVideoPlayer.tsx:657
+#: src/components/VidstackVideoPlayer.tsx:1570
 msgid "Playback interrupted"
 msgstr "Playback interrupted"
 
@@ -8887,9 +8887,9 @@ msgstr "Recommended"
 msgid "Recommended Performers"
 msgstr "Recommended Performers"
 
-#: src/components/NativeVideoPlayer.tsx:650
+#: src/components/NativeVideoPlayer.tsx:651
 #: src/components/PlayerLoadingOverlay.tsx:45
-#: src/components/VidstackVideoPlayer.tsx:1553
+#: src/components/VidstackVideoPlayer.tsx:1554
 msgid "Reconnecting stream…"
 msgstr "Reconnecting stream…"
 
@@ -9433,7 +9433,7 @@ msgstr "Retired Stash workflows"
 #: src/components/PlayerLoadingOverlay.tsx:76
 #: src/components/RouteBoundaryStates.tsx:30
 #: src/components/settings/AccountSyncSettings.tsx:178
-#: src/components/VidstackVideoPlayer.tsx:1563
+#: src/components/VidstackVideoPlayer.tsx:1564
 msgid "Retry"
 msgstr "Retry"
 
@@ -10634,7 +10634,7 @@ msgstr "Showing the last 30 days."
 msgid "Showing the last 7 days."
 msgstr "Showing the last 7 days."
 
-#: src/modules/interactive/drivers/descriptors.ts:73
+#: src/modules/interactive/drivers/descriptors.ts:74
 msgid "Shown in the Lovense Remote app under Game Mode."
 msgstr "Shown in the Lovense Remote app under Game Mode."
 
@@ -10921,9 +10921,9 @@ msgstr "Start help tour"
 msgid "Start here to get back to your main recommendations and library entry points."
 msgstr "Start here to get back to your main recommendations and library entry points."
 
-#: src/modules/interactive/drivers/descriptors.ts:53
-msgid "Start the server in Intiface Central first. Bluetooth devices connect there."
-msgstr "Start the server in Intiface Central first. Bluetooth devices connect there."
+#: src/modules/interactive/drivers/descriptors.ts:54
+msgid "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
+msgstr "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:409
 msgid "Started"
@@ -11370,7 +11370,7 @@ msgstr "The clip could not be renamed. Try again."
 msgid "The clip could not be saved. Try again."
 msgstr "The clip could not be saved. Try again."
 
-#: src/components/VidstackVideoPlayer.tsx:1570
+#: src/components/VidstackVideoPlayer.tsx:1571
 msgid "The connection dropped while streaming. Try reconnecting the stream."
 msgstr "The connection dropped while streaming. Try reconnecting the stream."
 
@@ -11397,10 +11397,6 @@ msgstr "The decision could not be saved."
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:221
 msgid "The decision could not be saved. Try again."
 msgstr "The decision could not be saved. Try again."
-
-#: src/modules/interactive/drivers/descriptors.ts:33
-msgid "The device can fetch from this server only when the server has a public HTTPS address."
-msgstr "The device can fetch from this server only when the server has a public HTTPS address."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:590
 msgid "The download couldn't be made."
@@ -12938,11 +12934,11 @@ msgstr "VR reclassification"
 msgid "VR view"
 msgstr "VR view"
 
-#: src/components/VidstackVideoPlayer.tsx:659
+#: src/components/VidstackVideoPlayer.tsx:660
 msgid "VR view is unavailable on this device."
 msgstr "VR view is unavailable on this device."
 
-#: src/components/VidstackVideoPlayer.tsx:660
+#: src/components/VidstackVideoPlayer.tsx:661
 msgid "VR view is unavailable on this device. Playing the flat left-eye view."
 msgstr "VR view is unavailable on this device. Playing the flat left-eye view."
 
@@ -13109,6 +13105,10 @@ msgstr "Why this scene?"
 #: src/components/SceneAdvancedGeneration.tsx:143
 msgid "Width"
 msgstr "Width"
+
+#: src/modules/interactive/drivers/descriptors.ts:33
+msgid "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
+msgstr "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
 
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:104
 msgid "With fingerprint"

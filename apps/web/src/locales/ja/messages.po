@@ -1784,8 +1784,8 @@ msgstr "軸"
 msgid "Back"
 msgstr "戻る"
 
-#: src/components/VidstackVideoPlayer.tsx:1479
 #: src/components/VidstackVideoPlayer.tsx:1480
+#: src/components/VidstackVideoPlayer.tsx:1481
 msgid "Back 10 seconds"
 msgstr "10 秒戻る"
 
@@ -2651,7 +2651,7 @@ msgstr "コレクション"
 msgid "Collections are unavailable on this server."
 msgstr "このサーバーではコレクションを利用できません。"
 
-#: src/components/NativeVideoPlayer.tsx:640
+#: src/components/NativeVideoPlayer.tsx:641
 #: src/components/PlayConvertedMenuItem.tsx:41
 msgid "Colors look wrong? Play converted"
 msgstr "色がおかしいですか?変換して再生"
@@ -4024,8 +4024,8 @@ msgstr "Stash のアドレスを入力してください。Velvet が /graphql �
 msgid "Enter the username, and the 12-character code as the password"
 msgstr "ユーザー名と 12 文字のコードをパスワードとして入力します"
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Enter VR view"
 msgstr "VR ビューに入る"
 
@@ -4150,8 +4150,8 @@ msgstr "既存のアセット ID"
 msgid "Existing provider IDs are kept. When ThePornDB or TMDB is connected, Velvet also checks imported scenes that are missing that service's ID."
 msgstr "既存のプロバイダー ID は保持されます。ThePornDB または TMDB が接続されている場合、Velvet はそのサービスの ID がないインポート済みシーンも確認します。"
 
-#: src/components/VidstackVideoPlayer.tsx:1372
 #: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Exit VR view"
 msgstr "VR ビューを終了"
 
@@ -4467,6 +4467,10 @@ msgstr "フィンガープリントは常に CPU でデコード"
 msgid "Finishing {libraryName} scan"
 msgstr "{libraryName} のスキャンを仕上げ中"
 
+#: src/modules/interactive/drivers/descriptors.ts:22
+msgid "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+msgstr "ファームウェア 4 には、現在 Handy のアプリケーション ID が必要です。ない場合、Handy はレガシー（ファームウェア 3）を使います。"
+
 #: src/app/pages/admin/PerformanceAdmin.tsx:93
 msgid "First segment to served"
 msgstr "最初に配信されるセグメント"
@@ -4572,8 +4576,8 @@ msgstr "ダイレクト再生の失敗を消去"
 msgid "Format"
 msgstr "形式"
 
-#: src/components/VidstackVideoPlayer.tsx:1489
 #: src/components/VidstackVideoPlayer.tsx:1490
+#: src/components/VidstackVideoPlayer.tsx:1491
 msgid "Forward 10 seconds"
 msgstr "10 秒進む"
 
@@ -6269,7 +6273,7 @@ msgstr "{0} の照会の待ち状況"
 msgid "Lookups run on their own, apart from GPU/CPU work. A scene that is opened or played is looked up right away when it is due. A hold means the service asked Velvet to wait: no lookups are sent to it until the hold ends, and the lookups that came due wait for that time. A hold that has ended has no effect."
 msgstr "照会は GPU/CPU 処理とは別に実行されます。開いたシーンや再生したシーンは、期限が来ていればすぐに照会されます。保留とは、サービスが Velvet に待機を求めたことを意味します。保留が終わるまでそのサービスには照会が送られず、その間に期限が来た照会はその時刻まで待機します。終了した保留は効果がありません。"
 
-#: src/modules/interactive/drivers/descriptors.ts:70
+#: src/modules/interactive/drivers/descriptors.ts:71
 msgid "Lovense Connect address"
 msgstr "Lovense Connect のアドレス"
 
@@ -7505,7 +7509,7 @@ msgstr "未インストール"
 msgid "Not installed. {reason}"
 msgstr "インストールされていません。{reason}"
 
-#: src/components/NativeVideoPlayer.tsx:631
+#: src/components/NativeVideoPlayer.tsx:632
 #: src/components/PlayConvertedMenuItem.tsx:33
 msgid "Not playing well? Play converted"
 msgstr "うまく再生できませんか?変換して再生"
@@ -7748,10 +7752,6 @@ msgstr "ID シード、クラスタリング、複数人の画像タグ付けの
 #: src/components/SceneSubtitles.tsx:161
 msgid "Optional. Leave blank if unknown."
 msgstr "任意。不明な場合は空欄のままにしてください。"
-
-#: src/modules/interactive/drivers/descriptors.ts:22
-msgid "Optional. Use the ID from Handy's developer portal if your device asks for one."
-msgstr "任意。デバイスが求める場合は Handy の開発者ポータルの ID を入力します。"
 
 #: src/components/CatalogRelationshipField.tsx:153
 msgid "Options could not be loaded."
@@ -8267,8 +8267,8 @@ msgstr "再生の配信"
 msgid "Playback delivery statistics are not available from this server."
 msgstr "このサーバーでは再生配信の統計を利用できません。"
 
-#: src/components/NativeVideoPlayer.tsx:656
-#: src/components/VidstackVideoPlayer.tsx:1569
+#: src/components/NativeVideoPlayer.tsx:657
+#: src/components/VidstackVideoPlayer.tsx:1570
 msgid "Playback interrupted"
 msgstr "再生が中断されました"
 
@@ -8887,9 +8887,9 @@ msgstr "推奨"
 msgid "Recommended Performers"
 msgstr "おすすめの出演者"
 
-#: src/components/NativeVideoPlayer.tsx:650
+#: src/components/NativeVideoPlayer.tsx:651
 #: src/components/PlayerLoadingOverlay.tsx:45
-#: src/components/VidstackVideoPlayer.tsx:1553
+#: src/components/VidstackVideoPlayer.tsx:1554
 msgid "Reconnecting stream…"
 msgstr "ストリームを再接続中…"
 
@@ -9433,7 +9433,7 @@ msgstr "廃止された Stash ワークフロー"
 #: src/components/PlayerLoadingOverlay.tsx:76
 #: src/components/RouteBoundaryStates.tsx:30
 #: src/components/settings/AccountSyncSettings.tsx:178
-#: src/components/VidstackVideoPlayer.tsx:1563
+#: src/components/VidstackVideoPlayer.tsx:1564
 msgid "Retry"
 msgstr "再試行"
 
@@ -10634,7 +10634,7 @@ msgstr "過去 30 日間を表示します。"
 msgid "Showing the last 7 days."
 msgstr "過去 7 日間を表示しています。"
 
-#: src/modules/interactive/drivers/descriptors.ts:73
+#: src/modules/interactive/drivers/descriptors.ts:74
 msgid "Shown in the Lovense Remote app under Game Mode."
 msgstr "Lovense Remote アプリの Game Mode に表示されます。"
 
@@ -10921,9 +10921,9 @@ msgstr "ヘルプ ツアーを開始する"
 msgid "Start here to get back to your main recommendations and library entry points."
 msgstr "ここから始めて、主な推奨事項とライブラリのエントリ ポイントに戻ります。"
 
-#: src/modules/interactive/drivers/descriptors.ts:53
-msgid "Start the server in Intiface Central first. Bluetooth devices connect there."
-msgstr "先に Intiface Central でサーバーを起動してください。Bluetooth デバイスはそこで接続します。"
+#: src/modules/interactive/drivers/descriptors.ts:54
+msgid "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
+msgstr "先に Intiface Central でサーバーを起動してください。Lovense のトイを含む Bluetooth デバイスはそこで接続します。"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:409
 msgid "Started"
@@ -11370,7 +11370,7 @@ msgstr "クリップの名前を変更できませんでした。もう一度お
 msgid "The clip could not be saved. Try again."
 msgstr "クリップを保存できませんでした。もう一度お試しください。"
 
-#: src/components/VidstackVideoPlayer.tsx:1570
+#: src/components/VidstackVideoPlayer.tsx:1571
 msgid "The connection dropped while streaming. Try reconnecting the stream."
 msgstr "ストリーミング中に接続が切れました。ストリームを再接続してみてください。"
 
@@ -11397,10 +11397,6 @@ msgstr "判断を保存できませんでした。"
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:221
 msgid "The decision could not be saved. Try again."
 msgstr "判定を保存できませんでした。もう一度お試しください。"
-
-#: src/modules/interactive/drivers/descriptors.ts:33
-msgid "The device can fetch from this server only when the server has a public HTTPS address."
-msgstr "このサーバーに公開 HTTPS アドレスがある場合のみ、デバイスはここから取得できます。"
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:590
 msgid "The download couldn't be made."
@@ -12938,11 +12934,11 @@ msgstr "VR の再分類"
 msgid "VR view"
 msgstr "VR ビュー"
 
-#: src/components/VidstackVideoPlayer.tsx:659
+#: src/components/VidstackVideoPlayer.tsx:660
 msgid "VR view is unavailable on this device."
 msgstr "このデバイスでは VR ビューを利用できません。"
 
-#: src/components/VidstackVideoPlayer.tsx:660
+#: src/components/VidstackVideoPlayer.tsx:661
 msgid "VR view is unavailable on this device. Playing the flat left-eye view."
 msgstr "このデバイスでは VR ビューを利用できません。左目のフラットビューで再生します。"
 
@@ -13109,6 +13105,10 @@ msgstr "このシーンの理由"
 #: src/components/SceneAdvancedGeneration.tsx:143
 msgid "Width"
 msgstr "幅"
+
+#: src/modules/interactive/drivers/descriptors.ts:33
+msgid "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
+msgstr "アプリケーション ID がある場合、このサーバーに公開 HTTPS アドレスがあるときだけ使えます。それ以外はスクリプトをアップロードします。"
 
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:104
 msgid "With fingerprint"
