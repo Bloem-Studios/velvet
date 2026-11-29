@@ -265,7 +265,8 @@ const NativeVideoPlayer: React.FC<NativeVideoPlayerProps> = ({
   const interactive = useTimedActionPlugin(
     videoElement,
     effectiveSource || '',
-    interactiveDevicesAllowed
+    interactiveDevicesAllowed,
+    sceneId
   );
   useEffect(() => {
     onSourceChange?.(effectiveSource || '');

@@ -6,6 +6,7 @@ import {
   getPlaybackSessionManifest,
 } from '../../platform/velvet/timedActionsSdk';
 import { readDeviceTuning, readDriverSettings, withDeviceTuning } from './deviceSettings';
+import { loadTimedActionChoices, saveTimedActionChoice } from './variantChoices';
 import {
   acknowledged,
   loadTimedActionTracks,
@@ -74,7 +75,9 @@ const variantChoices = (
 export const useTimedActionPlugin = (
   video: HTMLVideoElement | null,
   source: string,
-  enabled = true
+  enabled = true,
+  // The canonical scene, so the viewer's variant choice is remembered.
+  sceneId?: string
 ): TimedActionPlaybackState => {
   const [status, setStatus] = useState<TimedActionStatus>('idle');
   const [variants, setVariants] = useState<TimedActionVariantChoice[]>([]);
@@ -186,6 +189,12 @@ export const useTimedActionPlugin = (
             return;
           }
           resources = manifest.timedActions;
+          if (sceneId && resources.some((resource) => (resource.variant ?? '') !== '')) {
+            const saved = await loadTimedActionChoices(sceneId, signal);
+            for (const [axis, key] of Object.entries(saved)) {
+              chosen[axis as TimedActionAxis] ??= key;
+            }
+          }
           if (signal.aborted || generation !== connectionGeneration) return;
           const raw = activePlugin.createDriver({
             settings: readDriverSettings(activePlugin),
@@ -262,6 +271,7 @@ export const useTimedActionPlugin = (
       connect: onConnect,
       choose: (axis, key) => {
         chosen[axis] = key;
+        if (sceneId) void saveTimedActionChoice(sceneId, axis, key);
         const activeDriver = driver;
         const previous = controller;
         if (!activeDriver || !previous) return;
@@ -305,7 +315,7 @@ export const useTimedActionPlugin = (
       actions.current = { connect: () => undefined, choose: () => undefined };
       emergencyStop(false);
     };
-  }, [enabled, sessionId, video]);
+  }, [enabled, sessionId, video, sceneId]);
 
   const connect = useCallback(() => actions.current.connect(), []);
   // The stop reaches every player and listener, like a remote's stop button.

@@ -33,7 +33,7 @@
     "lazy:src/app/pages/sfw/SFWFolders.tsx": 1580,
     "lazy:src/app/pages/sfw/SFWInbox.tsx": 13712,
     "lazy:src/app/pages/sfw/SFWLabels.tsx": 1545,
-    "lazy:src/app/pages/sfw/SFWMailView.tsx": 21938,
+    "lazy:src/app/pages/sfw/SFWMailView.tsx": 22761,
     "lazy:src/app/pages/sfw/SFWSenders.tsx": 1849,
     "lazy:src/app/pages/sfw/SFWStarred.tsx": 13607,
     "lazy:src/components/BackgroundTaskMonitor.tsx": 39235,

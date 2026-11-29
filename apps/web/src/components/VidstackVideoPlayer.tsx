@@ -593,7 +593,8 @@ const VidstackVideoPlayer: React.FC<VidstackVideoPlayerProps> = ({
   const interactive = useTimedActionPlugin(
     projectionVideo,
     effectiveSource,
-    interactiveDevicesAllowed
+    interactiveDevicesAllowed,
+    progressSceneId
   );
 
   useEffect(() => {
