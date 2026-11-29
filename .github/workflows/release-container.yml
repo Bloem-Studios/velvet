@@ -560,7 +560,7 @@ jobs:
         shell: bash
     env:
       RELEASE_VERSION: ${{ github.ref_name }}
-      # A tag with a pre-release part (v0.1.0-beta.1) is a GitHub pre-release and never moves latest.
+      # A tag with a pre-release part (v0.1.0-beta.1) is a GitHub pre-release.
       PRERELEASE: ${{ contains(github.ref_name, '-') }}
       REGISTRY: ghcr.io/velvet-project
     steps:
@@ -574,6 +574,14 @@ jobs:
           apt-get install -y --no-install-recommends ca-certificates git jq skopeo docker-cli docker-buildx gh
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          # Every release tag, so channel-tags.sh can tell whether this release is the newest.
+          fetch-depth: 0
+      - name: Choose the moving tags
+        run: |
+          channels=$(sh scripts/release/channel-tags.sh "$RELEASE_VERSION" | tr '\n' ' ')
+          echo "CHANNEL_TAGS=$channels" >> "$GITHUB_ENV"
+          echo "Moving tags: ${channels:-none}"
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: velvet-*-${{ env.RELEASE_VERSION }}-*
@@ -618,7 +626,7 @@ jobs:
                 "$(tar -xOf "$archive" index.json | jq -r '.manifests[0].digest' | cut -d: -f2)"
             done
             tags=(--tag "$repository:${RELEASE_VERSION}")
-            [ "$PRERELEASE" = true ] || tags+=(--tag "$repository:latest")
+            for channel in $CHANNEL_TAGS; do tags+=(--tag "$repository:$channel"); done
             docker buildx imagetools create "${tags[@]}" \
               "$repository:${RELEASE_VERSION}-amd64" "$repository:${RELEASE_VERSION}-arm64"
             skopeo inspect --raw --authfile "$auth" "docker://$repository:${RELEASE_VERSION}" > "$RUNNER_TEMP/velvet-$app-index.json"
@@ -666,6 +674,7 @@ jobs:
             echo
             echo "- \`$REGISTRY/velvet-server:${RELEASE_VERSION}\` (\`$server_digest\`)"
             echo "- \`$REGISTRY/velvet-web:${RELEASE_VERSION}\` (\`$web_digest\`)"
+            [ -z "$CHANNEL_TAGS" ] || echo "- Also tagged: $(for c in $CHANNEL_TAGS; do printf '`%s` ' "$c"; done)"
             echo
             echo "The server bundles the first-party plugins from Velvet-Project/velvet-plugins at $(cat "$RUNNER_TEMP/plugins-revision") (ref \`$PLUGINS_REF\`)."
             echo

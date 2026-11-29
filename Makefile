@@ -1,4 +1,4 @@
-.PHONY: check check-container monorepo-check workflow-lint ci-filter-check deps-report-check deps-report scan-images server-check web-check sdk-sync scan-baseline
+.PHONY: check check-container monorepo-check workflow-lint ci-filter-check deps-report-check release-tags-check deps-report scan-images server-check web-check sdk-sync scan-baseline
 
 monorepo-check:
 	node scripts/verify-monorepo.mjs
@@ -15,6 +15,10 @@ ci-filter-check:
 # release gate's wiring, and that the third-party image list matches what the releases reference.
 deps-report-check:
 	node --test scripts/deps/
+
+# Which moving image tags (latest, beta) a release tag gets.
+release-tags-check:
+	node --test scripts/release/
 
 # Outdated dependencies and stale image digests, report only (docs/ci.md):
 # .tmp/deps-report/deps-report.md. Renovate in a pinned container; no token, no remote writes.
@@ -46,7 +50,7 @@ sdk-sync:
 	npm --prefix apps/server/sdk/typescript run generate
 	npm --prefix apps/web run velvet-sdk:sync
 
-check: monorepo-check workflow-lint ci-filter-check deps-report-check sdk-sync
+check: monorepo-check workflow-lint ci-filter-check deps-report-check release-tags-check sdk-sync
 	git diff --exit-code -- apps/server/sdk/typescript/src/generated apps/web/src/platform/velvet/generated apps/web/src/platform/velvet/presentationPolicy.ts apps/web/src/platform/velvet/nameMatchKey.ts apps/web/src/platform/velvet/nameMatchKeyFold.ts apps/web/src/platform/velvet/nameMatchKeyUnicode.ts apps/web/src/platform/velvet/fixtures/presentation-policy-cases.json apps/web/src/platform/velvet/fixtures/account-pin-cases.json apps/web/src/platform/velvet/fixtures/content-category-cases.json apps/web/src/platform/velvet/fixtures/home-feed-cases.json apps/web/src/platform/velvet/fixtures/clear-generation-cases.json apps/web/src/platform/velvet/fixtures/problem-report-redaction-cases.json apps/web/src/platform/velvet/offline
 	$(MAKE) server-check
 	$(MAKE) web-check

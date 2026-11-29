@@ -167,8 +167,9 @@ to update to yet.
   `ubuntu-24.04-arm`, both native), each leg also running the Stash parity goldens inside its server
   image. On a `v*` tag only, the publish job, which needs both legs and the rootless proof, checks
   each archive against the sums the gate wrote once it passed, pushes those archives unchanged to
-  `ghcr.io/velvet-project/velvet-server` and `velvet-web` (one index per image, `latest` only for a
-  tag without a pre-release part) with the workflow's own token, and creates the GitHub Release
+  `ghcr.io/velvet-project/velvet-server` and `velvet-web` (one index per image; `latest` moves to the newest
+  stable release and `beta` to the newest beta, rc or stable one, never backwards:
+  `scripts/release/channel-tags.sh`) with the workflow's own token, and creates the GitHub Release
   with the bundles, archives, SBOMs and `SHA256SUMS`. No job runs it on every push: CI's per-push
   container jobs keep their critical-only check.
 - **Exceptions.** `apps/server/.trivyignore.yaml`, `apps/web/.trivyignore.yaml` and, for each
