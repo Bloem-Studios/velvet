@@ -1,7 +1,7 @@
 # Optional Velvet user-data extension
 
 This is the first-party reference implementation of the `v1` extension contract for synchronized
-user state. It is source code for a separately built and signed package. Velvet does not bundle,
+user state. It is source code for a separately built package. Velvet does not bundle,
 install, activate, or migrate it by default, and Core never creates a fallback personalization
 store.
 

@@ -22,7 +22,8 @@ Open a GitHub issue on this repository with the **Bug report** form. It asks for
 
 Do not include your media file names or paths, your library's metadata, credentials, tokens, the
 addresses of your server or anything else that identifies your setup. Replace them with
-placeholders. Velvet's in-app problem report redacts these for you.
+placeholders. Velvet's in-app problem report redacts its description only as best effort, so review
+it before you send it.
 
 Security problems are different: report them privately, as [`SECURITY.md`](SECURITY.md) explains,
 never in a public issue.

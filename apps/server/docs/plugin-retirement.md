@@ -8,7 +8,7 @@ Velvet does not load or execute Stash plugin directories. The installed behavior
 Each entry has one of three dispositions:
 
 - `native`: the behavior is implemented by a versioned Velvet API and tested without Stash.
-- `extension`: the behavior is allowed only through Velvet's signed, permissioned, out-of-process
+- `extension`: the behavior is allowed only through Velvet's digest-verified, permissioned, out-of-process
   extension contract.
 - `retired`: the legacy mechanism is intentionally unavailable; the entry names the safe operator
   replacement.

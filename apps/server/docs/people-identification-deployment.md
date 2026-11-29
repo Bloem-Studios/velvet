@@ -1,7 +1,7 @@
 # Optional people-identification deployment
 
 People Identification is a first-party plugin, but it is not installed or enabled by default. It processes
-biometric-derived data and remains fail-closed until an administrator installs the signed plugin, accepts its
+biometric-derived data and remains fail-closed until an administrator installs the plugin, accepts its
 privacy policy, installs its pinned model artifacts, and enables its required Core brokers.
 
 The local inference worker uses YuNet for detection and SFace for embeddings. It receives image bytes over a
@@ -34,8 +34,8 @@ docker compose -f compose.yaml -f deploy/compose/people-identification.example.y
 
 The worker has no network namespace, runs read-only with all capabilities dropped, and is CPU/memory/PID
 bounded. `/media` remains read-only. Models are mounted read-only from `/data`'s host-side deployment tree;
-the only shared writable object is the Unix-socket volume. SQLite deployments use Core's embedded sqlite-vec
-broker instead and do not need pgvector.
+the only shared writable object is the Unix-socket volume. People Identification requires PostgreSQL with
+pgvector.
 
 People Identification declares its owned state as sensitive. General installation backups omit its package
 and biometric state. An administrator must use the extension-specific protected export and explicitly set

@@ -43,9 +43,10 @@ approval as the earlier one was: the backfill runs show in the jobs list, so `Op
 `OperationalJob` (38 errors), acknowledged in `api/acknowledged-breaking-changes.txt`. Clients that
 decode the job type as a closed enum must accept the new value. Everything else is additive.
 
-- `POST /api/v1/libraries/{libraryId}/performer-identity-backfills` with `{"mode":"dry_run"|"apply"}`
-  starts the run; its counts (`examined`, `merged`, `proposed`, `repointed`, `skipped` by reason) are
-  the job's `result`.
+- The backfill is a maintenance operation: run `velvet-performer-identity` with Core stopped, as
+  [the backfill runbook](../../../docs/operations/performer-identity-backfill.md) describes.
+  `POST /api/v1/libraries/{libraryId}/performer-identity-backfills` answers
+  `409 performer_identity_backfill_maintenance`.
 - Match Review lists a new linking kind, `performer_identity`: two performers from different providers
   that may be one person. Its decisions are `merge` and `keep_separate`; keep_separate is permanent.
 - Automatic merges are ordinary entity merges, listed by `GET /entities/{id}/merges` and reversed by
@@ -114,7 +115,8 @@ Scope is left out, and a put naming one answers 404 `scene_not_found`. A put of 
 
 - Categories (`ClearGenerationCategory`, canonical order): `resume`, `scene_favorites`,
   `entity_favorites.performers`, `entity_favorites.studios`, `entity_favorites.tags`, `playlists`,
-  `history`, `settings`, `recommendation_feedback`, `release_following`. `ClearGenerations` maps each to a
+  `history`, `settings`, `recommendation_feedback`, `release_following`, `saved_searches` (home-rails.v7),
+  `clips` (home-rails.v8). `ClearGenerations` maps each the provider serves to a
   `ClearGeneration` (integer 0 to 999,999,999,999,999); clients ignore keys they do not know.
 - Required query parameter `clearGeneration` (`ClearGenerationQuery`), the generation of the write's own
   category, on `putSceneResume`, `deleteSceneResume`, `putSceneFavorite`, `deleteSceneFavorite`,
@@ -166,8 +168,7 @@ Scope is left out, and a put naming one answers 404 `scene_not_found`. A put of 
 
 **Problem reports** (2026-11-20). These changes are additive; oasdiff finds no breaking change
 against `api-v0.3.0`. A person sends one report, on purpose, to the server they are signed in to. Core
-never forwards it, and only administrators read it. The design is the monorepo's
-`design/2026-11-19-client-bug-reports.md`; how reports are stored, linked, kept and backed up is in
+never forwards it, and only administrators read it. How reports are stored, linked, kept and backed up is in
 [`problem-reports.md`](problem-reports.md).
 
 - **Discovery.** `getProblemReportStatus` (`GET /api/v1/problem-reports/status`). Show **Report a
@@ -998,7 +999,8 @@ A missing or expired policy fails closed for caches, sync and transfers.
 `api/fixtures/clear-generation-cases.json`, which both fixture suites run).
 
 - `AccountSyncCategory` (Swift `resume`, `sceneFavorites`, …; Kotlin `RESUME`, `SCENE_FAVORITES`, …
-  with `key`) lists the ten categories in canonical order. `AccountSyncCategory(target:)` / `.of(target)`
+  with `key`) lists the twelve categories in canonical order, including `saved_searches` and `clips`;
+  provider capabilities decide which are available. `AccountSyncCategory(target:)` / `.of(target)`
   maps a sync target (an entity favorite by its `entityKind`); `(operationId:kind:action:operation:)` /
   `.ofOperation(...)` maps a direct REST write, nil/null for reads and clears.
 - `AccountSyncClearGenerations`: `parse` and `serialize` for `Velvet-Clear-Generations` (nil/null is an

@@ -313,7 +313,7 @@ A superseded run canceled by a newer push saves whatever it had left to run.
 
 ## Not done, and why
 
-- **No PostgreSQL matrix to trim.** CI runs only PostgreSQL 18, the production default. PostgreSQL 17
+- **No PostgreSQL matrix to trim.** CI runs only PostgreSQL 18; Compose ships PostgreSQL 17. PostgreSQL 17
   is checked locally before landings that touch storage or migrations (above). A PostgreSQL 17 job
   would cost about 13 more minutes a run; if wanted, it belongs on a manual or release run, not every
   push.

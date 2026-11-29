@@ -6,8 +6,8 @@ preferences, exclusions, saved views, and recommendation inputs. They are source
 built into, installed by, or enabled in the Velvet Server image.
 
 Build the executable as WASI (`GOOS=wasip1 GOARCH=wasm go build -o catalog-counter.wasm
-./catalog-counter`), package it with the adjacent manifest, calculate the package digest, and sign
-that digest with an Ed25519 publisher key. Installation still stops at administrator review; the
+./catalog-counter`), package it with the adjacent manifest, and calculate the package digest.
+Installation still stops at administrator review; the
 example cannot subscribe to `catalog.changed` or run `health` until the matching grants are approved.
 
 `metadata-provider-fake` and `home-rails-fake` are test-only providers for the `metadata-provider.v1`

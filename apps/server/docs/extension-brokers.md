@@ -6,8 +6,8 @@ capabilities use the same request/reinvoke envelope with a Core-owned extension 
 operation name, JSON payload and JSON result. Extensions never receive database handles, SQL, media
 paths, server credentials, or host filesystem access.
 
-The first implemented owned-storage capability is `vector-store:own`. SQLite uses an isolated
-database under Core's extension root with the bundled sqlite-vec runtime. It searches compact
+The first implemented owned-storage capability is `vector-store:own`, stored in PostgreSQL with
+pgvector. It searches compact
 performer centroids first and reranks only those performers' reference vectors. Namespace creation is
 lazy after successful extension activation; merely installing or reviewing a package creates no
 vector data. Every model key includes model name, version, preprocessing recipe and dimension.

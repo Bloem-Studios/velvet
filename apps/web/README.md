@@ -11,13 +11,12 @@ boundaries.
 ### **Secure Authentication**
 
 - **OIDC/SSO Integration** - Use OIDC or OAUTH2 compatible provider
-- **Private user data** — viewing history, favorites, progress, and recommendations live only in this app's database (server-encrypted at rest for authenticated users) and are never sent to your Stash library server
+- **Private user data** — viewing history, favorites, progress, and recommendations stay in the browser unless Velvet Server reports the optional `app.velvet.user-data` plugin, which then stores them on the server
 
 ### **Performance Optimized**
 
 - **Container release conformance** through the monorepo GitHub Actions workflows
 - **Intelligent Caching** with Valkey (Redis-compatible) backend
-- **Optimized Container** - 192MB distroless image
 - **Smart Recommendations** using content similarity algorithms
 
 ### **Content Discovery**
@@ -30,7 +29,7 @@ boundaries.
 ### **Production Ready**
 
 - **GitHub Actions CI/CD** with Server, Web, SDK, and container checks
-- **Health Monitoring** with `/api/version` endpoint
+- **Health Monitoring** with the `/healthz` endpoint
 - **Professional SFW Mode** (`/sfw` route) for workplace usage
 - **Module-friendly runtime** via `src/modules/*` and `src/plugins/*` bootstrap points
 
@@ -90,7 +89,6 @@ docker compose -f docker-compose.yml -f docker-compose.plugins.example.yml up
 The example compose includes:
 
 - Live mount path in `VELVET_PLUGINS_DIR`
-- Automatic startup synchronization for selected public-catalog plugins
 - `VELVET_ENABLE_PLUGINS` server flag
 
 The server validates mounted plugins at startup, activates supported contributions, and falls back
@@ -98,21 +96,8 @@ to built-in modules if a plugin is unavailable. Plugin status is visible in Sett
 
 ### Manual Docker
 
-The supported way to run Web is the compose stack in [`deploy/compose`](../../deploy/compose/README.md), which
-starts it with Velvet Server, PostgreSQL and Valkey. To run the published image on its own, pin a
-release tag (never `latest`):
-
-```bash
-docker run -d \
-  --name velvet \
-  -p 3000:3000 \
-  -e VITE_OIDC_AUTHORITY=https://your-sso.company.com \
-  -e VITE_OIDC_CLIENT_ID=velvet \
-  -e USER_DATA_ENCRYPTION_KEY=your-base64-32-byte-secret \
-  -e SESSION_SECRET=output-of-openssl-rand-hex-32 \
-  -e VELVET_SERVER_URL=http://velvet-server:8080 \
-  ghcr.io/velvet-project/velvet-web:v0.1.0-beta.1
-```
+Run Web with the compose stack in [`deploy/compose`](../../deploy/compose/README.md), which
+starts it with Velvet Server, PostgreSQL and Valkey. Web needs Valkey for authenticated sessions.
 
 ---
 
@@ -167,31 +152,20 @@ Per-provider guides (Authentik, Pocket ID, Authelia, Keycloak, Kanidm): [`docs/o
 
 My Collection (favorites and lists) is available when Velvet Core reports an available user-data provider. It does not require a feature flag or personalized recommendations. Existing browser-stored collections remain available with local personalization. Turning recommendations off preserves saved items; Clear user data explicitly removes them.
 
-## Performance Metrics
-
-| **Metric**         | **Value**      | **Details**                                           |
-| ------------------ | -------------- | ----------------------------------------------------- |
-| **Container Size** | 192MB          | Distroless with aggressive optimization               |
-| **Cache Hit Rate** | 95%            | Valkey-powered intelligent caching                    |
-| **Release proof**  | OCI containers | GitHub Actions conformance and security checks        |
-| **Bundle Size**    | 697KB          | Optimized for the current Vidstack-based player stack |
-
----
-
 ## Architecture
 
 ### Tech Stack
 
 - **Frontend**: React 19 + TypeScript + Tailwind CSS
-- **Backend**: Express.js + GraphQL Proxy + Valkey Cache
-- **Data Fetching**: TanStack Query + shared GraphQL fetch helpers
+- **Backend**: Express.js gateway to the Velvet Server REST API + Valkey
+- **Data Fetching**: TanStack Query + the generated Velvet Server SDK
 - **Authentication**: OIDC/OAuth 2.0 integration
 - **Deployment**: Docker + monorepo GitHub Actions
 
 ### Key Components
 
 - **Media Proxy**: Secure content delivery with caching
-- **TanStack Query**: GraphQL-backed server state, infinite queries, and request caching
+- **TanStack Query**: server state, infinite queries, and request caching over the REST API
 - **Recommendation Engine**: Content similarity algorithms
 - **SFW Mode**: Professional workplace-friendly interface
 
@@ -313,7 +287,7 @@ See the root `.github/workflows/` directory. Publishing remains an explicit rele
 ### Data Protection
 
 - No plaintext credentials stored
-- User behavioral data (history, favorites, etc.) is encrypted at rest in this app's database for authenticated accounts (using a server-held master key derived per-user keys); a client-encrypted local fallback exists for non-authenticated use. Data is never forwarded to Stash.
+- User data (history, favorites, etc.) stays in the browser unless the optional `app.velvet.user-data` plugin stores it on Velvet Server.
 - Secure media proxy preventing direct access
 - CORS and security headers configured
 

@@ -4,7 +4,8 @@ What the Web gateway's DeoVR adapter (`/deovr`) serves, and which DeoVR JSON fie
 Written from the code in `src/modules/webxr/server/deovr-*.js` and `immersive-playback.js`
 (2026-11-13).
 
-Route naming: `/deovr` is the DeoVR JSON adapter, used by the DeoVR app; it needs nothing extra.
+Route naming: `/deovr` is the DeoVR JSON adapter, used by the DeoVR app. It is off unless Web has
+`VR_ENABLED=true` and `VELVET_SERVER_CATALOG_TOKEN`.
 See [`vr-route-surfaces.md`](./vr-route-surfaces.md).
 
 ## Where the field names come from
@@ -292,7 +293,7 @@ arrive at, since Core keeps the file's own rate:
   background pause, and never holding up the read. The first open is fitted at the conservative
   rate; once the probe has stored the rate, the next video JSON is fitted at it, so a constant-rate
   file copies again at its full size. The account is the DeoVR viewer's owner: the gateway reads
-  the scene with `Velvet-Acting-Account` (the SHA-256 of the owner id), and Core believes that
+  the scene with `Velvet-Acting-Account` (the owner's `accountId`, sent unchanged), and Core believes that
   header only from the gateway's own service tokens (the bootstrap device token it reads the
   catalog with, and the protocol service token). From anyone else it is ignored and the caller's
   own account is used, so a viewer cannot spend another's share. The 300 overall holds either way.

@@ -1,17 +1,27 @@
 # Self-hosted deployment
 
-Velvet Server does not require a Velvet-operated cloud service. The supplied Compose deployment
-runs the server with PostgreSQL, ephemeral Valkey, one persistent Velvet directory, and one
-read-only parent media mount.
+Velvet Server does not require a Velvet-operated cloud service. This page covers the Server-only
+Compose file in `apps/server` (`compose.yaml`): the server with PostgreSQL, ephemeral Valkey, one
+persistent Velvet directory, and one read-only parent media mount. To run Velvet with the Web app,
+use the [root install guide](../../../README.md#install) and [`deploy/compose`](../../../deploy/compose/README.md).
 
 ## Start and verify
+
+From `apps/server`:
 
 ```sh
 cp .env.example .env
 # Edit .env and set VELVET_MEDIA_PATH and VELVET_POSTGRES_PASSWORD first.
-docker compose up -d --build
+docker compose build --build-arg BUNDLED_PLUGINS=optional
+docker compose up -d
 docker compose ps
 ```
+
+The production image must bundle the first-party plugins from a `velvet-plugins` checkout
+(`docker build --build-context velvet-plugins=<checkout> .`). `BUNDLED_PLUGINS=optional` builds
+without them for a local image that is never released; its migrated providers then report their
+plugin as not installed. To run a published image instead, set `VELVET_SERVER_IMAGE` in `.env` and
+use `docker compose pull`.
 
 Before starting the deployment, set `VELVET_MEDIA_PATH` in `.env` to an existing highest safe
 common parent of the media folders. Compose fails instead of creating an empty source directory
@@ -35,13 +45,13 @@ Local storage remains the default; the optional Compose overlay affects only new
 Compose fixes the container listen address and uses the private PostgreSQL service by default.
 Set `VELVET_POSTGRES_PASSWORD` through the local `.env` file or an operator-owned secret mechanism;
 never commit a production password or DSN. `PUID` and `PGID` select the non-root host identity that
-writes `./data`; the short-lived initialization container creates and assigns the four persistent
+writes `./data`; the short-lived initialization container creates and assigns its persistent
 subdirectories before the server starts. Operators can also set `VELVET_LOG_LEVEL` and
 `VELVET_SHUTDOWN_TIMEOUT`.
 
-Valkey is intentionally ephemeral and stores no customer media or durable catalog state. It is the
-deployment boundary for hot coordination and caching as those integrations land; losing it must
-never lose a library. PostgreSQL remains the durable structured source of truth.
+In this Server-only Compose file Valkey is ephemeral (`--appendonly no`) and the server gets no
+`VELVET_REDIS_URL`. The `deploy/compose` stack persists Valkey and uses it for caches and sessions.
+Losing Valkey never loses a library: PostgreSQL holds the durable state.
 
 Service images: `.env.example` names the PostgreSQL, Valkey and initialization images
 (`VELVET_POSTGRES_IMAGE`, `VELVET_VALKEY_IMAGE`, `VELVET_INIT_IMAGE`) by the same tag and digest as
@@ -100,7 +110,8 @@ Jellyfin/Emby players and DeoVR sign in with a username and a 12-character code 
 account creates under Settings → Devices (`createDeviceCredential`). Core owns them:
 
 - **Configuration.** Set `VELVET_DEVICE_CREDENTIAL_KEY` to a base64-encoded 32-byte key
-  (`openssl rand -base64 32`) and `VELVET_PROTOCOL_SERVICE_TOKEN` in both Core and the Web gateway.
+  (`openssl rand -base64 32`) on Core, and the same `VELVET_PROTOCOL_SERVICE_TOKEN` on Core and the
+  Web gateway.
   Without the key the credential operations answer `503 device_credentials_unavailable` and no
   credential is accepted. Demo mode rejects the key. `VELVET_DEVICE_OWNER_REVALIDATE_DAYS` (1 to
   365, default 30) is how long credentials keep working after their owner's last request to Core
@@ -207,8 +218,9 @@ account creates under Settings → Devices (`createDeviceCredential`). Core owns
   holds no client secret, so HS256 logout tokens are refused and the gateway answers the provider
   `400`). Without OIDC or `VELVET_DEVICE_CREDENTIAL_KEY` the operation answers `503`. With the
   setting off the gateway never calls it.
-- **What a player cannot do.** Core never treats a player credential as download authority: the
-  Jellyfin adapter refuses original downloads to players (`403`).
+- **Downloads.** Core lets a player download an original only while the owner's client policy
+  allows downloads and original media. The Web Jellyfin adapter answers `403` to a player's
+  download request even with `JELLYFIN_ENABLE_DOWNLOADS=true`.
 - **Device class.** Player calls carry `Velvet-Device-Class: protocol`, so a `protocol` device-class
   rule in the client policy applies to them.
 
@@ -225,8 +237,10 @@ sampled per direct client address; Velvet does not trust forwarded-address heade
 
 ### VR playback
 
-VR playback works through the DeoVR app with no extra setup: sign in from DeoVR with a `deovr`
-media player credential (above). Velvet Web has no in-browser VR player.
+VR playback goes through the DeoVR app. The DeoVR adapter is off in the standard stack: set
+`VR_ENABLED=true` and `VELVET_SERVER_CATALOG_TOKEN` on Web (for example in a Compose override), then
+sign in from DeoVR with a `deovr` media player credential (above). Velvet Web has no in-browser VR
+player.
 
 ### Personalization PIN
 
@@ -311,8 +325,9 @@ and `go tool pprof -http=: heap.pprof`. The server's 30-second write timeout rej
 `trace` requests at or above 30 seconds, so pass an explicit shorter window such as `?seconds=20`
 (and keep it below any reverse-proxy timeout). Turn pprof off again after diagnosis.
 
-Metadata provider credentials must be supplied as environment secrets whose names begin with
-`VELVET_METADATA_`; provider records store only that environment-variable reference. Creating a
+Metadata provider API keys saved in Velvet are encrypted with `VELVET_METADATA_CREDENTIAL_KEY`; a
+provider can instead reference an environment variable whose name begins with `VELVET_METADATA_`.
+The API never returns key values. Creating a
 provider never enables outbound traffic. An administrator must explicitly enable outbound access,
 and must separately opt into draft or fingerprint transfer. Runs enforce the configured HTTPS
 endpoint, field allowlist, timeout, retry count, and decompressed result-size limit; redirects are
@@ -448,7 +463,7 @@ never counts. See `docs/operations/background-admission.md`.
 `VELVET_HARDWARE_DEVICES` lists the devices the server may use (empty: all sensed) and
 `VELVET_BACKGROUND_HARDWARE_DEVICE` pins background decodes to one of them, or to `software`;
 playback prefers the strongest healthy encoder (NVIDIA, AMF, QSV, VAAPI, VideoToolbox, v4l2m2m).
-Background work (previews, sprites, stereo previews, seek videos, pHashes) uses a device's GPU only
+Background work (previews, sprites, stereo previews, seek videos) uses a device's GPU only
 where it is faster there: the first job of each source class (codec, bit depth, size) on a device
 times the operation's own graph on its source, on the GPU and in software (three alternated rounds,
 fastest of each), and the GPU is used only when it takes under 90% of software's time; a tie runs
@@ -474,13 +489,6 @@ Every device, its health and its graph per operation are listed at
 `/api/v1/system/media-devices` and on the Web admin Processing page. `scripts/gpu-smoke.sh` runs
 every operation on every device of a host and reports per-backend timing.
 
-Fingerprint frames are resized on the CPU on every backend: the GPU only decodes, and the frame is
-copied off in its own surface layout (VAAPI) or repacked without loss into the software decoder's
-pixel format (every other backend), so the shared CPU scale reads the same pixels. Each device's
-first pHash after a start is also computed in software: a device whose hash differs is not used
-for fingerprints again until the server restarts, and a device whose one-frame probe frame is not
-byte-identical to software's is never used for them. Two fingerprint jobs run at once while a GPU
-decodes them; one runs in software.
 The Intel media driver loaded at runtime is iHD 26.3.5, built from source in velvet-base's
 free-kernel configuration (velvet-base's `docs/intel-media-stack.md`).
 The build enables the redistributable GPL-compatible profile and rejects nonfree configuration.

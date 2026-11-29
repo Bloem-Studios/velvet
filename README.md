@@ -212,9 +212,10 @@ and Jellyfin or Emby players. Both are off in the standard install; read
 
 ## Backups and restore
 
-A backup holds the whole installation: the database, the catalog and the installed plugins. It
-does not hold your media or the thumbnails and previews, which Velvet can make again. From
-`deploy/compose`:
+A backup holds the database, the catalog, and the installed plugins with their data. It does not
+hold your media, Velvet-managed originals (add `--include-managed-media`), the thumbnails and
+previews (Velvet makes them again), problem reports, or sensitive plugin data such as People
+Identification's, which has its own protected export. From `deploy/compose`:
 
 ```sh
 docker compose run --rm velvet-server backup create 00000000-0000-4000-8000-000000000001 --encrypt
@@ -260,4 +261,4 @@ is `CC-BY-4.0`, and bundled third-party parts, such as FFmpeg, keep their own li
 The native apps, the first-party plugins and the server image's media and runtime base
 ([velvet-base](https://github.com/Velvet-Project/velvet-base): FFmpeg, the GPU runtimes and their
 notices, which `apps/server/Dockerfile` pins by digest) live in their own repositories.
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test (`make check`).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test.

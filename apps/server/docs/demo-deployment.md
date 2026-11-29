@@ -15,7 +15,7 @@ output is byte-identical across supported architectures, host CPU feature sets, 
 counts.
 
 ```sh
-docker build -t velvet-server:local .
+docker build --build-context velvet-plugins=<velvet-plugins checkout> -t velvet-server:local .
 ./scripts/create-demo-corpus.sh velvet-server:local ./demo-corpus
 docker build --target demo -t velvet-server:demo .
 ```

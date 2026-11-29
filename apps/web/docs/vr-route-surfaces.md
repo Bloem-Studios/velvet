@@ -8,8 +8,8 @@ Velvet Web serves headsets through one route.
 | -------- | ---------------- | ------------------------------------------------------------------ |
 | `/deovr` | Protocol surface | DeoVR-compatible API and the browser handoff to the DeoVR app.     |
 
-VR playback goes through the DeoVR app; it needs no extra setup. Velvet Web has no in-browser VR
-player.
+VR playback goes through the DeoVR app; Web serves `/deovr` only with `VR_ENABLED=true` and
+`VELVET_SERVER_CATALOG_TOKEN`. Velvet Web has no in-browser VR player.
 
 ## Removed addresses
 

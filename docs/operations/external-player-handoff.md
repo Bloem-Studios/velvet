@@ -65,7 +65,7 @@ The device profile is a conservative integration declaration, not a measured har
 
 Before release, verify with the actual Quest-store DeoVR version:
 
-- Signed install alone shows no action; activation exposes the scene action.
+- Installing the plugin alone shows no action; activation exposes the scene action.
 - Sign in normally; launch a known flat scene and verify native theater, audio, duration,
   seeking and reopening. Validate VR180 SBS and VR360 TB geometry separately.
 - Confirm unsupported files still work through normal Web playback.

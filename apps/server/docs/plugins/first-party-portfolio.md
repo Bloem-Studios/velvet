@@ -11,12 +11,12 @@ and what must be true before an entry becomes installable. The machine-readable 
 grant. Core ships with zero plugins installed or enabled. An administrator must select an exact
 source and exact package version, verify its checksum, install it, and then review its permissions
 and data lifecycle before activation. Recommended means “the project expects many installations to find this
-useful”; it never means bundled, installed, enabled, or consented by default.
+useful”; it never means installed, enabled, or consented by default. The production image bundles
+some first-party plugins (see [Bundled plugins](../extensions.md#bundled-plugins)); first-run setup
+offers them, and they install only after the administrator confirms.
 
-No planned entry is installable. The planning registry deliberately sets `installable`,
-`defaultInstalled`, and `defaultEnabled` to false. A future live catalog may contain an entry only
-after every publication gate passes and an immutable release exists. Planning metadata must
-never be interpreted as a package URL or install instruction.
+No planned entry is installable: the planning registry sets `installable`, `defaultInstalled`, and
+`defaultEnabled` to false. Planning metadata must never be interpreted as a package URL or install instruction.
 
 ## Portfolio taxonomy
 
@@ -81,7 +81,7 @@ ambient network, server credential, or customer path.
 | Package | Class | Owned problem | Publication posture |
 | --- | --- | --- | --- |
 | `app.velvet.user-data` | Recommended | Profiles, favorites, history, playlists, ratings, and recommendation state outside Core | First stable priority; explicit install only |
-| `app.velvet.metadata.stashdb` | Optional | StashDB identity resolution, metadata, and performer galleries | Exact-host broker and signed release required |
+| `app.velvet.metadata.stashdb` | Optional | StashDB identity resolution, metadata, and performer galleries | Exact-host broker and immutable release required |
 | `app.velvet.metadata.theporndb` | Optional | ThePornDB metadata and marker proposals | Markers implemented over `metadata-provider.v1`; unreleased |
 | `app.velvet.metadata.tmdb` | Optional | Normal-film and television metadata | Implemented over `metadata-provider.v1` and bundled with the server, replacing Core's retired `tmdb` adapter; release needs provider attribution UI |
 | `app.velvet.metadata.babepedia` | Experimental | Babepedia performer metadata and galleries | Implemented over `metadata-provider.v1`; unreleased |
@@ -99,8 +99,7 @@ generic arbitrary-host gallery scraper in the first-party portfolio.
 
 People Identification owns embeddings, profiles, clusters, model artifacts, and vector indexes.
 Core owns authentication, canonical relationships, provider provenance, durable job lifecycle,
-audit, and manual authority. PostgreSQL with pgvector is recommended; SQLite with sqlite-vec is
-supported. The plugin has no network access and cannot upload biometric-
+audit, and manual authority. It requires PostgreSQL with pgvector. The plugin has no network access and cannot upload biometric-
 derived data. Disabling it stops analysis while accepted Core tags remain. Uninstall provides an
 explicit retain-private-state or permanently-destroy choice.
 
@@ -122,7 +121,8 @@ images or accepted Core metadata. A removed upstream object retains provenance a
 unavailable through Core's retention model. Manual relationships, manual metadata, rejections,
 identity corrections, and safety choices remain authoritative over plugin proposals and reruns.
 
-Network access is deny-by-default. Provider connectors use a future broker with exact hosts and
+Network access is deny-by-default. Provider connectors use the `http-fetch:allowlist` broker
+([Extension capability brokers](../extension-brokers.md)) with exact hosts and
 separately Core-owned credentials represented only by scoped handles. Credentials are never
 plugin-owned, exported by a plugin, or mounted into its namespace. Wildcards and arbitrary redirects
 are forbidden. Hosts returned by a provider response are not implicitly trusted: artwork/gallery

@@ -89,8 +89,9 @@ in `/api/v1/audit/events`. Events retain a one-way identity-subject digest, role
 they never retain request bodies, raw subjects, paths, titles, tokens, or media identifiers.
 
 Metadata providers use `/api/v1/libraries/{libraryId}/metadata/providers`; competing values and
-overrides use the selected entity's `/metadata` subresource. Provider secrets are referenced by
-environment variable names beginning with `VELVET_METADATA_` and are never returned by the API.
+overrides use the selected entity's `/metadata` subresource. Provider API keys are saved encrypted
+with `VELVET_METADATA_CREDENTIAL_KEY` or referenced by environment variable names beginning with
+`VELVET_METADATA_`; the API never returns key values.
 Outbound requests, draft data, and fingerprints are disabled when a provider is created and can
 only be enabled through the authenticated, audited policy operation.
 
@@ -140,7 +141,7 @@ The optional, permissioned out-of-process package boundary is documented in
 | `VELVET_RUNTIME_DIR`            | system temporary directory | Non-persistent staging and archive extraction root      |
 | `VELVET_GENERATED_ASSET_TIMEOUT` | `30s`      | Whole-job generated-media deadline                                  |
 | `VELVET_GENERATED_TRANSCODE_TIMEOUT` | `6h` | Whole-job cached-rendition deadline (maximum `24h`)                  |
-| `VELVET_HARDWARE_DECODE_STALL_TIMEOUT` | `90s` | Longest one GPU-decoded pHash frame grab, sprite tile, preview or thumbnail may run, from `10s` through `10m` and shorter than `VELVET_GENERATED_FINGERPRINT_TIMEOUT` and `VELVET_GENERATED_SEEK_TIMEOUT`; one that outlasts it is killed and redone in software, and hardware decoding on that GPU device pauses for 30 minutes (see the repository's `docs/operations/background-admission.md`) |
+| `VELVET_HARDWARE_DECODE_STALL_TIMEOUT` | `90s` | Longest one GPU-decoded sprite tile, preview or thumbnail may run (pHash frame grabs always decode on the CPU), from `10s` through `10m` and shorter than `VELVET_GENERATED_FINGERPRINT_TIMEOUT` and `VELVET_GENERATED_SEEK_TIMEOUT`; one that outlasts it is killed and redone in software, and hardware decoding on that GPU device pauses for 30 minutes (see the repository's `docs/operations/background-admission.md`) |
 | `VELVET_PLAYBACK_FIRST_OUTPUT_DEADLINE` | `10s` | Startup stall window (`5s`–`5m`). Before publication a stalled hardware transcode restarts in software in the same session. If the viewer is already waiting at the end of the first published segment, Core uses the shorter of the startup and mid-stream windows and asks the client to replace the session. |
 | `VELVET_PLAYBACK_STALL_WINDOW` | `30s` | Longest a hardware playback transcode may go without a new segment while a viewer waits at its live edge (`5s`-`10m`); a paused or seeked-back viewer is never counted. A stalled one is killed, its GPU paused, and the session ends with 409 `playback_restart_required` so the player starts a new session at its position |
 | `VELVET_PLAYBACK_SOFTWARE_VR_MAX_WIDTH` | `2880` | Longer-edge cap of a software VR playback transcode, which is also held to the area of a 2:1 frame that wide (`960`-`8192`); flat video and derived 2D eyes are unchanged |
@@ -149,9 +150,9 @@ The optional, permissioned out-of-process package boundary is documented in
 | `VELVET_FINGERPRINT_LOW_PRIORITY` | `true`    | Runs every software FFmpeg a pHash starts (Stash's frame grabs, its accurate-seek fallback, the one-thread check on VR sources) at the lowest CPU priority through `nice -n 19` (and the idle I/O class through `ionice -c 3 -t` where present, which only BFQ honors), FFmpeg's arguments unchanged, so playback and other work go first; GPU decodes are unchanged. Without `nice` on the host the decodes run at normal priority (logged once); `false` restores normal priority. Give the server container a CPU weight (for example `cpu_shares`) rather than a hard `cpus` cap: under a hard cap low-priority decodes still use up the group's quota and playback is throttled with them (see `docs/media-fingerprints.md`). No pHash value changes either way (see `docs/media-fingerprints.md`) |
 | `VELVET_FINGERPRINT_SLOW_SEEK_BUDGET` | `10m` | Longest the software accurate-seek fallback of one pHash may run, from `1m` through `1h`, and never past 15 seconds before the job's own deadline (one left less than a minute of that ends as the retryable `fingerprint_fallback_starved`, and the third such attempt in a row is deferred); a fallback still running then is killed and the pHash deferred as `fingerprint_deferred_slow_seek`, keeping any older value and retried after 6 hours, doubling up to 7 days |
 | `VELVET_FINGERPRINT_WORKERS`    | `2`         | Concurrent pHash fingerprint jobs, from 1 through 16                |
-| `VELVET_SOFTWARE_FINGERPRINT_WORKERS` | `1`   | How many of those may decode frames in software (no usable GPU), from 1 through `VELVET_FINGERPRINT_WORKERS`; each software job can use every CPU core |
+| `VELVET_SOFTWARE_FINGERPRINT_WORKERS` | `1`   | How many of those may decode frames at once, from 1 through `VELVET_FINGERPRINT_WORKERS`; pHash frames always decode in software, and each job can use every CPU core |
 | `VELVET_GENERATED_ASSET_WORKERS` | `4`        | Concurrent background thumbnail, preview, and caption jobs, from 1 through 16 |
-| `VELVET_SPRITE_WORKERS`         | `2`         | Concurrent background sprite jobs, from 1 through 16; each decodes a whole video and shares the GPU with fingerprints |
+| `VELVET_SPRITE_WORKERS`         | `2`         | Concurrent background sprite jobs, from 1 through 16; each decodes a whole video |
 | `VELVET_STEREO_PREVIEW_EYE_SIZE` | `480`      | Width and height of each eye of a stereo VR scene's 3D preview, an even number from 128 through 960 |
 | `VELVET_STEREO_PREVIEW_CROP_DEGREES` | `90`   | Angle, across and down, each eye's center crop covers in a 3D preview, from 30 through 180 |
 | `VELVET_STEREO_PREVIEW_BACKLOG` | `8`         | 3D preview jobs the background walk keeps queued or running at once, from 0 (off) through 64 |
