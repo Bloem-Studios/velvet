@@ -259,5 +259,7 @@ is `CC-BY-4.0`, and bundled third-party parts, such as FFmpeg, keep their own li
 | [`docs`](docs) | CI, operations and performance notes. |
 | [`scripts`](scripts) | Repository checks, the secrets helper and dependency tooling. |
 
-The native apps and the first-party plugins live in their own repositories.
+The native apps, the first-party plugins and the server image's media and runtime base
+([velvet-base](https://github.com/Velvet-Project/velvet-base): FFmpeg, the GPU runtimes and their
+notices, which `apps/server/Dockerfile` pins by digest) live in their own repositories.
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test (`make check`).

@@ -20,7 +20,8 @@ and associated trademarks are not licensed as part of the movie grant.
 
 FFmpeg is used as a generation tool but is not incorporated into the fixture copyright. Velvet's
 pinned FFmpeg source, license profile, and notices are recorded separately in
-`internal/buildinfo/ffmpeg.lock.json` and `media/NOTICE.md`.
+`internal/buildinfo/ffmpeg.lock.json` and velvet-base's `media/NOTICE.md` (installed in the image at
+`/usr/share/licenses/velvet-server/NOTICE.md`).
 
 The complete license texts are included at `../../LICENSES/CC0-1.0.txt` and
 `../../LICENSES/CC-BY-3.0.txt`.

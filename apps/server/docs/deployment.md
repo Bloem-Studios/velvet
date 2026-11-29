@@ -325,13 +325,23 @@ The supplied image ships BtbN FFmpeg-Builds' static GPL build of upstream FFmpeg
 architecture by SHA-256 as recorded in `internal/buildinfo/ffmpeg.lock.json`; FFmpeg is not compiled
 in the image, and no distribution FFmpeg package is installed. It links only glibc and libgcc.
 
+The media and runtime layers come from velvet-base
+([Velvet-Project/velvet-base](https://github.com/Velvet-Project/velvet-base),
+`ghcr.io/velvet-project/velvet-base`), built and published from its own repository with dated tags.
+`apps/server/Dockerfile` starts from it pinned by tag and index digest, so a server build only adds
+the server's static binaries and license texts. The server build fails unless the base's
+`/usr/share/velvet/ffmpeg.lock.json` carries the same pins as `internal/buildinfo/ffmpeg.lock.json`
+(its Stash parity records aside), so a base bump cannot change FFmpeg without the matching lock
+change here; the image then ships the server's lock. Everything below this paragraph describes what
+the base holds, unless it names the server.
+
 The image is distroless: its base is `gcr.io/distroless/cc-debian13`, pinned by digest (Debian 13's
 glibc, libgcc, libstdc++, OpenSSL, CA certificates and time zones, and the `nonroot` user 65532 that
 owns `/data`), and it has no shell, package manager or coreutils. Onto it the build copies the GPU
 runtimes the packaged FFmpeg opens when a device is present. Debian trixie's `mesa-va-drivers` (AMD
 and other Mesa VAAPI devices) comes on every architecture. On amd64 Intel's media stack comes too,
-built from pinned upstream source in the image build rather than taken from Debian
-(`docs/intel-media-stack.md`): the iHD VAAPI driver 26.3.5 in its free-kernel build, gmmlib, libva and
+built from pinned upstream source in the base's build rather than taken from Debian
+(velvet-base's `docs/intel-media-stack.md`): the iHD VAAPI driver 26.3.5 in its free-kernel build, gmmlib, libva and
 the VPL GPU runtime for QSV (Intel Tiger Lake and newer; Broadwell to Ice Lake use VAAPI through iHD;
 Intel GPUs older than Broadwell would need `i965-va-driver`, which is not installed, and use
 software). It installs under `/opt/velvet-media`. Mesa and the Intel stack are copied with every
@@ -341,19 +351,24 @@ copied alone, for idle-priority pHash frame grabs. Every copied package and its 
 `/usr/share/velvet/runtime-packages.txt`, so an image can be traced to the GPU userspace it ships;
 each one's copyright notice is installed at `/usr/share/doc/<package>/copyright` and its dpkg record
 in `/var/lib/dpkg/status.d/`, beside the base's own, so image scanners see it.
-`scripts/runtime-rootfs.sh` does the copying, and the build checks the result from a Debian stage
-that holds the image's root filesystem: it runs the image's own dynamic linker in a chroot on every
-ELF file in it and fails on any library or symbol version it cannot find, fails if a shell, apt or
-dpkg is present, and runs the FFmpeg contract checks on the image's FFmpeg as its user. The image
-copies that stage's output (the linker cache, and `/usr/share/velvet/runtime-closure.txt`, the list
-of files checked), so no build of it skips the checks.
+velvet-base's `scripts/runtime-rootfs.sh` does the copying, and its build checks the result from a
+Debian stage that holds the base's root filesystem: it runs the base's own dynamic linker in a chroot
+on every ELF file in it and fails on any library or symbol version it cannot find, fails if a shell,
+apt or dpkg is present, and runs the FFmpeg contract checks (the lock's version, no nonfree parts,
+every codec, filter and hardware path Velvet uses, an H.264 encode read back) on the base's FFmpeg as
+its user. The server build checks its own root filesystem again the same way
+(`scripts/check-rootfs.sh`: every ELF file, the Velvet binaries included, through the base's linker
+cache; no shell, apt or dpkg; every recorded package with its notice), and runs the base's FFmpeg as
+the image's user. Each image copies its check stage's output
+(`/usr/share/velvet/runtime-closure.txt`, the list of files checked), so no build skips the checks.
 
-Security fixes reach the two halves differently. A rebuild upgrades the copied GPU packages to
-Debian's current versions (recorded in `runtime-packages.txt`, so two builds can be compared). The
-base's own packages (glibc, OpenSSL, the CA bundle, tzdata) change only when its pinned digest
-changes, so every release bumps the `gcr.io/distroless/cc-debian13` and `debian:trixie-slim` digests
-in the Dockerfile together; the build's linker check then fails if a copied library needs a newer
-glibc than the base has.
+Security fixes reach the two halves differently. Each velvet-base publish (weekly, and whenever its
+inputs change) upgrades the copied GPU packages to Debian's current versions (recorded in
+`runtime-packages.txt`, so two builds can be compared); the distroless packages (glibc, OpenSSL, the
+CA bundle, tzdata) change only when velvet-base bumps its pinned `gcr.io/distroless/cc-debian13`
+digest, and its linker check fails if a copied library needs a newer glibc than that has. The server
+picks either up only by moving its pinned velvet-base digest (in `apps/server/Dockerfile` and
+`scripts/deps/third-party-images.txt` together), so every release bumps it to the latest base.
 
 With no shell, `docker exec <container> sh` does not work. Run the image's binaries directly
 (`docker exec <container> /velvet-server healthcheck http://127.0.0.1:8080/readyz`, or
@@ -380,7 +395,7 @@ Any other argument prints usage to stderr and exits 2; it never starts a server.
 VAAPI picks each render node's own driver (no fixed `LIBVA_DRIVER_NAME`) from one directory,
 `LIBVA_DRIVERS_PATH=/opt/velvet-media/dri`: the built iHD driver and links to Mesa's. NVIDIA's
 libraries come from the host's driver through the NVIDIA container toolkit, which adds them to the
-image's linker configuration (`/etc/ld.so.conf.d`); see `docs/intel-media-stack.md` for why the
+image's linker configuration (`/etc/ld.so.conf.d`); see velvet-base's `docs/intel-media-stack.md` for why the
 distroless base does not get in its way. `scripts/media/hw-smoke.sh` checks VAAPI and QSV decodes of
 an image on a GPU host without a shell in it.
 Hardware video is vendor-neutral: NVIDIA (CUDA/NVENC), Intel and AMD on Linux (VAAPI),
@@ -466,8 +481,8 @@ first pHash after a start is also computed in software: a device whose hash diff
 for fingerprints again until the server restarts, and a device whose one-frame probe frame is not
 byte-identical to software's is never used for them. Two fingerprint jobs run at once while a GPU
 decodes them; one runs in software.
-The Intel media driver loaded at runtime is iHD 26.3.5, built from source in the image's free-kernel
-configuration (`docs/intel-media-stack.md`).
+The Intel media driver loaded at runtime is iHD 26.3.5, built from source in velvet-base's
+free-kernel configuration (velvet-base's `docs/intel-media-stack.md`).
 The build enables the redistributable GPL-compatible profile and rejects nonfree configuration.
 Generated thumbnails, scene/gallery covers, image thumbnails, and marker frames are written under
 `/data/generated`. Operators may tune the bounded
@@ -773,7 +788,8 @@ GPU runtimes listed above, and VAAPI drivers are found through the image's `LIBV
 (`libfdk_aac`), which upstream FFmpeg treats as nonfree and incompatible with the GPL, so those builds
 cannot be redistributed under the GPL. Velvet therefore never downloads, copies or redistributes
 jellyfin-ffmpeg, in the image, CI artifacts or any Compose file (a contract test checks that nothing
-tracked fetches it); you obtain it yourself, under its license. See `media/NOTICE.md`.
+tracked fetches it); you obtain it yourself, under its license. See the image's
+`/usr/share/licenses/velvet-server/NOTICE.md` (velvet-base's `media/NOTICE.md`).
 
 **What Velvet does with it.** Nothing is blocked: capability and GPU probes sense what the build
 offers, as they do for the packaged one. At start the server identifies the build once, in the

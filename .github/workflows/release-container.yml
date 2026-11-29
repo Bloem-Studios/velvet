@@ -212,9 +212,18 @@ jobs:
         # (scripts/deps/third-party-images.txt, for this runner's platform, before they are pulled
         # and bundled): the exception files checked first (cmd/velvet-trivy-exceptions), then the
         # pinned Trivy release binary, checksum-verified, in this Debian job container. An expired or
-        # malformed exception fails it, and so does a scan that could not run.
+        # malformed exception fails it, and so does a scan that could not run. On amd64 it also scans
+        # the SBOM of the Intel media stack velvet-base builds from source, as this image ships it
+        # (the loaded image is the archive, as proven above); the copy must be there.
         run: |
-          VELVET_SCAN_PLATFORM="linux/$(docker version --format '{{.Server.Arch}}')" \
+          sbom=
+          if [ "$RUNNER_ARCH" = X64 ]; then
+            container=$(docker create "velvet-server:${RELEASE_VERSION}")
+            docker cp "$container:/usr/share/velvet/intel-media-stack.cdx.json" "$RUNNER_TEMP/intel-media-stack.cdx.json"
+            docker rm "$container" >/dev/null
+            sbom=$RUNNER_TEMP/intel-media-stack.cdx.json
+          fi
+          VELVET_SCAN_INTEL_SBOM="$sbom" VELVET_SCAN_PLATFORM="linux/$(docker version --format '{{.Server.Arch}}')" \
           VELVET_SCAN_DIRECT=1 sh ../../scripts/deps/scan-images.sh --archives \
             "$RUNNER_TEMP/velvet-server-${RELEASE_VERSION}.oci.tar" "$RUNNER_TEMP/velvet-web-${RELEASE_VERSION}.oci.tar"
           # Written only once the gate passed: the publish job pushes nothing these sums do not name.

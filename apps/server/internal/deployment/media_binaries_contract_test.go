@@ -1,15 +1,14 @@
 package deployment
 
 import (
+	"encoding/json"
 	"os"
-	"strings"
 	"testing"
 )
 
-// The image build checks the extracted ffmpeg and ffprobe, not only the archive, against the lock's
-// per-architecture digests, and the lock claims Stash parity only for an
-// architecture whose goldens CI runs against the image's own binaries.
-func TestImageChecksTheExtractedBinariesAndParityFollowsCI(t *testing.T) {
+// The lock claims Stash parity only for an architecture whose goldens CI runs against the server
+// image's own binaries; velvet-base checks the extracted binaries against the same digests.
+func TestStashParityClaimsFollowCI(t *testing.T) {
 	var lock struct {
 		Artifacts map[string]struct {
 			Binaries struct {
@@ -24,29 +23,12 @@ func TestImageChecksTheExtractedBinariesAndParityFollowsCI(t *testing.T) {
 		} `json:"artifacts"`
 	}
 	readJSON(t, "../buildinfo/ffmpeg.lock.json", &lock)
-	dockerfile, err := os.ReadFile("../../Dockerfile")
-	if err != nil {
-		t.Fatal(err)
-	}
-	contents := string(dockerfile)
 	for architecture, artifact := range lock.Artifacts {
-		for _, fragment := range []string{
-			architecture + ") ffmpeg_sha=" + artifact.Binaries.FFmpeg + "; ffprobe_sha=" + artifact.Binaries.FFprobe + " ;;",
-		} {
-			if !strings.Contains(contents, fragment) {
-				t.Errorf("Dockerfile does not check the extracted %s binaries: missing %q", architecture, fragment)
-			}
+		if len(artifact.Binaries.FFmpeg) != 64 || len(artifact.Binaries.FFprobe) != 64 {
+			t.Errorf("%s: the lock does not pin the extracted ffmpeg and ffprobe", architecture)
 		}
 		if artifact.StashParity == nil {
 			t.Errorf("%s: the lock does not say whether Stash parity is verified", architecture)
-		}
-	}
-	for _, fragment := range []string{
-		`printf '%s  %s\n%s  %s\n' "$ffmpeg_sha" /tmp/ffmpeg/bin/ffmpeg "$ffprobe_sha" /tmp/ffmpeg/bin/ffprobe | sha256sum -c -`,
-		`*) echo "no pinned FFmpeg for $TARGETARCH" >&2; exit 1 ;;`,
-	} {
-		if !strings.Contains(contents, fragment) {
-			t.Errorf("Dockerfile does not check the extracted binaries: missing %q", fragment)
 		}
 	}
 	// An architecture is verified only where a CI job runs the goldens against the shipped image's
@@ -66,5 +48,16 @@ func TestImageChecksTheExtractedBinariesAndParityFollowsCI(t *testing.T) {
 	}
 	if verified := lock.Artifacts["arm64"].StashParity; verified == nil || verified.Verified != goldensOnARM64 {
 		t.Errorf("arm64 Stash parity is claimed %v, but CI runs its goldens: %t", verified, goldensOnARM64)
+	}
+}
+
+func readJSON(t *testing.T, path string, value any) {
+	t.Helper()
+	payload, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(payload, value); err != nil {
+		t.Fatalf("decode %s: %v", path, err)
 	}
 }

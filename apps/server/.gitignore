@@ -11,13 +11,6 @@ node_modules/
 coverage.out
 /.env
 /data/
-/media/*
-!/media/NOTICE.md
-# The packaged FFmpeg's license texts, vendored at the lock's revisions.
-!/media/licenses/
-!/media/ffmpeg-licenses.lock.json
-# The source-built Intel media stack's pins and its SBOM, generated from them.
-!/media/intel-media-stack.lock.json
-!/media/intel-media-stack.cdx.json
+/media/
 # Binaries that `go build ./cmd/<name>` leaves in this directory.
 /velvet-*

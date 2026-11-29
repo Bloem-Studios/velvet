@@ -10,9 +10,11 @@ import {
   ciToolImages,
   compareImages,
   discoverComposeFiles,
+  dockerfileBases,
   exceptionFileProblems,
   excludedComposeFiles,
   fileReferences,
+  isBase,
   looksLikeImage,
   majorOf,
   parsePinnedList,
@@ -72,8 +74,29 @@ test('the list takes tag-and-digest references, once each, with their recorded m
 
 test('the list records each listed image\'s major version, and a bump must change it', () => {
   for (const { image, major } of parsePinnedList(read('third-party-images.txt')).entries) {
+    if (major === 'base') continue;
     assert.equal(image.split('/').at(-1).match(/:(\d+)/)[1], major, image);
   }
+});
+
+test('velvet-base is listed with `# base`, read from the Dockerfile, and only it takes the marker', () => {
+  const base = 'ghcr.io/velvet-project/velvet-base:2026.12.01' + digest('d');
+  const { entries, problems } = parsePinnedList(`${base}  # base\n`);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(entries, [{ image: base, major: 'base' }]);
+  assert.equal(parsePinnedList(`${base}  # major 2026\n`).problems.length, 1, 'a base with a major');
+  assert.equal(parsePinnedList(`${postgres}  # base\n`).problems.length, 1, 'another image marked base');
+  assert.deepEqual(
+    dockerfileBases(`FROM golang:1.27 AS build\nFROM ${base} AS velvet-base\nfrom --platform=$BUILDPLATFORM ${base}\nFROM velvet-base AS runtime\n`),
+    [base, base],
+  );
+  // Unlike our other images, a reference to it elsewhere must be listed too.
+  assert.ok(isBase(base) && !isBase('ghcr.io/velvet-project/velvet-server:v1'));
+  const problems2 = problemsFor(`    container: ${base}\n`, 'workflow');
+  assert.ok(problems2.some((line) => line.startsWith(`${base} (`) && /not in/.test(line)), JSON.stringify(problems2));
+  const listed = parsePinnedList(read('third-party-images.txt')).entries.filter((entry) => entry.major === 'base');
+  assert.equal(listed.length, 1, 'one velvet-base in the list');
+  assert.deepEqual(dockerfileBases(readFileSync(join(root, 'apps/server/Dockerfile'), 'utf8')), [listed[0].image]);
 });
 
 test('the major version is read from the tag, never from a registry host\'s port', () => {

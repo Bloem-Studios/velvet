@@ -15,12 +15,6 @@ func TestRepositoryLicensingContract(t *testing.T) {
 	assertFileContains(t, "../../sdk/typescript/LICENSE", "Apache License")
 	assertFileContains(t, "../../LICENSES/CC0-1.0.txt", "CC0 1.0 Universal")
 	assertFileContains(t, "../../LICENSES/CC-BY-4.0.txt", "Attribution 4.0 International")
-	// BtbN's static build of FFmpeg release/8.1, GPL-3.0-or-later (--enable-version3),
-	// without nonfree parts.
-	assertFileContains(t, "../../media/NOTICE.md", "FFmpeg 8.1")
-	assertFileContains(t, "../../media/NOTICE.md", "GPL-3.0-or-later")
-	assertFileContains(t, "../../media/NOTICE.md", "fdk-aac")
-	assertFileContains(t, "../../media/NOTICE.md", "5031c6f1082414e53688d39e521849905071070d")
 
 	policy, err := os.ReadFile("../../LICENSING.md")
 	if err != nil {
@@ -72,9 +66,6 @@ func TestPublishedLicenseMetadataMatchesPolicy(t *testing.T) {
 	contents := string(dockerfile)
 	for _, required := range []string{
 		"org.opencontainers.image.licenses=\"AGPL-3.0-only AND GPL-3.0-or-later\"",
-		"cp /tmp/ffmpeg/LICENSE.txt /out/licenses/FFmpeg-COPYING.GPLv3",
-		"COPY --from=media /out/licenses /usr/share/licenses/velvet-server",
-		"COPY media/NOTICE.md /usr/share/licenses/velvet-server/NOTICE.md",
 		"COPY LICENSE /usr/share/licenses/velvet-server/AGPL-3.0-only.txt",
 		"COPY LICENSING.md /usr/share/licenses/velvet-server/LICENSING.md",
 	} {

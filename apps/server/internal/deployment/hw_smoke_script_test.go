@@ -87,3 +87,33 @@ cat "$FAKE_DIR/result"
 		})
 	}
 }
+
+// scripts/media/hw-smoke.sh runs only the image's own FFmpeg as its entrypoint, in throwaway
+// containers with one render node, the render group and a read-only media mount: the image has no
+// shell, so the script never needs one in it.
+func TestHardwareSmokeNeedsNoShellInTheImage(t *testing.T) {
+	script := string(mustRead(t, "../../../../scripts/media/hw-smoke.sh"))
+	for _, required := range []string{
+		"--entrypoint /opt/velvet-media/bin/ffmpeg",
+		"--device \"$device\"",
+		"--group-add \"$render_gid\"",
+		",readonly",
+		"-init_hw_device vaapi",
+		"-hwaccel qsv",
+		"-skip_frame nokey",
+		"--rm",
+		"-xerror",
+		"-progress pipe:1",
+		"grep -qx 'progress=end'",
+		`-skip_frame nokey $decode -t "$seconds"`,
+	} {
+		if !strings.Contains(script, required) {
+			t.Errorf("hw-smoke.sh is missing %q", required)
+		}
+	}
+	for _, forbidden := range []string{"docker exec", "--entrypoint sh", "--entrypoint /bin/sh", "--entrypoint bash", "--privileged"} {
+		if strings.Contains(script, forbidden) {
+			t.Errorf("hw-smoke.sh uses %q", forbidden)
+		}
+	}
+}

@@ -82,10 +82,12 @@ the lockfile with `npm install --package-lock-only --ignore-scripts` in that dir
 
 `make scan-images` fails on any fixable HIGH or CRITICAL vulnerability in the server and Web
 images, in the apps' lockfiles (`go.mod`, the npm lockfiles' production dependencies), in the
-third-party images the releases ship, and in the CycloneDX SBOM of the server image's source-built
-Intel media stack (`apps/server/media/intel-media-stack.cdx.json`, scanned with `trivy sbom`;
-Trivy has no advisories for those components yet, so each version bump also checks Intel's
-advisories by hand, see `apps/server/docs/intel-media-stack.md`). It prints Trivy's table for each target. By default it scans
+third-party images the releases ship (velvet-base, the server image's base, among them), and in the
+CycloneDX SBOM of the Intel media stack velvet-base builds from source, as the amd64 server image
+ships it (`/usr/share/velvet/intel-media-stack.cdx.json`, scanned with `trivy sbom`; `scan-images.sh`
+copies it out of the image, and the release workflow passes it as `VELVET_SCAN_INTEL_SBOM`). Trivy
+has no advisories for those components yet, so each version bump also checks Intel's advisories by
+hand (velvet-base's `docs/intel-media-stack.md`). It prints Trivy's table for each target. By default it scans
 the images `deploy/compose/build-local-images.sh` tags for HEAD; `IMAGES="<server-image> <web-image>"`
 names others. `scripts/deps/scan-images.sh` also takes `--archives <server.tar> <web.tar>` (OCI
 layout or `docker image save` archives), `--rootfs <directory>` (an unpacked tree, with the
@@ -95,7 +97,9 @@ to update to yet.
 
 - **Third-party images.** `scripts/deps/third-party-images.txt` lists every image the releases
   run beside ours, as `name:tag@sha256:<index digest>`: PostgreSQL, Valkey, the Alpine data-init
-  helper, and the Valkey in the Web's development Compose file. The image and archive runs scan
+  helper, the Valkey in the Web's development Compose file, and velvet-base, which ships inside
+  the server image (its `FROM` in `apps/server/Dockerfile`; exceptions in
+  `trivyignore/ghcr.io/velvet-project/velvet-base.yaml`). The image and archive runs scan
   each one as pinned, read by digest from its registry for `VELVET_SCAN_PLATFORM` (default
   `linux/amd64`; `build-local-images.sh` passes its target platform and the release workflow its
   runner's), each with only its own exceptions file, `scripts/deps/trivyignore/<repository>.yaml`
@@ -108,7 +112,7 @@ to update to yet.
   exit 2 before Trivy runs when it is missing or lists nothing, or when a line (comments aside) is
   not exactly one `name:tag@sha256:<64 hex>` reference with its own exceptions file, so a
   moving tag is never scanned in place of a pin. Each line also records its image's major version
-  (`# major 17`).
+  (`# major 17`), or `# base` for velvet-base, whose tags are dates.
 
   What is pulled and bundled is held to the list where it happens, not only by the static check
   below: `deploy/compose/build-local-images.sh`, `apps/server/scripts/create-offline-bundle.sh` and the
@@ -126,7 +130,8 @@ to update to yet.
   its `deploy/compose/` examples and demo, and `apps/web/docker-compose.yml`. It also reads the
   example env files the docs tell operators to copy to `.env` (which override the Compose
   defaults, so they pin the same digests), `build-local-images.sh`, `create-offline-bundle.sh`,
-  every script the release workflow runs, and the release workflow. It reads each file line by
+  every script the release workflow runs, the release workflow, and the `FROM` lines of
+  `apps/server/Dockerfile` that name a published Velvet image (velvet-base). It reads each file line by
   line rather than by its YAML structure, so an image is found in any env block (workflow, job or
   step), run block, container or action input. It finds `image:` keys, image variables (named
   `*IMAGE`, `image=` options, or any variable set to something that looks like an image),
@@ -145,7 +150,7 @@ to update to yet.
   reason, and a script the release path runs that it neither reads nor excludes. The search for
   Compose files covers everything except `.git`, `node_modules`, `refs/`, vendored trees, test
   fixtures and scratch output. `apps/web/docker-compose.plugins.example.yml`, a developer example no release ships, is
-  excluded, but the checker still fails if an image in it is not pinned by digest. Not listed: our own `velvet-*` images; images the operator must
+  excluded, but the checker still fails if an image in it is not pinned by digest. Not listed: our own `velvet-*` images other than velvet-base; images the operator must
   supply (`${VAR:?...}`, and the variables the checker names as operator-supplied); and the
   release job's own digest-pinned tooling (its Debian container, BuildKit, the proofs' throwaway
   PostgreSQL 18), which the checker names with the files allowed to use it and which
@@ -246,6 +251,24 @@ The Native SDKs workflow publishes only on a push that changes what its generato
 `paths`); a started publication is never canceled, and its `paths` are held to every file the
 generator reads by `internal/deployment`'s tests. Release container runs on
 tags and is not filtered.
+
+## The server image's base: velvet-base
+
+The server image starts from `ghcr.io/velvet-project/velvet-base`, built and published from
+[Velvet-Project/velvet-base](https://github.com/Velvet-Project/velvet-base): distroless Debian 13,
+the pinned FFmpeg, the GPU runtimes (Intel's media stack built from source on amd64) and their
+notices. No workflow here builds those layers, so a server image build only compiles Go and copies
+it onto the base. `apps/server/Dockerfile` pins the base by tag and index digest, and
+`scripts/deps/third-party-images.txt` lists the same pin, so the release gate scans it. The build
+fails unless the base's FFmpeg lock matches `internal/buildinfo/ffmpeg.lock.json`, then checks the
+final root filesystem's closure again (`apps/server/scripts/check-rootfs.sh`); the Stash parity
+goldens still run in the final server image.
+
+To move to a new base, set its tag and digest in both files in one change; CI and the release
+workflow then build, check and scan on it. A local build on an unpublished base passes it as a
+BuildKit named context: `--build-context velvet-base=docker-image://velvet-base:local`, or
+`oci-layout://<dir>` on a `docker-container` builder (`deploy/compose/build-local-images.sh` reads
+`VELVET_BASE_CONTEXT`).
 
 ## What runs cost
 

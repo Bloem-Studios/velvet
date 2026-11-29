@@ -40,9 +40,10 @@ Third-party and generated dependencies, vendored material, toolchains, container
 the packaged FFmpeg build stay under their own licenses and notices; including them does not
 relicense them. In particular:
 
-- **FFmpeg and the libraries it links**: [`apps/server/media/NOTICE.md`](apps/server/media/NOTICE.md)
-  and the texts under [`apps/server/media/licenses/`](apps/server/media/licenses/). The server image
-  carries them under `/usr/share/licenses/velvet-server/`.
+- **FFmpeg, the libraries it links and the GPU runtimes**: the server image's base,
+  [velvet-base](https://github.com/Velvet-Project/velvet-base), records them in its `media/NOTICE.md`
+  and the texts under `media/licenses/`. The server image carries them under
+  `/usr/share/licenses/velvet-server/`.
 - **npm and Go dependencies**: their own license files, as listed by `apps/web/package-lock.json`,
   `apps/server/go.sum` and the SBOMs each release attaches.
 - **Site icons** under `apps/web/public/site-icons/`

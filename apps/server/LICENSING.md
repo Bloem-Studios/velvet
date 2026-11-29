@@ -32,8 +32,9 @@ extension.
 
 Third-party and generated dependencies, vendored material, toolchains, container base images, and
 the packaged FFmpeg executable remain under their own licenses and notices. Their inclusion does
-not relicense them under the licenses above. See dependency manifests, generated SBOMs, and
-`media/NOTICE.md` for those terms.
+not relicense them under the licenses above. See dependency manifests, generated SBOMs, and the
+media notice of velvet-base, the server image's base (`media/NOTICE.md` there, installed at
+`/usr/share/licenses/velvet-server/NOTICE.md`), for those terms.
 
 The repository-wide policy, including the Web app (`AGPL-3.0-only`), is the root
 [`LICENSING.md`](../../LICENSING.md); this file states the same model for paths inside `apps/server`.
