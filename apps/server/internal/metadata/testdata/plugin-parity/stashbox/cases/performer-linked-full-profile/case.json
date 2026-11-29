@@ -1,0 +1,90 @@
+{
+  "description": "A linked performer is read directly and every optional profile field becomes a claim.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name",
+      "aliases",
+      "urls",
+      "disambiguation",
+      "gender",
+      "birth_date",
+      "ethnicity",
+      "country",
+      "eye_color",
+      "hair_color",
+      "height_cm",
+      "cup_size",
+      "band_size",
+      "waist_size",
+      "hip_size",
+      "breast_type",
+      "career_start_year",
+      "career_end_year",
+      "tattoos",
+      "piercings"
+    ]
+  },
+  "entity": {
+    "kind": "performer",
+    "name": "Full Profile",
+    "externalId": "remote-performer"
+  },
+  "responses": {
+    "FindPerformer": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findPerformer": {
+              "id": "remote-performer",
+              "name": "Full Profile",
+              "disambiguation": "US performer",
+              "aliases": [
+                "Profile Alias"
+              ],
+              "urls": [
+                {
+                  "url": "https://example.test/performer"
+                }
+              ],
+              "images": [],
+              "gender": "FEMALE",
+              "birth_date": "1990-02-03",
+              "death_date": null,
+              "ethnicity": "LATIN",
+              "country": "US",
+              "eye_color": "BROWN",
+              "hair_color": "BLACK",
+              "height": 170,
+              "cup_size": "C",
+              "band_size": 34,
+              "waist_size": 26,
+              "hip_size": 36,
+              "breast_type": "NATURAL",
+              "career_start_year": 2010,
+              "career_end_year": 2020,
+              "tattoos": [
+                {
+                  "location": "arm",
+                  "description": "flower"
+                }
+              ],
+              "piercings": [
+                {
+                  "location": "ear",
+                  "description": null
+                }
+              ],
+              "deleted": false,
+              "merged_ids": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

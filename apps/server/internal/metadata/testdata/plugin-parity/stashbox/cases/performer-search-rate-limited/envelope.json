@@ -1,0 +1,8 @@
+{
+  "contract": "metadata-provider.v1",
+  "failure": {
+    "code": "rate_limited",
+    "retryAfterSeconds": 120
+  },
+  "outcome": "failed"
+}

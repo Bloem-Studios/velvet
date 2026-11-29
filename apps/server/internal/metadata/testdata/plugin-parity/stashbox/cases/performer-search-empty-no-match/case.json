@@ -1,0 +1,28 @@
+{
+  "description": "An empty performer search is a no-match.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name"
+    ]
+  },
+  "entity": {
+    "kind": "performer",
+    "name": "Unknown Performer"
+  },
+  "responses": {
+    "SearchPerformer": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchPerformer": []
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

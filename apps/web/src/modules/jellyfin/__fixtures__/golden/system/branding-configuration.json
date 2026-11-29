@@ -1,0 +1,20 @@
+{
+  "id": "system/branding-configuration",
+  "profile": "player",
+  "route": "GET /Branding/Configuration",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Branding/Configuration",
+    "headers": { "Accept": "application/json" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "LoginDisclaimer": "Use your device token as the password. Generate tokens in the web app Settings.",
+      "CustomCss": "",
+      "SplashscreenEnabled": false
+    }
+  },
+  "coreCalls": []
+}

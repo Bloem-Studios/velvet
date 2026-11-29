@@ -1,0 +1,16 @@
+{
+  "id": "auth/users-me-invalid-token",
+  "profile": "player",
+  "route": "GET /Users/Me",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Users/Me",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:not-the-code" }
+  },
+  "response": {
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Unauthorized", "message": "Invalid or expired token" }
+  },
+  "coreCalls": []
+}

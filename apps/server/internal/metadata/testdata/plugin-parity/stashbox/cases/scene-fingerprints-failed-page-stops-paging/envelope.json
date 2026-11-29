@@ -1,0 +1,45 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "t-2",
+        "localDurationMs": 61000,
+        "matchedByFingerprint": true,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 0
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "t-2",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "t-2",
+        "localDurationMs": 61000,
+        "matchedByFingerprint": true,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 0
+      },
+      "field": "title",
+      "value": "Other"
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "matched"
+}

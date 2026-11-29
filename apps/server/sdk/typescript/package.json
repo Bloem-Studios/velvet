@@ -1,0 +1,27 @@
+{
+  "name": "@velvet-project/server-sdk",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "openapi-ts && node scripts/fix-generated-contract.mjs",
+    "build": "tsc -p tsconfig.json",
+    "test:policy": "npm run build && node scripts/presentation-policy.test.mjs",
+    "test:names": "npm run build && node scripts/name-match-key.test.mjs && node scripts/name-match-key-conformance.test.mjs",
+    "test:e2e": "npm run build && node scripts/e2e.mjs",
+    "check": "npm run generate && npm run build && npm run test:policy && npm run test:names && npm run test:offline && npm run test:e2e",
+    "test:offline": "npm run build && node scripts/offline-cache.test.mjs && node scripts/offline-authorization.test.mjs && node scripts/offline-indexeddb.test.mjs && node scripts/offline-outbox.test.mjs && node scripts/offline-clear-generations.test.mjs && node scripts/offline-downloads.test.mjs"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "fake-indexeddb": "6.2.8",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "js-yaml": "5.5.0"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0"
+  }
+}

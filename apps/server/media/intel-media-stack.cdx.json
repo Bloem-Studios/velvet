@@ -1,0 +1,219 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "bom-ref": "velvet-server-intel-media-stack",
+      "type": "application",
+      "name": "velvet-server-intel-media-stack",
+      "version": "Intel media stack 2026Q3",
+      "description": "Intel's media stack built from pinned upstream source in the Velvet server image (amd64): Intel media stack 2026Q3 (intel-media-26.3.5 / intel-onevpl-26.3.5). Generated from media/intel-media-stack.lock.json."
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:github/intel/gmmlib@intel-gmmlib-22.10.2",
+      "type": "library",
+      "name": "gmmlib",
+      "version": "22.10.2",
+      "description": "Graphics memory management for the iHD driver",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:github/intel/gmmlib@intel-gmmlib-22.10.2",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/intel/gmmlib"
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/intel/gmmlib/archive/refs/tags/intel-gmmlib-22.10.2.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "94d0038ef92bb65b86d08f004197c56f8d81f82f9ac7a25c202a88afd653a30b"
+            }
+          ]
+        }
+      ],
+      "pedigree": {
+        "commits": [
+          {
+            "uid": "733c91a19baa65c40f4b1cf95a3991cc8c84d866",
+            "url": "https://github.com/intel/gmmlib/commit/733c91a19baa65c40f4b1cf95a3991cc8c84d866"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "velvet:ships",
+          "value": "/opt/velvet-media/lib/libigdgmm.so.12"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:github/intel/libva@2.24.1",
+      "type": "library",
+      "name": "libva",
+      "version": "2.24.1",
+      "description": "VA-API loader the VPL GPU runtime links (DRM only); the packaged FFmpeg links its own libva statically (ffmpeg.lock.json)",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:github/intel/libva@2.24.1",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/intel/libva"
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/intel/libva/releases/download/2.24.1/libva-2.24.1.tar.bz2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "eec6050b52876f229bd35e9df17cd31a06785e18e6f7990c445b584628483d67"
+            }
+          ]
+        }
+      ],
+      "pedigree": {
+        "commits": [
+          {
+            "uid": "710eb465c6277ee2cac3e6948767b01eebe7e77a",
+            "url": "https://github.com/intel/libva/commit/710eb465c6277ee2cac3e6948767b01eebe7e77a"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "velvet:ships",
+          "value": "/opt/velvet-media/lib/libva.so.2"
+        },
+        {
+          "name": "velvet:ships",
+          "value": "/opt/velvet-media/lib/libva-drm.so.2"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:github/intel/media-driver@intel-media-26.3.5",
+      "type": "library",
+      "name": "media-driver",
+      "version": "26.3.5",
+      "description": "VA-API driver for Intel Broadwell and newer (iHD), used by VAAPI and, through the VPL runtime, QSV",
+      "licenses": [
+        {
+          "expression": "MIT AND BSD-3-Clause"
+        }
+      ],
+      "purl": "pkg:github/intel/media-driver@intel-media-26.3.5",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/intel/media-driver"
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/intel/media-driver/archive/refs/tags/intel-media-26.3.5.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "76f41c06cefc91d57e0b7d366b7a91b8420ec77939326491795f9fb26afca7e7"
+            }
+          ]
+        }
+      ],
+      "pedigree": {
+        "commits": [
+          {
+            "uid": "1b5e6626308a50878b2cd593f7fddc63902597bd",
+            "url": "https://github.com/intel/media-driver/commit/1b5e6626308a50878b2cd593f7fddc63902597bd"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "velvet:ships",
+          "value": "/opt/velvet-media/dri/iHD_drv_video.so"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:github/intel/vpl-gpu-rt@intel-onevpl-26.3.5",
+      "type": "library",
+      "name": "vpl-gpu-rt",
+      "version": "26.3.5",
+      "description": "Intel VPL GPU runtime for QSV on Tiger Lake and newer, opened by FFmpeg's static oneVPL dispatcher",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:github/intel/vpl-gpu-rt@intel-onevpl-26.3.5",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/intel/vpl-gpu-rt"
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/intel/vpl-gpu-rt/archive/refs/tags/intel-onevpl-26.3.5.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "92867a0f8c09d81419102a61713e9f98dfd2af3fc9c91c6f4fb6d0c784c8e442"
+            }
+          ]
+        }
+      ],
+      "pedigree": {
+        "commits": [
+          {
+            "uid": "6fccf7601d036ccf0e93048d9e0ff1c5e5d63027",
+            "url": "https://github.com/intel/vpl-gpu-rt/commit/6fccf7601d036ccf0e93048d9e0ff1c5e5d63027"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "velvet:ships",
+          "value": "/opt/velvet-media/lib/libmfx-gen.so.1.2"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "velvet-server-intel-media-stack",
+      "dependsOn": [
+        "pkg:github/intel/gmmlib@intel-gmmlib-22.10.2",
+        "pkg:github/intel/libva@2.24.1",
+        "pkg:github/intel/media-driver@intel-media-26.3.5",
+        "pkg:github/intel/vpl-gpu-rt@intel-onevpl-26.3.5"
+      ]
+    },
+    {
+      "ref": "pkg:github/intel/gmmlib@intel-gmmlib-22.10.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:github/intel/libva@2.24.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:github/intel/media-driver@intel-media-26.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:github/intel/vpl-gpu-rt@intel-onevpl-26.3.5",
+      "dependsOn": []
+    }
+  ]
+}

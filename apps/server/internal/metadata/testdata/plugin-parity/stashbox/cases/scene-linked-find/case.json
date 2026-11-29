@@ -1,0 +1,94 @@
+{
+  "description": "A linked scene is read directly and normalized into scene claims.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "title",
+      "details",
+      "release_date",
+      "urls",
+      "studio",
+      "tags",
+      "performers",
+      "images",
+      "fingerprints",
+      "director",
+      "code",
+      "scene_image_set"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "Local scene",
+    "externalId": "remote-scene"
+  },
+  "responses": {
+    "FindScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findScene": {
+              "id": "remote-scene",
+              "title": "Local scene",
+              "details": "Provider details",
+              "release_date": "2026-01-02",
+              "urls": [
+                {
+                  "url": "https://example.test/scene"
+                }
+              ],
+              "studio": {
+                "id": "studio-1",
+                "name": "Studio"
+              },
+              "tags": [
+                {
+                  "id": "tag-1",
+                  "name": "Tag"
+                }
+              ],
+              "images": [
+                {
+                  "id": "cover-1",
+                  "url": "https://images.stashdb.org/s/1.jpg",
+                  "width": 1280,
+                  "height": 720
+                },
+                {
+                  "id": "",
+                  "url": "https://images.stashdb.org/s/skip.jpg",
+                  "width": 1,
+                  "height": 1
+                }
+              ],
+              "performers": [
+                {
+                  "performer": {
+                    "id": "performer-1",
+                    "name": "Performer"
+                  },
+                  "as": ""
+                }
+              ],
+              "fingerprints": [
+                {
+                  "hash": "abc",
+                  "algorithm": "PHASH",
+                  "duration": 60
+                }
+              ],
+              "duration": 60,
+              "director": "Director",
+              "code": "CODE",
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

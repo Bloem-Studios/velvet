@@ -1,0 +1,12 @@
+{
+  "failure": "provider_budget_exhausted",
+  "outcome": "failed",
+  "requests": [
+    {
+      "operationName": "SearchPerformer",
+      "variables": {
+        "term": "Local name"
+      }
+    }
+  ]
+}

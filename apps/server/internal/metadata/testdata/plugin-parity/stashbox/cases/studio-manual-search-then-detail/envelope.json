@@ -1,0 +1,115 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "remote-studio",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "name",
+      "value": "AZQ"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "aliases",
+      "value": [
+        "AZQ Girlfriends"
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "urls",
+      "value": [
+        {
+          "url": "https://example.test/studio"
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "images",
+      "value": [
+        {
+          "height": 800,
+          "id": "logo-1",
+          "url": "https://images.example/logo.jpg",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "studio_image_set",
+      "value": {
+        "galleryExternalId": "remote-studio:images",
+        "images": [
+          {
+            "attribution": "StashDB",
+            "externalId": "logo-1",
+            "height": 800,
+            "rights": "provider terms apply",
+            "url": "https://images.example/logo.jpg",
+            "width": 800
+          }
+        ],
+        "provider": "stashdb",
+        "studioExternalId": "remote-studio",
+        "title": "AZQ — StashDB"
+      }
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "matched"
+}

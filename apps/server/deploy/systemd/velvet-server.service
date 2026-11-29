@@ -1,0 +1,39 @@
+[Unit]
+Description=Velvet Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=velvet
+Group=velvet
+EnvironmentFile=/etc/velvet/velvet-server.env
+ExecStart=/usr/local/bin/velvet-server
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+RuntimeDirectory=velvet
+RuntimeDirectoryMode=0750
+StateDirectory=velvet
+StateDirectoryMode=0750
+
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectSystem=strict
+ReadOnlyPaths=/media
+ReadWritePaths=/data /run/velvet
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

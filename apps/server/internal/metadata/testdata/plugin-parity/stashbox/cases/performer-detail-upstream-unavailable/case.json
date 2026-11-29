@@ -1,0 +1,38 @@
+{
+  "description": "A failed detail lookup after a resolved search fails with the upstream classification.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name"
+    ]
+  },
+  "entity": {
+    "kind": "performer",
+    "name": "Local name"
+  },
+  "responses": {
+    "SearchPerformer": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchPerformer": [
+              {
+                "id": "remote-42",
+                "name": "Local name"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "FindPerformer": [
+      {
+        "status": 503
+      }
+    ]
+  },
+  "holdForReview": false
+}

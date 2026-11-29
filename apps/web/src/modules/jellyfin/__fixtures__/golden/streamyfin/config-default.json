@@ -1,0 +1,16 @@
+{
+  "id": "streamyfin/config-default",
+  "profile": "player",
+  "route": "GET /streamyfin/config/default",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/streamyfin/config/default",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "text/yaml; charset=utf-8" },
+    "bodyText": "# Streamyfin Configuration\n# This configuration is synced across all your devices\n\n# Home screen layout\nhome:\n  # Sections to show on home screen (in order)\n  sections:\n    - type: continueWatching\n      title: Continue Watching\n      enabled: true\n    - type: latestAdded\n      title: Recently Added\n      enabled: true\n    - type: favorites\n      title: My Favorites\n      enabled: true\n    - type: random\n      title: You Might Like\n      enabled: true\n\n# Playback settings\nplayback:\n  # Auto-play next item\n  autoPlayNext: false\n  # Default quality (auto, original, 1080p, 720p, 480p)\n  defaultQuality: original\n  # Skip intro automatically (if available)\n  skipIntro: false\n\n# Original-download settings (disabled by default)\ndownloads:\n  enabled: false\n  quality: original\n  wifiOnly: true\n\n# Notification preferences\nnotifications:\n  newContent: true\n  playbackStarted: false\n  sessionStarted: false\n"
+  },
+  "coreCalls": []
+}

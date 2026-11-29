@@ -1,0 +1,390 @@
+{
+  "source": "Recorded by running client-address.js from 3d66b922 (as released) with Express 5.3 on fake requests: req.ip, req.ips, protocol, secure, host and clientAddressKey. Velvet must reproduce these exactly when VELVET_WEB_BEHIND_PROXY is unset.",
+  "list": "10.0.0.5, 198.51.100.0/24",
+  "cases": [
+    {
+      "name": "all hops listed",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "198.51.100.7"
+      },
+      "expected": {
+        "ip": "198.51.100.7",
+        "ips": [
+          "198.51.100.7"
+        ],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "all hops listed",
+      "list": "",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "198.51.100.7"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "all hops listed, two",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "198.51.100.7, 198.51.100.8"
+      },
+      "expected": {
+        "ip": "198.51.100.7",
+        "ips": [
+          "198.51.100.7",
+          "198.51.100.8"
+        ],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "all hops listed, two",
+      "list": "",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "198.51.100.7, 198.51.100.8"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "CDN range walk",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7, 198.51.100.20"
+      },
+      "expected": {
+        "ip": "203.0.113.7",
+        "ips": [
+          "203.0.113.7",
+          "198.51.100.20"
+        ],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "203.0.113.7"
+      }
+    },
+    {
+      "name": "CDN range walk",
+      "list": "",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7, 198.51.100.20"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "CDN walk with forged left",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "192.0.2.66, 203.0.113.7, 198.51.100.20"
+      },
+      "expected": {
+        "ip": "203.0.113.7",
+        "ips": [
+          "203.0.113.7",
+          "198.51.100.20"
+        ],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "203.0.113.7"
+      }
+    },
+    {
+      "name": "CDN walk with forged left",
+      "list": "",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "192.0.2.66, 203.0.113.7, 198.51.100.20"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "malformed tail",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7, garbage"
+      },
+      "expected": {
+        "ip": "garbage",
+        "ips": [
+          "garbage"
+        ],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "malformed tail",
+      "list": "",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7, garbage"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "malformed behind a CDN hop",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "garbage, 198.51.100.20"
+      },
+      "expected": {
+        "ip": "garbage",
+        "ips": [
+          "garbage",
+          "198.51.100.20"
+        ],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "malformed behind a CDN hop",
+      "list": "",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "garbage, 198.51.100.20"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "port in the rightmost entry",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7:4711"
+      },
+      "expected": {
+        "ip": "203.0.113.7:4711",
+        "ips": [
+          "203.0.113.7:4711"
+        ],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "port in the rightmost entry",
+      "list": "",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7:4711"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "no forwarded for, proxy proto and host",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "velvet.example"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "https",
+        "secure": true,
+        "host": "velvet.example",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "no forwarded for, proxy proto and host",
+      "list": "",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "velvet.example"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "appended proto and host",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7",
+        "x-forwarded-proto": "http, https",
+        "x-forwarded-host": "evil.example, velvet.example"
+      },
+      "expected": {
+        "ip": "203.0.113.7",
+        "ips": [
+          "203.0.113.7"
+        ],
+        "protocol": "https",
+        "secure": true,
+        "host": "velvet.example",
+        "key": "203.0.113.7"
+      }
+    },
+    {
+      "name": "appended proto and host",
+      "list": "",
+      "peer": "10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7",
+        "x-forwarded-proto": "http, https",
+        "x-forwarded-host": "evil.example, velvet.example"
+      },
+      "expected": {
+        "ip": "10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    },
+    {
+      "name": "unlisted peer, forged headers",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "172.18.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.66",
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "evil.example"
+      },
+      "expected": {
+        "ip": "172.18.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "172.18.0.5"
+      }
+    },
+    {
+      "name": "unlisted peer, forged headers",
+      "list": "",
+      "peer": "172.18.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.66",
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "evil.example"
+      },
+      "expected": {
+        "ip": "172.18.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "172.18.0.5"
+      }
+    },
+    {
+      "name": "IPv4-mapped listed peer",
+      "list": "10.0.0.5, 198.51.100.0/24",
+      "peer": "::ffff:10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7"
+      },
+      "expected": {
+        "ip": "203.0.113.7",
+        "ips": [
+          "203.0.113.7"
+        ],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "203.0.113.7"
+      }
+    },
+    {
+      "name": "IPv4-mapped listed peer",
+      "list": "",
+      "peer": "::ffff:10.0.0.5",
+      "headers": {
+        "x-forwarded-for": "203.0.113.7"
+      },
+      "expected": {
+        "ip": "::ffff:10.0.0.5",
+        "ips": [],
+        "protocol": "http",
+        "secure": false,
+        "host": "web:3000",
+        "key": "10.0.0.5"
+      }
+    }
+  ]
+}

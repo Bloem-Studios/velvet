@@ -1,0 +1,26 @@
+services:
+  postgres:
+    # JIT off for every client of this PostgreSQL, not only Velvet's sessions (which already send
+    # jit=off): JIT compilation only slows the short indexed queries Velvet and its tools run. Set on
+    # the command line, not with ALTER SYSTEM, so it lives in this file rather than in the data directory.
+    command: ["postgres", "-c", "jit=off"]
+    pull_policy: never
+    networks: [velvet-offline]
+
+  valkey:
+    pull_policy: never
+    networks: [velvet-offline]
+
+  data-init:
+    pull_policy: never
+    networks: [velvet-offline]
+
+  velvet-server:
+    build: !reset null
+    image: "${VELVET_SERVER_IMAGE:?Set VELVET_SERVER_IMAGE to the loaded release image}"
+    pull_policy: never
+    networks: [velvet-offline]
+
+networks:
+  velvet-offline:
+    internal: true

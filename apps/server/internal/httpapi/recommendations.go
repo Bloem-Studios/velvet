@@ -1,0 +1,137 @@
+package httpapi
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/Velvet-Project/velvet-server/internal/contentcategory"
+	"github.com/Velvet-Project/velvet-server/internal/recommendations"
+	"github.com/Velvet-Project/velvet-server/internal/storage"
+	"github.com/Velvet-Project/velvet-server/internal/userdata"
+)
+
+func (handler *Handler) listRecommendations(response http.ResponseWriter, request *http.Request) {
+	ctx, cancel := context.WithTimeout(request.Context(), 3*time.Second)
+	defer cancel()
+	request = request.WithContext(ctx)
+	if handler.recommendations == nil {
+		writeAPIError(response, request, 503, "recommendations_unavailable", "Recommendations are unavailable.")
+		return
+	}
+	params, ok := recommendationRequest(response, request)
+	if !ok {
+		return
+	}
+	if strings.HasSuffix(request.Pattern, "/account-recommendations") {
+		principal, ok := handler.requireOIDCHomeRails(response, request)
+		if !ok {
+			return
+		}
+		// Seeds come only from in-scope favorites, chosen after filtering so
+		// an out-of-scope favorite never takes a seed slot.
+		scope, ok := handler.resolveAccountScope(response, request)
+		if !ok {
+			return
+		}
+		if !scope.Contains(params.LibraryID) {
+			writeAPIError(response, request, 404, "not_found", "The recommendation context was not found.")
+			return
+		}
+		for _, kind := range []string{"performers", "studios", "tags"} {
+			result, ok := handler.invokeScopedAccountCollection(response, request, principal, &scope,
+				userdata.Request{Operation: userdata.OpListEntityFavorites, Kind: kind})
+			if !ok {
+				return
+			}
+			for _, favorite := range result.EntityFavorites[:min(8, len(result.EntityFavorites))] {
+				params.EntityIDs = append(params.EntityIDs, favorite.ID)
+			}
+		}
+	}
+	page, err := handler.recommendations.List(request.Context(), params)
+	if err != nil {
+		switch {
+		case errors.Is(err, recommendations.ErrInvalid):
+			writeAPIError(response, request, 400, "invalid_request", "The recommendation parameters are invalid.")
+		case errors.Is(err, recommendations.ErrChanged):
+			writeAPIError(response, request, 409, "recommendations_changed", "The catalog changed. Refresh recommendations.")
+		case errors.Is(err, storage.ErrLibraryNotFound), errors.Is(err, storage.ErrSceneNotFound):
+			writeAPIError(response, request, 404, "not_found", "The recommendation context was not found.")
+		case errors.Is(err, storage.ErrCatalogEntityNotFound):
+			writeAPIError(response, request, 404, "catalog_entity_not_found", "The catalog entity was not found.")
+		default:
+			writeAPIError(response, request, 500, "internal_error", "Recommendations could not be loaded.")
+		}
+		return
+	}
+	type item struct {
+		Scene   canonicalSceneListItemResponse `json:"scene"`
+		Score   float64                        `json:"score"`
+		Reasons []recommendations.Reason       `json:"reasons"`
+		Sources []string                       `json:"sources"`
+	}
+	items := make([]item, 0, len(page.Items))
+	for _, v := range page.Items {
+		items = append(items, item{sceneListItem(v.Scene), v.Score, v.Reasons, v.Sources})
+	}
+	response.Header().Set("Cache-Control", "private, no-store")
+	writeJSON(response, 200, map[string]any{"items": items, "nextCursor": page.NextCursor, "revision": page.Revision, "algorithmVersion": recommendations.Version, "diagnostics": page.Diagnostics})
+}
+
+// recommendationRequest reads the query parameters every recommendation
+// operation shares and the context its path names: a scene, a performer
+// entity (non-performers answer catalog_entity_not_found), or neither.
+func recommendationRequest(response http.ResponseWriter, request *http.Request) (recommendations.Request, bool) {
+	q := request.URL.Query()
+	limit := 60
+	if q.Get("limit") != "" {
+		var err error
+		limit, err = strconv.Atoi(q.Get("limit"))
+		if err != nil {
+			writeAPIError(response, request, 400, "invalid_request", "The recommendation limit is invalid.")
+			return recommendations.Request{}, false
+		}
+	}
+	// Related scenes stay unfiltered: that operation has no category
+	// parameter, so one sent there is ignored like any undeclared parameter.
+	category := contentcategory.All
+	if request.PathValue("sceneId") == "" {
+		var ok bool
+		if category, ok = parseContentCategory(response, request, q, "The recommendation category is invalid."); !ok {
+			return recommendations.Request{}, false
+		}
+	}
+	return recommendations.Request{
+		LibraryID:   request.PathValue("libraryId"),
+		SceneID:     request.PathValue("sceneId"),
+		PerformerID: request.PathValue("entityId"),
+		Seed:        q.Get("seed"),
+		Video:       q.Get("video"),
+		Cursor:      q.Get("cursor"),
+		Limit:       limit,
+		Category:    category,
+	}, true
+}
+
+// parseContentCategory reads the optional category parameter (straight, gay
+// or trans; omitted is all). It writes a 400 and returns false otherwise.
+func parseContentCategory(response http.ResponseWriter, request *http.Request, values url.Values, invalid string) (contentcategory.Category, bool) {
+	category, ok := contentcategory.Parse(values.Get("category"))
+	if !ok {
+		writeAPIError(response, request, http.StatusBadRequest, "invalid_request", invalid)
+	}
+	return category, ok
+}
+
+func (handler *Handler) recommendationDiagnostics(response http.ResponseWriter, request *http.Request) {
+	if handler.recommendations == nil {
+		writeAPIError(response, request, 503, "recommendations_unavailable", "Recommendations are unavailable.")
+		return
+	}
+	writeJSON(response, 200, handler.recommendations.Diagnostics())
+}

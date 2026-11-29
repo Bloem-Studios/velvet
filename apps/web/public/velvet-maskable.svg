@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Velvet web app icon — maskable</title>
+  <desc id="desc">Opaque, full-bleed plum background with the curved velvet V. Foreground reduced to fit the centered 40-percent-radius safe zone. No rounded-corner mask, platform bezel, or external resource.</desc>
+  <defs>
+    <linearGradient id="web-background" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#352343"/><stop offset="1" stop-color="#180e22"/>
+    </linearGradient>
+
+    <path id="silhouette" d="M145 314C131 311 125 315 130 329C192 486 264 670 367 846C382 872 389 882 397 876C411 865 447 795 475 737C542 599 602 449 654 329C660 315 656 310 642 314C622 318 599 325 568 333C534 342 518 351 504 384C475 452 436 551 397 639C357 550 315 440 287 383C273 352 257 341 224 332C195 324 166 317 145 314Z"/>
+    <clipPath id="clip"><use href="#silhouette"/></clipPath>
+    <!-- Procedural velvet: fine pile modulates the existing purple/gold light,
+         while sparse short fibers catch a subdued violet sheen in the shadows.
+         Frequencies are in artwork coordinates, so the pile scales with the V. -->
+    <filter id="velvet-pile" x="120" y="306" width="544" height="580" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".92 1.08" numOctaves="3" seed="17" result="fine-pile"/>
+      <feColorMatrix in="fine-pile" type="matrix" values="0 1 0 0 0  0 1 0 0 0  0 1 0 0 0  0 0 0 0 1" result="pile-luminance"/>
+      <feComponentTransfer in="pile-luminance" result="pile-contrast">
+        <feFuncR type="gamma" amplitude="1" exponent="1.2" offset="0"/>
+        <feFuncG type="gamma" amplitude="1" exponent="1.2" offset="0"/>
+        <feFuncB type="gamma" amplitude="1" exponent="1.2" offset="0"/>
+      </feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="pile-contrast" operator="arithmetic" k1="1.1" k2=".526" k3="0" k4="0" result="lit-pile"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".19 .48" numOctaves="3" seed="43" result="nap-noise"/>
+      <feColorMatrix in="nap-noise" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="nap-luminance"/>
+      <feComposite in="lit-pile" in2="nap-luminance" operator="arithmetic" k1=".5" k2=".75" k3="0" k4="0" result="soft-nap"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".67 .34" numOctaves="2" seed="31" result="fiber-noise"/>
+      <feColorMatrix in="fiber-noise" type="matrix" values="0 0 0 0 .58  0 0 0 0 .48  0 0 0 0 .7  0 4.5 0 0 -2.5" result="fiber-tips"/>
+      <feComponentTransfer in="fiber-tips" result="soft-fibers">
+        <feFuncA type="linear" slope=".055"/>
+      </feComponentTransfer>
+      <feComposite in="soft-fibers" in2="SourceAlpha" operator="in" result="clipped-fibers"/>
+      <feBlend in="clipped-fibers" in2="soft-nap" mode="screen" result="velvet"/>
+      <feComposite in="velvet" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <linearGradient id="left-surface" x1="225" y1="593" x2="363" y2="540" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b29ac6"/>
+      <stop offset=".035" stop-color="#735687"/>
+      <stop offset=".13" stop-color="#513762"/>
+      <stop offset=".33" stop-color="#352244"/>
+      <stop offset=".56" stop-color="#2d1d3b"/>
+      <stop offset=".76" stop-color="#48305b"/>
+      <stop offset=".93" stop-color="#8e6aa3"/>
+      <stop offset="1" stop-color="#5c416c"/>
+    </linearGradient>
+    <linearGradient id="right-surface" x1="420" y1="546" x2="558" y2="599" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ad89c1"/>
+      <stop offset=".09" stop-color="#77548e"/>
+      <stop offset=".27" stop-color="#4d3460"/>
+      <stop offset=".53" stop-color="#2e1e3d"/>
+      <stop offset=".77" stop-color="#322040"/>
+      <stop offset=".94" stop-color="#493259"/>
+      <stop offset="1" stop-color="#9474a5"/>
+    </linearGradient>
+    <radialGradient id="left-crown" cx="0" cy="0" r="1" gradientTransform="translate(237 346) rotate(30) scale(91 40)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a88bbf" stop-opacity=".62"/>
+      <stop offset=".45" stop-color="#67517e" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#5a4377" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="right-crown" cx="0" cy="0" r="1" gradientTransform="translate(550 347) rotate(-29) scale(108 40)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ab8fc0" stop-opacity=".51"/>
+      <stop offset=".5" stop-color="#635278" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#5a4377" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="left-light" cx="0" cy="0" r="1" gradientTransform="translate(367 611) rotate(72) scale(151 15)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff3d7"/>
+      <stop offset=".14" stop-color="#f4ddbb" stop-opacity=".94"/>
+      <stop offset=".32" stop-color="#d9bb92" stop-opacity=".78"/>
+      <stop offset=".54" stop-color="#b69a7d" stop-opacity=".46"/>
+      <stop offset=".77" stop-color="#9b7d7e" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#8b687c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="right-light" cx="0" cy="0" r="1" gradientTransform="translate(422 633) rotate(109) scale(139 15)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff3d6"/>
+      <stop offset=".13" stop-color="#f6deba" stop-opacity=".97"/>
+      <stop offset=".33" stop-color="#d7b88e" stop-opacity=".81"/>
+      <stop offset=".56" stop-color="#b69a7e" stop-opacity=".45"/>
+      <stop offset=".8" stop-color="#967a81" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#8b687c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fold-glow" cx="0" cy="0" r="1" gradientTransform="translate(398 731) rotate(92) scale(117 12)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff8df"/>
+      <stop offset=".15" stop-color="#fce6bf" stop-opacity=".93"/>
+      <stop offset=".34" stop-color="#e6c399" stop-opacity=".63"/>
+      <stop offset=".63" stop-color="#a98679" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#795775" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="left-rim" x1="325" y1="481" x2="396" y2="753" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d2b58e" stop-opacity="0"/>
+      <stop offset=".24" stop-color="#f7e3c0" stop-opacity=".55"/>
+      <stop offset=".61" stop-color="#fff1d0" stop-opacity=".94"/>
+      <stop offset=".9" stop-color="#fff9e5"/>
+      <stop offset="1" stop-color="#e4c49a" stop-opacity=".14"/>
+    </linearGradient>
+    <linearGradient id="right-rim" x1="454" y1="524" x2="394" y2="831" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c8ad89" stop-opacity="0"/>
+      <stop offset=".19" stop-color="#f6dfb9" stop-opacity=".57"/>
+      <stop offset=".49" stop-color="#fff4d8"/>
+      <stop offset=".68" stop-color="#fff9df"/>
+      <stop offset=".87" stop-color="#d9bb91" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#8b7384" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="393" y1="313" x2="393" y2="878" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a38aba" stop-opacity=".48"/>
+      <stop offset=".22" stop-color="#665079" stop-opacity=".08"/>
+      <stop offset=".78" stop-color="#67527c" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#756087" stop-opacity=".34"/>
+    </linearGradient>
+    <linearGradient id="tip-shade" x1="395" y1="741" x2="395" y2="878" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#20132b" stop-opacity="0"/>
+      <stop offset=".71" stop-color="#25172f" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#30203d" stop-opacity=".5"/>
+    </linearGradient>
+  
+  </defs>
+  <rect width="1024" height="1024" fill="url(#web-background)"/>
+  <g transform="translate(512 512) scale(.9) translate(-512 -512)">
+  <g transform="matrix(1.2 0 0 1.2 39.2 -164)">
+  <g clip-path="url(#clip)">
+    <g filter="url(#velvet-pile)">
+    <use href="#silhouette" fill="url(#right-surface)"/>
+    <path d="M120 300H287L397 639C402 674 405 707 398 746L395 888H116Z" fill="url(#left-surface)"/>
+    <use href="#silhouette" fill="url(#left-crown)"/>
+    <use href="#silhouette" fill="url(#right-crown)"/>
+    <use href="#silhouette" fill="url(#left-light)"/>
+    <use href="#silhouette" fill="url(#right-light)"/>
+    <use href="#silhouette" fill="url(#fold-glow)"/>
+    <path d="M324 478C341 532 363 594 379 650C390 687 395 719 396 748C398 721 393 684 384 650C369 594 346 530 324 478Z" fill="url(#left-rim)"/>
+    <path d="M459 518C442 565 420 628 407 680C397 721 394 774 393 834C397 795 398 742 410 683C423 629 445 565 459 518Z" fill="url(#right-rim)"/>
+    <use href="#silhouette" fill="url(#tip-shade)"/>
+    <use href="#silhouette" stroke="url(#edge)" stroke-width="1.5"/>
+    </g>
+  </g>
+  </g>
+  </g>
+</svg>

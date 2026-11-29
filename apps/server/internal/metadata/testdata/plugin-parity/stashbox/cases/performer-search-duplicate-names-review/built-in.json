@@ -1,0 +1,62 @@
+{
+  "candidates": [
+    {
+      "displayName": "Clara Rune",
+      "evidence": {
+        "aliasExact": false,
+        "aliases": [],
+        "birthDate": "2002-04-15",
+        "country": "USA",
+        "deleted": false,
+        "disambiguation": "2022, USA",
+        "existingProviderAlias": "",
+        "gender": "FEMALE",
+        "images": [
+          {
+            "id": "image-1",
+            "url": "https://images.stashdb.org/clara.jpg",
+            "width": 800,
+            "height": 1200
+          }
+        ],
+        "mergedIntoId": "",
+        "nameExact": true,
+        "providerId": "remote-1",
+        "providerIdExact": false,
+        "urls": null
+      },
+      "externalId": "remote-1",
+      "unavailable": false
+    },
+    {
+      "displayName": "Clara Rune",
+      "evidence": {
+        "aliasExact": false,
+        "aliases": [],
+        "birthDate": "1988-01-03",
+        "country": "South Africa",
+        "deleted": false,
+        "disambiguation": "Pinwave",
+        "existingProviderAlias": "",
+        "gender": "FEMALE",
+        "images": [],
+        "mergedIntoId": "",
+        "nameExact": true,
+        "providerId": "remote-2",
+        "providerIdExact": false,
+        "urls": null
+      },
+      "externalId": "remote-2",
+      "unavailable": false
+    }
+  ],
+  "outcome": "candidates",
+  "requests": [
+    {
+      "operationName": "SearchPerformer",
+      "variables": {
+        "term": "Clara Rune"
+      }
+    }
+  ]
+}

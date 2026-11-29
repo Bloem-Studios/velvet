@@ -1,0 +1,84 @@
+{
+  "description": "A manual studio search resolves one exact name, then one detail lookup hydrates it.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name",
+      "aliases",
+      "urls",
+      "images",
+      "studio_image_set"
+    ]
+  },
+  "entity": {
+    "kind": "studio",
+    "name": "AZQ"
+  },
+  "holdForReview": true,
+  "responses": {
+    "SearchStudio": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchStudio": [
+              {
+                "id": "remote-studio",
+                "name": "AZQ",
+                "aliases": [
+                  "AZQ Girlfriends"
+                ],
+                "urls": [
+                  {
+                    "url": "https://example.test/studio"
+                  }
+                ],
+                "images": [
+                  {
+                    "id": "logo-1",
+                    "url": "https://images.example/logo.svg",
+                    "width": 450,
+                    "height": 80
+                  }
+                ],
+                "deleted": false
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "FindStudio": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findStudio": {
+              "id": "remote-studio",
+              "name": "AZQ",
+              "aliases": [
+                "AZQ Girlfriends"
+              ],
+              "urls": [
+                {
+                  "url": "https://example.test/studio"
+                }
+              ],
+              "images": [
+                {
+                  "id": "logo-1",
+                  "url": "https://images.example/logo.jpg",
+                  "width": 800,
+                  "height": 800
+                }
+              ],
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "streamyfin/config-yaml-update",
+  "profile": "player",
+  "route": "POST /streamyfin/config/yaml",
+  "knownBroken": {
+    "reason": "Reads the gateway userDataStore/playbackStore, which fall back to no-op stores since user data moved to Core (storage-boundary.js; design, Problem 2). The design keeps this file in the plugin's /data and edits it in Admin → Plugins."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/streamyfin/config/yaml",
+    "headers": {
+      "Accept": "application/json",
+      "X-Emby-Token": "viewer:golden-code",
+      "Content-Type": "text/yaml"
+    },
+    "bodyText": "playback:\n  autoPlayNext: true\n"
+  },
+  "response": {
+    "status": 500,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Failed to save configuration" }
+  },
+  "coreCalls": []
+}

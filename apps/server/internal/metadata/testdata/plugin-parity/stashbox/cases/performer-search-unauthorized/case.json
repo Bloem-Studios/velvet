@@ -1,0 +1,23 @@
+{
+  "description": "A rejected credential fails the run as an authentication failure.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name"
+    ]
+  },
+  "entity": {
+    "kind": "performer",
+    "name": "Local name"
+  },
+  "responses": {
+    "SearchPerformer": [
+      {
+        "status": 401
+      }
+    ]
+  },
+  "holdForReview": false
+}

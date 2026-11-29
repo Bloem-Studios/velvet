@@ -1,0 +1,8 @@
+{
+  "name": "velvet-deps-report",
+  "private": true,
+  "description": "The Renovate release make deps-report runs, pinned with its whole dependency tree.",
+  "dependencies": {
+    "renovate": "44.255.2"
+  }
+}

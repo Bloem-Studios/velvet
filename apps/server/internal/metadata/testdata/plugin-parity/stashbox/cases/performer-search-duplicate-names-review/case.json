@@ -1,0 +1,60 @@
+{
+  "description": "Two performers share the searched name, so both become review candidates with their identity details.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name"
+    ]
+  },
+  "entity": {
+    "kind": "performer",
+    "name": "Clara Rune"
+  },
+  "responses": {
+    "SearchPerformer": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchPerformer": [
+              {
+                "id": "remote-1",
+                "name": "Clara Rune",
+                "disambiguation": "2022, USA",
+                "aliases": [],
+                "images": [
+                  {
+                    "id": "image-1",
+                    "url": "https://images.stashdb.org/clara.jpg",
+                    "width": 800,
+                    "height": 1200
+                  }
+                ],
+                "gender": "FEMALE",
+                "birth_date": "2002-04-15",
+                "country": "USA",
+                "deleted": false,
+                "merged_ids": []
+              },
+              {
+                "id": "remote-2",
+                "name": "Clara Rune",
+                "disambiguation": "Pinwave",
+                "aliases": [],
+                "images": [],
+                "gender": "FEMALE",
+                "birth_date": "1988-01-03",
+                "country": "South Africa",
+                "deleted": false,
+                "merged_ids": []
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

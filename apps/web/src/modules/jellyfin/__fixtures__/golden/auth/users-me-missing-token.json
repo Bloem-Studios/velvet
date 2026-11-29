@@ -1,0 +1,16 @@
+{
+  "id": "auth/users-me-missing-token",
+  "profile": "player",
+  "route": "GET /Users/Me",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Users/Me",
+    "headers": { "Accept": "application/json" }
+  },
+  "response": {
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Unauthorized", "message": "Missing authentication token" }
+  },
+  "coreCalls": []
+}

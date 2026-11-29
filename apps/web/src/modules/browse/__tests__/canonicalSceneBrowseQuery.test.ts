@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+
+import { canonicalSceneBrowseRequest } from '../canonicalSceneBrowseQuery';
+
+// The page and the route loader both build their request here, so admin-only filters are
+// gated once for both.
+describe('canonicalSceneBrowseRequest admin filters', () => {
+  const search = { organization: 'unorganized', fingerprint: 'missing' };
+
+  it('sends provider-match and fingerprint filters for administrators', () => {
+    const request = canonicalSceneBrowseRequest(search, { isAdmin: true, vrFilter: 'all' });
+    expect(request.sceneOptions).toMatchObject({
+      organization: 'unorganized',
+      fingerprint: 'missing',
+    });
+  });
+
+  it('drops them for everyone else', () => {
+    const request = canonicalSceneBrowseRequest(search, { isAdmin: false, vrFilter: 'all' });
+    expect(request.sceneOptions).not.toHaveProperty('organization');
+    expect(request.sceneOptions).not.toHaveProperty('fingerprint');
+  });
+
+  it('sends the content category so Core filters the page, and nothing for All', () => {
+    expect(
+      canonicalSceneBrowseRequest({}, { isAdmin: false, vrFilter: 'all', contentCategory: 'gay' })
+        .sceneOptions
+    ).toMatchObject({ category: 'gay', limit: 50 });
+    expect(
+      canonicalSceneBrowseRequest({}, { isAdmin: false, vrFilter: 'all', contentCategory: 'all' })
+        .sceneOptions
+    ).not.toHaveProperty('category');
+  });
+
+  it('ignores unknown fingerprint values', () => {
+    const request = canonicalSceneBrowseRequest(
+      { fingerprint: 'present' },
+      { isAdmin: true, vrFilter: 'all' }
+    );
+    expect(request.sceneOptions).not.toHaveProperty('fingerprint');
+  });
+});

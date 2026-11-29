@@ -1,0 +1,12 @@
+{
+  "failure": "upstream_unavailable",
+  "outcome": "failed",
+  "requests": [
+    {
+      "operationName": "SearchStudio",
+      "variables": {
+        "term": "AZQ"
+      }
+    }
+  ]
+}

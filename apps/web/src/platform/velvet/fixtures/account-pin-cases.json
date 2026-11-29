@@ -1,0 +1,60 @@
+{
+  "description": "Account pins: the hex SHA-256 of \"oidc\" NUL iss NUL sub, taken byte for byte from an access token's claims as Velvet Core reads them. The web gateway computes the same value for /auth/user. Each claims entry is the token payload as raw JSON text.",
+  "cases": [
+    {
+      "name": "plain",
+      "claims": "{\"iss\":\"https://id.example\",\"sub\":\"alice\"}",
+      "accountPin": "3250248974d64e343840b15e38690087d2287a949e1b6dc178d8b05c8474dc87"
+    },
+    {
+      "name": "issuer with a trailing slash is another issuer",
+      "claims": "{\"iss\":\"https://id.example/\",\"sub\":\"alice\"}",
+      "accountPin": "d5e4c44fb0413aa865db0e522a8c8696391a601a296a832f875e339dded0d49b"
+    },
+    {
+      "name": "surrounding spaces are kept",
+      "claims": "{\"iss\":\"https://id.example\",\"sub\":\" alice \"}",
+      "accountPin": "1185cf830312ea63287a1c392c0a949d657ad20a1f734db52dacb8b83548d9eb"
+    },
+    {
+      "name": "other claims and their order do not matter",
+      "claims": "{\"scope\":\"openid profile\",\"sub\":\"alice\",\"aud\":\"web\",\"iss\":\"https://id.example\",\"azp\":\"web\"}",
+      "accountPin": "3250248974d64e343840b15e38690087d2287a949e1b6dc178d8b05c8474dc87"
+    },
+    {
+      "name": "non-ASCII subject",
+      "claims": "{\"iss\":\"https://id.example\",\"sub\":\"zoë-🦊\"}",
+      "accountPin": "2be9b3743eee5ceed8db64e2b140a60ff197c0be737f83e8741a46002cd0ce72"
+    },
+    {
+      "name": "escaped characters are decoded first",
+      "claims": "{\"iss\":\"https:\\/\\/id.example\",\"sub\":\"zo\\u00eb-\\ud83e\\udd8a\"}",
+      "accountPin": "2be9b3743eee5ceed8db64e2b140a60ff197c0be737f83e8741a46002cd0ce72"
+    },
+    {
+      "name": "an unpaired surrogate is read as U+FFFD",
+      "claims": "{\"iss\":\"https://id.example\",\"sub\":\"x\\ud800y\"}",
+      "accountPin": "12dda44a363a91d7941b414fda6fc477b1f565edb230645b9a88c6d124f820dd"
+    },
+    {
+      "name": "a blank subject names no account",
+      "claims": "{\"iss\":\"https://id.example\",\"sub\":\"  \"}",
+      "accountPin": null
+    },
+    {
+      "name": "a missing subject names no account",
+      "claims": "{\"iss\":\"https://id.example\"}",
+      "accountPin": null
+    },
+    {
+      "name": "a non-string subject names no account",
+      "claims": "{\"iss\":\"https://id.example\",\"sub\":42}",
+      "accountPin": null
+    },
+    {
+      "name": "a missing issuer names no account",
+      "claims": "{\"sub\":\"alice\"}",
+      "accountPin": null
+    }
+  ]
+}

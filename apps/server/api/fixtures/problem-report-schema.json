@@ -1,0 +1,2476 @@
+{
+  "apiErrorCodes": [
+    "account_mismatch",
+    "activity_conflict",
+    "ambiguous_stashdb_performer",
+    "artwork_download_failed",
+    "artwork_not_found",
+    "artwork_upload_failed",
+    "artwork_upload_unavailable",
+    "asset_delivery_unavailable",
+    "asset_generating",
+    "asset_not_found",
+    "asset_repair_unavailable",
+    "asset_repairing",
+    "assisted_preview_not_found",
+    "audit_unavailable",
+    "authentication_required",
+    "catalog_entity_in_use",
+    "catalog_entity_not_found",
+    "catalog_error",
+    "catalog_item_not_found",
+    "clear_generation_required",
+    "client_policy_revision_conflict",
+    "client_policy_unavailable",
+    "client_policy_update_failed",
+    "clip_limit_reached",
+    "clip_thumbnail_quota_exceeded",
+    "clip_thumbnail_unavailable",
+    "command_forbidden",
+    "conflict",
+    "cross_device_move",
+    "dedupe_candidate_not_found",
+    "dedupe_review_conflict",
+    "default_library_protected",
+    "device_credential_forbidden",
+    "device_credential_limit",
+    "device_credential_not_found",
+    "device_credential_rate_limited",
+    "device_credential_throttled",
+    "device_credential_unusable",
+    "device_credentials_unavailable",
+    "device_pairing_limit",
+    "directory_cursor_expired",
+    "download_denied_by_policy",
+    "enable_plugin",
+    "extension_changed_during_restore",
+    "extension_conflict",
+    "extension_event_gap_conflict",
+    "extension_export_failed",
+    "extension_identity_unavailable",
+    "extension_list_failed",
+    "extension_migrating",
+    "extension_not_found",
+    "extension_operation_failed",
+    "extension_recovery_busy",
+    "extension_recovery_conflict",
+    "extension_recovery_required",
+    "extension_rejected",
+    "extension_restore_unavailable",
+    "extension_unlisted_source_acknowledgement_required",
+    "extension_update_failed",
+    "extension_update_in_progress",
+    "extension_verification_failed",
+    "extensions_unavailable",
+    "external_media_unsupported",
+    "external_playback_denied",
+    "external_playback_limit",
+    "external_player_not_found",
+    "external_player_unavailable",
+    "external_player_unsupported",
+    "featured_categories_conflict",
+    "file_not_found",
+    "filesystem_permission_denied",
+    "fingerprint_source_unavailable",
+    "galleries_disabled_by_policy",
+    "generated_asset_not_found",
+    "gpu_quarantine_unavailable",
+    "grant_http_fetch_or_update_plugin",
+    "image_catalog_failed",
+    "image_in_use",
+    "images_disabled_by_policy",
+    "interactive_devices_disabled_by_policy",
+    "internal_error",
+    "invalid_artwork_request",
+    "invalid_artwork_upload",
+    "invalid_asset_status",
+    "invalid_assisted_apply",
+    "invalid_assisted_preview",
+    "invalid_catalog_request",
+    "invalid_client_policy",
+    "invalid_client_policy_context",
+    "invalid_cursor",
+    "invalid_dedupe_request",
+    "invalid_device_credential_request",
+    "invalid_event_cursor",
+    "invalid_extension",
+    "invalid_extension_event_gap",
+    "invalid_extension_page",
+    "invalid_extension_payload",
+    "invalid_extension_recovery",
+    "invalid_featured_categories",
+    "invalid_generated_asset_request",
+    "invalid_image_catalog_request",
+    "invalid_job_cursor",
+    "invalid_job_filter",
+    "invalid_job_request",
+    "invalid_limit",
+    "invalid_local_metadata",
+    "invalid_logout_token",
+    "invalid_metadata_request",
+    "invalid_metadata_setup",
+    "invalid_offline_grant_request",
+    "invalid_pagination",
+    "invalid_performer",
+    "invalid_plugin_setup",
+    "invalid_plugin_source",
+    "invalid_portable_catalog",
+    "invalid_presentation_projection",
+    "invalid_processing_policy",
+    "invalid_request",
+    "invalid_scrubber_priority_request",
+    "invalid_source_identity",
+    "invalid_subtitle",
+    "invalid_sync_request",
+    "invalid_webhook",
+    "invalid_webhook_path",
+    "job_conflict",
+    "job_not_found",
+    "library_conflict",
+    "library_not_empty",
+    "library_not_found",
+    "library_source_conflict",
+    "library_source_managed",
+    "library_source_not_found",
+    "local_metadata_changed",
+    "local_metadata_failed",
+    "local_metadata_not_found",
+    "local_metadata_unavailable",
+    "logout_revocation_unavailable",
+    "logout_token_replayed",
+    "media_capabilities_unavailable",
+    "media_devices_unavailable",
+    "media_not_found",
+    "metadata_backlog_unavailable",
+    "metadata_credential_storage_unavailable",
+    "metadata_credentials_rejected",
+    "metadata_discovery_unsupported",
+    "metadata_match_ambiguous",
+    "metadata_match_owned",
+    "metadata_match_review_required",
+    "metadata_match_stale",
+    "metadata_not_found",
+    "metadata_outbound_disabled",
+    "metadata_plugin_unavailable",
+    "metadata_plugin_update_required",
+    "metadata_plugin_upgrade_required",
+    "metadata_provider_failed",
+    "metadata_provider_held",
+    "metadata_provider_ineligible",
+    "metadata_provider_not_enabled",
+    "metadata_provider_unreachable",
+    "missing_webhook_path",
+    "no_enabled_sources",
+    "no_playable_rendition",
+    "not_found",
+    "offline_authorization_unavailable",
+    "offline_download_denied",
+    "offline_grant_denied",
+    "offline_grant_rate_limited",
+    "original_media_denied_by_policy",
+    "path_collision",
+    "performance_journeys_disabled",
+    "performance_rate_limited",
+    "performer_fingerprint_too_large",
+    "performer_identity_backfill_maintenance",
+    "performer_proposal_not_found",
+    "performer_provider_id_stays",
+    "performer_refresh_too_large",
+    "performer_split_participant_merged",
+    "performer_stashdb_identity_conflict",
+    "personalization_pin_not_configured",
+    "personalization_pin_rate_limited",
+    "physical_operation_failed",
+    "playback_denied_by_policy",
+    "playback_failed",
+    "playback_not_found",
+    "playback_preparing",
+    "playback_revoked_by_policy",
+    "playback_unavailable",
+    "playlist_not_found",
+    "plugin_bundled_source_read_only",
+    "plugin_checksum_mismatch",
+    "plugin_official_source_required",
+    "plugin_server_version_incompatible",
+    "plugin_setup_finished",
+    "plugin_source_conflict",
+    "plugin_source_failed",
+    "plugin_source_not_found",
+    "plugin_source_required",
+    "plugin_version_not_found",
+    "presentation_not_found",
+    "presentation_not_scanner_managed",
+    "presentation_offline",
+    "problem_report_chunk_size",
+    "problem_report_chunk_too_large",
+    "problem_report_expired",
+    "problem_report_failed",
+    "problem_report_finishing",
+    "problem_report_in_flight",
+    "problem_report_incomplete",
+    "problem_report_invalid",
+    "problem_report_not_found",
+    "problem_report_not_ready",
+    "problem_report_not_receiving",
+    "problem_report_offset_mismatch",
+    "problem_report_part_not_found",
+    "problem_report_rate_limited",
+    "problem_reports_busy",
+    "problem_reports_disabled",
+    "problem_reports_forbidden",
+    "problem_reports_unavailable",
+    "processing_read_failed",
+    "processing_unavailable",
+    "processing_update_failed",
+    "projection_evidence_changed",
+    "quick_connect_code_not_found",
+    "quick_connect_rate_limited",
+    "recommendations_changed",
+    "recommendations_unavailable",
+    "reinstall_plugin_or_turn_off_provider",
+    "release_following_unavailable",
+    "release_source_unavailable",
+    "resume_not_found",
+    "saved_search_limit_reached",
+    "scan_not_found",
+    "scan_scope_conflict",
+    "scene_alias_not_found",
+    "scene_marker_not_found",
+    "scene_media_unavailable",
+    "scene_not_found",
+    "scrubber_priority_rate_limited",
+    "scrubber_priority_unavailable",
+    "seek_video_quota_exceeded",
+    "seek_video_unavailable",
+    "seek_video_unsupported",
+    "sensitive_export_confirmation_required",
+    "sensitive_restore_confirmation_required",
+    "service_unavailable",
+    "settings_not_found",
+    "source_browse_unavailable",
+    "source_changed",
+    "source_directory_forbidden",
+    "source_directory_not_found",
+    "source_directory_unavailable",
+    "source_locator_unresolved",
+    "source_not_found",
+    "source_not_scannable",
+    "source_path_forbidden",
+    "source_read_only",
+    "stash_api_incompatible",
+    "stash_authentication_failed",
+    "stash_connection_failed",
+    "stash_import_failed",
+    "stash_import_too_large",
+    "stash_preview_changed",
+    "stash_unavailable",
+    "stash_verification_pending",
+    "studio_fingerprint_too_large",
+    "studio_refresh_too_large",
+    "subtitle_failed",
+    "subtitle_not_found",
+    "subtitles_unavailable",
+    "timed_action_not_found",
+    "unknown_operation",
+    "unsupported_api_version",
+    "unsupported_stash_version",
+    "user_data_erased",
+    "user_data_handoff_pending",
+    "user_data_handoff_stopped",
+    "user_data_unavailable",
+    "user_data_upgrade_required",
+    "vr_layout_busy",
+    "vr_reclassification_dry_run_required",
+    "vr_reclassification_not_found"
+  ],
+  "cases": [
+    {
+      "name": "a log entry keeps only its event's typed fields",
+      "part": "logs",
+      "input": {
+        "eventsVersion": 2,
+        "windowMinutes": 15,
+        "droppedEntries": 0,
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "api",
+            "event": "api.request_failed",
+            "fields": {
+              "status": 500,
+              "code": "internal_error",
+              "route": "GET /api/v1/scenes/{sceneId}",
+              "requestId": "6f1c2a9e8b7d4c3f2e1d0c9b8a7f6e5d",
+              "url": "https://nas.local/x?token=abc",
+              "message": "boom"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "droppedEntries": 0,
+        "entries": [
+          {
+            "event": "api.request_failed",
+            "fields": {
+              "code": "internal_error",
+              "requestId": "6f1c2a9e8b7d4c3f2e1d0c9b8a7f6e5d",
+              "route": "GET /api/v1/scenes/{sceneId}",
+              "status": 500
+            },
+            "level": "error",
+            "source": "api",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ],
+        "eventsVersion": 2,
+        "windowMinutes": 15
+      },
+      "redactions": 2,
+      "sessionIds": [],
+      "requestIds": [
+        "6f1c2a9e8b7d4c3f2e1d0c9b8a7f6e5d"
+      ]
+    },
+    {
+      "name": "free text never stays: a message, an unknown event, an error's text",
+      "part": "logs",
+      "input": {
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "warn",
+            "source": "console",
+            "event": "console.warning",
+            "message": "password=hunter2 at alice:pw@10.0.0.1",
+            "fields": {
+              "count": 3,
+              "text": "password=hunter2"
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "info",
+            "source": "app",
+            "event": "alice signed in from 10.0.0.1",
+            "fields": {}
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "app",
+            "event": "app.uncaught_error",
+            "fields": {
+              "errorClass": "TypeError: Cannot read properties of alice"
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "app",
+            "event": "app.unhandled_rejection",
+            "fields": {
+              "errorClass": "TypeError"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "event": "console.warning",
+            "fields": {
+              "count": 3
+            },
+            "level": "warn",
+            "source": "console",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "app.uncaught_error",
+            "fields": {},
+            "level": "error",
+            "source": "app",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "app.unhandled_rejection",
+            "fields": {
+              "errorClass": "TypeError"
+            },
+            "level": "error",
+            "source": "app",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ]
+      },
+      "redactions": 6,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "an event's level and source are its own",
+      "part": "logs",
+      "input": {
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "info",
+            "source": "api",
+            "event": "api.request_failed",
+            "fields": {
+              "status": 404
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "player",
+            "event": "api.request_failed",
+            "fields": {
+              "status": 404
+            }
+          },
+          {
+            "time": "yesterday",
+            "level": "warn",
+            "source": "player",
+            "event": "player.recovery_started"
+          }
+        ]
+      },
+      "expected": {
+        "entries": []
+      },
+      "redactions": 4,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "numbers only where the schema has numbers, in bounds",
+      "part": "logs",
+      "input": {
+        "eventsVersion": 3,
+        "windowMinutes": "15",
+        "droppedEntries": 1.5,
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "warn",
+            "source": "console",
+            "event": "console.warning",
+            "fields": {
+              "count": 0
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "console",
+            "event": "console.error",
+            "fields": {
+              "count": "12"
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "api",
+            "event": "api.request_failed",
+            "fields": {
+              "status": 1500,
+              "code": 404
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "event": "console.warning",
+            "fields": {},
+            "level": "warn",
+            "source": "console",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "console.error",
+            "fields": {},
+            "level": "error",
+            "source": "console",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "api.request_failed",
+            "fields": {},
+            "level": "error",
+            "source": "api",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ]
+      },
+      "redactions": 7,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "a route is a pattern, never a concrete path",
+      "part": "logs",
+      "input": {
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "api",
+            "event": "api.request_failed",
+            "fields": {
+              "route": "GET /api/v1/performers/alice@example.com"
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "api",
+            "event": "api.request_failed",
+            "fields": {
+              "route": "GET https://nas.local/api/v1/scenes"
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "api",
+            "event": "api.request_failed",
+            "fields": {
+              "route": "POST /api/v1/problem-reports/{reportId}/finish"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "event": "api.request_failed",
+            "fields": {},
+            "level": "error",
+            "source": "api",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "api.request_failed",
+            "fields": {},
+            "level": "error",
+            "source": "api",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "api.request_failed",
+            "fields": {
+              "route": "POST /api/v1/problem-reports/{reportId}/finish"
+            },
+            "level": "error",
+            "source": "api",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ]
+      },
+      "redactions": 2,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "errors carry a code their source defines, never a message",
+      "part": "errors",
+      "input": {
+        "droppedEntries": 0,
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "not_found",
+            "status": 404,
+            "route": "GET /api/v1/scenes/{id}",
+            "requestId": "6f1c2a9e8b7d4c3f2e1d0c9b8a7f6e5d",
+            "message": "Scene for alice not found"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "player",
+            "code": "timed_out"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "player",
+            "code": "not_a_reason"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "app",
+            "code": "uncaught_error",
+            "errorClass": "TypeError"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "app",
+            "code": "uncaught_error",
+            "errorClass": "SecretError"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "Bearer abcdefgh12345678"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "console",
+            "code": "anything"
+          }
+        ]
+      },
+      "expected": {
+        "droppedEntries": 0,
+        "entries": [
+          {
+            "code": "not_found",
+            "requestId": "6f1c2a9e8b7d4c3f2e1d0c9b8a7f6e5d",
+            "route": "GET /api/v1/scenes/{sceneId}",
+            "source": "server",
+            "status": 404,
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "timed_out",
+            "source": "player",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "other",
+            "source": "player",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "uncaught_error",
+            "errorClass": "TypeError",
+            "source": "app",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "uncaught_error",
+            "source": "app",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "other",
+            "source": "server",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ]
+      },
+      "redactions": 7,
+      "sessionIds": [],
+      "requestIds": [
+        "6f1c2a9e8b7d4c3f2e1d0c9b8a7f6e5d"
+      ]
+    },
+    {
+      "name": "device fields are enums, bounded numbers and numeric versions",
+      "part": "device",
+      "input": {
+        "platform": "web",
+        "os": "macOS",
+        "osVersion": "15.1",
+        "appVersion": "2026.11.19.1200",
+        "build": "0123456789abcdef0123456789abcdef01234567",
+        "browser": "Chrome",
+        "browserVersion": "131.0.0.0",
+        "deviceClass": "web",
+        "presentationClass": "not_collected",
+        "capabilities": {
+          "mediaSource": true,
+          "nativeHls": "",
+          "h264": "probably",
+          "hevc": "maybe",
+          "av1": false,
+          "webxr": "yes",
+          "Bearer abcdefgh12345678": true,
+          "maxWidth": 3840
+        },
+        "screen": {
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 2,
+          "viewportWidth": 1280,
+          "viewportHeight": 99999
+        },
+        "locale": "en-US",
+        "discreetMode": false,
+        "userAgent": "Mozilla/5.0 (Macintosh) Chrome/131.0.0.0 alice-macbook.local",
+        "wifiName": "Alice's network"
+      },
+      "expected": {
+        "appVersion": "2026.11.19.1200",
+        "browser": "Chrome",
+        "browserVersion": "131.0.0.0",
+        "capabilities": {
+          "av1": false,
+          "h264": "probably",
+          "hevc": "maybe",
+          "maxWidth": 3840,
+          "mediaSource": true
+        },
+        "deviceClass": "web",
+        "discreetMode": false,
+        "locale": "en-US",
+        "os": "macOS",
+        "osVersion": "15.1",
+        "platform": "web",
+        "presentationClass": "not_collected",
+        "screen": {
+          "height": 1080,
+          "pixelRatio": 2,
+          "viewportWidth": 1280,
+          "width": 1920
+        }
+      },
+      "redactions": 7,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "free text in a device field is dropped",
+      "part": "device",
+      "input": {
+        "platform": "my laptop",
+        "os": "Mac OS X 10_15_7",
+        "osVersion": "10.0.0.1",
+        "appVersion": "1.4.2-beta",
+        "browser": "Chrome 131",
+        "browserVersion": "131.0.6778.86 (Official Build)",
+        "locale": "en_US.UTF-8",
+        "screen": "not_collected",
+        "deviceClass": "laptop"
+      },
+      "expected": {},
+      "redactions": 9,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "playback is strict",
+      "part": "playback",
+      "input": {
+        "current": {
+          "sessionId": "0195f3a2-1111-7000-8000-000000000001",
+          "sceneId": "my favourite movie",
+          "renditionId": 7,
+          "positionMs": "12",
+          "playerState": "dancing",
+          "lastError": "Bearer xyz",
+          "stages": {
+            "load": 12
+          }
+        },
+        "recentSessions": [
+          {
+            "sessionId": "0195f3a2-2222-7000-8000-000000000002",
+            "sceneId": "0195f3a2-1111-7000-8000-000000000001",
+            "intent": "remux",
+            "startedAt": "2026-11-19T10:00:00Z"
+          },
+          {
+            "sceneId": "0195f3a2-1111-7000-8000-000000000001",
+            "intent": "direct"
+          },
+          {
+            "sessionId": "0195f3a2-1111-7000-8000-000000000001",
+            "intent": "stream",
+            "startedAt": "now"
+          }
+        ]
+      },
+      "expected": {
+        "current": {
+          "lastError": "other",
+          "sessionId": "0195f3a2-1111-7000-8000-000000000001"
+        },
+        "recentSessions": [
+          {
+            "intent": "remux",
+            "sceneId": "0195f3a2-1111-7000-8000-000000000001",
+            "sessionId": "0195f3a2-2222-7000-8000-000000000002",
+            "startedAt": "2026-11-19T10:00:00Z"
+          },
+          {
+            "sessionId": "0195f3a2-1111-7000-8000-000000000001"
+          }
+        ]
+      },
+      "redactions": 9,
+      "sessionIds": [
+        "0195f3a2-1111-7000-8000-000000000001",
+        "0195f3a2-2222-7000-8000-000000000002"
+      ],
+      "requestIds": []
+    },
+    {
+      "name": "a typed value naming the server is not kept",
+      "part": "errors",
+      "serverHosts": [
+        "velvet-homelab"
+      ],
+      "input": {
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "not_found",
+            "requestId": "velvet-homelab"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "not_found",
+            "requestId": "192.168.1.20"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "not_found",
+            "requestId": "3232235796"
+          }
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "code": "not_found",
+            "source": "server",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "not_found",
+            "source": "server",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "not_found",
+            "source": "server",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ]
+      },
+      "redactions": 3,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "an address is not a version",
+      "part": "device",
+      "serverHosts": [
+        "192.168.1.20"
+      ],
+      "input": {
+        "osVersion": "192.168.1.20",
+        "browserVersion": "10.0.0.1",
+        "appVersion": "131.0.0.0"
+      },
+      "expected": {
+        "appVersion": "131.0.0.0"
+      },
+      "redactions": 2,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "a code not on its closed list is other, wherever it is",
+      "part": "logs",
+      "input": {
+        "eventsVersion": 2,
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "api",
+            "event": "api.request_failed",
+            "fields": {
+              "code": "alice_private_library",
+              "status": 404
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "playback",
+            "event": "playback.start_failed",
+            "fields": {
+              "reason": "alice_private_library"
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "api",
+            "event": "api.request_failed",
+            "fields": {
+              "code": "not_found"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "event": "api.request_failed",
+            "fields": {
+              "code": "other",
+              "status": 404
+            },
+            "level": "error",
+            "source": "api",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "playback.start_failed",
+            "fields": {
+              "reason": "other"
+            },
+            "level": "error",
+            "source": "playback",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "api.request_failed",
+            "fields": {
+              "code": "not_found"
+            },
+            "level": "error",
+            "source": "api",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ],
+        "eventsVersion": 2
+      },
+      "redactions": 2,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "an error's code is from its source's closed list",
+      "part": "errors",
+      "input": {
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "alice_private_library",
+            "status": 500
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "player",
+            "code": "alice_private_library"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "problem_report_expired",
+            "status": 410
+          }
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "code": "other",
+            "source": "server",
+            "status": 500,
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "other",
+            "source": "player",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "problem_report_expired",
+            "source": "server",
+            "status": 410,
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ]
+      },
+      "redactions": 2,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "playback's last error is a failure reason or other",
+      "part": "playback",
+      "input": {
+        "current": {
+          "sessionId": "0195f3a2-1111-7000-8000-000000000001",
+          "lastError": "alice_private_library",
+          "playerState": "failed"
+        }
+      },
+      "expected": {
+        "current": {
+          "lastError": "other",
+          "playerState": "failed",
+          "sessionId": "0195f3a2-1111-7000-8000-000000000001"
+        }
+      },
+      "redactions": 1,
+      "sessionIds": [
+        "0195f3a2-1111-7000-8000-000000000001"
+      ],
+      "requestIds": []
+    },
+    {
+      "name": "numbers that spell an address are dropped",
+      "part": "logs",
+      "input": {
+        "eventsVersion": 2,
+        "droppedEntries": 167772161,
+        "windowMinutes": 15,
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "warn",
+            "source": "console",
+            "event": "console.warning",
+            "fields": {
+              "count": 2130706433
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "event": "console.warning",
+            "fields": {},
+            "level": "warn",
+            "source": "console",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ],
+        "eventsVersion": 2,
+        "windowMinutes": 15
+      },
+      "redactions": 2,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "a playback position is bounded",
+      "part": "playback",
+      "input": {
+        "current": {
+          "sessionId": "0195f3a2-1111-7000-8000-000000000001",
+          "positionMs": 2130706433
+        }
+      },
+      "expected": {
+        "current": {
+          "sessionId": "0195f3a2-1111-7000-8000-000000000001"
+        }
+      },
+      "redactions": 1,
+      "sessionIds": [
+        "0195f3a2-1111-7000-8000-000000000001"
+      ],
+      "requestIds": []
+    },
+    {
+      "name": "integral numbers in any JSON form are integers",
+      "part": "logs",
+      "input": {
+        "eventsVersion": 2,
+        "droppedEntries": 1e3,
+        "windowMinutes": 15.0,
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "console",
+            "event": "console.error",
+            "fields": {
+              "count": 1000.0
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "warn",
+            "source": "console",
+            "event": "console.warning",
+            "fields": {
+              "count": 2.5
+            }
+          }
+        ]
+      },
+      "expected": {
+        "droppedEntries": 1000,
+        "entries": [
+          {
+            "event": "console.error",
+            "fields": {
+              "count": 1000
+            },
+            "level": "error",
+            "source": "console",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "console.warning",
+            "fields": {},
+            "level": "warn",
+            "source": "console",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ],
+        "eventsVersion": 2,
+        "windowMinutes": 15
+      },
+      "redactions": 1,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "a route is one of Core's own, written as Core writes it",
+      "part": "errors",
+      "input": {
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "not_found",
+            "route": "GET /api/v1/scenes/{id}"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "not_found",
+            "route": "GET /api/v1/alice/{private}"
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "source": "server",
+            "code": "not_found",
+            "route": "DELETE /api/v1/scenes/{sceneId}"
+          }
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "code": "not_found",
+            "route": "GET /api/v1/scenes/{sceneId}",
+            "source": "server",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "not_found",
+            "source": "server",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "code": "not_found",
+            "source": "server",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ]
+      },
+      "redactions": 2,
+      "sessionIds": [],
+      "requestIds": []
+    },
+    {
+      "name": "a fetch that never got an answer says why, from a closed list",
+      "part": "logs",
+      "input": {
+        "eventsVersion": 2,
+        "entries": [
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "api",
+            "event": "api.network_failed",
+            "fields": {
+              "route": "GET /api/v1/scenes/{sceneId}",
+              "reason": "dns"
+            }
+          },
+          {
+            "time": "2026-11-19T10:00:00Z",
+            "level": "error",
+            "source": "api",
+            "event": "api.network_failed",
+            "fields": {
+              "route": "GET /api/v1/scenes/{sceneId}",
+              "reason": "connection reset by nas.alice.example"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "event": "api.network_failed",
+            "fields": {
+              "reason": "dns",
+              "route": "GET /api/v1/scenes/{sceneId}"
+            },
+            "level": "error",
+            "source": "api",
+            "time": "2026-11-19T10:00:00Z"
+          },
+          {
+            "event": "api.network_failed",
+            "fields": {
+              "route": "GET /api/v1/scenes/{sceneId}"
+            },
+            "level": "error",
+            "source": "api",
+            "time": "2026-11-19T10:00:00Z"
+          }
+        ],
+        "eventsVersion": 2
+      },
+      "redactions": 1,
+      "sessionIds": [],
+      "requestIds": []
+    }
+  ],
+  "description": "Problem report part schema. Every value a part may hold is typed: a string is one of an enum or in one of formats (and no redaction rule, the server's own names included, would change it), a number is bounded and only where the schema has a number. Nothing is free text: the recent logs are event codes from the closed list events (version), each with only the typed fields it lists (fieldTypes). An error's code is what errorCodes defines for its source. A value the schema does not hold is dropped and counted; an object missing a required field is dropped; an event's level and source must be the ones events gives. A route is a route pattern (the method and the operation's path template); the server also keeps it only as one of its own routes. Each case is a part as a client could send it: sanitizing it must give exactly expected, dropping redactions values and collecting these session and request ids. serverHosts names the user's own server. Core generates every schema key from internal/problemreports/schema.go; only description and cases are written by hand.",
+  "errorCodes": {
+    "app": {
+      "type": "string",
+      "enum": [
+        "uncaught_error",
+        "unhandled_rejection"
+      ]
+    },
+    "player": {
+      "type": "string",
+      "list": "playbackFailureReasons",
+      "fallback": "other"
+    },
+    "server": {
+      "type": "string",
+      "list": "apiErrorCodes",
+      "fallback": "other"
+    }
+  },
+  "events": {
+    "api.network_failed": {
+      "source": "api",
+      "level": "error",
+      "fields": {
+        "reason": "networkFailureReason",
+        "route": "routePattern"
+      }
+    },
+    "api.request_failed": {
+      "source": "api",
+      "level": "error",
+      "fields": {
+        "code": "apiErrorCode",
+        "requestId": "requestId",
+        "route": "routePattern",
+        "status": "httpStatus"
+      }
+    },
+    "app.uncaught_error": {
+      "source": "app",
+      "level": "error",
+      "fields": {
+        "errorClass": "errorClass"
+      }
+    },
+    "app.unhandled_rejection": {
+      "source": "app",
+      "level": "error",
+      "fields": {
+        "errorClass": "errorClass"
+      }
+    },
+    "console.error": {
+      "source": "console",
+      "level": "error",
+      "fields": {
+        "count": "count"
+      }
+    },
+    "console.warning": {
+      "source": "console",
+      "level": "warn",
+      "fields": {
+        "count": "count"
+      }
+    },
+    "network.offline": {
+      "source": "network",
+      "level": "warn",
+      "fields": {}
+    },
+    "network.online": {
+      "source": "network",
+      "level": "info",
+      "fields": {}
+    },
+    "playback.session_started": {
+      "source": "playback",
+      "level": "info",
+      "fields": {
+        "intent": "intent"
+      }
+    },
+    "playback.start_failed": {
+      "source": "playback",
+      "level": "error",
+      "fields": {
+        "reason": "playbackFailureReason"
+      }
+    },
+    "player.media_error": {
+      "source": "player",
+      "level": "error",
+      "fields": {
+        "mediaError": "mediaError",
+        "provider": "mediaProvider"
+      }
+    },
+    "player.recovery_failed": {
+      "source": "player",
+      "level": "error",
+      "fields": {}
+    },
+    "player.recovery_started": {
+      "source": "player",
+      "level": "warn",
+      "fields": {}
+    }
+  },
+  "fieldTypes": {
+    "apiErrorCode": {
+      "type": "string",
+      "list": "apiErrorCodes",
+      "fallback": "other"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "errorClass": {
+      "type": "string",
+      "enum": [
+        "AbortError",
+        "AggregateError",
+        "DataError",
+        "EvalError",
+        "InvalidStateError",
+        "NetworkError",
+        "NotAllowedError",
+        "NotFoundError",
+        "NotSupportedError",
+        "QuotaExceededError",
+        "RangeError",
+        "ReferenceError",
+        "SecurityError",
+        "SyntaxError",
+        "TimeoutError",
+        "TypeError",
+        "URIError",
+        "other"
+      ]
+    },
+    "httpStatus": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599
+    },
+    "intent": {
+      "type": "string",
+      "enum": [
+        "direct",
+        "remux",
+        "transcode"
+      ]
+    },
+    "mediaError": {
+      "type": "string",
+      "enum": [
+        "aborted",
+        "decode",
+        "network",
+        "src_not_supported",
+        "unknown"
+      ]
+    },
+    "mediaProvider": {
+      "type": "string",
+      "enum": [
+        "hls",
+        "native"
+      ]
+    },
+    "networkFailureReason": {
+      "type": "string",
+      "enum": [
+        "aborted",
+        "dns",
+        "offline",
+        "other",
+        "refused",
+        "timeout",
+        "tls"
+      ]
+    },
+    "playbackFailureReason": {
+      "type": "string",
+      "list": "playbackFailureReasons",
+      "fallback": "other"
+    },
+    "requestId": {
+      "type": "string",
+      "format": "requestId"
+    },
+    "routePattern": {
+      "type": "string",
+      "format": "routePattern"
+    }
+  },
+  "formats": {
+    "code": "^[a-z][a-z0-9_]{0,63}$",
+    "locale": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$",
+    "requestId": "^[A-Za-z0-9-]{8,64}$",
+    "routePattern": "^(GET|HEAD|POST|PUT|PATCH|DELETE) /api/v1(/([a-z0-9][a-z0-9._-]{0,63}|\\{[A-Za-z][A-Za-z0-9_]{0,63}\\}))*/?$",
+    "time": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$",
+    "uuid": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$",
+    "version": "^[0-9]{1,6}(\\.[0-9]{1,6}){0,5}$"
+  },
+  "jobFailureCodes": [
+    "actions_empty",
+    "actions_limit",
+    "alternate_encode",
+    "asset_storage_unavailable",
+    "authentication_failed",
+    "backup_failed",
+    "bmp",
+    "bytes_limit",
+    "canceled",
+    "cancelled",
+    "claim_deferred",
+    "claim_failed",
+    "clip_thumbnail_retired",
+    "conflict",
+    "cross_device",
+    "deadline_exceeded",
+    "denied",
+    "discovery",
+    "failed",
+    "ffprobe_unavailable",
+    "filesystem_failed",
+    "generated_asset_failed",
+    "h264",
+    "h264_amf",
+    "h264_nvenc",
+    "h264_qsv",
+    "h264_v4l2m2m",
+    "h264_vaapi",
+    "h264_videotoolbox",
+    "hardware_decode_stalled",
+    "image_import_failed",
+    "input_changed",
+    "integrity_failed",
+    "interrupted",
+    "invalid_alias",
+    "invalid_generated_output",
+    "invalid_location",
+    "invalid_output",
+    "invalid_source",
+    "json_invalid",
+    "libx264",
+    "limits_invalid",
+    "match_decision_unavailable",
+    "match_rejected_by_operator",
+    "match_review_record_failed",
+    "match_review_required",
+    "media_damaged",
+    "media_undecodable",
+    "metadata_provider_failed",
+    "mjpeg",
+    "mount_stalled",
+    "no_readable_copy",
+    "outbound_disabled",
+    "output_too_large",
+    "performer_identity_apply_diverged",
+    "performer_identity_backfill_failed",
+    "performer_identity_core_ran",
+    "performer_identity_counts_differ",
+    "performer_identity_inputs_changed",
+    "permission_denied",
+    "playback_restart_required",
+    "playback_transcode",
+    "position_invalid",
+    "probe_failed",
+    "provider_failed",
+    "range_invalid",
+    "rate_limited",
+    "recently_added",
+    "reprioritized",
+    "request_invalid",
+    "response_too_large",
+    "result_too_large",
+    "scan_failed",
+    "software_generation_failed",
+    "source_changed",
+    "source_disabled",
+    "source_locator_unresolved",
+    "superseded",
+    "timeline_empty",
+    "timeout",
+    "timestamp_invalid",
+    "transcode",
+    "unknown",
+    "unsupported_source",
+    "upstream_unavailable",
+    "video_transcode",
+    "worker_abandoned"
+  ],
+  "parts": {
+    "device": {
+      "type": "object",
+      "fields": {
+        "appVersion": {
+          "type": "anyOf",
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "version"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "dev",
+                "unknown"
+              ]
+            }
+          ]
+        },
+        "browser": {
+          "type": "string",
+          "enum": [
+            "Chrome",
+            "Edge",
+            "Firefox",
+            "none",
+            "Quest Browser",
+            "Safari",
+            "unknown"
+          ]
+        },
+        "browserVersion": {
+          "type": "string",
+          "format": "version"
+        },
+        "capabilities": {
+          "type": "object",
+          "fields": {
+            "aac": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "ac3": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "av1": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "dolbyVision": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "eac3": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "flac": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "h264": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "hdr10": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "hevc": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "maxHeight": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "maxWidth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "mediaSource": {
+              "type": "boolean"
+            },
+            "nativeHls": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "opus": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "vp9": {
+              "type": "anyOf",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "maybe",
+                    "no",
+                    "not_collected",
+                    "probably"
+                  ]
+                }
+              ]
+            },
+            "webxr": {
+              "type": "boolean"
+            }
+          }
+        },
+        "deviceClass": {
+          "type": "string",
+          "enum": [
+            "android",
+            "ios",
+            "protocol",
+            "tv",
+            "unknown",
+            "web",
+            "xr"
+          ]
+        },
+        "discreetMode": {
+          "type": "boolean"
+        },
+        "locale": {
+          "type": "string",
+          "format": "locale"
+        },
+        "os": {
+          "type": "string",
+          "enum": [
+            "Android",
+            "ChromeOS",
+            "iOS",
+            "iPadOS",
+            "Linux",
+            "macOS",
+            "tvOS",
+            "unknown",
+            "visionOS",
+            "Windows"
+          ]
+        },
+        "osVersion": {
+          "type": "string",
+          "format": "version"
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "android",
+            "androidtv",
+            "androidxr",
+            "ios",
+            "ipados",
+            "macos",
+            "quest",
+            "tvos",
+            "visionos",
+            "web"
+          ]
+        },
+        "presentationClass": {
+          "type": "string",
+          "enum": [
+            "not_collected",
+            "spatial_vr",
+            "stereo_viewport",
+            "theater_only"
+          ]
+        },
+        "screen": {
+          "type": "object",
+          "fields": {
+            "height": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "pixelRatio": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 10
+            },
+            "viewportHeight": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "viewportWidth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            }
+          }
+        }
+      }
+    },
+    "errors": {
+      "type": "object",
+      "fields": {
+        "droppedEntries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "code": {
+                "type": "errorCode"
+              },
+              "errorClass": {
+                "type": "string",
+                "enum": [
+                  "AbortError",
+                  "AggregateError",
+                  "DataError",
+                  "EvalError",
+                  "InvalidStateError",
+                  "NetworkError",
+                  "NotAllowedError",
+                  "NotFoundError",
+                  "NotSupportedError",
+                  "QuotaExceededError",
+                  "RangeError",
+                  "ReferenceError",
+                  "SecurityError",
+                  "SyntaxError",
+                  "TimeoutError",
+                  "TypeError",
+                  "URIError",
+                  "other"
+                ]
+              },
+              "requestId": {
+                "type": "string",
+                "format": "requestId"
+              },
+              "route": {
+                "type": "string",
+                "format": "routePattern"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "player",
+                  "server"
+                ]
+              },
+              "status": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              "time": {
+                "type": "string",
+                "format": "time"
+              }
+            },
+            "required": [
+              "time",
+              "source",
+              "code"
+            ]
+          },
+          "maxItems": 50
+        }
+      }
+    },
+    "logs": {
+      "type": "object",
+      "fields": {
+        "droppedEntries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "api.network_failed",
+                  "api.request_failed",
+                  "app.uncaught_error",
+                  "app.unhandled_rejection",
+                  "console.error",
+                  "console.warning",
+                  "network.offline",
+                  "network.online",
+                  "playback.session_started",
+                  "playback.start_failed",
+                  "player.media_error",
+                  "player.recovery_failed",
+                  "player.recovery_started"
+                ]
+              },
+              "fields": {
+                "type": "eventFields"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "debug",
+                  "info",
+                  "warn",
+                  "error"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "api",
+                  "app",
+                  "console",
+                  "network",
+                  "playback",
+                  "player"
+                ]
+              },
+              "time": {
+                "type": "string",
+                "format": "time"
+              }
+            },
+            "required": [
+              "time",
+              "level",
+              "source",
+              "event"
+            ],
+            "check": "event"
+          },
+          "maxItems": 2000
+        },
+        "eventsVersion": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 2
+        },
+        "windowMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        }
+      }
+    },
+    "playback": {
+      "type": "object",
+      "fields": {
+        "current": {
+          "type": "object",
+          "fields": {
+            "lastError": {
+              "type": "string",
+              "list": "playbackFailureReasons",
+              "fallback": "other"
+            },
+            "playerState": {
+              "type": "string",
+              "enum": [
+                "buffering",
+                "ended",
+                "failed",
+                "idle",
+                "loading",
+                "paused",
+                "playing"
+              ]
+            },
+            "positionMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16777215
+            },
+            "renditionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sceneId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "recentSessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "intent": {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "remux",
+                  "transcode"
+                ]
+              },
+              "renditionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "sceneId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "sessionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "startedAt": {
+                "type": "string",
+                "format": "time"
+              }
+            },
+            "required": [
+              "sessionId"
+            ]
+          },
+          "maxItems": 5
+        }
+      }
+    }
+  },
+  "playbackFailureReasons": [
+    "conversion_failed",
+    "no_response",
+    "session_failed",
+    "timed_out",
+    "unavailable"
+  ],
+  "routes": [
+    "DELETE /api/v1/account/device-credentials/{credentialId}",
+    "DELETE /api/v1/admin/device-credentials/{credentialId}",
+    "DELETE /api/v1/admin/playback/direct-play-failures",
+    "DELETE /api/v1/admin/problem-reports",
+    "DELETE /api/v1/admin/problem-reports/{reportId}",
+    "DELETE /api/v1/clips/{clipId}",
+    "DELETE /api/v1/extensions/{extensionId}",
+    "DELETE /api/v1/external-playback/{grantId}",
+    "DELETE /api/v1/favorites/{kind}",
+    "DELETE /api/v1/favorites/{kind}/{entityId}",
+    "DELETE /api/v1/history",
+    "DELETE /api/v1/libraries/{libraryId}",
+    "DELETE /api/v1/libraries/{libraryId}/artwork/studio/{studioId}/mark/crop-rejection",
+    "DELETE /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}",
+    "DELETE /api/v1/libraries/{libraryId}/entities/bulk",
+    "DELETE /api/v1/libraries/{libraryId}/entities/{entityId}",
+    "DELETE /api/v1/libraries/{libraryId}/entities/{entityId}/metadata/override/{field}",
+    "DELETE /api/v1/libraries/{libraryId}/galleries/{galleryId}",
+    "DELETE /api/v1/libraries/{libraryId}/images/{imageId}",
+    "DELETE /api/v1/libraries/{libraryId}/jobs/{jobId}",
+    "DELETE /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/hold",
+    "DELETE /api/v1/libraries/{libraryId}/presentations/{presentationId}/projection",
+    "DELETE /api/v1/libraries/{libraryId}/renditions/{renditionId}/timed-actions/{axis}",
+    "DELETE /api/v1/libraries/{libraryId}/scans/{scanId}",
+    "DELETE /api/v1/libraries/{libraryId}/scenes/{sceneId}/favorite",
+    "DELETE /api/v1/libraries/{libraryId}/scenes/{sceneId}/resume",
+    "DELETE /api/v1/libraries/{libraryId}/scenes/{sceneId}/subtitles/{subtitleId}",
+    "DELETE /api/v1/libraries/{libraryId}/sources/{sourceId}",
+    "DELETE /api/v1/libraries/{libraryId}/vr-reclassifications/{runId}",
+    "DELETE /api/v1/library-sources/{id}",
+    "DELETE /api/v1/playback-sessions/{sessionId}",
+    "DELETE /api/v1/playlists/{playlistId}",
+    "DELETE /api/v1/plugin-sources/{sourceId}",
+    "DELETE /api/v1/problem-reports/{referenceCode}",
+    "DELETE /api/v1/saved-searches/{savedSearchId}",
+    "DELETE /api/v1/scenes/{sceneId}/markers/bulk",
+    "DELETE /api/v1/scenes/{sceneId}/markers/{markerId}",
+    "DELETE /api/v1/user-data",
+    "DELETE /api/v1/user-settings/{document}",
+    "GET /api/v1/account/device-credentials",
+    "GET /api/v1/account/device-credentials/current",
+    "GET /api/v1/account/personalization-pin",
+    "GET /api/v1/account/recommendation-feedback",
+    "GET /api/v1/account/release-following",
+    "GET /api/v1/admin/device-credentials",
+    "GET /api/v1/admin/gpu-quarantine",
+    "GET /api/v1/admin/problem-reports",
+    "GET /api/v1/admin/problem-reports/settings",
+    "GET /api/v1/admin/problem-reports/{reportId}",
+    "GET /api/v1/admin/problem-reports/{reportId}/download",
+    "GET /api/v1/admin/problem-reports/{reportId}/parts/{part}",
+    "GET /api/v1/admin/recommendations/diagnostics",
+    "GET /api/v1/audit/events",
+    "GET /api/v1/client-policy",
+    "GET /api/v1/client-policy/scopes",
+    "GET /api/v1/clips",
+    "GET /api/v1/continue",
+    "GET /api/v1/entities/{entityId}",
+    "GET /api/v1/extensions",
+    "GET /api/v1/extensions/{extensionId}/export",
+    "GET /api/v1/extensions/{extensionId}/resources/{resource}",
+    "GET /api/v1/extensions/{extensionId}/routes/{route}",
+    "GET /api/v1/external-playback",
+    "GET /api/v1/favorites",
+    "GET /api/v1/favorites/{kind}",
+    "GET /api/v1/health",
+    "GET /api/v1/history",
+    "GET /api/v1/libraries",
+    "GET /api/v1/libraries/{libraryId}",
+    "GET /api/v1/libraries/{libraryId}/account-recommendations",
+    "GET /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}",
+    "GET /api/v1/libraries/{libraryId}/assisted/previews/{previewId}",
+    "GET /api/v1/libraries/{libraryId}/catalog-export",
+    "GET /api/v1/libraries/{libraryId}/content-categories",
+    "GET /api/v1/libraries/{libraryId}/continue",
+    "GET /api/v1/libraries/{libraryId}/dedupe/candidates",
+    "GET /api/v1/libraries/{libraryId}/dedupe/candidates/{candidateId}",
+    "GET /api/v1/libraries/{libraryId}/dedupe/candidates/{candidateId}/decisions",
+    "GET /api/v1/libraries/{libraryId}/entities",
+    "GET /api/v1/libraries/{libraryId}/entities/resolve",
+    "GET /api/v1/libraries/{libraryId}/entities/{entityId}",
+    "GET /api/v1/libraries/{libraryId}/entities/{entityId}/merges",
+    "GET /api/v1/libraries/{libraryId}/entities/{entityId}/metadata",
+    "GET /api/v1/libraries/{libraryId}/entities/{entityId}/recommendations",
+    "GET /api/v1/libraries/{libraryId}/entities/{entityId}/splits",
+    "GET /api/v1/libraries/{libraryId}/entity-directory",
+    "GET /api/v1/libraries/{libraryId}/entity-directory/letters",
+    "GET /api/v1/libraries/{libraryId}/entity-directory/summary",
+    "GET /api/v1/libraries/{libraryId}/extension-relationship-proposals",
+    "GET /api/v1/libraries/{libraryId}/favorites",
+    "GET /api/v1/libraries/{libraryId}/featured-categories",
+    "GET /api/v1/libraries/{libraryId}/featured-categories/curation",
+    "GET /api/v1/libraries/{libraryId}/featured-categories/status",
+    "GET /api/v1/libraries/{libraryId}/files",
+    "GET /api/v1/libraries/{libraryId}/fingerprints",
+    "GET /api/v1/libraries/{libraryId}/galleries",
+    "GET /api/v1/libraries/{libraryId}/galleries/{galleryId}",
+    "GET /api/v1/libraries/{libraryId}/generated-assets",
+    "GET /api/v1/libraries/{libraryId}/generated-assets/{assetId}",
+    "GET /api/v1/libraries/{libraryId}/generated-assets/{assetId}/backup-still",
+    "GET /api/v1/libraries/{libraryId}/generated-assets/{assetId}/content",
+    "GET /api/v1/libraries/{libraryId}/image-gallery-export",
+    "GET /api/v1/libraries/{libraryId}/images",
+    "GET /api/v1/libraries/{libraryId}/images/{imageId}",
+    "GET /api/v1/libraries/{libraryId}/images/{imageId}/original",
+    "GET /api/v1/libraries/{libraryId}/jobs",
+    "GET /api/v1/libraries/{libraryId}/jobs/{jobId}",
+    "GET /api/v1/libraries/{libraryId}/jobs/{jobId}/events",
+    "GET /api/v1/libraries/{libraryId}/metadata/provider-backlog",
+    "GET /api/v1/libraries/{libraryId}/metadata/providers",
+    "GET /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/events",
+    "GET /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/matches",
+    "GET /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/matches/{candidateId}/image",
+    "GET /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/scenes/{sceneId}/markers",
+    "GET /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/match-evidence",
+    "GET /api/v1/libraries/{libraryId}/performer-identity-backfills/{jobId}/actions",
+    "GET /api/v1/libraries/{libraryId}/performer-proposals",
+    "GET /api/v1/libraries/{libraryId}/performer-proposals/count",
+    "GET /api/v1/libraries/{libraryId}/presentations/{presentationId}/projection",
+    "GET /api/v1/libraries/{libraryId}/processing",
+    "GET /api/v1/libraries/{libraryId}/provider-portrait-candidates",
+    "GET /api/v1/libraries/{libraryId}/recommendations",
+    "GET /api/v1/libraries/{libraryId}/renditions/{renditionId}/timed-actions",
+    "GET /api/v1/libraries/{libraryId}/scans",
+    "GET /api/v1/libraries/{libraryId}/scans/{scanId}",
+    "GET /api/v1/libraries/{libraryId}/scenes",
+    "GET /api/v1/libraries/{libraryId}/scenes/{sceneId}/recommendations",
+    "GET /api/v1/libraries/{libraryId}/scenes/{sceneId}/resume",
+    "GET /api/v1/libraries/{libraryId}/scenes/{sceneId}/subtitles",
+    "GET /api/v1/libraries/{libraryId}/scenes/{sceneId}/subtitles/{subtitleId}/content",
+    "GET /api/v1/libraries/{libraryId}/search",
+    "GET /api/v1/libraries/{libraryId}/sources",
+    "GET /api/v1/libraries/{libraryId}/sources/{sourceId}",
+    "GET /api/v1/libraries/{libraryId}/statistics",
+    "GET /api/v1/libraries/{libraryId}/timed-action-candidates",
+    "GET /api/v1/libraries/{libraryId}/vr-reclassifications",
+    "GET /api/v1/libraries/{libraryId}/vr-reclassifications/{runId}",
+    "GET /api/v1/libraries/{libraryId}/vr-reclassifications/{runId}/proposals",
+    "GET /api/v1/libraries/{libraryId}/vr-reclassifications/{runId}/proposals.csv",
+    "GET /api/v1/library-sources",
+    "GET /api/v1/library-sources/{id}",
+    "GET /api/v1/offline-authorization",
+    "GET /api/v1/performance/journey-timings/summary",
+    "GET /api/v1/performance/playback-delivery",
+    "GET /api/v1/performance/playback-startup",
+    "GET /api/v1/playback-grants/{grant}/media.mp4",
+    "GET /api/v1/playback-grants/{grant}/video.json",
+    "GET /api/v1/playback-sessions/{sessionId}",
+    "GET /api/v1/playback-sessions/{sessionId}/master.m3u8",
+    "GET /api/v1/playback-sessions/{sessionId}/resources/{resourceId}",
+    "GET /api/v1/playback-targets",
+    "GET /api/v1/playlists",
+    "GET /api/v1/playlists/{playlistId}",
+    "GET /api/v1/plugin-sources",
+    "GET /api/v1/plugins",
+    "GET /api/v1/plugins/setup",
+    "GET /api/v1/problem-reports",
+    "GET /api/v1/problem-reports/status",
+    "GET /api/v1/processing",
+    "GET /api/v1/release-sources/javdb/performers/{actorId}",
+    "GET /api/v1/saved-searches",
+    "GET /api/v1/scene-numbers/{numericId}",
+    "GET /api/v1/scenes/resolve",
+    "GET /api/v1/scenes/summaries",
+    "GET /api/v1/scenes/{sceneId}",
+    "GET /api/v1/scenes/{sceneId}/clip-thumbnails/{startMs}",
+    "GET /api/v1/scenes/{sceneId}/files",
+    "GET /api/v1/scenes/{sceneId}/markers",
+    "GET /api/v1/scenes/{sceneId}/relationships/{kind}",
+    "GET /api/v1/scenes/{sceneId}/renditions/{renditionId}/media",
+    "GET /api/v1/scenes/{sceneId}/renditions/{renditionId}/original",
+    "GET /api/v1/system/info",
+    "GET /api/v1/system/media-capabilities",
+    "GET /api/v1/system/media-devices",
+    "GET /api/v1/system/source-directories",
+    "GET /api/v1/user-data",
+    "GET /api/v1/user-settings/{document}",
+    "HEAD /api/v1/libraries/{libraryId}/scenes/{sceneId}/subtitles/{subtitleId}/content",
+    "HEAD /api/v1/playback-grants/{grant}/media.mp4",
+    "HEAD /api/v1/playback-grants/{grant}/video.json",
+    "HEAD /api/v1/playback-sessions/{sessionId}/master.m3u8",
+    "HEAD /api/v1/playback-sessions/{sessionId}/resources/{resourceId}",
+    "HEAD /api/v1/scenes/{sceneId}/renditions/{renditionId}/media",
+    "HEAD /api/v1/scenes/{sceneId}/renditions/{renditionId}/original",
+    "PATCH /api/v1/libraries/{libraryId}",
+    "PATCH /api/v1/libraries/{libraryId}/entities/bulk",
+    "PATCH /api/v1/libraries/{libraryId}/entities/{entityId}",
+    "PATCH /api/v1/libraries/{libraryId}/galleries/bulk",
+    "PATCH /api/v1/libraries/{libraryId}/galleries/{galleryId}",
+    "PATCH /api/v1/libraries/{libraryId}/images/bulk",
+    "PATCH /api/v1/libraries/{libraryId}/images/{imageId}",
+    "PATCH /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/policy",
+    "PATCH /api/v1/libraries/{libraryId}/sources/{sourceId}",
+    "PATCH /api/v1/library-sources/{id}",
+    "PATCH /api/v1/plugin-sources/{sourceId}",
+    "PATCH /api/v1/processing",
+    "PATCH /api/v1/scenes/{sceneId}",
+    "PATCH /api/v1/scenes/{sceneId}/markers/bulk",
+    "PATCH /api/v1/scenes/{sceneId}/markers/{markerId}",
+    "POST /api/v1/account-sync/apply",
+    "POST /api/v1/account-sync/read",
+    "POST /api/v1/account/device-credentials",
+    "POST /api/v1/account/device-credentials/revoke-all",
+    "POST /api/v1/account/device-pairings",
+    "POST /api/v1/account/device-pairings/quick-connect/approve",
+    "POST /api/v1/account/personalization-pin/verify",
+    "POST /api/v1/admin/device-credentials/revoke",
+    "POST /api/v1/admin/gpu-quarantine/decisions",
+    "POST /api/v1/admin/offline-playback-grants/revoke",
+    "POST /api/v1/client-policy/preview",
+    "POST /api/v1/device-credentials/logout-revocations",
+    "POST /api/v1/extensions",
+    "POST /api/v1/extensions/{extensionId}/activate",
+    "POST /api/v1/extensions/{extensionId}/disable",
+    "POST /api/v1/extensions/{extensionId}/enable",
+    "POST /api/v1/extensions/{extensionId}/events/gap/resolve",
+    "POST /api/v1/extensions/{extensionId}/invocation/abort",
+    "POST /api/v1/extensions/{extensionId}/restore",
+    "POST /api/v1/extensions/{extensionId}/routes/{route}",
+    "POST /api/v1/extensions/{extensionId}/tasks/{task}",
+    "POST /api/v1/libraries",
+    "POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}",
+    "POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload",
+    "POST /api/v1/libraries/{libraryId}/assisted/auto-tag-previews",
+    "POST /api/v1/libraries/{libraryId}/assisted/filename-previews",
+    "POST /api/v1/libraries/{libraryId}/assisted/previews/{previewId}/apply",
+    "POST /api/v1/libraries/{libraryId}/catalog-import",
+    "POST /api/v1/libraries/{libraryId}/dedupe/candidates/{candidateId}/review",
+    "POST /api/v1/libraries/{libraryId}/dedupe/discover",
+    "POST /api/v1/libraries/{libraryId}/entities",
+    "POST /api/v1/libraries/{libraryId}/entities/bulk",
+    "POST /api/v1/libraries/{libraryId}/entities/{entityId}/merge",
+    "POST /api/v1/libraries/{libraryId}/entities/{entityId}/splits/{splitId}/unsplit",
+    "POST /api/v1/libraries/{libraryId}/entities/{entityId}/unmerge",
+    "POST /api/v1/libraries/{libraryId}/extension-relationship-proposals/{proposalId}/review",
+    "POST /api/v1/libraries/{libraryId}/files/{locationId}/delete-physical",
+    "POST /api/v1/libraries/{libraryId}/files/{locationId}/move",
+    "POST /api/v1/libraries/{libraryId}/files/{locationId}/recover",
+    "POST /api/v1/libraries/{libraryId}/files/{locationId}/remove-metadata",
+    "POST /api/v1/libraries/{libraryId}/files/{locationId}/trash",
+    "POST /api/v1/libraries/{libraryId}/fingerprints/queue-missing",
+    "POST /api/v1/libraries/{libraryId}/fingerprints/retry-failed",
+    "POST /api/v1/libraries/{libraryId}/galleries",
+    "POST /api/v1/libraries/{libraryId}/generated-assets/clips",
+    "POST /api/v1/libraries/{libraryId}/generated-assets/seek",
+    "POST /api/v1/libraries/{libraryId}/generated-assets/thumbnails",
+    "POST /api/v1/libraries/{libraryId}/generated-assets/{assetId}/regenerate",
+    "POST /api/v1/libraries/{libraryId}/image-gallery-import",
+    "POST /api/v1/libraries/{libraryId}/images",
+    "POST /api/v1/libraries/{libraryId}/jobs/synthetic-media",
+    "POST /api/v1/libraries/{libraryId}/jobs/{jobId}/retry",
+    "POST /api/v1/libraries/{libraryId}/metadata/providers",
+    "POST /api/v1/libraries/{libraryId}/metadata/providers/setup",
+    "POST /api/v1/libraries/{libraryId}/metadata/providers/setup/test",
+    "POST /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/credential/reveal",
+    "POST /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/discoveries",
+    "POST /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/matches/{candidateId}/review",
+    "POST /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/runs",
+    "POST /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/scenes/{sceneId}/markers/review",
+    "POST /api/v1/libraries/{libraryId}/metadata/refreshes",
+    "POST /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/fingerprint",
+    "POST /api/v1/libraries/{libraryId}/performer-identity-backfills",
+    "POST /api/v1/libraries/{libraryId}/performer-proposals/{proposalId}/decision",
+    "POST /api/v1/libraries/{libraryId}/performer-proposals/{proposalId}/seen",
+    "POST /api/v1/libraries/{libraryId}/performers/{performerId}/fingerprints",
+    "POST /api/v1/libraries/{libraryId}/performers/{performerId}/metadata/refreshes",
+    "POST /api/v1/libraries/{libraryId}/processing/inspections/{blobId}/retry",
+    "POST /api/v1/libraries/{libraryId}/renditions/{renditionId}/transcodes",
+    "POST /api/v1/libraries/{libraryId}/scans",
+    "POST /api/v1/libraries/{libraryId}/scenes/{sceneId}/local-metadata",
+    "POST /api/v1/libraries/{libraryId}/scenes/{sceneId}/rescan",
+    "POST /api/v1/libraries/{libraryId}/scenes/{sceneId}/subtitles",
+    "POST /api/v1/libraries/{libraryId}/scrubber-priority",
+    "POST /api/v1/libraries/{libraryId}/sources",
+    "POST /api/v1/libraries/{libraryId}/stash-imports",
+    "POST /api/v1/libraries/{libraryId}/stash-imports/connection/apply",
+    "POST /api/v1/libraries/{libraryId}/stash-imports/connection/plan",
+    "POST /api/v1/libraries/{libraryId}/stash-imports/connection/test",
+    "POST /api/v1/libraries/{libraryId}/stash-imports/plan",
+    "POST /api/v1/libraries/{libraryId}/studios/{studioId}/fingerprints",
+    "POST /api/v1/libraries/{libraryId}/studios/{studioId}/metadata/refreshes",
+    "POST /api/v1/libraries/{libraryId}/vr-reclassifications",
+    "POST /api/v1/libraries/{libraryId}/webhooks/whisparr",
+    "POST /api/v1/library-sources",
+    "POST /api/v1/offline-playback-grants",
+    "POST /api/v1/offline-playback-grants/revoke",
+    "POST /api/v1/offline-playback-grants/status",
+    "POST /api/v1/performance/journey-timings",
+    "POST /api/v1/playback-sessions/{sessionId}/activity",
+    "POST /api/v1/plugin-sources",
+    "POST /api/v1/plugins/install",
+    "POST /api/v1/plugins/setup/confirm",
+    "POST /api/v1/plugins/setup/skip",
+    "POST /api/v1/problem-reports",
+    "POST /api/v1/problem-reports/{reportId}/finish",
+    "POST /api/v1/scenes/{sceneId}/external-playback",
+    "POST /api/v1/scenes/{sceneId}/markers",
+    "POST /api/v1/scenes/{sceneId}/markers/bulk",
+    "POST /api/v1/scenes/{sceneId}/playback-plans",
+    "POST /api/v1/scenes/{sceneId}/renditions/{renditionId}/offline-authorization",
+    "POST /api/v1/scenes/{sceneId}/renditions/{renditionId}/seek-video",
+    "PUT /api/v1/account/recommendation-feedback",
+    "PUT /api/v1/account/release-following",
+    "PUT /api/v1/admin/problem-reports/settings",
+    "PUT /api/v1/client-policy/scopes/{scopeKind}/{scopeId}",
+    "PUT /api/v1/clips/{clipId}",
+    "PUT /api/v1/extensions/{extensionId}",
+    "PUT /api/v1/extensions/{extensionId}/resources/{resource}",
+    "PUT /api/v1/favorites/{kind}/{entityId}",
+    "PUT /api/v1/groups/{groupId}/scenes",
+    "PUT /api/v1/history/{sceneId}",
+    "PUT /api/v1/libraries/{libraryId}/artwork/studio/{studioId}/mark/crop-rejection",
+    "PUT /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}",
+    "PUT /api/v1/libraries/{libraryId}/entities/{entityId}/metadata/override/{field}",
+    "PUT /api/v1/libraries/{libraryId}/featured-categories/curation",
+    "PUT /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/host-approvals",
+    "PUT /api/v1/libraries/{libraryId}/presentations/{presentationId}/projection",
+    "PUT /api/v1/libraries/{libraryId}/renditions/{renditionId}/timed-actions",
+    "PUT /api/v1/libraries/{libraryId}/scenes/{sceneId}/favorite",
+    "PUT /api/v1/libraries/{libraryId}/scenes/{sceneId}/resume",
+    "PUT /api/v1/playlists/{playlistId}",
+    "PUT /api/v1/problem-reports/{reportId}/parts/{part}",
+    "PUT /api/v1/processing",
+    "PUT /api/v1/saved-searches/{savedSearchId}",
+    "PUT /api/v1/scenes/{sceneId}/relationships/{kind}",
+    "PUT /api/v1/user-settings/{document}"
+  ],
+  "sessionFailureCodes": [
+    "playback_restart_required"
+  ],
+  "version": 2
+}

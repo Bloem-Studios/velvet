@@ -1,0 +1,42 @@
+{
+  "id": "images/scene-without-artwork",
+  "profile": "player",
+  "route": "GET /Items/:itemId/Images/:imageType",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/22222222-2222-4222-8222-222222222223/Images/Primary",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "No image available" }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}

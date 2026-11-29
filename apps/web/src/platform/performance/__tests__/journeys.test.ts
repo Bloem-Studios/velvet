@@ -1,0 +1,177 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  completeJourney,
+  createJourneyTracker,
+  sanitizeBuildLabel,
+  setJourneySampleSink,
+  startJourney,
+  type JourneySample,
+} from '../journeys';
+
+const createFakePerformance = () => {
+  let now = 0;
+  const marks = new Map<string, number>();
+  const perf = {
+    now: () => now,
+    mark: vi.fn((name: string) => {
+      marks.set(name, now);
+    }),
+    measure: vi.fn((name: string, start?: string, end?: string) => {
+      const startTime = start ? (marks.get(start) ?? 0) : 0;
+      const endTime = end ? (marks.get(end) ?? now) : now;
+      return { name, duration: endTime - startTime } as PerformanceMeasure;
+    }),
+    clearMarks: vi.fn((name?: string) => {
+      if (name) marks.delete(name);
+    }),
+    clearMeasures: vi.fn(),
+  };
+  return {
+    perf,
+    advance: (ms: number) => {
+      now += ms;
+    },
+  };
+};
+
+describe('journey tracker', () => {
+  let samples: JourneySample[];
+  let fake: ReturnType<typeof createFakePerformance>;
+  let tracker: ReturnType<typeof createJourneyTracker>;
+
+  beforeEach(() => {
+    samples = [];
+    fake = createFakePerformance();
+    tracker = createJourneyTracker({
+      performance: fake.perf,
+      build: '2026.09.20.1615',
+      onSample: (sample) => samples.push(sample),
+    });
+  });
+
+  it('turns a start mark and an end mark into a numbers-only sample via performance.measure', () => {
+    fake.advance(100);
+    tracker.start('browse_page');
+    fake.advance(240);
+    tracker.complete('browse_page');
+
+    expect(fake.perf.mark).toHaveBeenCalledWith('velvet:journey:browse_page:start');
+    expect(fake.perf.mark).toHaveBeenCalledWith('velvet:journey:browse_page:end');
+    expect(fake.perf.measure).toHaveBeenCalledWith(
+      'velvet:journey:browse_page',
+      'velvet:journey:browse_page:start',
+      'velvet:journey:browse_page:end'
+    );
+    expect(samples).toEqual([
+      { journey: 'browse_page', platform: 'web', build: '2026.09.20.1615', durationMs: 240 },
+    ]);
+    expect(Object.keys(samples[0]).sort()).toEqual(['build', 'durationMs', 'journey', 'platform']);
+  });
+
+  it('ignores completions without a pending start and completes a journey only once', () => {
+    tracker.complete('scene_open');
+    tracker.start('scene_open');
+    fake.advance(50);
+    tracker.complete('scene_open');
+    tracker.complete('scene_open');
+    expect(samples.map((sample) => sample.durationMs)).toEqual([50]);
+  });
+
+  it('restarts on a newer intent but keeps the first intent with startIfIdle', () => {
+    tracker.start('search_results');
+    fake.advance(100);
+    tracker.start('search_results');
+    fake.advance(30);
+    tracker.startIfIdle('search_results');
+    fake.advance(20);
+    tracker.complete('search_results');
+    expect(samples[0].durationMs).toBe(50);
+  });
+
+  it('measures app_ready from navigation start once per document', () => {
+    fake.advance(1234);
+    tracker.completeAppReady();
+    fake.advance(10);
+    tracker.completeAppReady();
+    expect(samples).toEqual([
+      { journey: 'app_ready', platform: 'web', build: '2026.09.20.1615', durationMs: 1234 },
+    ]);
+  });
+
+  it('drops journeys that were pending while the page was hidden', () => {
+    tracker.start('play_first_frame');
+    tracker.cancelAll();
+    fake.advance(10);
+    tracker.complete('play_first_frame');
+    tracker.markHidden();
+    tracker.completeAppReady();
+    expect(samples).toEqual([]);
+  });
+
+  it('drops durations outside the accepted 0..600000 ms range', () => {
+    tracker.start('browse_page');
+    fake.advance(600_001);
+    tracker.complete('browse_page');
+    expect(samples).toEqual([]);
+  });
+
+  it('falls back to performance.now when User Timing is unavailable', () => {
+    const { perf, advance } = createFakePerformance();
+    const minimal = { now: perf.now };
+    const fallback = createJourneyTracker({
+      performance: minimal,
+      build: 'x',
+      onSample: (sample) => samples.push(sample),
+    });
+    fallback.start('scene_open');
+    advance(75);
+    fallback.complete('scene_open');
+    expect(samples[0].durationMs).toBe(75);
+  });
+
+  it('completes play_first_frame on the first playing or loadeddata event of the real video', () => {
+    const video = document.createElement('video');
+    tracker.start('play_first_frame');
+    const stop = tracker.observeFirstFrame(video);
+    fake.advance(420);
+    video.dispatchEvent(new Event('loadeddata'));
+    fake.advance(10);
+    video.dispatchEvent(new Event('playing'));
+    stop();
+    expect(samples.map((sample) => [sample.journey, sample.durationMs])).toEqual([
+      ['play_first_frame', 420],
+    ]);
+  });
+
+  it('completes play_first_frame immediately when the observed video already has a frame', () => {
+    const video = document.createElement('video');
+    Object.defineProperty(video, 'readyState', { value: 2 });
+    tracker.start('play_first_frame');
+    fake.advance(90);
+    tracker.observeFirstFrame(video);
+    expect(samples.map((sample) => sample.durationMs)).toEqual([90]);
+  });
+});
+
+describe('app-wide journey sink', () => {
+  it('delivers samples completed before the reporter attached', () => {
+    startJourney('scene_open');
+    completeJourney('scene_open');
+    const received: JourneySample[] = [];
+    setJourneySampleSink((sample) => received.push(sample));
+    expect(received.map((sample) => sample.journey)).toEqual(['scene_open']);
+    expect(received[0].platform).toBe('web');
+    setJourneySampleSink(null);
+  });
+});
+
+describe('sanitizeBuildLabel', () => {
+  it('keeps valid build labels and repairs invalid ones', () => {
+    expect(sanitizeBuildLabel('2026.09.20.1615')).toBe('2026.09.20.1615');
+    expect(sanitizeBuildLabel('1.0 beta/2')).toBe('1.0-beta-2');
+    expect(sanitizeBuildLabel('')).toBe('unknown');
+    expect(sanitizeBuildLabel(undefined)).toBe('unknown');
+    expect(sanitizeBuildLabel('a'.repeat(80))).toHaveLength(64);
+  });
+});

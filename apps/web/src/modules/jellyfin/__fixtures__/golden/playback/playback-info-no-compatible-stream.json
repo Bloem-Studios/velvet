@@ -1,0 +1,75 @@
+{
+  "id": "playback/playback-info-no-compatible-stream",
+  "profile": "player",
+  "route": "POST /Items/:itemId/PlaybackInfo",
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/Items/22222222-2222-4222-8222-222222222222/PlaybackInfo",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" },
+    "body": {
+      "DeviceProfile": {
+        "DirectPlayProfiles": [{ "Container": "mkv", "VideoCodec": "hevc", "AudioCodec": "ac3" }],
+        "TranscodingProfiles": []
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "MediaSources": [], "PlaySessionId": null, "ErrorCode": "NoCompatibleStream" }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222",
+      "credential": "catalog",
+      "actingAccount": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/playback-plans",
+      "credential": "protocol+owner",
+      "body": {
+        "editionId": "",
+        "presentationId": "",
+        "renditionId": "66666666-6666-4666-8666-666666666666",
+        "capabilities": {
+          "containers": ["mkv"],
+          "videoCodecs": ["hevc"],
+          "audioCodecs": ["ac3"],
+          "subtitleFormats": ["webvtt", "vtt"],
+          "hdrFormats": ["sdr", "hdr10", "hlg", "dolby_vision"],
+          "maxWidth": 7680,
+          "maxHeight": 4320,
+          "maxBitrate": 40000000,
+          "projections": ["rectilinear", "equirectangular", "fisheye"],
+          "stereoLayouts": ["mono", "side_by_side", "top_bottom"],
+          "vrViewModes": ["immersive", "viewport_2d", "derived_2d"],
+          "preferredSourceIds": [],
+          "allowRemux": true,
+          "allowTranscode": false
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}

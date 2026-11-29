@@ -1,0 +1,27 @@
+{
+  "id": "development/sync-options",
+  "profile": "development",
+  "route": "GET /Sync/Options",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Sync/Options",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "development:local-device" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "DeviceOptions": [],
+      "QualityOptions": [
+        {
+          "Name": "Original",
+          "Id": "Original",
+          "Description": "Original quality",
+          "IsOriginalQuality": true
+        }
+      ],
+      "ProfileOptions": []
+    }
+  },
+  "coreCalls": []
+}

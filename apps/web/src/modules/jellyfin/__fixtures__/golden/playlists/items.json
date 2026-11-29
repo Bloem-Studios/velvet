@@ -1,0 +1,19 @@
+{
+  "id": "playlists/items",
+  "profile": "player",
+  "route": "GET /Users/:userId/Playlists/:playlistId/Items",
+  "knownBroken": {
+    "reason": "Reads the gateway userDataStore/playbackStore, which fall back to no-op stores since user data moved to Core (storage-boundary.js; design, Problem 2)."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Users/0123456789abcdef0123456789abcdef/Playlists/playlist-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/Items",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Playlist not found" }
+  },
+  "coreCalls": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "system/plugins",
+  "profile": "player",
+  "route": "GET /Plugins",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Plugins",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": []
+  },
+  "coreCalls": []
+}

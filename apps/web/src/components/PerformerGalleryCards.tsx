@@ -1,0 +1,140 @@
+import React, { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { t } from '@lingui/core/macro';
+import { PhotoIcon } from '@heroicons/react/24/outline';
+import type { CatalogGallery } from '../platform/velvet/imageGallerySdk';
+import PolicyImage from './PolicyImage';
+import { catalogGalleryArtwork } from '../modules/artwork/catalogArtwork';
+
+interface Props {
+  galleries: CatalogGallery[];
+  libraryId: string;
+  imagesAllowed: boolean;
+  performerId?: string;
+  initialSource?: string;
+}
+
+const providerName = (gallery: CatalogGallery): string => {
+  const key = gallery.identityNamespace.slice(0, -':gallery'.length);
+  return (
+    (
+      {
+        babepedia: 'Babepedia',
+        boobpedia: 'Boobpedia',
+        stashdb: 'StashDB',
+        theporndb: 'ThePornDB',
+      } as Record<string, string>
+    )[key] || key
+  );
+};
+
+export default function PerformerGalleryCards({
+  galleries,
+  libraryId,
+  imagesAllowed,
+  performerId,
+  initialSource,
+}: Props) {
+  const [selectedProvider, setSelectedProvider] = useState(initialSource || 'all');
+  const providers = new Map<string, CatalogGallery[]>();
+  for (const gallery of galleries) {
+    if (!gallery.identityNamespace.endsWith(':gallery')) continue;
+    const source = gallery.identityNamespace;
+    providers.set(source, [...(providers.get(source) ?? []), gallery]);
+  }
+  const providerOrder = [
+    'stashdb:gallery',
+    'theporndb:gallery',
+    'babepedia:gallery',
+    'boobpedia:gallery',
+  ];
+  const providerGroups = [...providers.entries()].sort(([a], [b]) => {
+    const rank = (source: string) => {
+      const index = providerOrder.indexOf(source);
+      return index < 0 ? providerOrder.length : index;
+    };
+    return rank(a) - rank(b) || a.localeCompare(b);
+  });
+  const localGalleries = galleries.filter(
+    (gallery) => !gallery.identityNamespace.endsWith(':gallery')
+  );
+  const cardClass =
+    'group min-w-0 overflow-hidden rounded-lg border border-noir-700 bg-noir-900 text-start transition-colors hover:border-noir-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400';
+  const cover = (gallery: CatalogGallery) => {
+    const preview = catalogGalleryArtwork(gallery, imagesAllowed).url;
+    return (
+      <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-noir-850">
+        {preview ? (
+          <PolicyImage
+            src={preview}
+            allowed={imagesAllowed}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <PhotoIcon className="h-8 w-8 text-pearl-600" aria-hidden="true" />
+        )}
+      </div>
+    );
+  };
+  const card = (gallery: CatalogGallery) => (
+    <Link
+      key={gallery.id}
+      to="/galleries"
+      search={{
+        gallery: gallery.id,
+        library: libraryId,
+        ...(performerId
+          ? {
+              performer: performerId,
+              source: activeSource?.id ?? 'all',
+            }
+          : {}),
+      }}
+      aria-label={t`Open ${gallery.name}`}
+      className={cardClass}
+    >
+      {cover(gallery)}
+      <div className="p-3">
+        <h3 className="truncate text-sm font-medium text-pearl-100">{gallery.name}</h3>
+        <p className="mt-1 text-xs text-pearl-500">{t`${gallery.itemCount} images`}</p>
+      </div>
+    </Link>
+  );
+  const sources = [
+    ...providerGroups.map(([id, albums]) => ({ id, name: providerName(albums[0]), albums })),
+    ...(localGalleries.length
+      ? [{ id: 'local', name: t`Local galleries`, albums: localGalleries }]
+      : []),
+  ];
+  const activeSource = sources.find((source) => source.id === selectedProvider);
+  const visibleAlbums = activeSource?.albums ?? galleries;
+  if (!galleries.length) return null;
+  return (
+    <section aria-label={t`Gallery albums`} className="mt-3">
+      {sources.length > 1 && (
+        <label className="mb-4 flex flex-wrap items-center gap-3 text-sm text-pearl-400">
+          {t`Source`}
+          <select
+            value={activeSource?.id ?? 'all'}
+            onChange={(event) => setSelectedProvider(event.target.value)}
+            className="min-h-11 max-w-full rounded-md border border-noir-700 bg-noir-850 px-3 text-sm text-pearl-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
+          >
+            <option value="all">
+              {t`All sources`} ({galleries.length})
+            </option>
+            {sources.map((source) => (
+              <option key={source.id} value={source.id}>
+                {source.name} ({source.albums.length})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {visibleAlbums.map(card)}
+      </div>
+    </section>
+  );
+}

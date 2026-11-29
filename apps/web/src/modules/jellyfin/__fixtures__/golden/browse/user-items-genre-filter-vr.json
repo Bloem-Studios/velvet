@@ -1,0 +1,168 @@
+{
+  "id": "browse/user-items-genre-filter-vr",
+  "profile": "player",
+  "route": "GET /Users/:userId/Items",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Users/0123456789abcdef0123456789abcdef/Items?GenreIds=tag-55555555-5555-4555-8555-555555555555&video=flat",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "Items": [
+        {
+          "Id": "22222222-2222-4222-8222-222222222222",
+          "ServerId": "3ab8d589b5e2c77ade96614f29ef4cc6",
+          "Name": "Canonical scene",
+          "OriginalTitle": "Canonical scene",
+          "Type": "Movie",
+          "MediaType": "Video",
+          "IsFolder": false,
+          "RunTimeTicks": 900000000,
+          "PremiereDate": "2025-06-07T00:00:00.000Z",
+          "ProductionYear": 2025,
+          "DateCreated": "2026-01-02T03:04:05.000Z",
+          "Overview": "A scene with artwork, people, a studio, a tag and a marker.",
+          "Tagline": "Studio One",
+          "Studios": [
+            { "Name": "Studio One", "Id": "studio-44444444-4444-4444-8444-444444444444" }
+          ],
+          "People": [
+            {
+              "Name": "Actor One",
+              "Id": "performer-33333333-3333-4333-8333-333333333333",
+              "Type": "Actor",
+              "Role": "",
+              "PrimaryImageTag": null
+            }
+          ],
+          "Genres": ["Drama"],
+          "GenreItems": [{ "Name": "Drama", "Id": "tag-55555555-5555-4555-8555-555555555555" }],
+          "ImageTags": {
+            "Primary": "22222222-2222-4222-8222-222222222222",
+            "Backdrop": "22222222-2222-4222-8222-222222222222"
+          },
+          "BackdropImageTags": ["22222222-2222-4222-8222-222222222222"],
+          "UserData": {
+            "PlaybackPositionTicks": 0,
+            "PlayCount": 0,
+            "Played": false,
+            "PlayedPercentage": 0,
+            "IsFavorite": false,
+            "Key": "22222222-2222-4222-8222-222222222222",
+            "UnplayedItemCount": 1
+          },
+          "MediaSources": [
+            {
+              "Id": "22222222-2222-4222-8222-222222222222",
+              "Name": "Canonical scene",
+              "Path": "/jellyfin/Videos/22222222-2222-4222-8222-222222222222/stream",
+              "Protocol": "Http",
+              "Type": "Default",
+              "Container": "mp4",
+              "Size": 1234,
+              "RunTimeTicks": 900000000,
+              "SupportsDirectPlay": true,
+              "SupportsDirectStream": true,
+              "SupportsTranscoding": false,
+              "VideoType": "VideoFile",
+              "MediaStreams": [
+                {
+                  "Index": 0,
+                  "Type": "Video",
+                  "Codec": "h264",
+                  "Width": 1920,
+                  "Height": 1080,
+                  "AspectRatio": "1920:1080",
+                  "BitRate": 8000000,
+                  "FrameRate": null,
+                  "IsDefault": true,
+                  "IsForced": false,
+                  "IsInterlaced": false,
+                  "IsExternal": false
+                },
+                {
+                  "Index": 1,
+                  "Type": "Audio",
+                  "Codec": "aac",
+                  "Channels": 2,
+                  "SampleRate": 48000,
+                  "IsDefault": true,
+                  "IsForced": false,
+                  "IsExternal": false
+                }
+              ],
+              "DirectStreamUrl": "/jellyfin/Videos/22222222-2222-4222-8222-222222222222/stream",
+              "DirectPlayUrl": "/jellyfin/Videos/22222222-2222-4222-8222-222222222222/stream",
+              "TranscodingUrl": null,
+              "TranscodingSubProtocol": null,
+              "TranscodingContainer": null,
+              "IsRemote": false,
+              "ReadAtNativeFramerate": false,
+              "IgnoreDts": false,
+              "IgnoreIndex": false,
+              "GenPtsInput": false,
+              "SupportsProbing": true,
+              "IsInfiniteStream": false,
+              "RequiresOpening": false,
+              "RequiresClosing": false,
+              "RequiresLooping": false,
+              "DefaultAudioStreamIndex": 1,
+              "DefaultSubtitleStreamIndex": -1
+            }
+          ],
+          "VideoType": "VideoFile",
+          "LocationType": "Remote",
+          "SupportsSync": true,
+          "CanDownload": true,
+          "CanDelete": false,
+          "HasSubtitles": false,
+          "Container": "h264",
+          "SortName": "canonical scene",
+          "ForcedSortName": null,
+          "ExternalUrls": [],
+          "Path": null,
+          "EnableMediaSourceDisplay": true,
+          "ChannelId": null,
+          "ChannelName": null
+        }
+      ],
+      "TotalRecordCount": 1,
+      "StartIndex": 0
+    }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/libraries/11111111-1111-4111-8111-111111111111/scenes?limit=200&video=flat&tagId=55555555-5555-4555-8555-555555555555",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}

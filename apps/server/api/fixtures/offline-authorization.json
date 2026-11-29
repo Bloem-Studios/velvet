@@ -1,0 +1,20 @@
+{
+  "media": {
+    "editionId": "edition-a",
+    "libraryId": "library-a",
+    "presentationId": "presentation-a",
+    "renditionId": "rendition-a",
+    "sceneId": "scene-a",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sizeBytes": 12345
+  },
+  "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjI0MWE4NmUzZGY1MGYzZGFkMWEzMjFlMjYzYzk3MGFhNTc5NmMxMDFjYWQ4MDI0ZmZhOGJhMjVhYjY0NjIwODciLCJ0eXAiOiJ2ZWx2ZXQtb2ZmbGluZStqd3QifQ.eyJ2ZXJzaW9uIjoidjEiLCJpc3MiOiIyNDFhODZlM2RmNTBmM2RhZDFhMzIxZTI2M2M5NzBhYTU3OTZjMTAxY2FkODAyNGZmYThiYTI1YWI2NDYyMDg3Iiwic3ViIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiIsImVudmlyb25tZW50IjoicHJvZHVjdGlvbiIsImxpYnJhcnlJZCI6ImxpYnJhcnktYSIsInNjZW5lSWQiOiJzY2VuZS1hIiwiZWRpdGlvbklkIjoiZWRpdGlvbi1hIiwicHJlc2VudGF0aW9uSWQiOiJwcmVzZW50YXRpb24tYSIsInJlbmRpdGlvbklkIjoicmVuZGl0aW9uLWEiLCJzaGEyNTYiOiJhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhIiwic2l6ZUJ5dGVzIjoxMjM0NSwicG9saWN5UmV2aXNpb24iOjcsInBlcm1pc3Npb25zIjp7ImltbWVyc2l2ZSI6dHJ1ZSwicGFzc3Rocm91Z2giOmZhbHNlLCJtaXhlZFJlYWxpdHkiOmZhbHNlfSwiaWF0IjoxMDAwLCJleHAiOjQ2MDB9.l8BVMMpCssA7bvNaE7qbdtp7dozpkH_-j_iOTGSS4ujdgYPaw_FX3AfUhT4wDRzi5bjWErBO0X_zSaImNG7jJA",
+  "trusted": {
+    "version": "v1",
+    "serverId": "241a86e3df50f3dad1a321e263c970aa5796c101cad8024ffa8ba25ab6462087",
+    "subject": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "environment": "production",
+    "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEIcX85H3ebuNiMQ0PaZ3g5_hGr2h4w9PN3X04FtpQ_uvCV4F2bYQPJwFOjLOBOGIg3g27aDbLryH0DskGq91mw",
+    "maximumLifetimeSeconds": 2592000
+  }
+}

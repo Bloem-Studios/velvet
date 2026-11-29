@@ -1,0 +1,24 @@
+{
+  "id": "system/unknown-route",
+  "profile": "player",
+  "route": "ALL /{*splat}",
+  "note": "Node answers 501.",
+  "intended": {
+    "reason": "The plugin answers 404 as the design says; Node is not changed. The design (Limits and failures): unknown routes return 404 with an empty JSON body.",
+    "response": { "status": 404, "body": {} }
+  },
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/LiveTv/Channels",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 501,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "error": "Not Implemented",
+      "message": "Endpoint GET /LiveTv/Channels is not implemented"
+    }
+  },
+  "coreCalls": []
+}

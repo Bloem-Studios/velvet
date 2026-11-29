@@ -1,0 +1,53 @@
+{
+  "description": "A direct ID override reads the studio by that identity.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name",
+      "aliases",
+      "urls",
+      "images",
+      "studio_image_set"
+    ]
+  },
+  "entity": {
+    "kind": "studio",
+    "name": "AZQ Girlfriends",
+    "externalId": "remote-studio"
+  },
+  "responses": {
+    "FindStudio": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findStudio": {
+              "id": "remote-studio",
+              "name": "AZQ",
+              "aliases": [
+                "AZQ Girlfriends"
+              ],
+              "urls": [
+                {
+                  "url": "https://example.test/studio"
+                }
+              ],
+              "images": [
+                {
+                  "id": "logo-1",
+                  "url": "https://images.example/logo.jpg",
+                  "width": 800,
+                  "height": 800
+                }
+              ],
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

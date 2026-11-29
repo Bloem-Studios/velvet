@@ -1,0 +1,203 @@
+import http from 'node:http';
+import https from 'node:https';
+import { withoutForwardedHeaders } from './client-address.js';
+import { invalidatesCatalogReads } from './velvet-api-cache.js';
+import { getVelvetServerOrigin } from './velvet-server-gateway.js';
+
+const API_PATH = /^\/api\/v1(?:\/|\?|$)/;
+// Deliberately narrow: a native player cannot add Web cookies or version headers.
+// Server validates these scene-scoped capabilities, not an anonymous API session.
+const PLAYBACK_GRANT_PATH =
+  /^\/api\/v1\/playback-grants\/[A-Za-z0-9_-]{43}\/(?:video\.json|media\.mp4)$/;
+const HOP_HEADERS = [
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade',
+];
+
+const forwardedHeaders = (headers, response = false) => {
+  const excluded = new Set([
+    ...HOP_HEADERS,
+    ...String(headers.connection ?? '')
+      .toLowerCase()
+      .split(',')
+      .map((name) => name.trim()),
+    // Velvet-Acting-Account is the gateway's own to set; a client never sends it on.
+    ...(response ? ['set-cookie'] : ['host', 'cookie', 'expect', 'velvet-acting-account']),
+  ]);
+  // Forwarded headers never pass through, either way (client-address.js owns them).
+  return Object.fromEntries(
+    Object.entries(withoutForwardedHeaders(headers)).filter(([name]) => !excluded.has(name))
+  );
+};
+
+// A path is canonical when Velvet Server's router reads it as written: every percent escape is
+// well formed and decodes to neither an unreserved character (RFC 3986: letters, digits, - . _ ~)
+// nor a path separator, and no segment is empty, '.' or '..', and no backslash appears.
+const UNRESERVED_OR_SEPARATOR = /^[A-Za-z0-9\-._~/\\]$/;
+export const isCanonicalApiPath = (originalUrl = '') => {
+  const path = String(originalUrl).split('?', 1)[0];
+  if (path.includes('\\')) return false;
+  for (const match of path.matchAll(/%(.{0,2})/g)) {
+    if (!/^[0-9A-Fa-f]{2}$/.test(match[1])) return false;
+    if (UNRESERVED_OR_SEPARATOR.test(String.fromCharCode(parseInt(match[1], 16)))) return false;
+  }
+  // Only a trailing slash may leave an empty segment.
+  const segments = path.split('/').slice(1);
+  return segments.every((segment, index) =>
+    segment === '' ? index === segments.length - 1 : segment !== '.' && segment !== '..'
+  );
+};
+
+// Velvet Server's largest accepted request body is 90 MiB (extension packages, Stash imports).
+export const DEFAULT_NATIVE_API_MAX_BODY_BYTES = 96 * 1024 * 1024;
+
+// This is transport only: Velvet Server is the authentication and authorization boundary for
+// every `Velvet-API-Version: v1` request — Web never attaches a session, gateway token or
+// allowlist decision here, and never borrows Web credentials. Web still protects itself:
+// versioned passthrough goes through the shared API admission (rate limits) and a body cap,
+// and successful catalog mutations advance the gateway's catalog cache generation so browser
+// reads served from `velvet-api-cache` cannot go stale after a native write.
+// Mount before session handling and body parsers so native requests remain stateless streams.
+// Native transport covers long import/restore commands too, matching Web's longest allowance.
+export const createNativeApiProxy = ({
+  origin: originValue,
+  timeoutMs = 30 * 60_000,
+  admission = null,
+  maxBodyBytes = DEFAULT_NATIVE_API_MAX_BODY_BYTES,
+  invalidateCatalog = null,
+}) => {
+  const origin = getVelvetServerOrigin(originValue);
+  return (request, response, next) => {
+    const isGrant =
+      PLAYBACK_GRANT_PATH.test(request.originalUrl) && ['GET', 'HEAD'].includes(request.method);
+    // Reserved capability paths must never reach Web request logging or login redirects.
+    if (request.originalUrl.startsWith('/api/v1/playback-grants/') && !isGrant) {
+      response.set('Cache-Control', 'private, no-store');
+      return response
+        .status(404)
+        .json({ error: { code: 'playback_not_found', message: 'Playback link unavailable.' } });
+    }
+    if (
+      !isGrant &&
+      (request.headers['velvet-api-version'] !== 'v1' || !API_PATH.test(request.originalUrl))
+    ) {
+      return next();
+    }
+    const fail = (status, code, message) => {
+      if (response.destroyed || response.writableEnded) return;
+      if (response.headersSent) return response.destroy();
+      response.status(status).json({ error: { code, message } });
+    };
+    // Admission classifies this request target, and exactly these bytes are forwarded. A raw '#'
+    // is refused: URL parsing would drop the fragment and forward another path than the one
+    // admission classified. Velvet Server routes on the decoded, cleaned path, so a path whose
+    // encoding Server would read as another route (an encoded unreserved character or separator,
+    // a dot or empty segment) could slip past a route's own budget, and is refused too.
+    const requestTarget = request.originalUrl;
+    if (requestTarget.includes('#') || (!isGrant && !isCanonicalApiPath(requestTarget))) {
+      return fail(400, 'invalid_request', 'Invalid API path.');
+    }
+    // Capability links keep their dedicated, unthrottled media path; versioned API calls are
+    // admitted through the same rate limits as the rest of Web's API surface.
+    if (!isGrant && admission) {
+      return admission(request, response, (error) =>
+        error ? next(error) : forward(request, response, fail, isGrant, requestTarget)
+      );
+    }
+    return forward(request, response, fail, isGrant, requestTarget);
+  };
+
+  function forward(request, response, fail, isGrant, requestTarget) {
+    if (!origin) return fail(503, 'velvet_server_unavailable', 'Velvet Server is not configured.');
+    const declaredLength = Number(request.headers['content-length']);
+    if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) {
+      return fail(413, 'payload_too_large', 'Request body is too large.');
+    }
+
+    let target;
+    try {
+      if (!requestTarget.startsWith('/') || requestTarget.includes('#'))
+        throw new Error('Invalid native API path');
+      target = new URL(requestTarget, origin);
+      const decodedPath = decodeURIComponent(target.pathname);
+      if (
+        target.origin !== origin ||
+        !API_PATH.test(target.pathname) ||
+        !API_PATH.test(decodedPath) ||
+        decodedPath.includes('\\') ||
+        decodedPath.split('/').some((segment) => segment === '..' || segment === '.')
+      ) {
+        throw new Error('Invalid native API path');
+      }
+    } catch {
+      return fail(400, 'invalid_request', 'Invalid API path.');
+    }
+
+    const transport = target.protocol === 'https:' ? https : http;
+    const headers = forwardedHeaders(request.headers);
+    if (isGrant) delete headers.authorization;
+    // Core redacts its own public name from problem reports: the host the app
+    // reached, as the trusted-proxy rules read it, never one the client wrote.
+    delete headers['velvet-public-host'];
+    if (requestTarget.startsWith('/api/v1/problem-reports') && request.hostname) {
+      headers['velvet-public-host'] = request.hostname;
+    }
+    let upstream;
+    try {
+      // The path is the request target admission classified, byte for byte; the URL above only
+      // checked it and names the origin.
+      upstream = transport.request({
+        protocol: target.protocol,
+        hostname: target.hostname.replace(/^\[(.*)\]$/, '$1'),
+        port: target.port || undefined,
+        path: requestTarget,
+        method: request.method,
+        headers,
+      });
+    } catch {
+      return fail(400, 'invalid_request', 'Invalid API path.');
+    }
+    const abort = () => upstream.destroy();
+    request.once('aborted', abort);
+    response.once('close', abort);
+    upstream.setTimeout(timeoutMs, () => {
+      fail(504, 'velvet_server_unavailable', 'Velvet Server did not respond in time.');
+      upstream.destroy();
+    });
+    upstream.once('error', () => {
+      fail(502, 'velvet_server_unavailable', 'Velvet Server could not be reached.');
+    });
+    upstream.once('close', () => {
+      request.off('aborted', abort);
+      response.off('close', abort);
+    });
+    upstream.once('response', (incoming) => {
+      if (invalidateCatalog && invalidatesCatalogReads(request, incoming.statusCode)) {
+        Promise.resolve()
+          .then(() => invalidateCatalog())
+          .catch(() => {});
+      }
+      response.writeHead(incoming.statusCode, forwardedHeaders(incoming.headers, true));
+      incoming.once('error', () => response.destroy());
+      incoming.pipe(response);
+    });
+    let receivedBytes = 0;
+    const enforceBodyCap = (chunk) => {
+      receivedBytes += chunk.length;
+      if (receivedBytes <= maxBodyBytes) return;
+      request.off('data', enforceBodyCap);
+      request.unpipe(upstream);
+      upstream.destroy();
+      fail(413, 'payload_too_large', 'Request body is too large.');
+      request.resume();
+    };
+    request.on('data', enforceBodyCap);
+    request.pipe(upstream);
+  }
+};

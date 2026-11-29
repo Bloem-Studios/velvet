@@ -1,0 +1,16 @@
+{
+  "id": "auth/quick-connect-enabled",
+  "profile": "player",
+  "route": "GET /QuickConnect/Enabled",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/QuickConnect/Enabled",
+    "headers": { "Accept": "application/json" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": false
+  },
+  "coreCalls": []
+}

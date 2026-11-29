@@ -1,0 +1,37 @@
+{
+  "id": "browse/persons",
+  "profile": "player",
+  "route": "GET /Persons",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Persons?StartIndex=0&Limit=10",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "Items": [
+        {
+          "Id": "performer-33333333-3333-4333-8333-333333333333",
+          "ServerId": "3ab8d589b5e2c77ade96614f29ef4cc6",
+          "Name": "Actor One",
+          "Type": "Person",
+          "MovieCount": 1,
+          "PrimaryImageTag": null,
+          "ImageTags": {},
+          "SortName": "actor one"
+        }
+      ],
+      "TotalRecordCount": 1,
+      "StartIndex": 0
+    }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/libraries/11111111-1111-4111-8111-111111111111/entity-directory/summary?kind=performer&limit=10",
+      "credential": "catalog"
+    }
+  ]
+}

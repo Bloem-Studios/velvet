@@ -1,0 +1,17 @@
+# Optional overlay: run an FFmpeg you supply instead of the packaged one.
+#   docker compose -f compose.yaml -f deploy/compose/operator-ffmpeg.example.yaml up -d
+# VELVET_OPERATOR_FFMPEG_DIR is a directory on this host holding `ffmpeg` and `ffprobe`. You obtain
+# that build yourself; Velvet never downloads, copies or redistributes it. Use a static build: the
+# image only provides glibc and its GPU runtimes. Velvet accepts the build and says which one is in
+# use at start and on the administrator's device page, but only the packaged build's pHashes are
+# verified against Stash. See docs/deployment.md ("Operator-supplied FFmpeg").
+services:
+  velvet-server:
+    environment:
+      VELVET_FFMPEG_PATH: /opt/operator-ffmpeg/ffmpeg
+      VELVET_FFPROBE_PATH: /opt/operator-ffmpeg/ffprobe
+    volumes:
+      - type: bind
+        source: "${VELVET_OPERATOR_FFMPEG_DIR:?Set the absolute host path of the directory holding ffmpeg and ffprobe}"
+        target: /opt/operator-ffmpeg
+        read_only: true

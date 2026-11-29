@@ -1,0 +1,41 @@
+{
+  "description": "Reordered title tokens without corroboration stay in review.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "title",
+      "details"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "scene Local"
+  },
+  "responses": {
+    "SearchScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchScene": [
+              {
+                "id": "remote-scene",
+                "title": "Local scene",
+                "studio": {
+                  "id": "studio-1",
+                  "name": "Studio"
+                },
+                "fingerprints": [],
+                "duration": 60,
+                "deleted": false
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

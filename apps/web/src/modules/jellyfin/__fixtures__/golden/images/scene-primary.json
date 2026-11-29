@@ -1,0 +1,55 @@
+{
+  "id": "images/scene-primary",
+  "profile": "player",
+  "route": "GET /Items/:itemId/Images/:imageType",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/22222222-2222-4222-8222-222222222222/Images/Primary?maxWidth=400",
+    "headers": { "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "private, max-age=300",
+      "content-disposition": "inline; filename=\"cover.jpg\"",
+      "content-length": "4",
+      "content-type": "image/jpeg",
+      "etag": "\"32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af\"",
+      "last-modified": "Fri, 02 Jan 2026 03:04:05 GMT"
+    },
+    "bodyBase64": "/9j/2Q=="
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/libraries/11111111-1111-4111-8111-111111111111/generated-assets/asset-1/content",
+      "credential": "protocol+owner"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+services:
+  valkey:
+    image: valkey/valkey:7-alpine@sha256:3056ae42eccb4cf4ef5e5a403a68f6dbd8038774456086c152961bb79a467c6d
+    container_name: velvet-valkey
+    # Device tokens and sessions live here alongside caches: persist with AOF and evict only
+    # keys that carry a TTL (caches/sessions), never the TTL-less device-token records.
+    command: valkey-server --appendonly yes --maxmemory 256mb --maxmemory-policy volatile-lru
+    volumes:
+      - valkey-data:/data
+
+  velvet:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: velvet-dev
+    ports:
+      - '${APP_PORT:-13000}:3000'
+      - '${HTTPS_APP_PORT:-13443}:3443'
+      - '${VITE_PORT:-15173}:5173'
+    volumes:
+      - ./.certs:/app/.certs
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./index.html:/app/index.html
+      - ./vite.config.ts:/app/vite.config.ts
+      - ./lingui.config.ts:/app/lingui.config.ts
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./tsconfig.app.json:/app/tsconfig.app.json
+      - ./tsconfig.node.json:/app/tsconfig.node.json
+      - ./tailwind.config.js:/app/tailwind.config.js
+      - ./postcss.config.js:/app/postcss.config.js
+      - ./scripts:/app/scripts:ro
+    env_file:
+      - .env
+    environment:
+      VELVET_SERVER_URL: ${VELVET_SERVER_URL:-http://host.docker.internal:8080}
+      VELVET_SERVER_CATALOG_TOKEN: ${VELVET_SERVER_CATALOG_TOKEN:-}
+      VELVET_LIBRARY_ID: ${VELVET_LIBRARY_ID:-}
+      VELVET_PROTOCOL_SERVICE_TOKEN: ${VELVET_PROTOCOL_SERVICE_TOKEN:-}
+      VITE_DISABLE_AUTH: 'true'
+      VITE_OIDC_AUTHORITY: ${VITE_OIDC_AUTHORITY:-}
+      VITE_OIDC_CLIENT_ID: ${VITE_OIDC_CLIENT_ID:-}
+      VITE_APP_NAME: ${VITE_APP_NAME:-Velvet}
+      # Migration-only bridge. Normal installs leave all three values disabled/empty.
+      VELVET_STASH_MIGRATION_BRIDGE_ENABLED: ${VELVET_STASH_MIGRATION_BRIDGE_ENABLED:-false}
+      VELVET_STASH_BRIDGE_TOKEN: ${VELVET_STASH_BRIDGE_TOKEN:-}
+      REDIS_URL: redis://valkey:6379
+      VELVET_API_CACHE_TTL_SECONDS: '${VELVET_API_CACHE_TTL_SECONDS:-15}'
+      PORT: 3000
+      HTTPS_PORT: 3443
+      HTTPS_KEY_PATH: /app/.certs/stash-local.key
+      HTTPS_CERT_PATH: /app/.certs/stash-local.crt
+      LOCAL_HTTPS_HOST: ${LOCAL_HTTPS_HOST:-192.0.2.10}
+      PUBLIC_URL: ${PUBLIC_URL:-https://localhost:13443}
+      VR_ENABLED: 'true'
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: 'true'
+    command: >
+      sh -c "
+        set -e
+        export VELVET_APP_VERSION=$$(node scripts/generate-version.js) &&
+        mkdir -p /app/.certs &&
+        if [ ! -f /app/.certs/stash-local.key ] || [ ! -f /app/.certs/stash-local.crt ]; then
+          echo '🔐 Generating local self-signed HTTPS certificate...' &&
+          LOCAL_IP=\"$${LOCAL_HTTPS_HOST:-192.0.2.10}\" &&
+          openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 3650 -keyout /app/.certs/stash-local.key -out /app/.certs/stash-local.crt -subj '/CN=velvet.local' -addext \"subjectAltName=DNS:localhost,IP:127.0.0.1,IP:$${LOCAL_IP}\";
+        fi
+        if [ ! -f /app/dist/index.html ]; then
+          echo '📦 Building frontend bundle for Express HTTPS...' &&
+          npm run build;
+        fi
+        node scripts/plugin-startup.mjs
+        echo '🚀 Starting Express API/proxy on :3000 and HTTPS :3443'
+        node src/server/server.js &
+        SERVER_PID=$$!
+        echo '⚡ Starting Vite dev server on :5173'
+        npx vite --host 0.0.0.0 --port 5173 &
+        VITE_PID=$$!
+        trap 'kill $$SERVER_PID $$VITE_PID' INT TERM EXIT
+        wait $$SERVER_PID $$VITE_PID
+      "
+    depends_on:
+      - valkey
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+
+volumes:
+  valkey-data:
+
+networks:
+  default:
+    name: velvet-network

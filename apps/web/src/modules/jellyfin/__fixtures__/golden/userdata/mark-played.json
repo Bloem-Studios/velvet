@@ -1,0 +1,45 @@
+{
+  "id": "userdata/mark-played",
+  "profile": "player",
+  "route": "POST /Users/:userId/PlayedItems/:itemId",
+  "knownBroken": {
+    "reason": "Only the persisted state is wrong: the answer is the success answer a fixed plugin also gives, but the write reaches a no-op gateway user-data store since user data moved to Core (design, Problem 2), so nothing is kept and later reads (resume, favorites, played state) do not see it."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/Users/0123456789abcdef0123456789abcdef/PlayedItems/22222222-2222-4222-8222-222222222222",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "Played": true }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}

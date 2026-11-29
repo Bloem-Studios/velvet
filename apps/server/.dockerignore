@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.vscode
+bin
+dist
+node_modules
+sdk/typescript/node_modules
+sdk/typescript/dist
+*.db
+*.db-shm
+*.db-wal
+coverage.out

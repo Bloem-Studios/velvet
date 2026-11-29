@@ -1,0 +1,154 @@
+services:
+  postgres:
+    # JIT off for every client of this PostgreSQL, not only Velvet's sessions (which already send
+    # jit=off): JIT compilation only slows the short indexed queries Velvet and its tools run. Set on
+    # the command line, not with ALTER SYSTEM, so it lives in this file rather than in the data directory.
+    command: ["postgres", "-c", "jit=off"]
+    image: "${VELVET_POSTGRES_IMAGE:-postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73}"
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: velvet
+      POSTGRES_USER: velvet
+      POSTGRES_PASSWORD: "${VELVET_POSTGRES_PASSWORD:?Set VELVET_POSTGRES_PASSWORD in .env}"
+    volumes:
+      - velvet-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U velvet -d velvet"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+
+  valkey:
+    image: "${VELVET_VALKEY_IMAGE:-valkey/valkey:8-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc}"
+    restart: unless-stopped
+    command:
+      - valkey-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - "256mb"
+      - --maxmemory-policy
+      - allkeys-lru
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+
+  data-init:
+    image: "${VELVET_INIT_IMAGE:-alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf}"
+    user: "0:0"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+    command:
+      - sh
+      - -c
+      - |
+        case "$$PUID" in ''|*[!0-9]*) echo 'PUID must be a positive integer' >&2; exit 1;; esac
+        case "$$PGID" in ''|*[!0-9]*) echo 'PGID must be a positive integer' >&2; exit 1;; esac
+        [ "$$PUID" -gt 0 ] && [ "$$PGID" -gt 0 ] || { echo 'PUID and PGID must be nonzero' >&2; exit 1; }
+        umask 027
+        mkdir -p /data/generated /data/backups /data/exports /data/extensions /data/instance /data/velvet
+        chmod 0750 /data /data/generated /data/backups /data/exports /data/extensions /data/instance /data/velvet
+        chown "$$PUID:$$PGID" /data /data/generated /data/backups /data/exports /data/extensions /data/instance /data/velvet
+    volumes:
+      - type: bind
+        source: ./data
+        target: /data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+
+  velvet-server:
+    build:
+      context: .
+    image: "${VELVET_SERVER_IMAGE:-velvet-server:local}"
+    restart: unless-stopped
+    ports:
+      - "${VELVET_PORT:-8080}:8080"
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      VELVET_HTTP_ADDR: ":8080"
+      VELVET_DATABASE_DRIVER: postgres
+      VELVET_DATABASE_DSN: "host=postgres port=5432 user=velvet dbname=velvet sslmode=disable"
+      PGPASSWORD: "${VELVET_POSTGRES_PASSWORD:?Set VELVET_POSTGRES_PASSWORD in .env}"
+      VELVET_LOG_LEVEL: "${VELVET_LOG_LEVEL:-info}"
+      VELVET_SHUTDOWN_TIMEOUT: "${VELVET_SHUTDOWN_TIMEOUT:-10s}"
+      VELVET_PERFORMANCE_JOURNEYS: "${VELVET_PERFORMANCE_JOURNEYS:-on}"
+      VELVET_PERFORMANCE_RETENTION_DAYS: "${VELVET_PERFORMANCE_RETENTION_DAYS:-30}"
+      VELVET_PPROF: "${VELVET_PPROF:-off}"
+      VELVET_FFPROBE_PATH: /opt/velvet-media/bin/ffprobe
+      VELVET_FFMPEG_PATH: /opt/velvet-media/bin/ffmpeg
+      VELVET_GENERATED_ASSET_DIR: /data/generated
+      VELVET_RUNTIME_DIR: /run/velvet
+      VELVET_PLAYBACK_RUNTIME_DIR: /data/generated/.playback-runtime
+      VELVET_EXTENSION_DIR: /data/extensions
+      VELVET_EXTENSION_CREDENTIAL_BINDINGS_JSON: "${VELVET_EXTENSION_CREDENTIAL_BINDINGS_JSON:-}"
+      VELVET_PLUGIN_OFFICIAL_SOURCE_URL: "${VELVET_PLUGIN_OFFICIAL_SOURCE_URL:-https://github.com/Velvet-Project/velvet-plugin-releases/releases/latest/download/index.json}"
+      VELVET_PLUGIN_ALLOW_LOOPBACK_HTTP: "${VELVET_PLUGIN_ALLOW_LOOPBACK_HTTP:-false}"
+      VELVET_BACKUP_DIR: /data/backups
+      VELVET_MANAGED_MEDIA_ROOT: /data/velvet
+      VELVET_BACKUP_ENCRYPTION_KEY: "${VELVET_BACKUP_ENCRYPTION_KEY:-}"
+      VELVET_GENERATED_ASSET_TIMEOUT: "${VELVET_GENERATED_ASSET_TIMEOUT:-30s}"
+      VELVET_GENERATED_TRANSCODE_TIMEOUT: "${VELVET_GENERATED_TRANSCODE_TIMEOUT:-6h}"
+      VELVET_METADATA_IMAGE_IMPORTS: "${VELVET_METADATA_IMAGE_IMPORTS:-false}"
+      VELVET_MEDIA_MD5_ENABLED: "${VELVET_MEDIA_MD5_ENABLED:-false}"
+      VELVET_METADATA_IMAGE_DIR: "${VELVET_METADATA_IMAGE_DIR:-/data/velvet/images/performers/gallery}"
+      VELVET_WRITABLE_MEDIA_ROOTS: "${VELVET_WRITABLE_MEDIA_ROOTS:-/data/velvet}"
+      VELVET_PROTOCOL_SERVICE_TOKEN: "${VELVET_PROTOCOL_SERVICE_TOKEN:-}"
+      VELVET_DEVICE_CREDENTIAL_KEY: "${VELVET_DEVICE_CREDENTIAL_KEY:-}"
+      VELVET_DEVICE_OWNER_REVALIDATE_DAYS: "${VELVET_DEVICE_OWNER_REVALIDATE_DAYS:-30}"
+      VELVET_OIDC_LOGOUT_CLIENT_ID: "${VELVET_OIDC_LOGOUT_CLIENT_ID:-}"
+      VELVET_BOOTSTRAP_DEVICE_TOKEN: "${VELVET_BOOTSTRAP_DEVICE_TOKEN:-}"
+      VELVET_BOOTSTRAP_DEVICE_TOKEN_SCOPES: "${VELVET_BOOTSTRAP_DEVICE_TOKEN_SCOPES:-}"
+      VELVET_AUTOMATION_DEVICE_TOKEN: "${VELVET_AUTOMATION_DEVICE_TOKEN:-}"
+      VELVET_WHISPARR_PATH_MAPPINGS: "${VELVET_WHISPARR_PATH_MAPPINGS:-}"
+      # Prefer deploy/compose/personalization-pin.example.yaml, which mounts the PIN as a secret.
+      VELVET_PERSONALIZATION_PIN: "${VELVET_PERSONALIZATION_PIN:-}"
+      # The Velvet Web gateway as this server sees it (IP, CIDR or DNS name), if one fronts it.
+      VELVET_WEB_GATEWAY_PEERS: "${VELVET_WEB_GATEWAY_PEERS:-}"
+      TMPDIR: /run/velvet
+    volumes:
+      - type: bind
+        source: ./data
+        target: /data
+      - type: bind
+        source: "${VELVET_MEDIA_PATH:?Set VELVET_MEDIA_PATH in .env}"
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      data-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /run/velvet:size=256m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "/velvet-server", "healthcheck", "http://127.0.0.1:8080/readyz"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+
+volumes:
+  velvet-postgres:

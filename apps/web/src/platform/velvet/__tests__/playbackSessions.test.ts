@@ -1,0 +1,332 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  acquirePlaybackSession,
+  clearPlaybackSessions,
+  markPlaybackSessionDead,
+  warmPlaybackSession,
+} from '../playbackSessions';
+import {
+  isCanonicalPlaybackReady,
+  resolveCanonicalPlayback,
+  revokeCanonicalPlayback,
+} from '../canonicalScenesSdk';
+import { browserPlaybackRequest } from '../browserPlayback';
+import { PlaybackPreparationError } from '../playbackPreparation';
+
+vi.mock('../canonicalScenesSdk', () => ({
+  resolveCanonicalPlayback: vi.fn(),
+  resolveCanonicalSceneAlias: vi.fn(),
+  revokeCanonicalPlayback: vi.fn().mockResolvedValue(undefined),
+  isCanonicalPlaybackReady: vi.fn(),
+}));
+
+const scene = '00000000-0000-4000-8000-000000000001';
+const plan = {
+  sessionId: 'session-one',
+  sceneId: scene,
+  editionId: 'edition',
+  presentation: { id: 'presentation' },
+  rendition: { id: 'rendition' },
+  masterManifestUrl: '/master.m3u8',
+} as Awaited<ReturnType<typeof resolveCanonicalPlayback>>;
+
+describe('browser playback session leases', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.mocked(resolveCanonicalPlayback).mockResolvedValue(plan);
+    vi.mocked(isCanonicalPlaybackReady).mockResolvedValue(true);
+  });
+  afterEach(async () => {
+    clearPlaybackSessions();
+    await vi.advanceTimersByTimeAsync(0);
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it('hands a speculative session to the selected player and reuses it across a remount', async () => {
+    warmPlaybackSession(scene, browserPlaybackRequest());
+    const first = acquirePlaybackSession(
+      scene,
+      browserPlaybackRequest('edition', 'presentation', 'rendition')
+    );
+    expect(await first.ready).toEqual(plan);
+    first.release();
+    const second = acquirePlaybackSession(
+      scene,
+      browserPlaybackRequest('edition', 'presentation', 'rendition')
+    );
+    expect(await second.ready).toEqual(plan);
+    expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(1);
+    expect(revokeCanonicalPlayback).not.toHaveBeenCalled();
+    second.release();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(revokeCanonicalPlayback).toHaveBeenCalledWith('session-one');
+  });
+
+  it('does not hand off a differently selected rendition', async () => {
+    warmPlaybackSession(scene, browserPlaybackRequest());
+    const lease = acquirePlaybackSession(
+      scene,
+      browserPlaybackRequest('edition', 'presentation', 'other')
+    );
+    await lease.ready;
+    expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(2);
+    lease.release();
+  });
+
+  it('replaces a retained progressive session that failed after initial readiness', async () => {
+    const first = acquirePlaybackSession(scene, browserPlaybackRequest());
+    await first.ready;
+    first.release();
+    vi.mocked(isCanonicalPlaybackReady).mockRejectedValueOnce(new Error('Session failed'));
+    const replacement = { ...plan, sessionId: 'replacement' };
+    vi.mocked(resolveCanonicalPlayback).mockResolvedValueOnce(replacement);
+    const second = acquirePlaybackSession(scene, browserPlaybackRequest());
+    expect(await second.ready).toEqual(replacement);
+    expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(2);
+    expect(revokeCanonicalPlayback).toHaveBeenCalledWith(plan.sessionId);
+    second.release();
+  });
+
+  it('detects readiness within 250ms instead of waiting one second', async () => {
+    vi.mocked(isCanonicalPlaybackReady).mockResolvedValueOnce(false).mockResolvedValue(true);
+    const lease = acquirePlaybackSession(scene, browserPlaybackRequest());
+    await vi.advanceTimersByTimeAsync(250);
+    expect(await lease.ready).toEqual(plan);
+    lease.release();
+  });
+
+  it('revokes a late creation response after identity cache clearing', async () => {
+    let resolve!: (value: typeof plan) => void;
+    vi.mocked(resolveCanonicalPlayback).mockReturnValue(
+      new Promise((done) => {
+        resolve = done;
+      })
+    );
+    warmPlaybackSession(scene, browserPlaybackRequest());
+    clearPlaybackSessions();
+    resolve(plan);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(revokeCanonicalPlayback).toHaveBeenCalledWith('session-one');
+    expect(isCanonicalPlaybackReady).not.toHaveBeenCalled();
+  });
+
+  it('waits for a superseded speculative session to be revoked before creating another', async () => {
+    let finish!: (value: typeof plan) => void;
+    vi.mocked(resolveCanonicalPlayback).mockReturnValueOnce(
+      new Promise((done) => {
+        finish = done;
+      })
+    );
+    warmPlaybackSession(scene, browserPlaybackRequest());
+    await vi.advanceTimersByTimeAsync(0);
+    warmPlaybackSession('00000000-0000-4000-8000-000000000002', browserPlaybackRequest());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(1);
+    finish(plan);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(revokeCanonicalPlayback).toHaveBeenCalledWith(plan.sessionId);
+    expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps only one speculative session and never evicts active playback', async () => {
+    warmPlaybackSession(scene, browserPlaybackRequest());
+    await vi.advanceTimersByTimeAsync(0);
+    warmPlaybackSession('00000000-0000-4000-8000-000000000002', browserPlaybackRequest());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(revokeCanonicalPlayback).toHaveBeenCalledTimes(1);
+    clearPlaybackSessions();
+    const active = acquirePlaybackSession(scene, browserPlaybackRequest());
+    await active.ready;
+    const count = vi.mocked(resolveCanonicalPlayback).mock.calls.length;
+    warmPlaybackSession('00000000-0000-4000-8000-000000000003', browserPlaybackRequest());
+    expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(count);
+    active.release();
+  });
+
+  it('drops a session that must restart for every consumer and shares one replacement', async () => {
+    const replacement = { ...plan, sessionId: 'session-two', masterManifestUrl: '/two.m3u8' };
+    vi.mocked(resolveCanonicalPlayback)
+      .mockResolvedValueOnce(plan)
+      .mockResolvedValueOnce(replacement as typeof plan);
+    const request = browserPlaybackRequest('edition', 'presentation', 'rendition');
+    // The page player and the mini-player share one session.
+    const page = acquirePlaybackSession(scene, request);
+    const mini = acquirePlaybackSession(scene, request);
+    expect(await page.ready).toEqual(plan);
+    expect(await mini.ready).toEqual(plan);
+
+    // The page player learns the session must restart and replaces it.
+    markPlaybackSessionDead('session-one');
+    page.release();
+    const pageReplacement = acquirePlaybackSession(scene, request);
+    expect((await pageReplacement.ready).sessionId).toBe('session-two');
+
+    // The mini-player, still holding the dead lease, moves to that same replacement.
+    mini.release();
+    const miniReplacement = acquirePlaybackSession(scene, request);
+    expect((await miniReplacement.ready).sessionId).toBe('session-two');
+    expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(2);
+    pageReplacement.release();
+    miniReplacement.release();
+  });
+
+  it('does not reuse a transcode that starts elsewhere than the requested position', async () => {
+    const transcode = { ...plan, intent: 'transcode', startPositionMs: 0 } as typeof plan;
+    const later = { ...transcode, sessionId: 'session-later', startPositionMs: 1_800_000 };
+    vi.mocked(resolveCanonicalPlayback)
+      .mockResolvedValueOnce(transcode)
+      .mockResolvedValueOnce(later as typeof plan);
+    const fromStart = acquirePlaybackSession(scene, browserPlaybackRequest('edition'));
+    expect(await fromStart.ready).toEqual(transcode);
+    fromStart.release();
+    const resume = acquirePlaybackSession(
+      scene,
+      browserPlaybackRequest('edition', undefined, undefined, { startPositionMs: 1_801_000 })
+    );
+    expect((await resume.ready).sessionId).toBe('session-later');
+    expect(vi.mocked(resolveCanonicalPlayback).mock.calls[1]?.[1]).toMatchObject({
+      startPositionMs: 1_801_000,
+    });
+    resume.release();
+  });
+
+  it('keeps a complete cached package the server chose for a later start, for page and mini', async () => {
+    // Asked for 600 s, the server serves a complete cached package from the beginning.
+    const complete = {
+      ...plan,
+      intent: 'transcode',
+      startPositionMs: 0,
+      reasonCodes: ['eligible_hardware_selected', 'complete_package_cached'],
+    } as typeof plan;
+    vi.mocked(resolveCanonicalPlayback).mockResolvedValue(complete);
+    const request = browserPlaybackRequest('edition', undefined, undefined, {
+      startPositionMs: 600_000,
+    });
+    const page = acquirePlaybackSession(scene, request);
+    const mini = acquirePlaybackSession(scene, request);
+    expect(await page.ready).toEqual(complete);
+    expect(await mini.ready).toEqual(complete);
+    expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(1);
+    page.release();
+    mini.release();
+  });
+  describe('loading stages', () => {
+    it('tells each holder once when the server answers 425 for the manifest', async () => {
+      const transcode = { ...plan, intent: 'transcode' } as typeof plan;
+      vi.mocked(resolveCanonicalPlayback).mockResolvedValue(transcode);
+      vi.mocked(isCanonicalPlaybackReady)
+        .mockResolvedValueOnce(false)
+        .mockResolvedValueOnce(false)
+        .mockResolvedValue(true);
+      const onPreparing = vi.fn();
+      const page = acquirePlaybackSession(scene, browserPlaybackRequest(), { onPreparing });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(onPreparing).toHaveBeenCalledTimes(1);
+      expect(onPreparing).toHaveBeenCalledWith(transcode);
+      // A second holder of the same waiting session hears at once.
+      const lateHolder = vi.fn();
+      const mini = acquirePlaybackSession(scene, browserPlaybackRequest(), {
+        onPreparing: lateHolder,
+      });
+      expect(lateHolder).toHaveBeenCalledWith(transcode);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(await page.ready).toEqual(transcode);
+      expect(onPreparing).toHaveBeenCalledTimes(1);
+      page.release();
+      mini.release();
+    });
+
+    it('does not report preparing for a manifest that is ready at once', async () => {
+      const onPreparing = vi.fn();
+      const lease = acquirePlaybackSession(scene, browserPlaybackRequest(), { onPreparing });
+      await lease.ready;
+      expect(onPreparing).not.toHaveBeenCalled();
+      lease.release();
+    });
+
+    it('names an ended transcode a conversion failure and an ended direct session a playback failure', async () => {
+      vi.mocked(isCanonicalPlaybackReady).mockRejectedValue(
+        new PlaybackPreparationError('session_failed')
+      );
+      vi.mocked(resolveCanonicalPlayback).mockResolvedValueOnce({
+        ...plan,
+        intent: 'transcode',
+      } as typeof plan);
+      const transcode = acquirePlaybackSession(scene, browserPlaybackRequest());
+      await expect(transcode.ready).rejects.toMatchObject({ kind: 'conversion_failed' });
+      transcode.release();
+      vi.mocked(resolveCanonicalPlayback).mockResolvedValueOnce({
+        ...plan,
+        sessionId: 'direct',
+        intent: 'direct',
+      } as typeof plan);
+      const direct = acquirePlaybackSession(scene, browserPlaybackRequest());
+      await expect(direct.ready).rejects.toMatchObject({ kind: 'session_failed' });
+      direct.release();
+    });
+
+    it('names a session that never became ready a timeout', async () => {
+      vi.mocked(isCanonicalPlaybackReady).mockResolvedValue(false);
+      const lease = acquirePlaybackSession(scene, browserPlaybackRequest());
+      const outcome = expect(lease.ready).rejects.toMatchObject({ kind: 'timed_out' });
+      await vi.advanceTimersByTimeAsync(121_000);
+      await outcome;
+      lease.release();
+    });
+
+    it('replaces an unheld waiting session only after it is revoked', async () => {
+      vi.mocked(isCanonicalPlaybackReady).mockResolvedValue(false);
+      const first = acquirePlaybackSession(scene, browserPlaybackRequest());
+      void first.ready.catch(() => undefined);
+      await vi.advanceTimersByTimeAsync(0);
+      first.release();
+
+      let revoked!: () => void;
+      vi.mocked(revokeCanonicalPlayback).mockReturnValueOnce(
+        new Promise((done) => {
+          revoked = () => done(undefined);
+        })
+      );
+      vi.mocked(resolveCanonicalPlayback).mockResolvedValueOnce({
+        ...plan,
+        sessionId: 'replacement',
+      });
+      vi.mocked(isCanonicalPlaybackReady).mockResolvedValue(true);
+      const second = acquirePlaybackSession(scene, browserPlaybackRequest(), { replace: true });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(revokeCanonicalPlayback).toHaveBeenCalledWith('session-one');
+      expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(1);
+      revoked();
+      expect((await second.ready).sessionId).toBe('replacement');
+      expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(2);
+      second.release();
+    });
+
+    it('stops waiting for a revocation that cannot happen yet', async () => {
+      // The first plan request never answers, so its session cannot be revoked yet.
+      vi.mocked(resolveCanonicalPlayback).mockReturnValueOnce(new Promise(() => undefined));
+      const first = acquirePlaybackSession(scene, browserPlaybackRequest());
+      void first.ready.catch(() => undefined);
+      first.release();
+      const second = acquirePlaybackSession(scene, browserPlaybackRequest(), { replace: true });
+      await vi.advanceTimersByTimeAsync(2_999);
+      expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await second.ready).toEqual(plan);
+      expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(2);
+      second.release();
+    });
+
+    it('never retires a session another player holds', async () => {
+      const mini = acquirePlaybackSession(scene, browserPlaybackRequest());
+      await mini.ready;
+      const page = acquirePlaybackSession(scene, browserPlaybackRequest(), { replace: true });
+      expect(await page.ready).toEqual(plan);
+      expect(revokeCanonicalPlayback).not.toHaveBeenCalled();
+      expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(1);
+      page.release();
+      mini.release();
+    });
+  });
+});

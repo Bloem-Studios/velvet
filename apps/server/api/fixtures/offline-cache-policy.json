@@ -1,0 +1,13 @@
+{
+  "version": "v1", "environment": "production", "revision": 1,
+  "expiresAt": "1970-01-01T00:01:00Z", "cacheTtlSeconds": 10, "appliedScopes": ["account"],
+  "rules": {
+    "imagesAllowed": true, "galleriesAllowed": true, "originalMediaAllowed": false,
+    "downloadsAllowed": false, "offlineStorageAllowed": true, "castingAllowed": false,
+    "externalPlaybackAllowed": false, "immersivePlaybackAllowed": false,
+    "passthroughAllowed": false, "mixedRealityAllowed": false, "spatialSensingAllowed": false,
+    "interactiveDevicesAllowed": false, "maxDownloadItems": 10, "maxDownloadBytes": 1000000,
+    "downloadRetentionHours": 24, "maxPlaybackWidth": 1920, "maxPlaybackHeight": 1080,
+    "maxPlaybackBitrate": 10000000, "allowedRenditionClasses": ["stream"]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "contract": "metadata-provider.v1",
+  "failure": {
+    "code": "provider_budget_exhausted"
+  },
+  "outcome": "failed"
+}

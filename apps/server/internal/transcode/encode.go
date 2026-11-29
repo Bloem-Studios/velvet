@@ -1,0 +1,137 @@
+package transcode
+
+import (
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/Velvet-Project/velvet-server/internal/hwgraph"
+)
+
+// VideoEncoder is the one encode choice for a Rendition plan. Live playback,
+// a packaged Generated Asset and the capability probe all ask it which
+// encoder to run and with which options. Every vendor's H.264 encoder is one
+// (hwgraph's table). mode is the encoder mode the device's capability
+// probe proved (hwgraph.EncodeModes); "" is the encoder's defaults, which is
+// what a device not yet probed uses. Its options follow the encoder's own,
+// so this is the only place a mode reaches a command line.
+func VideoEncoder(backend, device string, live bool, mode string) (string, []string, error) {
+	encoder, extra, err := videoEncoder(backend, device, live)
+	if err != nil {
+		return "", nil, err
+	}
+	name := hwgraph.ForHWAccel(normalize(backend))
+	if encoder == "libx264" {
+		name = hwgraph.Software
+	}
+	modeArgs, ok := hwgraph.EncodeModeArgs(name, mode)
+	if !ok {
+		return "", nil, fmt.Errorf("%s has no encoder mode %q", encoder, mode)
+	}
+	return encoder, append(extra, modeArgs...), nil
+}
+
+// RateControlArgs are the video rate control options of an encode with a
+// bitrate target: a live package caps its rate at the target with a two
+// second buffer (it is streamed as it is written); a packaged rendition only
+// aims at it. Nothing without a target: the encoder's own default. The
+// capability probe runs the live form, so a mode is proven with the rate
+// control playback really uses.
+func RateControlArgs(bitrate int64, live bool) []string {
+	if bitrate <= 0 {
+		return nil
+	}
+	target := strconv.FormatInt(bitrate, 10)
+	if !live {
+		return []string{"-b:v", target}
+	}
+	return []string{"-b:v", target, "-maxrate", target, "-bufsize", strconv.FormatInt(bitrate*2, 10)}
+}
+
+func videoEncoder(backend, device string, live bool) (string, []string, error) {
+	switch normalize(backend) {
+	case "", "software", "libx264":
+		extra := []string{"-preset", "veryfast"}
+		if live {
+			extra = append(extra, "-tune", "zerolatency")
+		}
+		return "libx264", extra, nil
+	case "nvidia", "cuda", "nvenc":
+		if strings.TrimSpace(device) == "" {
+			return "", nil, errors.New("nvidia playback executor has no selected device")
+		}
+		return "h264_nvenc", []string{"-gpu", device}, nil
+	case "qsv":
+		if strings.TrimSpace(device) == "" {
+			return "", nil, errors.New("qsv playback executor has no selected device")
+		}
+		return "h264_qsv", nil, nil
+	case "vaapi":
+		if strings.TrimSpace(device) == "" {
+			return "", nil, errors.New("vaapi playback executor has no selected device")
+		}
+		return "h264_vaapi", nil, nil
+	case "videotoolbox":
+		return "h264_videotoolbox", nil, nil
+	case "amf", "d3d11va":
+		if strings.TrimSpace(device) == "" {
+			return "", nil, errors.New("amf playback executor has no selected device")
+		}
+		// AMF encodes on the D3D11 device FFmpeg hands it: the decode's, which
+		// -hwaccel d3d11va -hwaccel_device <adapter> registers (FFmpeg gives an
+		// encoder the one device of a type it declares). So the encode takes
+		// no device option of its own, and nothing may create a second D3D11
+		// device (TestAMFEncodesOnItsDecodeAdapter). "transcoding" is its
+		// balanced usage for file and streaming output.
+		return "h264_amf", []string{"-usage", "transcoding"}, nil
+	case "v4l2m2m":
+		return "h264_v4l2m2m", nil, nil
+	default:
+		return "", nil, errors.New("unsupported playback executor")
+	}
+}
+
+// HardwareDecodeArgs are the ffmpeg input flags for a sensed encoder's
+// decode, from the backend graph table (hwgraph), with FFmpeg's default copy
+// of each frame to memory. An empty backend is software and adds nothing.
+// ARM's v4l2m2m decoder is named by codec: see HardwareDecodeArgsFor.
+func HardwareDecodeArgs(backend, device string) ([]string, error) {
+	return HardwareDecodeArgsFor(backend, device, "")
+}
+
+// HardwareDecodeArgsFor is HardwareDecodeArgs for a source of codec, which
+// ARM's v4l2m2m needs to name its decoder; without one it decodes in
+// software and adds nothing.
+func HardwareDecodeArgsFor(backend, device, codec string) ([]string, error) {
+	name := normalize(backend)
+	switch name {
+	case "", "software", "libx264":
+		return nil, nil
+	case "nvidia", "cuda", "nvenc", "qsv", "vaapi", "amf", "d3d11va":
+		if strings.TrimSpace(device) == "" {
+			return nil, errors.New(hwgraph.ForHWAccel(name).String() + " playback executor has no selected device")
+		}
+	case "videotoolbox", "v4l2m2m":
+	default:
+		return nil, errors.New("unsupported playback executor")
+	}
+	graph := hwgraph.Plan(hwgraph.ForHWAccel(name), device, hwgraph.PlaybackTranscode, hwgraph.AnyBuild,
+		hwgraph.Source{Codec: normalize(codec)})
+	return graph.DecodeArgs(), nil
+}
+
+// HardwareFilterSuffix uploads frames when the encoder cannot read them from
+// system memory. VAAPI is the only backend that needs that upload today.
+func HardwareFilterSuffix(backend string) []string {
+	if normalize(backend) == "vaapi" {
+		return []string{"format=nv12", "hwupload"}
+	}
+	return nil
+}
+
+// HDRToneMapFilter is the shared tone-map chain for a Rendition that cannot
+// stay in its source HDR format.
+func HDRToneMapFilter() string {
+	return "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+}

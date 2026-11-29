@@ -1,0 +1,140 @@
+import React from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen, cleanup } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import CanonicalSceneCard from '../CanonicalSceneCard';
+import { clearPlaybackSessions } from '../../platform/velvet/playbackSessions';
+import {
+  getCanonicalScene,
+  resolveCanonicalPlayback,
+  type CanonicalSceneListItem,
+} from '../../platform/velvet/canonicalScenesSdk';
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    to,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & {
+    to: string;
+    params?: unknown;
+    search?: unknown;
+  }) => {
+    delete props.params;
+    delete props.search;
+    return <a href={to} {...props} />;
+  },
+}));
+vi.mock('../SceneCardPreview', () => ({
+  useSceneCardPreview: () => ({ interactions: {}, preview: null }),
+}));
+vi.mock('../PolicyImage', () => ({ default: () => null }));
+vi.mock('../../platform/velvet/canonicalScenesSdk', () => ({
+  getCanonicalScene: vi.fn(),
+  resolveCanonicalPlayback: vi
+    .fn()
+    .mockResolvedValue({ sessionId: 'warm', masterManifestUrl: '/master.m3u8' }),
+  resolveCanonicalSceneAlias: vi.fn(),
+  isCanonicalPlaybackReady: vi.fn().mockResolvedValue(true),
+  revokeCanonicalPlayback: vi.fn().mockResolvedValue(undefined),
+}));
+const scene = {
+  id: '00000000-0000-4000-8000-000000000001',
+  title: 'Scene',
+  studios: [],
+  performers: [],
+  durationMs: 0,
+} as CanonicalSceneListItem;
+let client: QueryClient;
+const renderCard = () =>
+  render(
+    <QueryClientProvider client={client}>
+      <CanonicalSceneCard scene={scene} imagesAllowed />
+    </QueryClientProvider>
+  );
+beforeEach(() => {
+  vi.useFakeTimers();
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  vi.mocked(getCanonicalScene).mockResolvedValue({
+    editions: [
+      {
+        id: 'edition',
+        presentations: [
+          {
+            id: 'presentation',
+            renditions: [
+              { id: 'offline', availability: [{ available: false }] },
+              { id: 'selected', availability: [{ available: true }] },
+            ],
+          },
+        ],
+      },
+    ],
+  } as Awaited<ReturnType<typeof getCanonicalScene>>);
+});
+afterEach(async () => {
+  cleanup();
+  client.clear();
+  clearPlaybackSessions();
+  await vi.advanceTimersByTimeAsync(0);
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
+
+it.each(['mouse', 'focus', 'touch'])('warms only after a short %s dwell', async (intent) => {
+  renderCard();
+  const card = screen.getByRole('link', { name: 'Open Scene' });
+  if (intent === 'mouse') fireEvent.mouseEnter(card);
+  if (intent === 'focus') fireEvent.focus(card);
+  if (intent === 'touch') fireEvent.touchStart(card);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(249);
+  });
+  expect(resolveCanonicalPlayback).not.toHaveBeenCalled();
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1);
+  });
+  expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(1);
+  expect(resolveCanonicalPlayback).toHaveBeenCalledWith(
+    scene.id,
+    expect.objectContaining({
+      editionId: 'edition',
+      presentationId: 'presentation',
+      renditionId: 'selected',
+    })
+  );
+});
+
+it('does not warm a passing pointer or scrolling touch', async () => {
+  renderCard();
+  const card = screen.getByRole('link', { name: 'Open Scene' });
+  fireEvent.mouseEnter(card);
+  fireEvent.mouseLeave(card);
+  fireEvent.touchStart(card);
+  fireEvent.touchMove(card);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(500);
+  });
+  expect(resolveCanonicalPlayback).not.toHaveBeenCalled();
+});
+
+it('does not start a session if intent ends while scene details are loading', async () => {
+  let finish!: (value: Awaited<ReturnType<typeof getCanonicalScene>>) => void;
+  const sceneDetails = await vi.mocked(getCanonicalScene)('scene');
+  vi.mocked(getCanonicalScene).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    })
+  );
+  renderCard();
+  const card = screen.getByRole('link', { name: 'Open Scene' });
+  fireEvent.mouseEnter(card);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(250);
+  });
+  fireEvent.mouseLeave(card);
+  await act(async () => {
+    finish(sceneDetails);
+    await vi.advanceTimersByTimeAsync(0);
+  });
+  expect(resolveCanonicalPlayback).not.toHaveBeenCalled();
+});

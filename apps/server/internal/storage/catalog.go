@@ -1,0 +1,1661 @@
+package storage
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/Velvet-Project/velvet-server/internal/contentcategory"
+	"github.com/Velvet-Project/velvet-server/internal/stereopreview"
+)
+
+var (
+	ErrInvalidCanonicalGraph = errors.New("invalid canonical media graph")
+	ErrSceneNotFound         = errors.New("scene not found")
+	ErrExternalAliasNotFound = errors.New("external alias not found")
+)
+
+type Scene struct {
+	ID                string               `json:"id"`
+	LibraryID         string               `json:"libraryId"`
+	Title             string               `json:"title"`
+	Description       string               `json:"description"`
+	ReleaseDate       string               `json:"releaseDate"`
+	StudioCode        string               `json:"studioCode"`
+	Director          string               `json:"director"`
+	URLs              []string             `json:"urls"`
+	CustomFields      map[string]string    `json:"customFields"`
+	MetadataOverrides []string             `json:"metadataOverrides"`
+	Performers        []SceneEntitySummary `json:"performers,omitempty"`
+	Studios           []SceneEntitySummary `json:"studios,omitempty"`
+	Tags              []SceneEntitySummary `json:"tags,omitempty"`
+	DurationMS        int64                `json:"durationMs,omitempty"`
+	Width             int64                `json:"width,omitempty"`
+	Height            int64                `json:"height,omitempty"`
+	CardRendition     *SceneCardRendition  `json:"cardRendition,omitempty"`
+	IsVR              bool                 `json:"isVr,omitempty"`
+	// Projections lists the distinct presentation projections of a browse
+	// page's scene, so a player can leave out what it cannot show.
+	Projections []string `json:"projections,omitempty"`
+	// PresentationFormats lists the distinct frame formats of a browse page's
+	// scene, so a player that cannot show a
+	// right-eye-first fisheye frame can leave the scene out too.
+	PresentationFormats []PresentationFormat `json:"presentationFormats,omitempty"`
+	Interactive         bool                 `json:"interactive,omitempty"`
+	Organized           bool                 `json:"organized"`
+	ArtworkState        string               `json:"artworkState,omitempty"`
+	ArtworkAssetID      string               `json:"artworkAssetId,omitempty"`
+	PreviewState        string               `json:"previewState,omitempty"`
+	PreviewAssetID      string               `json:"previewAssetId,omitempty"`
+	// PreviewSource is the presentation the preview was made from, so a
+	// client can show one eye of a stereo source's preview.
+	PreviewSource *PreviewSourceLayout `json:"previewSource,omitempty"`
+	// StereoPreviewState, StereoPreviewAssetID and StereoPreview describe the
+	// scene's stereo preview, when it has one.
+	StereoPreviewState   string                `json:"stereoPreviewState,omitempty"`
+	StereoPreviewAssetID string                `json:"stereoPreviewAssetId,omitempty"`
+	StereoPreview        *stereopreview.Layout `json:"stereoPreview,omitempty"`
+	ScrubberState        string                `json:"scrubberState,omitempty"`
+	ScrubberAssetID      string                `json:"scrubberAssetId,omitempty"`
+	// CoverWait is set while the frame-cover gate holds the scene's cover:
+	// clients show its backup still.
+	CoverWait *SceneCoverWait `json:"-"`
+	// ScrubberSource is the presentation the thumbnail timeline was made
+	// from, which can differ from the preview's.
+	ScrubberSource *PreviewSourceLayout `json:"scrubberSource,omitempty"`
+	CreatedAt      time.Time            `json:"createdAt"`
+	UpdatedAt      time.Time            `json:"updatedAt"`
+}
+
+// PreviewSourceLayout is the VR layout of the presentation a preview was made
+// from.
+type PreviewSourceLayout struct {
+	Projection   string `json:"projection"`
+	StereoLayout string `json:"stereoLayout"`
+	EyeOrder     string `json:"eyeOrder"`
+}
+
+type SceneEntitySummary struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type Edition struct {
+	ID        string    `json:"id"`
+	SceneID   string    `json:"sceneId"`
+	Position  int64     `json:"position"`
+	Name      string    `json:"name"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+type Presentation struct {
+	ID            string                        `json:"id"`
+	EditionID     string                        `json:"editionId"`
+	Position      int64                         `json:"position"`
+	Kind          string                        `json:"kind"`
+	Projection    string                        `json:"projection"`
+	HorizontalFOV float64                       `json:"horizontalFov"`
+	VerticalFOV   float64                       `json:"verticalFov"`
+	StereoLayout  string                        `json:"stereoLayout"`
+	EyeOrder      string                        `json:"eyeOrder"`
+	LensProfile   string                        `json:"lensProfile"`
+	Rendering     PresentationRenderingMetadata `json:"rendering"`
+	FlatViewMode  string                        `json:"flatViewMode"`
+	CreatedAt     time.Time                     `json:"createdAt"`
+}
+
+type PresentationOrientation struct {
+	Yaw   float64 `json:"yaw"`
+	Pitch float64 `json:"pitch"`
+	Roll  float64 `json:"roll"`
+}
+
+type PresentationTextureRegion struct {
+	U      float64 `json:"u"`
+	V      float64 `json:"v"`
+	Width  float64 `json:"width"`
+	Height float64 `json:"height"`
+}
+
+type PresentationLensCalibration struct {
+	Model        string    `json:"model"`
+	Version      string    `json:"version"`
+	FocalScale   float64   `json:"focalScale"`
+	CenterX      float64   `json:"centerX"`
+	CenterY      float64   `json:"centerY"`
+	RadiusX      float64   `json:"radiusX"`
+	RadiusY      float64   `json:"radiusY"`
+	Coefficients []float64 `json:"coefficients"`
+}
+
+type PresentationCubemapMetadata struct {
+	Layout        string  `json:"layout"`
+	PaddingRatioU float64 `json:"paddingRatioU"`
+	PaddingRatioV float64 `json:"paddingRatioV"`
+}
+
+type PresentationRenderingMetadata struct {
+	Orientation      PresentationOrientation     `json:"orientation"`
+	ProjectionBounds PresentationTextureRegion   `json:"projectionBounds"`
+	LeftEyeRegion    PresentationTextureRegion   `json:"leftEyeRegion"`
+	RightEyeRegion   PresentationTextureRegion   `json:"rightEyeRegion"`
+	LeftLens         PresentationLensCalibration `json:"leftLens"`
+	RightLens        PresentationLensCalibration `json:"rightLens"`
+	Cubemap          PresentationCubemapMetadata `json:"cubemap"`
+}
+
+func defaultPresentationRendering(projection, stereoLayout, eyeOrder, lensProfile string, horizontalFOV, verticalFOV float64) PresentationRenderingMetadata {
+	full := PresentationTextureRegion{U: 0, V: 0, Width: 1, Height: 1}
+	left, right := full, full
+	switch stereoLayout {
+	case "side_by_side":
+		left = PresentationTextureRegion{U: 0, V: 0, Width: .5, Height: 1}
+		right = PresentationTextureRegion{U: .5, V: 0, Width: .5, Height: 1}
+	case "top_bottom":
+		left = PresentationTextureRegion{U: 0, V: 0, Width: 1, Height: .5}
+		right = PresentationTextureRegion{U: 0, V: .5, Width: 1, Height: .5}
+	}
+	if eyeOrder == "right_first" && stereoLayout != "mono" {
+		left, right = right, left
+	}
+	lens := PresentationLensCalibration{Model: "none", Version: "1", FocalScale: 1, CenterX: .5, CenterY: .5,
+		RadiusX: .5, RadiusY: .5, Coefficients: []float64{}}
+	if strings.HasPrefix(projection, "fisheye") {
+		limit := math.Min(horizontalFOV, verticalFOV) * math.Pi / 360
+		if limit > 0 {
+			lens.FocalScale = 1 / limit
+		}
+		// Every fisheye lens Core models is equidistant. The lens profile
+		// (MKX200, MKX220, VRCA220, RF52, FISHEYE190) stays on the
+		// presentation; only MKX200 has its own calibration version.
+		lens.Model = "equidistant_v1"
+		if strings.EqualFold(strings.TrimSpace(lensProfile), "mkx200") {
+			lens.Version = "mkx200-v1"
+		}
+	}
+	cubemap := PresentationCubemapMetadata{}
+	if projection == "cubemap_360" {
+		cubemap.Layout = "google_3x2"
+	}
+	return PresentationRenderingMetadata{ProjectionBounds: full, LeftEyeRegion: left, RightEyeRegion: right,
+		LeftLens: lens, RightLens: lens, Cubemap: cubemap}
+}
+
+func NormalizePresentationRendering(presentation Presentation) PresentationRenderingMetadata {
+	if presentationRenderingAbsent(presentation.Rendering) {
+		return defaultPresentationRendering(presentation.Projection, presentation.StereoLayout,
+			presentation.EyeOrder, presentation.LensProfile, presentation.HorizontalFOV, presentation.VerticalFOV)
+	}
+	return presentation.Rendering
+}
+
+func encodePresentationRendering(value CreatePresentationParams) (string, error) {
+	metadata := value.Rendering
+	if presentationRenderingAbsent(metadata) {
+		metadata = defaultPresentationRendering(strings.TrimSpace(value.Projection), strings.TrimSpace(value.StereoLayout),
+			strings.TrimSpace(value.EyeOrder), strings.TrimSpace(value.LensProfile), value.HorizontalFOV, value.VerticalFOV)
+	}
+	if err := validatePresentationRendering(metadata, strings.TrimSpace(value.Projection), value.HorizontalFOV, value.VerticalFOV); err != nil {
+		return "", fmt.Errorf("%w: invalid rendering metadata: %v", ErrInvalidCanonicalGraph, err)
+	}
+	payload, err := json.Marshal(metadata)
+	if err != nil {
+		return "", fmt.Errorf("encode presentation rendering metadata: %w", err)
+	}
+	return string(payload), nil
+}
+
+func presentationRenderingAbsent(value PresentationRenderingMetadata) bool {
+	return value.Orientation == (PresentationOrientation{}) &&
+		value.ProjectionBounds == (PresentationTextureRegion{}) &&
+		value.LeftEyeRegion == (PresentationTextureRegion{}) &&
+		value.RightEyeRegion == (PresentationTextureRegion{}) &&
+		lensCalibrationAbsent(value.LeftLens) && lensCalibrationAbsent(value.RightLens) &&
+		value.Cubemap == (PresentationCubemapMetadata{})
+}
+
+func lensCalibrationAbsent(value PresentationLensCalibration) bool {
+	return value.Model == "" && value.Version == "" && value.FocalScale == 0 && value.CenterX == 0 && value.CenterY == 0 &&
+		value.RadiusX == 0 && value.RadiusY == 0 && value.Coefficients == nil
+}
+
+func decodePresentationRendering(payload string, presentation Presentation) (PresentationRenderingMetadata, error) {
+	metadata := defaultPresentationRendering(presentation.Projection, presentation.StereoLayout,
+		presentation.EyeOrder, presentation.LensProfile, presentation.HorizontalFOV, presentation.VerticalFOV)
+	if strings.TrimSpace(payload) != "" && strings.TrimSpace(payload) != "{}" {
+		if err := json.Unmarshal([]byte(payload), &metadata); err != nil {
+			return PresentationRenderingMetadata{}, fmt.Errorf("decode presentation rendering metadata: %w", err)
+		}
+	}
+	if err := validatePresentationRendering(metadata, presentation.Projection, presentation.HorizontalFOV, presentation.VerticalFOV); err != nil {
+		return PresentationRenderingMetadata{}, fmt.Errorf("decode presentation rendering metadata: %w", err)
+	}
+	return metadata, nil
+}
+
+func validatePresentationRendering(value PresentationRenderingMetadata, projection string, horizontalFOV, verticalFOV float64) error {
+	finite := func(number float64) bool { return !math.IsNaN(number) && !math.IsInf(number, 0) }
+	if !finite(value.Orientation.Yaw) || !finite(value.Orientation.Pitch) || !finite(value.Orientation.Roll) ||
+		math.Abs(value.Orientation.Yaw) > 360 || math.Abs(value.Orientation.Pitch) > 360 || math.Abs(value.Orientation.Roll) > 360 {
+		return errors.New("orientation must be finite degrees")
+	}
+	validRegion := func(region PresentationTextureRegion) bool {
+		return finite(region.U) && finite(region.V) && finite(region.Width) && finite(region.Height) &&
+			region.U >= 0 && region.V >= 0 && region.Width > 0 && region.Height > 0 &&
+			region.U+region.Width <= 1.0000001 && region.V+region.Height <= 1.0000001
+	}
+	if !validRegion(value.ProjectionBounds) || !validRegion(value.LeftEyeRegion) || !validRegion(value.RightEyeRegion) {
+		return errors.New("texture regions must be normalized and non-empty")
+	}
+	validLens := func(lens PresentationLensCalibration) bool {
+		if strings.TrimSpace(lens.Model) == "" || strings.TrimSpace(lens.Version) == "" || len(lens.Model) > 80 ||
+			len(lens.Version) > 40 || lens.Coefficients == nil || !finite(lens.FocalScale) || lens.FocalScale <= 0 ||
+			lens.FocalScale > 1000 || !finite(lens.CenterX) || !finite(lens.CenterY) ||
+			!finite(lens.RadiusX) || !finite(lens.RadiusY) || lens.CenterX < 0 || lens.CenterX > 1 ||
+			lens.CenterY < 0 || lens.CenterY > 1 || lens.RadiusX <= 0 || lens.RadiusX > 1 ||
+			lens.RadiusY <= 0 || lens.RadiusY > 1 || len(lens.Coefficients) > 16 {
+			return false
+		}
+		for _, coefficient := range lens.Coefficients {
+			if !finite(coefficient) || math.Abs(coefficient) > 1000 {
+				return false
+			}
+		}
+		return true
+	}
+	if !validLens(value.LeftLens) || !validLens(value.RightLens) {
+		return errors.New("lens calibration is invalid")
+	}
+	isFisheye := strings.HasPrefix(projection, "fisheye")
+	if (isFisheye && (value.LeftLens.Model != "equidistant_v1" || value.RightLens.Model != "equidistant_v1")) ||
+		(!isFisheye && (value.LeftLens.Model != "none" || value.RightLens.Model != "none")) {
+		return errors.New("lens calibration does not match the projection")
+	}
+	validVersion := func(lens PresentationLensCalibration) bool {
+		if lens.Model == "none" {
+			return lens.Version == "1" && len(lens.Coefficients) == 0
+		}
+		return lens.Model == "equidistant_v1" && (lens.Version == "1" || lens.Version == "mkx200-v1")
+	}
+	if !validVersion(value.LeftLens) || !validVersion(value.RightLens) {
+		return errors.New("lens calibration version is unsupported")
+	}
+	if isFisheye {
+		limit := math.Min(horizontalFOV, verticalFOV) * math.Pi / 360
+		if limit <= 0 || !safeEquidistantLens(value.LeftLens, limit) || !safeEquidistantLens(value.RightLens, limit) {
+			return errors.New("lens calibration is not monotonic within its field of view")
+		}
+	}
+	if value.Cubemap.Layout != "" && value.Cubemap.Layout != "google_3x2" {
+		return errors.New("cubemap layout is unsupported")
+	}
+	if !finite(value.Cubemap.PaddingRatioU) || !finite(value.Cubemap.PaddingRatioV) ||
+		value.Cubemap.PaddingRatioU < 0 || value.Cubemap.PaddingRatioU >= .5 ||
+		value.Cubemap.PaddingRatioV < 0 || value.Cubemap.PaddingRatioV >= .5 {
+		return errors.New("cubemap padding is invalid")
+	}
+	if projection == "cubemap_360" && value.Cubemap.Layout != "google_3x2" {
+		return errors.New("cubemap layout is required")
+	}
+	return nil
+}
+
+func safeEquidistantLens(lens PresentationLensCalibration, limit float64) bool {
+	previous := -1.0
+	for step := 0; step <= 256; step++ {
+		theta := limit * float64(step) / 256
+		polynomial, power := 1.0, theta*theta
+		for _, coefficient := range lens.Coefficients {
+			polynomial += coefficient * power
+			power *= theta * theta
+		}
+		radial := lens.FocalScale * theta * polynomial
+		if math.IsNaN(radial) || math.IsInf(radial, 0) || radial < previous || radial < 0 ||
+			lens.CenterX-radial*lens.RadiusX < -0.0000001 || lens.CenterX+radial*lens.RadiusX > 1.0000001 ||
+			lens.CenterY-radial*lens.RadiusY < -0.0000001 || lens.CenterY+radial*lens.RadiusY > 1.0000001 {
+			return false
+		}
+		previous = radial
+	}
+	return true
+}
+
+type Rendition struct {
+	ID             string `json:"id"`
+	PresentationID string `json:"presentationId"`
+	BlobID         string `json:"blobId"`
+	Position       int64  `json:"position"`
+	Label          string `json:"label"`
+	Container      string `json:"container"`
+	VideoCodec     string `json:"videoCodec"`
+	AudioCodec     string `json:"audioCodec"`
+	SubtitleCodec  string `json:"subtitleCodec"`
+	HDRFormat      string `json:"hdrFormat"`
+	BitDepth       int64  `json:"bitDepth"`
+	Width          int64  `json:"width"`
+	Height         int64  `json:"height"`
+	Bitrate        int64  `json:"bitrate"`
+	DurationMS     int64  `json:"durationMs"`
+	FrameRate      string `json:"frameRate"`
+	// VideoProfile and VideoLevel are FFprobe's values for the first video
+	// stream of a completed inspection; empty when unknown.
+	VideoProfile string `json:"videoProfile,omitempty"`
+	VideoLevel   string `json:"videoLevel,omitempty"`
+	// Dolby Vision profile, level and base-layer compatibility id of a
+	// completed inspection; -1 when absent.
+	DolbyVisionProfile       int64 `json:"-"`
+	DolbyVisionLevel         int64 `json:"-"`
+	DolbyVisionCompatibility int64 `json:"-"`
+	// ChromaSubsampling and AudioBitrate (the first audio stream's) come
+	// from a completed inspection; empty or zero when unknown.
+	ChromaSubsampling string      `json:"-"`
+	AudioBitrate      int64       `json:"-"`
+	Colour            VideoColour `json:"-"`
+	// NominalFrameRate is the inspected r_frame_rate (FrameRate is the
+	// average); empty when unknown or inspected before it was stored.
+	NominalFrameRate string    `json:"nominalFrameRate,omitempty"`
+	CreatedAt        time.Time `json:"createdAt"`
+}
+
+type ExternalAlias struct {
+	Namespace  string    `json:"namespace"`
+	ExternalID string    `json:"externalId"`
+	SceneID    string    `json:"sceneId"`
+	CreatedAt  time.Time `json:"createdAt"`
+}
+
+type BlobAvailability struct {
+	BlobID             string              `json:"blobId"`
+	SHA256             string              `json:"sha256"`
+	SizeBytes          int64               `json:"sizeBytes"`
+	AvailableLocations []AvailableLocation `json:"availableLocations"`
+}
+
+type AvailableLocation struct {
+	ID            string            `json:"id"`
+	LibraryID     string            `json:"libraryId"`
+	SourceID      string            `json:"sourceId"`
+	SourceName    string            `json:"sourceName"`
+	SourceKind    LibrarySourceKind `json:"sourceKind"`
+	SourceEnabled bool              `json:"sourceEnabled"`
+	Available     bool              `json:"available"`
+	MissingAt     *time.Time        `json:"missingAt"`
+}
+
+type PresentationGraph struct {
+	Presentation       Presentation        `json:"presentation"`
+	ProjectionEvidence *ProjectionEvidence `json:"projectionEvidence,omitempty"`
+	Renditions         []RenditionGraph    `json:"renditions"`
+}
+
+type RenditionGraph struct {
+	Rendition    Rendition        `json:"rendition"`
+	Availability BlobAvailability `json:"availability"`
+}
+
+type EditionGraph struct {
+	Edition       Edition             `json:"edition"`
+	Presentations []PresentationGraph `json:"presentations"`
+}
+
+type CanonicalSceneGraph struct {
+	Library  Library
+	Scene    Scene
+	Editions []EditionGraph
+	Aliases  []ExternalAlias
+}
+
+type CreateRenditionParams struct {
+	BlobID        string
+	Label         string
+	Container     string
+	VideoCodec    string
+	AudioCodec    string
+	SubtitleCodec string
+	HDRFormat     string
+	BitDepth      int64
+	Width         int64
+	Height        int64
+	Bitrate       int64
+	DurationMS    int64
+}
+
+type CreatePresentationParams struct {
+	Kind          string
+	Projection    string
+	HorizontalFOV float64
+	VerticalFOV   float64
+	StereoLayout  string
+	EyeOrder      string
+	LensProfile   string
+	Rendering     PresentationRenderingMetadata
+	FlatViewMode  string
+	Renditions    []CreateRenditionParams
+}
+
+type CreateEditionParams struct {
+	Name          string
+	Presentations []CreatePresentationParams
+}
+
+type CreateExternalAliasParams struct {
+	Namespace  string
+	ExternalID string
+}
+
+type CreateCanonicalSceneGraphParams struct {
+	LibraryID string
+	Title     string
+	Editions  []CreateEditionParams
+	Aliases   []CreateExternalAliasParams
+}
+
+type UpdateSceneParams struct {
+	Title   string
+	Actor   string
+	Aliases *[]CreateExternalAliasParams
+	SceneMetadataPatch
+}
+
+// ListScenesPageParams selects one browse page. SceneIDs, when set, selects
+// those scenes and ignores every other browse filter and cursor.
+type ListScenesPageParams struct {
+	Review       string
+	LibraryID    string
+	Query        string
+	Sort         string
+	Direction    string
+	PerformerIDs []string
+	StudioIDs    []string
+	TagIDs       []string
+	// AnyTagIDs keeps scenes with at least one of these tags (a featured
+	// category's tag family); TagIDs requires each of its tags.
+	AnyTagIDs []string
+	// FeaturedCategory keeps scenes of a featured family, named by its
+	// member tag: every member from the stored calculation.
+	FeaturedCategory    string
+	ExcludeSceneIDs     []string
+	ExcludePerformerIDs []string
+	ExcludeStudioIDs    []string
+	ExcludeTagIDs       []string
+	SceneIDs            []string
+	CreatedAfter        *time.Time
+	DurationMinMS       *int64
+	DurationMaxMS       *int64
+	Interactive         bool
+	Video               string
+	Organized           *bool
+	AfterValue          string
+	AfterID             string
+	Limit               int
+
+	// FingerprintMissing keeps scenes with no current perceptual fingerprint, of
+	// any supported pHash recipe, on any rendition: the same fact the
+	// processing status reports as not ready.
+	FingerprintMissing bool
+
+	// Category drops the scenes the content category hides; All keeps
+	// every scene.
+	Category contentcategory.Category
+}
+
+type ScenePage struct {
+	Items   []Scene
+	HasMore bool
+	Total   int64
+	// LastSortValue is the sort key of the last item when the key is not a
+	// scene column (release_date), for the next page's cursor.
+	LastSortValue string
+	// ContentCategoriesPending is set on a page read under a category or VR
+	// choice while the library still has content category work queued:
+	// the page can lack scenes not yet sorted into the choice.
+	ContentCategoriesPending bool
+}
+
+func (database *Database) CreateCanonicalSceneGraph(ctx context.Context, params CreateCanonicalSceneGraphParams) (CanonicalSceneGraph, error) {
+	params.LibraryID = strings.TrimSpace(params.LibraryID)
+	params.Title = strings.TrimSpace(params.Title)
+	normalizeMKX200Presentations(&params)
+	if err := validateCanonicalSceneGraph(params); err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	if _, err := database.GetLibrary(ctx, params.LibraryID); err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+
+	transaction, err := database.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return CanonicalSceneGraph{}, fmt.Errorf("begin canonical scene graph: %w", err)
+	}
+	defer func() { _ = transaction.Rollback() }()
+	if len(params.Aliases) > 0 {
+		// An alias can combine the new scene into another, which republishes
+		// that scene's title: take the library's identity lock first.
+		if err := database.lockLibraryIdentitiesTx(ctx, transaction, params.LibraryID); err != nil {
+			return CanonicalSceneGraph{}, err
+		}
+	}
+
+	sceneID, err := newUUIDv7()
+	if err != nil {
+		return CanonicalSceneGraph{}, fmt.Errorf("create scene identifier: %w", err)
+	}
+	now := time.Now().UTC()
+	if _, err := transaction.ExecContext(ctx, database.bind(`INSERT INTO scenes
+		(id, library_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`),
+		sceneID, params.LibraryID, params.Title, formatTime(now), formatTime(now)); err != nil {
+		return CanonicalSceneGraph{}, fmt.Errorf("create scene: %w", err)
+	}
+
+	for editionPosition, editionParams := range params.Editions {
+		editionID, err := newUUID()
+		if err != nil {
+			return CanonicalSceneGraph{}, fmt.Errorf("create edition identifier: %w", err)
+		}
+		if _, err := transaction.ExecContext(ctx, database.bind(`INSERT INTO editions
+			(id, scene_id, position, name, created_at) VALUES (?, ?, ?, ?, ?)`),
+			editionID, sceneID, editionPosition, strings.TrimSpace(editionParams.Name), formatTime(now)); err != nil {
+			return CanonicalSceneGraph{}, fmt.Errorf("create edition: %w", err)
+		}
+		for presentationPosition, presentationParams := range editionParams.Presentations {
+			presentationID, err := newUUID()
+			if err != nil {
+				return CanonicalSceneGraph{}, fmt.Errorf("create presentation identifier: %w", err)
+			}
+			renderingJSON, err := encodePresentationRendering(presentationParams)
+			if err != nil {
+				return CanonicalSceneGraph{}, err
+			}
+			if _, err := transaction.ExecContext(ctx, database.bind(`INSERT INTO presentations
+				(id, edition_id, position, kind, projection, horizontal_fov, vertical_fov, stereo_layout,
+				eye_order, lens_profile, rendering_metadata_json, flat_view_mode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
+				presentationID, editionID, presentationPosition, strings.TrimSpace(presentationParams.Kind),
+				strings.TrimSpace(presentationParams.Projection), presentationParams.HorizontalFOV,
+				presentationParams.VerticalFOV, strings.TrimSpace(presentationParams.StereoLayout),
+				strings.TrimSpace(presentationParams.EyeOrder), strings.TrimSpace(presentationParams.LensProfile), renderingJSON,
+				strings.TrimSpace(presentationParams.FlatViewMode), formatTime(now)); err != nil {
+				return CanonicalSceneGraph{}, fmt.Errorf("create presentation: %w", err)
+			}
+			for renditionPosition, renditionParams := range presentationParams.Renditions {
+				if err := requireBlobInLibrary(ctx, database, transaction, params.LibraryID, renditionParams.BlobID); err != nil {
+					return CanonicalSceneGraph{}, err
+				}
+				renditionID, err := newUUID()
+				if err != nil {
+					return CanonicalSceneGraph{}, fmt.Errorf("create rendition identifier: %w", err)
+				}
+				if _, err := transaction.ExecContext(ctx, database.bind(`INSERT INTO renditions
+					(id, presentation_id, blob_id, position, label, container, video_codec, audio_codec,
+					subtitle_codec, hdr_format, bit_depth, width, height, bitrate, duration_ms, created_at)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
+					renditionID, presentationID, renditionParams.BlobID, renditionPosition,
+					strings.TrimSpace(renditionParams.Label), strings.TrimSpace(renditionParams.Container),
+					strings.TrimSpace(renditionParams.VideoCodec), strings.TrimSpace(renditionParams.AudioCodec),
+					strings.TrimSpace(renditionParams.SubtitleCodec), strings.TrimSpace(renditionParams.HDRFormat), renditionParams.BitDepth,
+					renditionParams.Width, renditionParams.Height, renditionParams.Bitrate,
+					renditionParams.DurationMS, formatTime(now)); err != nil {
+					return CanonicalSceneGraph{}, fmt.Errorf("create rendition: %w", err)
+				}
+			}
+		}
+	}
+	for _, alias := range params.Aliases {
+		if sceneID, err = database.attachSceneIdentityTx(ctx, transaction, alias.Namespace, alias.ExternalID, sceneID); err != nil {
+			return CanonicalSceneGraph{}, fmt.Errorf("create scene external alias: %w", err)
+		}
+	}
+	if err := database.enqueueCatalogChangedTx(ctx, transaction, "catalog.scenes", json.RawMessage(`{"operation":"create"}`)); err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	if err := transaction.Commit(); err != nil {
+		return CanonicalSceneGraph{}, fmt.Errorf("commit canonical scene graph: %w", err)
+	}
+	return database.GetCanonicalSceneGraph(ctx, sceneID)
+}
+
+func normalizeMKX200Presentations(params *CreateCanonicalSceneGraphParams) {
+	for editionIndex := range params.Editions {
+		for presentationIndex := range params.Editions[editionIndex].Presentations {
+			presentation := &params.Editions[editionIndex].Presentations[presentationIndex]
+			if strings.EqualFold(strings.TrimSpace(presentation.LensProfile), "mkx200") {
+				presentation.Projection = "fisheye_200"
+				presentation.HorizontalFOV = 200
+				presentation.VerticalFOV = 200
+			}
+		}
+	}
+}
+
+func (database *Database) GetCanonicalSceneGraph(ctx context.Context, sceneID string) (CanonicalSceneGraph, error) {
+	var err error
+	sceneID, err = database.canonicalSceneID(ctx, strings.TrimSpace(sceneID))
+	if err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	graph := CanonicalSceneGraph{Editions: []EditionGraph{}, Aliases: []ExternalAlias{}}
+	var createdAt, updatedAt string
+	err = database.sql.QueryRowContext(ctx, database.bind(`SELECT id, library_id, title, created_at, updated_at
+		FROM scenes WHERE id = ?`), strings.TrimSpace(sceneID)).Scan(&graph.Scene.ID, &graph.Scene.LibraryID,
+		&graph.Scene.Title, &createdAt, &updatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return CanonicalSceneGraph{}, ErrSceneNotFound
+	}
+	if err != nil {
+		return CanonicalSceneGraph{}, fmt.Errorf("get scene: %w", err)
+	}
+	graph.Scene.CreatedAt, err = parseTime(createdAt)
+	if err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	graph.Scene.UpdatedAt, err = parseTime(updatedAt)
+	if err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	graph.Scene.Description, err = database.resolveAssistedSceneDescription(ctx, graph.Scene.ID)
+	if err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	resolved := []Scene{graph.Scene}
+	if err := database.hydrateSceneMetadata(ctx, resolved); err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	graph.Scene = resolved[0]
+
+	graph.Library, err = database.GetLibrary(ctx, graph.Scene.LibraryID)
+	if err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	if graph.Editions, err = database.listSceneHierarchy(ctx, sceneID, graph.Scene.LibraryID); err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	if graph.Aliases, err = database.listExternalAliases(ctx, sceneID); err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	return graph, nil
+}
+
+// ResolveExternalAlias resolves a legacy reference when it has one owner
+// across the installation. Callers with a library use ResolveExternalAliasInLibrary.
+func (database *Database) ResolveExternalAlias(ctx context.Context, namespace, externalID string) (string, error) {
+	return database.resolveSceneAlias(ctx, `SELECT MIN(scene_id) FROM scene_external_aliases
+		WHERE namespace=? AND external_id=? HAVING COUNT(*)=1`,
+		strings.TrimSpace(namespace), strings.TrimSpace(externalID))
+}
+
+func (database *Database) ResolveExternalAliasInLibrary(ctx context.Context, libraryID, namespace, externalID string) (string, error) {
+	return database.resolveSceneAlias(ctx, `SELECT scene_id FROM scene_external_aliases
+		WHERE library_id=? AND namespace=? AND external_id=?`,
+		strings.TrimSpace(libraryID), strings.TrimSpace(namespace), strings.TrimSpace(externalID))
+}
+
+func (database *Database) resolveSceneAlias(ctx context.Context, query string, args ...any) (string, error) {
+	var sceneID string
+	err := database.sql.QueryRowContext(ctx, database.bind(query), args...).Scan(&sceneID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrExternalAliasNotFound
+	}
+	if err != nil {
+		return "", fmt.Errorf("resolve external alias: %w", err)
+	}
+	return sceneID, nil
+}
+
+func (database *Database) UpdateScene(ctx context.Context, sceneID string, params UpdateSceneParams) (CanonicalSceneGraph, error) {
+	var err error
+	sceneID, err = database.canonicalSceneID(ctx, strings.TrimSpace(sceneID))
+	if err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	params.Title = strings.TrimSpace(params.Title)
+	if params.Title == "" || len(params.Title) > 500 {
+		return CanonicalSceneGraph{}, fmt.Errorf("%w: title must contain 1 to 500 characters", ErrInvalidCanonicalGraph)
+	}
+	values, err := params.SceneMetadataPatch.values()
+	if err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	if params.Aliases != nil {
+		seen := make(map[string]struct{}, len(*params.Aliases))
+		for _, alias := range *params.Aliases {
+			namespace, externalID := strings.TrimSpace(alias.Namespace), strings.TrimSpace(alias.ExternalID)
+			key := namespace + "\x00" + externalID
+			if namespace == "" || len(namespace) > 120 || externalID == "" || len(externalID) > 191 {
+				return CanonicalSceneGraph{}, fmt.Errorf("%w: invalid external alias", ErrInvalidCanonicalGraph)
+			}
+			if _, duplicate := seen[key]; duplicate {
+				return CanonicalSceneGraph{}, fmt.Errorf("%w: duplicate external alias", ErrInvalidCanonicalGraph)
+			}
+			seen[key] = struct{}{}
+		}
+	}
+	transaction, err := database.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return CanonicalSceneGraph{}, fmt.Errorf("begin scene update: %w", err)
+	}
+	defer func() { _ = transaction.Rollback() }()
+	if params.Aliases != nil {
+		// An alias can combine this scene into another, which republishes
+		// that scene's title: take the library's identity lock first, before
+		// any scene row (the order applies and the title pass take them).
+		var libraryID string
+		if err := transaction.QueryRowContext(ctx, database.bind(`SELECT library_id FROM scenes WHERE id = ?`),
+			strings.TrimSpace(sceneID)).Scan(&libraryID); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return CanonicalSceneGraph{}, ErrSceneNotFound
+			}
+			return CanonicalSceneGraph{}, fmt.Errorf("find scene library: %w", err)
+		}
+		if err := database.lockLibraryIdentitiesTx(ctx, transaction, libraryID); err != nil {
+			return CanonicalSceneGraph{}, err
+		}
+	}
+	result, err := transaction.ExecContext(ctx, database.bind(`UPDATE scenes SET title = ?, updated_at = ? WHERE id = ?`),
+		params.Title, formatTime(time.Now().UTC()), strings.TrimSpace(sceneID))
+	if err != nil {
+		return CanonicalSceneGraph{}, fmt.Errorf("update scene: %w", err)
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return CanonicalSceneGraph{}, fmt.Errorf("read updated scene count: %w", err)
+	}
+	if affected == 0 {
+		return CanonicalSceneGraph{}, ErrSceneNotFound
+	}
+	if err := database.writeSceneMetadataOverrides(ctx, transaction, strings.TrimSpace(sceneID), params.Actor, params.ResetFields, values); err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	if params.Aliases != nil {
+		remove := `DELETE FROM scene_external_aliases WHERE scene_id=?`
+		args := []any{sceneID}
+		if len(*params.Aliases) > 0 {
+			// Keep retained rows, especially a copied alias whose original
+			// still belongs to a scene in another library.
+			remove += ` AND (namespace,external_id) NOT IN (` +
+				strings.TrimSuffix(strings.Repeat("(?,?),", len(*params.Aliases)), ",") + ")"
+			for _, alias := range *params.Aliases {
+				args = append(args, strings.TrimSpace(alias.Namespace), strings.TrimSpace(alias.ExternalID))
+			}
+		}
+		deleted, err := transaction.ExecContext(ctx, database.bind(remove), args...)
+		if err != nil {
+			return CanonicalSceneGraph{}, fmt.Errorf("replace scene external aliases: %w", err)
+		}
+		removed, err := deleted.RowsAffected()
+		if err != nil {
+			return CanonicalSceneGraph{}, fmt.Errorf("count replaced scene aliases: %w", err)
+		}
+		var retained int
+		if err := transaction.QueryRowContext(ctx, database.bind(`SELECT COUNT(*) FROM scene_external_aliases WHERE scene_id=?`),
+			sceneID).Scan(&retained); err != nil {
+			return CanonicalSceneGraph{}, fmt.Errorf("count retained scene aliases: %w", err)
+		}
+		if removed > 0 || retained != len(*params.Aliases) {
+			if err := database.markSceneIdentityEditedTx(ctx, transaction, sceneID); err != nil {
+				return CanonicalSceneGraph{}, err
+			}
+		}
+		if removed > 0 {
+			if err := database.releaseRemovedSceneMatchTransfersTx(ctx, transaction, sceneID); err != nil {
+				return CanonicalSceneGraph{}, err
+			}
+		}
+		for _, alias := range *params.Aliases {
+			if sceneID, err = database.attachSceneIdentityTx(ctx, transaction, alias.Namespace, alias.ExternalID, sceneID); err != nil {
+				if errors.Is(err, ErrMetadataMatchOwned) || isUniqueConstraintError(err) {
+					return CanonicalSceneGraph{}, fmt.Errorf("%w: external alias already belongs to another scene", ErrInvalidCanonicalGraph)
+				}
+				return CanonicalSceneGraph{}, fmt.Errorf("replace scene external aliases: %w", err)
+			}
+		}
+	}
+	if err := database.enqueueCatalogChangedTx(ctx, transaction, "catalog.scenes", json.RawMessage(`{"operation":"update"}`)); err != nil {
+		return CanonicalSceneGraph{}, err
+	}
+	if err := transaction.Commit(); err != nil {
+		return CanonicalSceneGraph{}, fmt.Errorf("commit scene update: %w", err)
+	}
+	return database.GetCanonicalSceneGraph(ctx, sceneID)
+}
+
+func (database *Database) ListScenes(ctx context.Context, libraryID string) ([]Scene, error) {
+	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT id, library_id, title, created_at, updated_at
+		FROM scenes WHERE library_id = ? AND NOT EXISTS (SELECT 1 FROM scene_identity_merges m
+		WHERE m.source_scene_id=scenes.id) ORDER BY created_at, id`), strings.TrimSpace(libraryID))
+	if err != nil {
+		return nil, fmt.Errorf("list scenes: %w", err)
+	}
+	defer rows.Close()
+	result := make([]Scene, 0)
+	for rows.Next() {
+		var scene Scene
+		var createdAt, updatedAt string
+		if err := rows.Scan(&scene.ID, &scene.LibraryID, &scene.Title, &createdAt, &updatedAt); err != nil {
+			return nil, fmt.Errorf("scan scene: %w", err)
+		}
+		scene.CreatedAt, err = parseTime(createdAt)
+		if err != nil {
+			return nil, err
+		}
+		scene.UpdatedAt, err = parseTime(updatedAt)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, scene)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate scenes: %w", err)
+	}
+	return result, nil
+}
+
+// Presentation classification is based on reviewed or inferred VR metadata. A 2:1
+// canvas alone is ordinary video until a projection or stereo signal establishes VR.
+const presentationIsVRSQL = `(LOWER(video_presentation.projection) NOT IN ('','flat','rectilinear','2d')
+	OR LOWER(video_presentation.stereo_layout) NOT IN ('','mono','none','2d'))`
+
+// ListScenesPage reads a page of a library's scenes. Under a category or VR choice it also says
+// whether the library still has content category work queued, as the page can then
+// lack scenes not yet sorted into the choice; a read under no choice does no extra work.
+func (database *Database) ListScenesPage(ctx context.Context, params ListScenesPageParams) (ScenePage, error) {
+	page, err := database.listScenesPage(ctx, params)
+	if err != nil || len(params.SceneIDs) > 0 ||
+		(params.Category == contentcategory.All && strings.TrimSpace(params.Video) == "") {
+		return page, err
+	}
+	page.ContentCategoriesPending, err = database.ContentCategoriesPending(ctx, strings.TrimSpace(params.LibraryID))
+	return page, err
+}
+
+func (database *Database) listScenesPage(ctx context.Context, params ListScenesPageParams) (ScenePage, error) {
+	if len(params.SceneIDs) > 0 {
+		params = ListScenesPageParams{LibraryID: params.LibraryID, Limit: params.Limit, SceneIDs: params.SceneIDs}
+	}
+	params.LibraryID = strings.TrimSpace(params.LibraryID)
+	params.Query = strings.TrimSpace(params.Query)
+	params.Sort = strings.TrimSpace(params.Sort)
+	params.Direction = strings.ToLower(strings.TrimSpace(params.Direction))
+	params.Video = strings.ToLower(strings.TrimSpace(params.Video))
+	if params.Sort == "" || params.Sort == "date" {
+		params.Sort = "created_at"
+	}
+	if params.Direction == "" {
+		params.Direction = "desc"
+	}
+	if (params.Review != "" && params.Review != "unmatched" && params.Review != "ambiguous" && params.Review != "linking" && params.Review != "missing_artwork") || params.LibraryID == "" || params.Limit < 1 || params.Limit > 200 || len(params.Query) > 500 ||
+		(params.Sort != "created_at" && params.Sort != "updated_at" && params.Sort != "title" && params.Sort != "duration" &&
+			params.Sort != SceneSortReleaseDate) ||
+		(params.Direction != "asc" && params.Direction != "desc") ||
+		(params.Video != "" && params.Video != "vr" && params.Video != "flat") ||
+		(strings.TrimSpace(params.AfterValue) == "") != (strings.TrimSpace(params.AfterID) == "") ||
+		len(params.PerformerIDs) > 50 || len(params.StudioIDs) > 50 || len(params.TagIDs) > 50 || len(params.AnyTagIDs) > 50 ||
+		len(params.ExcludeSceneIDs) > 200 || len(params.ExcludePerformerIDs) > 50 ||
+		len(params.ExcludeStudioIDs) > 50 || len(params.ExcludeTagIDs) > 50 ||
+		len(params.SceneIDs) > 50 {
+		return ScenePage{}, fmt.Errorf("%w: scene page parameters are not valid", ErrInvalidCanonicalGraph)
+	}
+	countQuery := `SELECT COUNT(*) FROM scenes scene WHERE scene.library_id=?
+		AND NOT EXISTS (SELECT 1 FROM scene_identity_merges m WHERE m.source_scene_id=scene.id)`
+	countArguments := []any{params.LibraryID}
+	// Every filter is written against base scenes columns, so the same
+	// conditions count matches and select a page of scene IDs before the
+	// summary aggregate runs.
+	var conditions string
+	appendCondition := func(condition string, values ...any) {
+		countQuery += condition
+		conditions += condition
+		countArguments = append(countArguments, values...)
+	}
+	if len(params.SceneIDs) > 0 {
+		placeholders := strings.TrimSuffix(strings.Repeat("?,", len(params.SceneIDs)), ",")
+		idArguments := make([]any, len(params.SceneIDs))
+		for index, id := range params.SceneIDs {
+			idArguments[index] = id
+		}
+		appendCondition(` AND scene.id IN (`+placeholders+`)`, idArguments...)
+	}
+	if params.Query != "" {
+		literalQuery := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(strings.ToLower(params.Query))
+		appendCondition(` AND LOWER(scene.title) LIKE ? ESCAPE '!'`, "%"+literalQuery+"%")
+	}
+	for _, filter := range []struct {
+		kind string
+		ids  []string
+	}{{string(CatalogEntityPerformer), params.PerformerIDs}, {string(CatalogEntityStudio), params.StudioIDs}, {string(CatalogEntityTag), params.TagIDs}} {
+		for _, id := range filter.ids {
+			appendCondition(` AND EXISTS (SELECT 1 FROM scene_entity_relationships rel JOIN catalog_entities ent ON ent.id=rel.entity_id
+				WHERE rel.scene_id=scene.id AND ent.kind=? AND ent.id=?)`, filter.kind, id)
+		}
+	}
+	if featuredTag := strings.TrimSpace(params.FeaturedCategory); featuredTag != "" {
+		if len(featuredTag) > 36 {
+			return ScenePage{}, fmt.Errorf("%w: scene page parameters are not valid", ErrInvalidCanonicalGraph)
+		}
+		members, err := database.FeaturedCategoryTagIDs(ctx, params.LibraryID, featuredTag)
+		if err != nil {
+			return ScenePage{}, err
+		}
+		placeholders := strings.TrimSuffix(strings.Repeat("?,", len(members)), ",")
+		values := []any{params.LibraryID, string(CatalogEntityTag)}
+		for _, id := range members {
+			values = append(values, id)
+		}
+		appendCondition(` AND EXISTS (SELECT 1 FROM scene_entity_relationships rel JOIN catalog_entities ent ON ent.id=rel.entity_id
+			WHERE rel.scene_id=scene.id AND ent.library_id=? AND ent.kind=? AND ent.id IN (`+placeholders+`))`, values...)
+	}
+	if len(params.AnyTagIDs) > 0 {
+		placeholders := strings.TrimSuffix(strings.Repeat("?,", len(params.AnyTagIDs)), ",")
+		values := []any{string(CatalogEntityTag)}
+		for _, id := range params.AnyTagIDs {
+			values = append(values, id)
+		}
+		appendCondition(` AND EXISTS (SELECT 1 FROM scene_entity_relationships rel JOIN catalog_entities ent ON ent.id=rel.entity_id
+			WHERE rel.scene_id=scene.id AND ent.kind=? AND ent.id IN (`+placeholders+`))`, values...)
+	}
+	for _, id := range params.ExcludeSceneIDs {
+		appendCondition(` AND scene.id<>?`, id)
+	}
+	for _, filter := range []struct {
+		kind string
+		ids  []string
+	}{{string(CatalogEntityPerformer), params.ExcludePerformerIDs},
+		{string(CatalogEntityStudio), params.ExcludeStudioIDs},
+		{string(CatalogEntityTag), params.ExcludeTagIDs}} {
+		for _, id := range filter.ids {
+			appendCondition(` AND NOT EXISTS (SELECT 1 FROM scene_entity_relationships rel JOIN catalog_entities ent ON ent.id=rel.entity_id
+				WHERE rel.scene_id=scene.id AND ent.kind=? AND ent.id=?)`, filter.kind, id)
+		}
+	}
+	if params.CreatedAfter != nil {
+		appendCondition(` AND scene.created_at>=?`, formatTime(params.CreatedAfter.UTC()))
+	}
+	if params.DurationMinMS != nil {
+		condition := ` AND (SELECT COALESCE(MAX(r.duration_ms),0) FROM editions e JOIN presentations p ON p.edition_id=e.id
+			JOIN renditions r ON r.presentation_id=p.id WHERE e.scene_id=scene.id)>?`
+		appendCondition(condition, *params.DurationMinMS)
+	}
+	if params.DurationMaxMS != nil {
+		condition := ` AND (SELECT COALESCE(MAX(r.duration_ms),0) FROM editions e JOIN presentations p ON p.edition_id=e.id
+			JOIN renditions r ON r.presentation_id=p.id WHERE e.scene_id=scene.id)<?`
+		appendCondition(condition, *params.DurationMaxMS)
+	}
+	if params.Interactive {
+		condition := ` AND EXISTS (SELECT 1 FROM editions e JOIN presentations p ON p.edition_id=e.id
+			JOIN renditions r ON r.presentation_id=p.id JOIN media_timed_action_bindings b ON b.rendition_id=r.id
+			WHERE e.scene_id=scene.id AND b.enabled=TRUE)`
+		appendCondition(condition)
+	}
+	// The video and category choices read the scene's stored formats and
+	// categories.
+	if params.Video != "" && params.Video != "vr" && params.Video != "flat" {
+		return ScenePage{}, fmt.Errorf("%w: scene page parameters are not valid", ErrInvalidCanonicalGraph)
+	}
+	if condition := sceneVideoFormatSQL(params.Video, "scene"); condition != "" {
+		appendCondition(condition)
+	}
+	if _, ok := contentcategory.Parse(string(params.Category)); !ok {
+		return ScenePage{}, fmt.Errorf("%w: scene page parameters are not valid", ErrInvalidCanonicalGraph)
+	}
+	if condition := sceneContentCategorySQL(params.Category, "scene"); condition != "" {
+		appendCondition(condition)
+	}
+	if params.Organized != nil {
+		condition := ` AND EXISTS (SELECT 1 FROM scene_provider_metadata_claims provider_claim WHERE provider_claim.scene_id=scene.id)`
+		if !*params.Organized {
+			condition = ` AND NOT EXISTS (SELECT 1 FROM scene_provider_metadata_claims provider_claim WHERE provider_claim.scene_id=scene.id)`
+		}
+		appendCondition(condition)
+	}
+	if params.FingerprintMissing {
+		// Any usable pHash can be matched, so a scene still on an older recipe
+		// during a backfill is not missing a fingerprint (see
+		// usablePHashRowFilter).
+		usable, usableArgs := usablePHashRowFilter("fingerprint")
+		appendCondition(` AND NOT EXISTS (SELECT 1 FROM editions fingerprint_edition
+			JOIN presentations fingerprint_presentation ON fingerprint_presentation.edition_id=fingerprint_edition.id
+			JOIN renditions fingerprint_rendition ON fingerprint_rendition.presentation_id=fingerprint_presentation.id
+			JOIN media_fingerprints fingerprint ON fingerprint.blob_id=fingerprint_rendition.blob_id
+			WHERE fingerprint_edition.scene_id=scene.id AND `+usable+`)`, usableArgs...)
+	}
+	switch params.Review {
+	case "unmatched":
+		appendCondition(` AND NOT EXISTS (SELECT 1 FROM scene_provider_metadata_claims c WHERE c.scene_id=scene.id)`)
+	case "ambiguous":
+		appendCondition(` AND EXISTS (SELECT 1 FROM metadata_provider_match_candidates c WHERE c.library_id=scene.library_id
+			AND c.entity_id=scene.id AND c.entity_kind='scene' AND c.review_status='pending' AND c.available=TRUE
+			AND c.match_kind='identity' GROUP BY c.provider_id HAVING COUNT(*)>1)`)
+	case "linking":
+		// A studio conflict or name tie a scene apply held.
+		appendCondition(` AND EXISTS (SELECT 1 FROM metadata_provider_match_candidates c WHERE c.entity_id=scene.id
+			AND c.match_kind IN ('studio_conflict','studio_tie','performer_tie') AND c.review_status='pending')`)
+	case "missing_artwork":
+		appendCondition(` AND (NOT EXISTS (SELECT 1 FROM catalog_artwork_bindings b JOIN generated_assets a ON a.id=b.asset_id
+			WHERE b.library_id=scene.library_id AND b.target_kind='scene' AND b.target_id=scene.id AND b.role='cover' AND a.status='ready')
+			OR EXISTS (SELECT 1 FROM scene_entity_relationships rel JOIN catalog_entities ent ON ent.id=rel.entity_id
+			WHERE rel.scene_id=scene.id AND ent.kind IN ('performer','studio') AND NOT EXISTS
+			(SELECT 1 FROM catalog_artwork_bindings b JOIN generated_assets a ON a.id=b.asset_id WHERE b.library_id=scene.library_id
+			AND b.target_id=ent.id AND b.target_kind=ent.kind AND b.role IN ('portrait','logo') AND a.status='ready')))`)
+	}
+	var total int64
+	if err := database.sql.QueryRowContext(ctx, database.bind(countQuery), countArguments...).Scan(&total); err != nil {
+		return ScenePage{}, fmt.Errorf("count scene page: %w", err)
+	}
+	sortExpression := map[string]string{
+		"created_at": "scene.created_at", "updated_at": "scene.updated_at", "title": "LOWER(scene.title)",
+		"duration": "scene.duration_ms", SceneSortReleaseDate: "scene.release_date",
+	}[params.Sort]
+	cursorCondition := ""
+	var cursorArguments []any
+	if params.AfterValue != "" {
+		operator := ">"
+		if params.Direction == "desc" {
+			operator = "<"
+		}
+		var cursorValue any = params.AfterValue
+		if params.Sort == "duration" {
+			var parsed int64
+			if _, err := fmt.Sscan(params.AfterValue, &parsed); err != nil {
+				return ScenePage{}, fmt.Errorf("%w: scene cursor is not valid", ErrInvalidCanonicalGraph)
+			}
+			cursorValue = parsed
+		}
+		cursorCondition = ` AND (` + sortExpression + ` ` + operator + ` ? OR (` + sortExpression + ` = ? AND scene.id ` + operator + ` ?))`
+		cursorArguments = []any{cursorValue, cursorValue, params.AfterID}
+	}
+	direction := strings.ToUpper(params.Direction)
+	orderBy := ` ORDER BY ` + sortExpression + ` ` + direction + `, scene.id ` + direction
+	// Choose the page keys first, then build summaries only for those scenes;
+	// the selected rows and their order are those of the full summary
+	// ordering. Created, updated and title keys come from base scenes in index
+	// order. Duration keys need only the per-scene MAX(duration_ms) aggregate,
+	// not the description, interactive and organized summary columns. Its GROUP
+	// BY lists the scenes_library_created_idx columns first, the index order
+	// the library is read in.
+	keySource := `scenes scene WHERE scene.library_id=?`
+	if params.Sort == "duration" {
+		keySource = `(SELECT s.id,s.library_id,s.title,s.created_at,s.updated_at,s.content_categories,s.video_formats,
+			COALESCE(MAX(r.duration_ms),0) duration_ms
+			FROM scenes s LEFT JOIN editions e ON e.scene_id=s.id LEFT JOIN presentations p ON p.edition_id=e.id
+			LEFT JOIN renditions r ON r.presentation_id=p.id WHERE s.library_id=?
+			GROUP BY s.library_id,s.created_at,s.id,s.title,s.updated_at) scene WHERE 1=1`
+	}
+	var keyArguments []any
+	if params.Sort == SceneSortReleaseDate {
+		var releaseKey string
+		releaseKey, keyArguments = sceneReleaseDateKeySQL(database.claimResolutionNow())
+		keySource = `(SELECT s.id,s.library_id,s.title,s.created_at,s.updated_at,s.content_categories,s.video_formats,` +
+			releaseKey + ` release_date
+			FROM scenes s WHERE s.library_id=?) scene WHERE 1=1`
+	}
+	pageKeys := `SELECT scene.id FROM ` + keySource + `
+		AND NOT EXISTS (SELECT 1 FROM scene_identity_merges m WHERE m.source_scene_id=scene.id)` +
+		conditions + cursorCondition + orderBy + ` LIMIT ?`
+	query := `SELECT ` + sceneSummaryColumns + ` FROM ` + sceneSummarySource(`WHERE s.id IN (`+pageKeys+`)`) + orderBy
+	arguments := append(append(append([]any{}, countArguments...), cursorArguments...), params.Limit+1)
+	var releaseOrder []string
+	releaseKeys := map[string]string{}
+	if params.Sort == SceneSortReleaseDate {
+		// The release date is resolved from claims and overrides, not a scenes
+		// column, so the page keys are read with their sort key first and the
+		// summaries are put in that order.
+		keyQuery := `SELECT scene.id,scene.release_date FROM ` + keySource + `
+			AND NOT EXISTS (SELECT 1 FROM scene_identity_merges m WHERE m.source_scene_id=scene.id)` +
+			conditions + cursorCondition + orderBy + ` LIMIT ?`
+		keyRows, keyErr := database.sql.QueryContext(ctx, database.bind(keyQuery),
+			append(append([]any{}, keyArguments...), arguments...)...)
+		if keyErr != nil {
+			return ScenePage{}, fmt.Errorf("list scene release order: %w", keyErr)
+		}
+		for keyRows.Next() {
+			var id, key string
+			if err := keyRows.Scan(&id, &key); err != nil {
+				_ = keyRows.Close()
+				return ScenePage{}, fmt.Errorf("scan scene release order: %w", err)
+			}
+			releaseOrder = append(releaseOrder, id)
+			releaseKeys[id] = key
+		}
+		if err := keyRows.Close(); err != nil {
+			return ScenePage{}, fmt.Errorf("close scene release order: %w", err)
+		}
+		if len(releaseOrder) == 0 {
+			return ScenePage{Items: []Scene{}, Total: total}, nil
+		}
+		query = `SELECT ` + sceneSummaryColumns + ` FROM ` + sceneSummarySource(`WHERE s.id IN (`+
+			strings.TrimSuffix(strings.Repeat("?,", len(releaseOrder)), ",")+`)`)
+		arguments = make([]any, len(releaseOrder))
+		for index, id := range releaseOrder {
+			arguments[index] = id
+		}
+	}
+	rows, err := database.sql.QueryContext(ctx, database.bind(query), arguments...)
+	if err != nil {
+		return ScenePage{}, fmt.Errorf("list scene page: %w", err)
+	}
+	defer rows.Close()
+	items := make([]Scene, 0, params.Limit+1)
+	for rows.Next() {
+		// Scanned inline, in sceneSummaryColumns order, to keep the hot browse path allocation-free
+		// beyond the row itself.
+		var scene Scene
+		var createdAt, updatedAt string
+		var descriptionJSON string
+		var isVR, interactive, organized int64
+		var renditionID, projection string
+		var resolutionRank int64
+		if err := rows.Scan(&scene.ID, &scene.LibraryID, &scene.Title, &createdAt, &updatedAt,
+			&descriptionJSON,
+			&scene.DurationMS, &scene.Width, &scene.Height, &isVR, &interactive,
+			&organized,
+			&scene.ArtworkState, &scene.ArtworkAssetID, &renditionID, &resolutionRank, &projection); err != nil {
+			return ScenePage{}, fmt.Errorf("scan scene page: %w", err)
+		}
+		if scene.Description, err = decodeAssistedSceneDescription(descriptionJSON); err != nil {
+			return ScenePage{}, err
+		}
+		if scene.CreatedAt, err = parseTime(createdAt); err != nil {
+			return ScenePage{}, err
+		}
+		if scene.UpdatedAt, err = parseTime(updatedAt); err != nil {
+			return ScenePage{}, err
+		}
+		scene.IsVR = isVR != 0
+		scene.Interactive = interactive != 0
+		scene.Organized = organized != 0
+		scene.setCardRendition(renditionID, resolutionRank, projection)
+		items = append(items, scene)
+	}
+	if err := rows.Err(); err != nil {
+		return ScenePage{}, fmt.Errorf("iterate scene page: %w", err)
+	}
+	if len(releaseOrder) > 0 {
+		position := make(map[string]int, len(releaseOrder))
+		for index, id := range releaseOrder {
+			position[id] = index
+		}
+		sort.SliceStable(items, func(left, right int) bool { return position[items[left].ID] < position[items[right].ID] })
+	}
+	hasMore := len(items) > params.Limit
+	if hasMore {
+		items = items[:params.Limit]
+	}
+	lastSortValue := ""
+	if len(releaseOrder) > 0 && len(items) > 0 {
+		lastSortValue = releaseKeys[items[len(items)-1].ID]
+	}
+	if err := database.hydrateSceneEntitySummaries(ctx, items); err != nil {
+		return ScenePage{}, err
+	}
+	if err := database.hydrateSceneMetadata(ctx, items); err != nil {
+		return ScenePage{}, err
+	}
+	if err := database.hydrateSceneBrowseAssets(ctx, params.LibraryID, items); err != nil {
+		return ScenePage{}, err
+	}
+	if err := database.hydrateSceneProjections(ctx, items); err != nil {
+		return ScenePage{}, err
+	}
+	return ScenePage{Items: items, HasMore: hasMore, Total: total, LastSortValue: lastSortValue}, nil
+}
+
+// SceneSortReleaseDate sorts a scene page by resolved release date: the
+// scene's release date override, else its best-ranked usable provider
+// claim, as scene reads resolve it. Scenes without one sort as the oldest.
+const SceneSortReleaseDate = "release_date"
+
+// unknownReleaseDateKey is the release sort key of a scene with no date.
+const unknownReleaseDateKey = `"0000-00-00"`
+
+// sceneReleaseDateKeySQL is the release sort key of scene s: the JSON text of
+// its resolved YYYY-MM-DD release date, or unknownReleaseDateKey. JSON
+// strings of one date shape sort in date order. It returns the claim expiry
+// arguments its placeholders take, in order.
+func sceneReleaseDateKeySQL(now time.Time) (string, []any) {
+	unexpired, expiryArguments := unexpiredClaimSQL(sceneProviderClaimExpiry, "p", "c", now)
+	const dateShape = `'"____-__-__"'`
+	return `COALESCE((SELECT CASE WHEN o.value_json LIKE ` + dateShape + ` THEN o.value_json ELSE '` +
+		unknownReleaseDateKey + `' END FROM scene_metadata_overrides o WHERE o.scene_id=s.id
+			AND o.field_name='releaseDate'),
+		(SELECT c.value_json FROM scene_provider_metadata_claims c JOIN metadata_providers p ON p.id=c.provider_id
+			WHERE c.scene_id=s.id AND c.field_name='release_date' AND c.value_json LIKE ` + dateShape + `
+			AND ` + latestSceneProviderObservationSQL + ` AND ` + unexpired + `
+			ORDER BY ` + sceneProviderClaimRankOrder + ` LIMIT 1),'` + unknownReleaseDateKey + `')`, expiryArguments
+}
+
+// Browse reads current generated previews, stereo previews and seek manifests
+// in one bounded query, with the layout of each preview's presentation.
+// Keep a ready hover preview visible while its replacement is queued,
+// running or failed. Scrubber manifests retain their newest-per-rendition rule.
+func (database *Database) hydrateSceneBrowseAssets(ctx context.Context, libraryID string, scenes []Scene) error {
+	if len(scenes) == 0 {
+		return nil
+	}
+	sampling, err := database.previewSampling(ctx)
+	if err != nil {
+		return err
+	}
+	arguments := []any{sampling.parameterPattern(), libraryID}
+	indexes := make(map[string]int, len(scenes)*2)
+	for index := range scenes {
+		scenes[index].PreviewState = "missing"
+		scenes[index].ScrubberState = "missing"
+		indexes[scenes[index].ID+":preview"] = index
+		indexes[scenes[index].ID+":vtt"] = index
+		indexes[scenes[index].ID+":"+string(SeekAssetStereoPreview)] = index
+		arguments = append(arguments, scenes[index].ID)
+	}
+	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(scenes)), ",")
+	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT edition.scene_id,asset.id,asset.status,asset.asset_type,
+		presentation.projection,presentation.stereo_layout,presentation.eye_order,
+		CASE WHEN asset.asset_type='preview_stereo' THEN asset.parameters_json ELSE '' END
+		FROM editions edition JOIN presentations presentation ON presentation.edition_id=edition.id
+		JOIN renditions rendition ON rendition.presentation_id=presentation.id
+		JOIN generated_asset_renditions link ON link.rendition_id=rendition.id
+		JOIN generated_assets asset ON asset.id=link.asset_id AND asset.blob_id=rendition.blob_id
+		CROSS JOIN (SELECT CAST(? AS text) AS current_window) recipe
+		WHERE asset.library_id=? AND edition.scene_id IN (`+placeholders+`) AND asset.asset_type IN ('preview','vtt','preview_stereo')
+		`+newestSeekAssetSQL("rendition.id")+`
+		ORDER BY `+previewReadPreferenceSQL("asset")+` DESC,CASE WHEN asset.status='ready' THEN 0 ELSE 1 END,
+			asset.created_at DESC,asset.id DESC`), arguments...)
+	if err != nil {
+		return fmt.Errorf("list browse assets: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var sceneID, assetID, status, assetType, parameters string
+		var source PreviewSourceLayout
+		if err := rows.Scan(&sceneID, &assetID, &status, &assetType, &source.Projection, &source.StereoLayout,
+			&source.EyeOrder, &parameters); err != nil {
+			return fmt.Errorf("scan browse asset: %w", err)
+		}
+		key := sceneID + ":" + assetType
+		if index, exists := indexes[key]; exists {
+			switch assetType {
+			case "vtt":
+				scenes[index].ScrubberState = status
+				scenes[index].ScrubberAssetID = assetID
+				scenes[index].ScrubberSource = &source
+			case string(SeekAssetStereoPreview):
+				var identity seekAssetIdentityParameters
+				if json.Unmarshal([]byte(parameters), &identity) != nil || identity.Stereo == nil {
+					// Not a layout this build can describe; the scene keeps
+					// its ordinary preview.
+					continue
+				}
+				scenes[index].StereoPreviewState = status
+				scenes[index].StereoPreviewAssetID = assetID
+				scenes[index].StereoPreview = identity.Stereo
+			default:
+				scenes[index].PreviewState = status
+				scenes[index].PreviewAssetID = assetID
+				scenes[index].PreviewSource = &source
+			}
+			delete(indexes, key)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("iterate browse assets: %w", err)
+	}
+	return database.hydrateSceneCoverWaits(ctx, libraryID, scenes)
+}
+
+func (database *Database) hydrateSceneEntitySummaries(ctx context.Context, scenes []Scene) error {
+	if len(scenes) == 0 {
+		return nil
+	}
+	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(scenes)), ",")
+	arguments := make([]any, len(scenes))
+	byID := make(map[string]*Scene, len(scenes))
+	for index := range scenes {
+		arguments[index] = scenes[index].ID
+		byID[scenes[index].ID] = &scenes[index]
+		scenes[index].Performers = []SceneEntitySummary{}
+		scenes[index].Studios = []SceneEntitySummary{}
+		scenes[index].Tags = []SceneEntitySummary{}
+	}
+	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT relationship.scene_id,entity.kind,entity.id,entity.name
+		FROM scene_entity_relationships relationship JOIN catalog_entities entity ON entity.id=relationship.entity_id
+		WHERE relationship.scene_id IN (`+placeholders+`) AND entity.kind IN ('performer','studio','tag')
+		ORDER BY relationship.scene_id,entity.kind,relationship.position,entity.id`), arguments...)
+	if err != nil {
+		return fmt.Errorf("list scene relationship summaries: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var sceneID, kind string
+		var entity SceneEntitySummary
+		if err := rows.Scan(&sceneID, &kind, &entity.ID, &entity.Name); err != nil {
+			return fmt.Errorf("scan scene relationship summary: %w", err)
+		}
+		scene := byID[sceneID]
+		if scene == nil {
+			continue
+		}
+		switch CatalogEntityKind(kind) {
+		case CatalogEntityPerformer:
+			scene.Performers = append(scene.Performers, entity)
+		case CatalogEntityStudio:
+			scene.Studios = append(scene.Studios, entity)
+		case CatalogEntityTag:
+			scene.Tags = append(scene.Tags, entity)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("iterate scene relationship summaries: %w", err)
+	}
+	return nil
+}
+
+func validateCanonicalSceneGraph(params CreateCanonicalSceneGraphParams) error {
+	if params.LibraryID == "" || params.Title == "" || len(params.Title) > 500 || len(params.Editions) == 0 {
+		return fmt.Errorf("%w: library, title, and at least one edition are required", ErrInvalidCanonicalGraph)
+	}
+	for _, edition := range params.Editions {
+		if strings.TrimSpace(edition.Name) == "" || len(edition.Name) > 240 || len(edition.Presentations) == 0 {
+			return fmt.Errorf("%w: every edition needs a name and presentation", ErrInvalidCanonicalGraph)
+		}
+		for _, presentation := range edition.Presentations {
+			if strings.TrimSpace(presentation.Kind) == "" || len(presentation.Kind) > 64 ||
+				strings.TrimSpace(presentation.Projection) == "" || len(presentation.Projection) > 80 ||
+				strings.TrimSpace(presentation.StereoLayout) == "" || len(presentation.StereoLayout) > 64 ||
+				strings.TrimSpace(presentation.EyeOrder) == "" || len(presentation.EyeOrder) > 64 ||
+				len(presentation.LensProfile) > 191 || strings.TrimSpace(presentation.FlatViewMode) == "" ||
+				len(presentation.FlatViewMode) > 64 || presentation.HorizontalFOV < 0 || presentation.VerticalFOV < 0 ||
+				math.IsNaN(presentation.HorizontalFOV) || math.IsNaN(presentation.VerticalFOV) ||
+				math.IsInf(presentation.HorizontalFOV, 0) || math.IsInf(presentation.VerticalFOV, 0) ||
+				len(presentation.Renditions) == 0 {
+				return fmt.Errorf("%w: every presentation needs geometry, flat view, and rendition", ErrInvalidCanonicalGraph)
+			}
+			if _, err := encodePresentationRendering(presentation); err != nil {
+				return err
+			}
+			for _, rendition := range presentation.Renditions {
+				if strings.TrimSpace(rendition.BlobID) == "" || strings.TrimSpace(rendition.Label) == "" || len(rendition.Label) > 240 ||
+					len(rendition.Container) > 160 || len(rendition.VideoCodec) > 80 || len(rendition.AudioCodec) > 80 ||
+					len(rendition.SubtitleCodec) > 80 || len(rendition.HDRFormat) > 80 || rendition.BitDepth < 0 || rendition.BitDepth > 64 ||
+					rendition.Width < 0 || rendition.Height < 0 || rendition.Bitrate < 0 || rendition.DurationMS < 0 {
+					return fmt.Errorf("%w: invalid rendition", ErrInvalidCanonicalGraph)
+				}
+			}
+		}
+	}
+	for _, alias := range params.Aliases {
+		if strings.TrimSpace(alias.Namespace) == "" || len(alias.Namespace) > 120 ||
+			strings.TrimSpace(alias.ExternalID) == "" || len(alias.ExternalID) > 191 {
+			return fmt.Errorf("%w: invalid external alias", ErrInvalidCanonicalGraph)
+		}
+	}
+	return nil
+}
+
+func requireBlobInLibrary(ctx context.Context, database *Database, transaction *sql.Tx, libraryID, blobID string) error {
+	var count int
+	if err := transaction.QueryRowContext(ctx, database.bind(`SELECT COUNT(*) FROM file_locations
+		WHERE library_id = ? AND blob_id = ?`), libraryID, strings.TrimSpace(blobID)).Scan(&count); err != nil {
+		return fmt.Errorf("verify rendition blob ownership: %w", err)
+	}
+	if count == 0 {
+		return fmt.Errorf("%w: rendition blob is not in the library", ErrInvalidCanonicalGraph)
+	}
+	return nil
+}
+
+func (database *Database) listSceneHierarchy(ctx context.Context, sceneID, libraryID string) ([]EditionGraph, error) {
+	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT
+		editions.id, editions.scene_id, editions.position, editions.name, editions.created_at,
+		presentations.id, presentations.edition_id, presentations.position, presentations.kind,
+		presentations.projection, presentations.horizontal_fov, presentations.vertical_fov,
+		presentations.stereo_layout, presentations.eye_order, presentations.lens_profile,
+		presentations.rendering_metadata_json, presentations.flat_view_mode, presentations.created_at,
+		renditions.id, renditions.presentation_id, renditions.blob_id, renditions.position,
+		renditions.label, renditions.container, renditions.video_codec, renditions.audio_codec,
+		renditions.subtitle_codec, renditions.hdr_format, renditions.bit_depth,
+		renditions.width, renditions.height, renditions.bitrate, renditions.duration_ms,
+		COALESCE(inspection.frame_rate,''), COALESCE(inspection.nominal_frame_rate,''), COALESCE(inspection.video_profile,''), COALESCE(inspection.video_level,''),
+		COALESCE(inspection.dv_profile,-1), COALESCE(inspection.dv_level,-1), COALESCE(inspection.dv_compatibility,-1),
+		COALESCE(inspection.chroma_subsampling,''), COALESCE(inspection.audio_streams_json,''),
+		COALESCE(inspection.color_primaries,''), COALESCE(inspection.color_transfer,''),
+		COALESCE(inspection.color_matrix,''), COALESCE(inspection.color_range,''),
+		renditions.created_at,
+		media_blobs.sha256, media_blobs.size_bytes
+		FROM editions
+		JOIN presentations ON presentations.edition_id = editions.id
+		JOIN renditions ON renditions.presentation_id = presentations.id
+		JOIN media_blobs ON media_blobs.id = renditions.blob_id
+		LEFT JOIN media_inspections inspection ON inspection.blob_id = renditions.blob_id
+			AND inspection.status = 'completed'
+		WHERE editions.scene_id = ?
+		ORDER BY editions.position, editions.id, presentations.position, presentations.id,
+			renditions.position, renditions.id`), sceneID)
+	if err != nil {
+		return nil, fmt.Errorf("list scene hierarchy: %w", err)
+	}
+	editions := make([]EditionGraph, 0)
+	editionIndexes := make(map[string]int)
+	presentationIndexes := make(map[string][2]int)
+	blobIDs := make([]string, 0)
+	seenBlobs := make(map[string]struct{})
+	for rows.Next() {
+		var edition Edition
+		var presentation Presentation
+		var rendition Rendition
+		var editionCreatedAt, presentationCreatedAt, renditionCreatedAt string
+		var renderingJSON string
+		var audioStreamsJSON string
+		var sha256 string
+		var sizeBytes int64
+		if err := rows.Scan(&edition.ID, &edition.SceneID, &edition.Position, &edition.Name, &editionCreatedAt,
+			&presentation.ID, &presentation.EditionID, &presentation.Position, &presentation.Kind,
+			&presentation.Projection, &presentation.HorizontalFOV, &presentation.VerticalFOV,
+			&presentation.StereoLayout, &presentation.EyeOrder, &presentation.LensProfile,
+			&renderingJSON, &presentation.FlatViewMode, &presentationCreatedAt,
+			&rendition.ID, &rendition.PresentationID, &rendition.BlobID, &rendition.Position,
+			&rendition.Label, &rendition.Container, &rendition.VideoCodec, &rendition.AudioCodec,
+			&rendition.SubtitleCodec, &rendition.HDRFormat, &rendition.BitDepth,
+			&rendition.Width, &rendition.Height, &rendition.Bitrate, &rendition.DurationMS, &rendition.FrameRate, &rendition.NominalFrameRate,
+			&rendition.VideoProfile, &rendition.VideoLevel, &rendition.DolbyVisionProfile,
+			&rendition.DolbyVisionLevel, &rendition.DolbyVisionCompatibility, &rendition.ChromaSubsampling,
+			&audioStreamsJSON, &rendition.Colour.Primaries, &rendition.Colour.Transfer, &rendition.Colour.Matrix,
+			&rendition.Colour.Range, &renditionCreatedAt,
+			&sha256, &sizeBytes); err != nil {
+			_ = rows.Close()
+			return nil, fmt.Errorf("scan scene hierarchy: %w", err)
+		}
+		edition.CreatedAt, err = parseTime(editionCreatedAt)
+		if err != nil {
+			_ = rows.Close()
+			return nil, err
+		}
+		rendition.AudioBitrate = firstAudioBitrate(audioStreamsJSON)
+		presentation.CreatedAt, err = parseTime(presentationCreatedAt)
+		if err != nil {
+			_ = rows.Close()
+			return nil, err
+		}
+		presentation.Rendering, err = decodePresentationRendering(renderingJSON, presentation)
+		if err != nil {
+			_ = rows.Close()
+			return nil, err
+		}
+		rendition.CreatedAt, err = parseTime(renditionCreatedAt)
+		if err != nil {
+			_ = rows.Close()
+			return nil, err
+		}
+		editionIndex, exists := editionIndexes[edition.ID]
+		if !exists {
+			editionIndex = len(editions)
+			editionIndexes[edition.ID] = editionIndex
+			editions = append(editions, EditionGraph{Edition: edition, Presentations: []PresentationGraph{}})
+		}
+		presentationIndex, exists := presentationIndexes[presentation.ID]
+		if !exists {
+			presentationIndex = [2]int{editionIndex, len(editions[editionIndex].Presentations)}
+			presentationIndexes[presentation.ID] = presentationIndex
+			editions[editionIndex].Presentations = append(editions[editionIndex].Presentations,
+				PresentationGraph{Presentation: presentation, Renditions: []RenditionGraph{}})
+		}
+		rGraph := RenditionGraph{Rendition: rendition, Availability: BlobAvailability{
+			BlobID: rendition.BlobID, SHA256: sha256, SizeBytes: sizeBytes, AvailableLocations: []AvailableLocation{},
+		}}
+		editions[presentationIndex[0]].Presentations[presentationIndex[1]].Renditions = append(
+			editions[presentationIndex[0]].Presentations[presentationIndex[1]].Renditions, rGraph)
+		if _, exists := seenBlobs[rendition.BlobID]; !exists {
+			seenBlobs[rendition.BlobID] = struct{}{}
+			blobIDs = append(blobIDs, rendition.BlobID)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return nil, fmt.Errorf("iterate scene hierarchy: %w", err)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, fmt.Errorf("close scene hierarchy: %w", err)
+	}
+	availability, err := database.listBlobLocations(ctx, libraryID, blobIDs)
+	if err != nil {
+		return nil, err
+	}
+	evidence, err := database.listProjectionEvidence(ctx, presentationIndexes)
+	if err != nil {
+		return nil, err
+	}
+	for editionIndex := range editions {
+		for presentationIndex := range editions[editionIndex].Presentations {
+			presentationGraph := &editions[editionIndex].Presentations[presentationIndex]
+			if item, found := evidence[presentationGraph.Presentation.ID]; found {
+				itemCopy := item
+				presentationGraph.ProjectionEvidence = &itemCopy
+			}
+			for renditionIndex := range presentationGraph.Renditions {
+				rGraph := &presentationGraph.Renditions[renditionIndex]
+				rGraph.Availability.AvailableLocations = availability[rGraph.Rendition.BlobID]
+				applyObservedPresentation(&presentationGraph.Presentation, &rGraph.Rendition, rGraph.Availability.SizeBytes)
+			}
+		}
+	}
+	return editions, nil
+}
+
+func (database *Database) listProjectionEvidence(ctx context.Context,
+	presentationIndexes map[string][2]int) (map[string]ProjectionEvidence, error) {
+	result := make(map[string]ProjectionEvidence, len(presentationIndexes))
+	if len(presentationIndexes) == 0 {
+		return result, nil
+	}
+	identifiers := make([]string, 0, len(presentationIndexes))
+	for identifier := range presentationIndexes {
+		identifiers = append(identifiers, identifier)
+	}
+	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(identifiers)), ",")
+	arguments := make([]any, 0, len(identifiers))
+	for _, identifier := range identifiers {
+		arguments = append(arguments, identifier)
+	}
+	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT presentation_id, value, origin,
+		confidence, review_status, observed_at, updated_at FROM projection_evidence
+		WHERE presentation_id IN (`+placeholders+`)`), arguments...)
+	if err != nil {
+		return nil, fmt.Errorf("list scene projection evidence: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var item ProjectionEvidence
+		var observedAt, updatedAt string
+		if err := rows.Scan(&item.PresentationID, &item.Value, &item.Origin, &item.Confidence,
+			&item.ReviewStatus, &observedAt, &updatedAt); err != nil {
+			return nil, fmt.Errorf("scan scene projection evidence: %w", err)
+		}
+		item.ObservedAt, err = parseTime(observedAt)
+		if err != nil {
+			return nil, err
+		}
+		item.UpdatedAt, err = parseTime(updatedAt)
+		if err != nil {
+			return nil, err
+		}
+		result[item.PresentationID] = item
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate scene projection evidence: %w", err)
+	}
+	return result, nil
+}
+
+func (database *Database) listBlobLocations(ctx context.Context, libraryID string, blobIDs []string) (map[string][]AvailableLocation, error) {
+	result := make(map[string][]AvailableLocation, len(blobIDs))
+	if len(blobIDs) == 0 {
+		return result, nil
+	}
+	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(blobIDs)), ",")
+	arguments := make([]any, 0, len(blobIDs)+1)
+	arguments = append(arguments, libraryID)
+	for _, blobID := range blobIDs {
+		arguments = append(arguments, blobID)
+		result[blobID] = []AvailableLocation{}
+	}
+	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT locations.blob_id, locations.id,
+		locations.library_id, locations.source_id, sources.name, sources.kind, sources.enabled,
+		locations.available, locations.missing_at FROM file_locations locations
+		JOIN library_sources sources ON sources.id = locations.source_id
+		WHERE locations.library_id = ? AND locations.blob_id IN (`+placeholders+`)
+		ORDER BY locations.blob_id, locations.source_id, locations.id`), arguments...)
+	if err != nil {
+		return nil, fmt.Errorf("list scene blob availability: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var blobID string
+		var location AvailableLocation
+		var missingAt sql.NullString
+		if err := rows.Scan(&blobID, &location.ID, &location.LibraryID, &location.SourceID,
+			&location.SourceName, &location.SourceKind, &location.SourceEnabled, &location.Available,
+			&missingAt); err != nil {
+			return nil, fmt.Errorf("scan scene blob availability: %w", err)
+		}
+		if missingAt.Valid {
+			parsed, err := parseTime(missingAt.String)
+			if err != nil {
+				return nil, err
+			}
+			location.MissingAt = &parsed
+		}
+		result[blobID] = append(result[blobID], location)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate scene blob availability: %w", err)
+	}
+	return result, nil
+}
+
+func (database *Database) listExternalAliases(ctx context.Context, sceneID string) ([]ExternalAlias, error) {
+	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT namespace, external_id,
+		scene_id, created_at FROM scene_external_aliases WHERE scene_id = ?
+		ORDER BY namespace, external_id`), sceneID)
+	if err != nil {
+		return nil, fmt.Errorf("list external aliases: %w", err)
+	}
+	defer rows.Close()
+	aliases := make([]ExternalAlias, 0)
+	for rows.Next() {
+		var alias ExternalAlias
+		var createdAt string
+		if err := rows.Scan(&alias.Namespace, &alias.ExternalID, &alias.SceneID, &createdAt); err != nil {
+			return nil, fmt.Errorf("scan external alias: %w", err)
+		}
+		alias.CreatedAt, err = parseTime(createdAt)
+		if err != nil {
+			return nil, err
+		}
+		aliases = append(aliases, alias)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate external aliases: %w", err)
+	}
+	return aliases, nil
+}

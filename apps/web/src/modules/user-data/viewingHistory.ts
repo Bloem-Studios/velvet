@@ -1,0 +1,734 @@
+// This module is the only owner of viewing history: playback records views through it, and
+// recommendations and history views read through it. History lives in Velvet Core for a
+// signed-in account whose Core holds user data (see userDataHome), held here as a per-page
+// snapshot so readers stay synchronous; otherwise it is Browser-Stored Data in the account's
+// own bucket (signed-out use has one bucket).
+import {
+  clearViewingHistory as clearCoreViewingHistory,
+  listViewingHistory,
+  recordViewingHistory,
+  type ViewingHistoryEntry,
+  type ViewingHistoryInput,
+} from '../../platform/velvet/accountCollectionsSdk';
+import {
+  ensureBucketCurrent,
+  knownSubjectDigest,
+  resolveAccountBucket,
+  sendForAccount,
+  type AccountBucket,
+} from './accountBuckets';
+import {
+  AccountChangedError,
+  accountCurrent,
+  captureAccount,
+  type AccountToken,
+} from './accountSync';
+import { accountCollections } from './localCollections';
+import {
+  LOCAL_USER_DATA_COLLECTION_KEYS,
+  viewingHistoryCollection,
+  type LocalViewingHistoryRecord,
+  type ViewingHistoryEntityRef,
+} from './localUserDataCollections';
+import {
+  accountBoundRequest,
+  beginClearing,
+  clearGenerationsLearned,
+  USER_DATA_CLEARED_EVENT,
+  type ClearedCategoriesDetail,
+} from './clearGenerations';
+import { getSessionMode, SESSION_MODES } from './sessionMode';
+import { inUserDataHome, lastUserDataHomeFor } from './userDataHome';
+
+/** A viewed scene as the recommendation engine and history views consume it. */
+export interface ViewingHistory {
+  id: string;
+  title: string;
+  studio?: ViewingHistoryEntityRef;
+  performers?: ViewingHistoryEntityRef[];
+  tags?: ViewingHistoryEntityRef[];
+  /** Core supplied a redacted entry for a missing catalog scene. */
+  unavailable?: boolean;
+  viewedAt: number; // epoch milliseconds
+  activeWatchSeconds?: number; // Measured watching; absence means unknown.
+  watchDuration?: number; // Furthest playback position (legacy).
+  totalDuration?: number; // total scene duration in seconds
+  rewatched?: boolean;
+  /** Times this scene was played; absent on entries built outside this module. */
+  playCount?: number;
+  paths?: { screenshot: string; preview?: string | null; stream?: string | null };
+  files?: Array<{ duration: number }>;
+}
+
+/** Scene facts known at the time of viewing. Omitted fields keep previously stored values. */
+export interface ViewedSceneDetails {
+  title?: string;
+  studio?: ViewingHistoryEntityRef;
+  performers?: ViewingHistoryEntityRef[];
+  tags?: ViewingHistoryEntityRef[];
+  thumbnailUrl?: string;
+}
+
+export interface ViewedSceneInput {
+  sceneId: string;
+  activeWatchSeconds?: number;
+  watchSessionId?: string;
+  positionSeconds: number;
+  durationSeconds?: number;
+  details?: ViewedSceneDetails;
+}
+
+export const VIEWING_HISTORY_LIMIT = 50;
+export const VIEWING_HISTORY_UPDATED_EVENT = 'viewingHistoryUpdated';
+/** Pre-collection storage key; entries found here are migrated once and the key is removed. */
+export const LEGACY_VIEWING_HISTORY_STORAGE_KEY = 'viewingHistory';
+
+const historyBuckets = accountCollections(viewingHistoryCollection, {
+  id: 'user-owned-viewing-history',
+  storageKey: LOCAL_USER_DATA_COLLECTION_KEYS.viewingHistory,
+  getKey: (item) => item.id,
+});
+
+// History publishes its own account and resolved source together. Pending work and snapshots
+// retire with that session, even if the last resolved browser bucket still names it.
+type HistoryRecord = LocalViewingHistoryRecord & { unavailable?: boolean };
+type HistorySnapshot = AccountBucket & { records: HistoryRecord[] | null };
+type HistoryWork = { token: AccountToken; promise: Promise<void> };
+let historySnapshot: HistorySnapshot | null = null;
+let hydration: HistoryWork | null = null;
+let writes: HistoryWork | null = null;
+let clearVersion = 0;
+
+const currentHistorySnapshot = (): HistorySnapshot | null => {
+  if (!historySnapshot || !accountCurrent(historySnapshot.token)) return null;
+  const home = lastUserDataHomeFor(historySnapshot.digest, 'history');
+  return home === (historySnapshot.records ? 'browser' : 'core') ? null : historySnapshot;
+};
+
+export const viewingHistoryStoredOnCore = (): boolean => currentHistorySnapshot()?.records != null;
+
+const signedOut = (token: AccountToken): boolean => token.settled && token.subject === null;
+
+const currentBrowserHistory = () => {
+  const token = captureAccount();
+  const digest = token.subject ? knownSubjectDigest(token.subject) : null;
+  return digest || signedOut(token) ? historyBuckets.forAccount(digest) : null;
+};
+
+// Stored records keep epoch seconds; legacy entries used ms.
+const toSeconds = (timestamp: number): number => (timestamp >= 1e12 ? timestamp / 1000 : timestamp);
+const toMilliseconds = (timestamp: number): number =>
+  timestamp < 1e12 ? timestamp * 1000 : timestamp;
+
+const isGhostSession = (): boolean => getSessionMode() === SESSION_MODES.GHOST;
+
+const notifyViewingHistoryChanged = (): void => {
+  try {
+    window.dispatchEvent(new Event(VIEWING_HISTORY_UPDATED_EVENT));
+  } catch (error) {
+    console.warn('Failed to dispatch viewingHistoryUpdated event:', error);
+  }
+};
+
+const isEntityRef = (value: unknown): value is ViewingHistoryEntityRef =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as ViewingHistoryEntityRef).id === 'string' &&
+  typeof (value as ViewingHistoryEntityRef).name === 'string';
+
+const entityRefs = (value: unknown): ViewingHistoryEntityRef[] | undefined =>
+  Array.isArray(value) ? value.filter(isEntityRef) : undefined;
+
+const finiteNumber = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+
+const storedRecords = (): HistoryRecord[] => {
+  const snapshot = currentHistorySnapshot();
+  if (snapshot) return snapshot.records ?? historyBuckets.forAccount(snapshot.digest).toArray;
+  const token = captureAccount();
+  if (signedOut(token)) return historyBuckets.forAccount(null).toArray;
+  if (token.subject) void hydrateViewingHistory();
+  return [];
+};
+
+const trimToLimit = (collection: ReturnType<typeof historyBuckets.forAccount>): void => {
+  const records = [...collection.toArray].sort((a, b) => a.viewedAt - b.viewedAt);
+  const excess = records.length - VIEWING_HISTORY_LIMIT;
+  if (excess > 0) {
+    collection.delete(records.slice(0, excess).map((record) => record.id));
+  }
+};
+
+// Only signed-out use migrates the pre-collection history key.
+const migrateLegacyViewingHistory = (): void => {
+  const collection = historyBuckets.forAccount(null);
+  let stored: string | null;
+  try {
+    stored = localStorage.getItem(LEGACY_VIEWING_HISTORY_STORAGE_KEY);
+  } catch {
+    return;
+  }
+  if (!stored) return;
+
+  let legacy: unknown = [];
+  try {
+    legacy = JSON.parse(stored);
+  } catch {
+    console.warn('Legacy viewing history could not be read and was discarded.');
+  }
+
+  try {
+    for (const value of Array.isArray(legacy) ? legacy : []) {
+      if (typeof value !== 'object' || value === null) continue;
+      const item = value as Record<string, unknown>;
+      const viewedAt = finiteNumber(item.viewedAt);
+      if (typeof item.id !== 'string' || !item.id || viewedAt === undefined) continue;
+      if (collection.toArray.some((record) => record.sceneId === item.id)) continue;
+
+      const paths = item.paths as { screenshot?: unknown } | undefined;
+      const files = Array.isArray(item.files) ? (item.files as Array<{ duration?: unknown }>) : [];
+      collection.insert({
+        id: item.id,
+        sceneId: item.id,
+        viewedAt: toSeconds(viewedAt),
+        title: typeof item.title === 'string' ? item.title : undefined,
+        studio: isEntityRef(item.studio) ? item.studio : undefined,
+        performers: entityRefs(item.performers),
+        tags: entityRefs(item.tags),
+        watchDuration: finiteNumber(item.watchDuration),
+        duration: finiteNumber(item.totalDuration) ?? finiteNumber(files[0]?.duration),
+        thumbnailUrl: typeof paths?.screenshot === 'string' ? paths.screenshot : undefined,
+        playCount: item.rewatched === true ? 2 : 1,
+      });
+    }
+    trimToLimit(collection);
+    localStorage.removeItem(LEGACY_VIEWING_HISTORY_STORAGE_KEY);
+  } catch (error) {
+    console.warn('Legacy viewing history could not be migrated:', error);
+  }
+};
+
+const prepare = (): void => {
+  if (!signedOut(captureAccount())) return;
+  void historyBuckets.forAccount(null).preload();
+  migrateLegacyViewingHistory();
+};
+
+const toViewingHistory = (record: HistoryRecord): ViewingHistory => ({
+  id: record.sceneId,
+  title: record.title ?? '',
+  unavailable: record.unavailable,
+  studio: record.studio,
+  performers: record.performers,
+  tags: record.tags,
+  viewedAt: toMilliseconds(record.viewedAt),
+  watchDuration: record.watchDuration,
+  activeWatchSeconds: record.activeWatchSeconds,
+  totalDuration: record.duration,
+  rewatched: (record.playCount ?? 1) > 1,
+  playCount: record.playCount ?? 1,
+  paths: record.thumbnailUrl ? { screenshot: record.thumbnailUrl } : undefined,
+  files: record.duration ? [{ duration: record.duration }] : undefined,
+});
+
+/** All stored history, oldest first, one entry per scene, regardless of session mode. */
+export const exportViewingHistory = (includeUnavailable = false): ViewingHistory[] => {
+  prepare();
+  // Older builds stored one row per play; fold them into one entry per scene.
+  const byScene = new Map<string, { latest: HistoryRecord; playCount: number }>();
+  for (const record of storedRecords()) {
+    if (record.unavailable && !includeUnavailable) continue;
+    const plays = record.playCount ?? 1;
+    const group = byScene.get(record.sceneId);
+    if (!group) {
+      byScene.set(record.sceneId, { latest: record, playCount: plays });
+      continue;
+    }
+    group.playCount += plays;
+    if (record.viewedAt >= group.latest.viewedAt) group.latest = record;
+  }
+  const ordered = [...byScene.values()]
+    .map(({ latest, playCount }) => ({ ...latest, playCount }))
+    .sort((a, b) => a.viewedAt - b.viewedAt);
+  // Core already enforces its own retention limit. The browser limit is for local storage.
+  return (viewingHistoryStoredOnCore() ? ordered : ordered.slice(-VIEWING_HISTORY_LIMIT)).map(
+    toViewingHistory
+  );
+};
+
+/** History visible to recommendations and history views. Ghost sessions expose none. */
+export const readViewingHistory = (includeUnavailable = false): ViewingHistory[] =>
+  isGhostSession() ? [] : exportViewingHistory(includeUnavailable);
+
+export const getViewingHistoryPlayCount = (sceneId: string): number => {
+  prepare();
+  return storedRecords().reduce(
+    (count, record) => count + (record.sceneId === sceneId ? (record.playCount ?? 1) : 0),
+    0
+  );
+};
+
+const fromCoreEntry = (entry: ViewingHistoryEntry): HistoryRecord => ({
+  id: entry.sceneId,
+  sceneId: entry.sceneId,
+  viewedAt: Date.parse(entry.viewedAt) / 1000,
+  title: entry.title,
+  unavailable: entry.unavailable,
+  studio: entry.studio,
+  performers: entry.performers,
+  tags: entry.tags,
+  thumbnailUrl: entry.thumbnailUrl,
+  watchDuration: entry.watchedSeconds,
+  activeWatchSeconds: entry.activeWatchSeconds,
+  duration: entry.durationSeconds,
+  playCount: entry.playCount,
+});
+
+const coreInput = (
+  record: LocalViewingHistoryRecord,
+  plays: number,
+  viewedAt?: string
+): ViewingHistoryInput => ({
+  plays,
+  watchedSeconds: Math.max(0, record.watchDuration ?? 0),
+  ...(record.activeWatchSeconds !== undefined
+    ? { activeWatchSeconds: record.activeWatchSeconds }
+    : {}),
+  ...(viewedAt ? { viewedAt } : {}),
+  ...(record.duration !== undefined ? { durationSeconds: Math.max(0, record.duration) } : {}),
+  ...(record.title ? { title: record.title.slice(0, 300) } : {}),
+  ...(record.thumbnailUrl && record.thumbnailUrl.length <= 1024
+    ? { thumbnailUrl: record.thumbnailUrl }
+    : {}),
+  ...(record.studio ? { studio: record.studio } : {}),
+  ...(record.performers ? { performers: record.performers.slice(0, 20) } : {}),
+  ...(record.tags ? { tags: record.tags.slice(0, 30) } : {}),
+});
+
+const writeBrowserRecord = (
+  collection: ReturnType<typeof historyBuckets.forAccount>,
+  next: LocalViewingHistoryRecord,
+  duplicates: LocalViewingHistoryRecord[]
+): void => {
+  if (duplicates.length > 0) collection.delete(duplicates.map((record) => record.id));
+  if (collection.has(next.id)) {
+    collection.update(next.id, (draft) => Object.assign(draft, next));
+  } else {
+    collection.insert(next);
+  }
+  trimToLimit(collection);
+};
+
+const activeSessions = new Map<string, number>();
+
+const buildView = (
+  input: ViewedSceneInput,
+  countsAsPlay: boolean,
+  records: HistoryRecord[],
+  sessionKey: string,
+  viewedAt: number
+) => {
+  const existing = records
+    .filter((record) => record.sceneId === input.sceneId)
+    .sort((a, b) => b.viewedAt - a.viewedAt);
+  const [primary, ...duplicates] = existing;
+  const plays = countsAsPlay || existing.length === 0 ? 1 : 0;
+  const playCount = existing.reduce((count, record) => count + (record.playCount ?? 1), 0) + plays;
+  const details = input.details ?? {};
+  let activeWatchSeconds = primary?.activeWatchSeconds;
+  if (
+    input.watchSessionId &&
+    input.activeWatchSeconds !== undefined &&
+    Number.isFinite(input.activeWatchSeconds) &&
+    input.activeWatchSeconds >= 0
+  ) {
+    const key = `${sessionKey}:${input.sceneId}:${input.watchSessionId}`;
+    if (!activeSessions.has(key)) {
+      if (activeSessions.size >= 100) activeSessions.delete(activeSessions.keys().next().value!);
+      activeSessions.set(key, primary?.activeWatchSeconds ?? 0);
+    }
+    activeWatchSeconds = Math.max(
+      activeWatchSeconds ?? 0,
+      Math.min(1_000_000, activeSessions.get(key)! + input.activeWatchSeconds)
+    );
+  }
+  const next: LocalViewingHistoryRecord = {
+    id: primary?.id ?? input.sceneId,
+    sceneId: input.sceneId,
+    viewedAt,
+    title: details.title ?? primary?.title,
+    studio: details.studio ?? primary?.studio,
+    performers: details.performers ?? primary?.performers,
+    tags: details.tags ?? primary?.tags,
+    thumbnailUrl: details.thumbnailUrl ?? primary?.thumbnailUrl,
+    watchDuration: Math.max(input.positionSeconds, primary?.watchDuration ?? 0),
+    activeWatchSeconds,
+    duration: input.durationSeconds ?? primary?.duration,
+    playCount,
+  };
+
+  return { next, duplicates, plays };
+};
+
+const loadCoreRecords = async (token: AccountToken): Promise<HistoryRecord[]> =>
+  (await listViewingHistory(accountBoundRequest(token))).map(fromCoreEntry);
+
+const writeViewedScene = (
+  input: ViewedSceneInput,
+  countsAsPlay: boolean,
+  token: AccountToken
+): boolean => {
+  if (isGhostSession()) return false;
+  if (!accountCurrent(token) || (!token.subject && !signedOut(token))) {
+    console.debug('Viewing history write dropped because the account changed.');
+    return false;
+  }
+  const viewedAt = Date.now() / 1000;
+  if (signedOut(token)) {
+    const collection = historyBuckets.forAccount(null);
+    void collection.preload();
+    migrateLegacyViewingHistory();
+    const { next, duplicates } = buildView(
+      input,
+      countsAsPlay,
+      collection.toArray,
+      'browser',
+      viewedAt
+    );
+    writeBrowserRecord(collection, next, duplicates);
+    notifyViewingHistoryChanged();
+    return true;
+  }
+
+  const previousWrite = writes && accountCurrent(writes.token) ? writes.promise : null;
+  const pendingRead = hydration && accountCurrent(hydration.token) ? hydration.promise : null;
+  const version = clearVersion;
+  let applied: { previous: HistorySnapshot | null; next: HistorySnapshot } | undefined;
+  const applyCoreView = (digest: string, records: HistoryRecord[]) => {
+    const view = buildView(input, countsAsPlay, records, `${digest}:core`, viewedAt);
+    applied = {
+      previous: historySnapshot,
+      next: {
+        token,
+        digest,
+        records: [view.next, ...records.filter((row) => row.sceneId !== input.sceneId)],
+      },
+    };
+    historySnapshot = applied.next;
+    notifyViewingHistoryChanged();
+    return view;
+  };
+  const snapshot = currentHistorySnapshot();
+  // The first write on an idle Core snapshot is visible immediately. A write that starts
+  // during hydration waits for its base so the read cannot hide it or inflate its play count.
+  const optimistic =
+    !previousWrite && !pendingRead && snapshot?.digest && snapshot.records
+      ? applyCoreView(snapshot.digest, snapshot.records)
+      : null;
+
+  const promise = (async () => {
+    await previousWrite;
+    await pendingRead;
+    if (version !== clearVersion) return;
+    await inUserDataHome(
+      async ({ account }) => {
+        if (account === null) throw new AccountChangedError();
+        const current = currentHistorySnapshot();
+        let records = current?.records;
+        if (!records) {
+          // A resolved home change retires the browser view while Core is rehydrated.
+          historySnapshot = null;
+          notifyViewingHistoryChanged();
+          records = await loadCoreRecords(token);
+        }
+        if (!accountCurrent(token)) throw new AccountChangedError();
+        if (version !== clearVersion) return;
+        const { next, plays } = optimistic ?? applyCoreView(account, records);
+        await recordViewingHistory(input.sceneId, coreInput(next, plays), token);
+      },
+      async ({ account }) => {
+        const collection = historyBuckets.forAccount(account);
+        await collection.preload();
+        if (!accountCurrent(token)) throw new AccountChangedError();
+        if (version !== clearVersion) return;
+        const { next, duplicates } = buildView(
+          input,
+          countsAsPlay,
+          collection.toArray,
+          `${account}:browser`,
+          viewedAt
+        );
+        writeBrowserRecord(collection, next, duplicates);
+        historySnapshot = { token, digest: account, records: null };
+        notifyViewingHistoryChanged();
+      },
+      { account: token, collection: 'history' }
+    );
+  })()
+    .catch((error: unknown) => {
+      if (!accountCurrent(token) || error instanceof AccountChangedError) {
+        if (applied && historySnapshot === applied.next) {
+          historySnapshot = applied.previous;
+          notifyViewingHistoryChanged();
+        }
+        console.debug('Viewing history write dropped because the account changed.');
+      } else {
+        console.warn('Viewing history could not be saved through Velvet Core.');
+      }
+    })
+    .finally(() => {
+      if (writes?.promise === promise) writes = null;
+    });
+  writes = { token, promise };
+  return true;
+};
+
+/** Counts a play for the account that started the view. Ghost sessions keep no history. */
+export const recordSceneView = (input: ViewedSceneInput, account = captureAccount()): boolean =>
+  writeViewedScene(input, true, account);
+
+/** Record watch progress, creating its history entry if playback start was missed. */
+export const recordSceneWatchProgress = (
+  input: ViewedSceneInput,
+  account = captureAccount()
+): boolean => writeViewedScene(input, false, account);
+
+/** Final progress for an already-recorded view can leave with the document. */
+export function flushSceneWatchProgress(input: ViewedSceneInput, token: AccountToken): boolean {
+  if (isGhostSession() || !accountCurrent(token)) return false;
+  if (signedOut(token)) return recordSceneWatchProgress(input, token);
+
+  const snapshot = currentHistorySnapshot();
+  if (!snapshot?.records?.some((record) => record.sceneId === input.sceneId)) return false;
+
+  const { next } = buildView(
+    input,
+    false,
+    snapshot.records,
+    `${snapshot.digest}:core`,
+    Date.now() / 1000
+  );
+  historySnapshot = {
+    ...snapshot,
+    records: [next, ...snapshot.records.filter((record) => record.sceneId !== input.sceneId)],
+  };
+  notifyViewingHistoryChanged();
+  void recordViewingHistory(input.sceneId, coreInput(next, 0), token, true).catch(() => {
+    // The document may already be gone. An unconfirmed save must not replace the known snapshot.
+    if (historySnapshot?.records?.[0] === next) {
+      historySnapshot = snapshot;
+      notifyViewingHistoryChanged();
+    }
+  });
+  return true;
+}
+
+/** Clears only this browser's copy of the current account's history. */
+export const clearBrowserViewingHistory = (): void => {
+  const collection = currentBrowserHistory();
+  if (!collection) return;
+  void collection.preload();
+  const ids = collection.toArray.map((record) => record.id);
+  if (ids.length > 0) collection.delete(ids);
+  notifyViewingHistoryChanged();
+};
+
+/** Clears only this browser's copy of one account's history: the bucket named by `digest`
+ * (null: signed-out use), never the bucket of whichever account the latest resolution found. */
+export const clearBrowserViewingHistoryOf = async (digest: string | null): Promise<void> => {
+  const collection = historyBuckets.forAccount(digest);
+  await collection.preload();
+  const ids = collection.toArray.map((record) => record.id);
+  if (ids.length > 0) collection.delete(ids);
+  notifyViewingHistoryChanged();
+};
+
+/**
+ * Clears one account's history (signed-out use is an account of its own): this browser's bucket
+ * of that account and this page's copy of its Core history, then for a signed-in account its Core
+ * history, sent only while the session names that account and it is current here
+ * (sendForAccount). Its history writes are held back meanwhile, and the generation Core's answer
+ * reports is adopted before they are let go. With `core: false` (a clear of all user data, which
+ * already erased Core) no Core request is sent. Nothing here asks who is signed in now; an
+ * account change stops it with AccountChangedError.
+ */
+export const clearViewingHistoryOf = async (
+  bucket: AccountBucket,
+  options: { core?: boolean } = {}
+): Promise<void> => {
+  ensureBucketCurrent(bucket);
+  const end =
+    bucket.digest !== null && options.core !== false
+      ? beginClearing(bucket.token, ['history'])
+      : null;
+  try {
+    await clearViewingHistoryHeld(bucket, end !== null);
+  } finally {
+    end?.();
+  }
+};
+
+const clearViewingHistoryHeld = async (bucket: AccountBucket, core: boolean): Promise<void> => {
+  activeSessions.clear();
+  clearVersion++;
+  hydration = null;
+  if (bucket.digest !== null && viewingHistoryStoredOnCore())
+    historySnapshot = { ...bucket, records: [] };
+  if (bucket.digest === null) {
+    // Only signed-out use migrates the pre-collection key, so it is that account's.
+    try {
+      localStorage.removeItem(LEGACY_VIEWING_HISTORY_STORAGE_KEY);
+      sessionStorage.removeItem(LEGACY_VIEWING_HISTORY_STORAGE_KEY);
+    } catch {
+      // Storage may be unavailable; the collection is cleared below.
+    }
+  }
+  await clearBrowserViewingHistoryOf(bucket.digest);
+  if (bucket.digest === null || !core) return;
+  await sendForAccount(bucket, (bound) =>
+    inUserDataHome(
+      async (scope) => {
+        if (scope.account !== bucket.digest) throw new AccountChangedError();
+        await clearCoreViewingHistory(bound);
+      },
+      () => undefined,
+      { signal: bound.signal, collection: 'history' }
+    )
+  );
+  await clearGenerationsLearned();
+};
+
+// A clear of history learned from another device (or a refused history write): this page's copy
+// of the account's Core history and its counted viewing sessions are dropped, and the history is
+// read again. The browser bucket, which holds device-only history, is kept.
+if (typeof window !== 'undefined')
+  window.addEventListener(USER_DATA_CLEARED_EVENT, (event) => {
+    const detail = (event as CustomEvent<ClearedCategoriesDetail>).detail;
+    if (!detail?.categories.includes('history')) return;
+    for (const key of [...activeSessions.keys()])
+      if (key.startsWith(`${detail.account ?? 'browser'}:`)) activeSessions.delete(key);
+    const snapshot = currentHistorySnapshot();
+    if (snapshot?.digest === detail.account && snapshot.records) {
+      clearVersion++;
+      hydration = null;
+      historySnapshot = { ...snapshot, records: [] };
+      void hydrateViewingHistory();
+    }
+    notifyViewingHistoryChanged();
+  });
+
+/**
+ * Clears the current account's history, in Core or in this browser.
+ * Its Core request is bound to the account signed in when it was called: it is sent only when
+ * the session still names that account's bucket and the account is still current here, and it
+ * names that account to Core, which refuses it for another one.
+ */
+export const clearViewingHistory = (): void => {
+  activeSessions.clear();
+  clearVersion++;
+  hydration = null;
+  const snapshot = currentHistorySnapshot();
+  if (snapshot?.records) {
+    const { digest: account, token } = snapshot;
+    historySnapshot = { ...snapshot, records: [] };
+    void inUserDataHome(
+      (scope) => {
+        if (scope.account !== account || !accountCurrent(token)) throw new AccountChangedError();
+        return clearCoreViewingHistory(accountBoundRequest(token));
+      },
+      () => undefined,
+      { account: token, collection: 'history' }
+    ).catch(() => console.warn('Viewing history could not be cleared through Velvet Core.'));
+  }
+  if (signedOut(captureAccount())) {
+    try {
+      localStorage.removeItem(LEGACY_VIEWING_HISTORY_STORAGE_KEY);
+      sessionStorage.removeItem(LEGACY_VIEWING_HISTORY_STORAGE_KEY);
+    } catch {
+      // Storage may be unavailable.
+    }
+  }
+  clearBrowserViewingHistory();
+};
+
+/**
+ * Reads the account's history from Velvet Core when Core holds it, so synchronous readers see
+ * it, and notifies them. Without Core it only resolves the account's bucket.
+ */
+export function hydrateViewingHistory(): Promise<void> {
+  if (hydration && accountCurrent(hydration.token)) return hydration.promise;
+  const token = captureAccount();
+  if (!token.subject) return Promise.resolve();
+  const pendingWrite = writes && accountCurrent(writes.token) ? writes.promise : null;
+  const promise = Promise.resolve(pendingWrite)
+    .then(() =>
+      inUserDataHome<HistorySnapshot>(
+        async ({ account: digest }) => ({
+          token,
+          digest,
+          records: await loadCoreRecords(token),
+        }),
+        async ({ account: digest }) => {
+          await historyBuckets.forAccount(digest).preload();
+          return { token, digest, records: null };
+        },
+        { account: token, collection: 'history' }
+      )
+    )
+    .then((snapshot) => {
+      if (hydration?.promise !== promise) return;
+      ensureBucketCurrent(snapshot);
+      historySnapshot = snapshot;
+      notifyViewingHistoryChanged();
+    })
+    .catch((error: unknown) => {
+      if (accountCurrent(token) && !(error instanceof AccountChangedError))
+        console.warn('Viewing history could not be read.');
+    })
+    .finally(() => {
+      if (hydration?.promise === promise) hydration = null;
+    });
+  hydration = { token, promise };
+  return promise;
+}
+
+/**
+ * Moves the history this browser kept for the signed-in account (while Velvet Core held no
+ * user data for it) into Core once Core holds it, keeping each entry's time and plays.
+ * Core adds the plays it is sent, so each entry leaves the browser as soon as Core has counted
+ * it: a move interrupted part-way leaves only the entries Core never received, and a retry
+ * sends just those. Returns true when anything moved.
+ */
+export const moveBrowserHistoryToCore = async (): Promise<boolean> => {
+  const token = captureAccount();
+  const bucket = await resolveAccountBucket(token);
+  if (bucket.digest === null) return false;
+  const collection = historyBuckets.forAccount(bucket.digest);
+  await collection.preload();
+  const records = [...collection.toArray];
+  if (records.length === 0) return false;
+  let moved = false;
+  await inUserDataHome(
+    async () => {
+      for (const record of records) {
+        ensureBucketCurrent(bucket);
+        await recordViewingHistory(
+          record.sceneId,
+          coreInput(
+            record,
+            Math.max(1, record.playCount ?? 1),
+            new Date(toMilliseconds(record.viewedAt)).toISOString()
+          ),
+          token
+        );
+        // This entry was acknowledged for this bucket even if the session has since changed.
+        collection.delete(record.id);
+        moved = true;
+      }
+    },
+    () => undefined,
+    { account: token, collection: 'history' }
+  );
+  if (moved && accountCurrent(token)) await hydrateViewingHistory();
+  return moved;
+};

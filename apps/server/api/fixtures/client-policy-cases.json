@@ -1,0 +1,83 @@
+{
+  "version": "client-policy-fixtures-v1",
+  "cases": [
+    {
+      "name": "installation defaults remain available",
+      "patches": [],
+      "expected": {
+        "imagesAllowed": true,
+        "galleriesAllowed": true,
+        "downloadsAllowed": true,
+        "offlineAllowed": true,
+        "castingAllowed": true,
+        "externalPlaybackAllowed": true,
+        "downloadItemLimit": 100,
+        "downloadByteLimit": 107374182400,
+        "offlineRetentionHours": 720,
+        "allowedRenditionClasses": ["stream", "original", "offline"]
+      }
+    },
+    {
+      "name": "device restrictions cannot be broadened by a user scope",
+      "patches": [
+        {
+          "scopeKind": "device",
+          "scopeId": "tv",
+          "policy": {
+            "imagesAllowed": false,
+            "downloadsAllowed": false,
+            "maxPlaybackWidth": 1920,
+            "maxPlaybackBitrate": 12000000,
+            "allowedRenditionClasses": ["stream"]
+          }
+        },
+        {
+          "scopeKind": "user",
+          "scopeId": "fixture-user",
+          "policy": {
+            "imagesAllowed": true,
+            "downloadsAllowed": true,
+            "maxPlaybackWidth": 3840,
+            "maxPlaybackBitrate": 30000000,
+            "allowedRenditionClasses": ["stream", "original"]
+          }
+        }
+      ],
+      "expected": {
+        "imagesAllowed": false,
+        "downloadsAllowed": false,
+        "maxPlaybackWidth": 1920,
+        "maxPlaybackBitrate": 12000000,
+        "allowedRenditionClasses": ["stream"]
+      }
+    },
+    {
+      "name": "limits select the smallest matching cap",
+      "patches": [
+        {
+          "scopeKind": "installation",
+          "scopeId": "default",
+          "policy": {
+            "downloadItemLimit": 40,
+            "downloadByteLimit": 21474836480,
+            "offlineRetentionHours": 168
+          }
+        },
+        {
+          "scopeKind": "role",
+          "scopeId": "user",
+          "policy": {
+            "downloadItemLimit": 10,
+            "downloadByteLimit": 5368709120,
+            "offlineRetentionHours": 72
+          }
+        }
+      ],
+      "expected": {
+        "downloadItemLimit": 10,
+        "downloadByteLimit": 5368709120,
+        "offlineRetentionHours": 72
+      }
+    }
+  ]
+}

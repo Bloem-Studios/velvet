@@ -1,0 +1,7 @@
+generatorName: kotlin
+additionalProperties:
+  packageName: app.velvet.sdk
+  library: jvm-okhttp4
+  serializationLibrary: jackson
+  dateLibrary: java8
+  hideGenerationTimestamp: true

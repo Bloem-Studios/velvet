@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "displayName": "Local scene",
+      "evidence": {
+        "bestPhashDistance": -1,
+        "deleted": false,
+        "durationDeltaMs": 60000,
+        "durationMatches": 0,
+        "fingerprintCount": 0,
+        "fingerprints": [],
+        "images": null,
+        "localDurationMs": 0,
+        "matchBasis": "title",
+        "minDurationDiffSeconds": -1,
+        "oshashMatches": 0,
+        "performers": [],
+        "phashMatches": 0,
+        "providerDurationMs": 60000,
+        "providerId": "remote-scene",
+        "providerIdExact": false,
+        "releaseDate": "",
+        "studio": {
+          "id": "studio-1",
+          "name": "Studio"
+        },
+        "studioHintExact": false,
+        "titleExact": true,
+        "titleSimilarity": 1,
+        "urls": null
+      },
+      "externalId": "remote-scene",
+      "unavailable": false
+    }
+  ],
+  "outcome": "candidates",
+  "requests": [
+    {
+      "operationName": "SearchScene",
+      "variables": {
+        "term": "scene Local"
+      }
+    }
+  ]
+}

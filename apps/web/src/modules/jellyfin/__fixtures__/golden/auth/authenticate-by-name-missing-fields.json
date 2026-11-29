@@ -1,0 +1,17 @@
+{
+  "id": "auth/authenticate-by-name-missing-fields",
+  "profile": "player",
+  "route": "POST /Users/AuthenticateByName",
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/Users/AuthenticateByName",
+    "headers": { "Accept": "application/json" },
+    "body": { "Username": "" }
+  },
+  "response": {
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "BadRequest", "message": "Username and password are required" }
+  },
+  "coreCalls": []
+}

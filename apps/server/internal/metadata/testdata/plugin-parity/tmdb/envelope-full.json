@@ -1,0 +1,127 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 4,
+        "exactMatchCount": 1,
+        "externalId": 9603
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "9603",
+        "namespace": "tmdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 4,
+        "exactMatchCount": 1,
+        "externalId": 9603
+      },
+      "field": "name",
+      "value": "The Lattice"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 4,
+        "exactMatchCount": 1,
+        "externalId": 9603
+      },
+      "field": "overview",
+      "value": "A clerk learns the truth about her town."
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 4,
+        "exactMatchCount": 1,
+        "externalId": 9603
+      },
+      "field": "poster_path",
+      "value": "/poster-9603.jpg"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 4,
+        "exactMatchCount": 1,
+        "externalId": 9603
+      },
+      "field": "release_date",
+      "value": "1999-03-31"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "externalId": 9603,
+        "source": "movie_details_with_credits"
+      },
+      "field": "studio",
+      "value": {
+        "id": "9079",
+        "name": "Vale Road Pictures",
+        "namespace": "tmdb:company"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "externalId": 9603,
+        "source": "movie_details_with_credits"
+      },
+      "field": "performers",
+      "value": [
+        {
+          "as": "Tobias A. Archer / Nox",
+          "performer": {
+            "id": "96384",
+            "name": "Kellan Reese",
+            "namespace": "tmdb:person"
+          }
+        },
+        {
+          "as": "Marlowe",
+          "performer": {
+            "id": "92975",
+            "name": "Lorcan Fairbourne",
+            "namespace": "tmdb:person"
+          }
+        },
+        {
+          "as": "Tamsin",
+          "performer": {
+            "id": "90530",
+            "name": "Corra-Anne Mott",
+            "namespace": "tmdb:person"
+          }
+        }
+      ]
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "matched"
+}

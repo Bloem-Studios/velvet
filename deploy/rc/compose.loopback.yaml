@@ -1,0 +1,14 @@
+# Optional: publish Web on this host's loopback, 127.0.0.1:${VELVET_WEB_PORT:-13000}.
+#
+# For a loopback-only installation (no proxy: open http://127.0.0.1:13000 or use an SSH tunnel),
+# or for nginx running on the host itself. With VELVET_WEB_BEHIND_PROXY=true every connection
+# through this port is trusted as the reverse proxy: every local user and process on the host can
+# then choose its own client address, protocol and host. A proxy on a shared Docker network needs
+# no host port at all; leave this file out.
+#
+# Select it explicitly (with your own compose.override.yaml, if you have one, listed too):
+#   COMPOSE_FILE=compose.yaml:compose.loopback.yaml   (in .env)
+services:
+  velvet-web:
+    ports:
+      - "127.0.0.1:${VELVET_WEB_PORT:-13000}:3000"

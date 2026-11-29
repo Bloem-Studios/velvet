@@ -1,0 +1,50 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tpdb_markers",
+        "markerCount": 4,
+        "pullOnly": true,
+        "submittedLocalData": false
+      },
+      "field": "marker_set",
+      "value": {
+        "complete": true,
+        "cursor": "",
+        "markers": [
+          {
+            "endMs": 12500,
+            "externalId": "1001",
+            "startMs": 12500,
+            "title": "Opening"
+          },
+          {
+            "endMs": 75000,
+            "externalId": "tpdb:2a6cf91de47f1f6c9536bf2c",
+            "startMs": 75000,
+            "title": "Second chapter"
+          },
+          {
+            "endMs": 0,
+            "externalId": "tpdb:db7e591d0b3add16d63afe77",
+            "startMs": 0,
+            "title": "  Spaced title  "
+          },
+          {
+            "endMs": 3600000,
+            "externalId": "1004",
+            "startMs": 3600000,
+            "title": "Late"
+          }
+        ],
+        "namespace": "tpdb",
+        "policy": "review",
+        "sceneExternalId": "tpdb-scene-1"
+      }
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "matched"
+}

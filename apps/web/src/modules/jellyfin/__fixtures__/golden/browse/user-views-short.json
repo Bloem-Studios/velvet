@@ -1,0 +1,50 @@
+{
+  "id": "browse/user-views-short",
+  "profile": "player",
+  "route": "GET /UserViews",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/UserViews",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "Items": [
+        {
+          "Id": "scenes-library",
+          "ServerId": "3ab8d589b5e2c77ade96614f29ef4cc6",
+          "Name": "Scenes",
+          "Type": "CollectionFolder",
+          "CollectionType": "movies",
+          "Etag": "scenes-library-etag",
+          "IsFolder": true,
+          "ChildCount": 0,
+          "SortName": "scenes",
+          "DisplayPreferencesId": "scenes-library",
+          "BackdropImageTags": [],
+          "ImageBlurHashes": {},
+          "ImageTags": {},
+          "LocationType": "FileSystem",
+          "MediaType": "Unknown",
+          "Path": "/scenes",
+          "EnableMediaSourceDisplay": true,
+          "UserData": {
+            "PlaybackPositionTicks": 0,
+            "PlayCount": 0,
+            "IsFavorite": false,
+            "Played": false,
+            "Key": "scenes-library",
+            "ItemId": "scenes-library",
+            "UnplayedItemCount": 0,
+            "PlayedPercentage": 0
+          }
+        }
+      ],
+      "TotalRecordCount": 1,
+      "StartIndex": 0
+    }
+  },
+  "coreCalls": []
+}

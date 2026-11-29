@@ -1,0 +1,160 @@
+{
+  "version": "1",
+  "observedAt": "2026-08-12",
+  "stashRuntimeRequired": false,
+  "behaviors": [
+    {
+      "id": "provider-identity-and-links",
+      "label": "Provider identities and external links",
+      "observedPackages": ["externalLinksEnhanced", "performerStashboxUrlToID"],
+      "disposition": "native",
+      "replacement": "Provider aliases and reviewed metadata claims",
+      "operationIds": ["resolveCatalogEntityAlias", "getCatalogEntityMetadata", "runMetadataProvider"],
+      "verification": "metadata and public HTTP contract tests"
+    },
+    {
+      "id": "performer-facts",
+      "label": "Extra performer facts",
+      "observedPackages": ["extraPerformerInfo"],
+      "disposition": "native",
+      "replacement": "Field-allowlisted provider claims with manual authority",
+      "operationIds": ["getCatalogEntityMetadata", "setCatalogEntityMetadataOverride"],
+      "verification": "metadata claim precedence tests"
+    },
+    {
+      "id": "performer-image-sets",
+      "label": "Performer galleries and multi-performer image tagging",
+      "observedPackages": ["babepediaGalleryScraper", "performerGallery", "stashdb-performer-gallery", "stashTagPerformerImage", "porngals4-gallery"],
+      "disposition": "native",
+      "replacement": "Provider gallery import, content-addressed images, and provenance-aware performer relationships",
+      "operationIds": ["runMetadataProvider", "listCatalogImages", "listCatalogGalleries"],
+      "verification": "provider gallery refresh and relationship reconciliation tests"
+    },
+    {
+      "id": "matched-performer-enrichment",
+      "label": "Matched performer enrichment",
+      "observedPackages": ["stashPerformerMatchScrape"],
+      "disposition": "native",
+      "replacement": "Ambiguous-match review followed by approved provider claims",
+      "operationIds": ["listMetadataMatchCandidates", "reviewMetadataMatchCandidate", "runMetadataProvider"],
+      "verification": "metadata match review tests"
+    },
+    {
+      "id": "provider-marker-imports",
+      "label": "Timestamp Trade and ThePornDB marker imports",
+      "observedPackages": ["timestampTrade", "TPDBMarkers"],
+      "disposition": "native",
+      "replacement": "Pull-only marker evidence with explicit review and edition-local timing",
+      "operationIds": ["listProviderMarkers", "reviewProviderMarkers", "listSceneMarkers"],
+      "verification": "provider marker review and timeline tests"
+    },
+    {
+      "id": "performer-scene-compare",
+      "label": "Performer scene comparison",
+      "observedPackages": ["performerSceneCompare"],
+      "disposition": "native",
+      "replacement": "Canonical search, entity relationships, and persisted dedupe evidence",
+      "operationIds": ["searchCatalog", "listSceneCatalogEntities", "listDedupeCandidates"],
+      "verification": "discovery and dedupe contract tests"
+    },
+    {
+      "id": "assisted-parsing",
+      "label": "Date, filename, path, title, and default-data parsing",
+      "observedPackages": ["date-parser", "filename-parser", "path-parser", "title-from-filename", "default-data-for-path"],
+      "disposition": "native",
+      "replacement": "Deterministic preview/apply with bounded evidence and explicit confirmation",
+      "operationIds": ["createFilenamePreview", "getAssistedPreview", "applyAssistedPreview"],
+      "verification": "assisted preview/apply tests"
+    },
+    {
+      "id": "marker-duplicate-review",
+      "label": "Duplicate marker detection",
+      "observedPackages": ["duplicate-marker-detector"],
+      "disposition": "native",
+      "replacement": "Persisted marker candidates, tolerance-based duplicate suppression, and explicit fill/replace review that preserves manual markers",
+      "operationIds": ["listProviderMarkers", "reviewProviderMarkers", "listSceneMarkers"],
+      "verification": "provider-marker evidence, tolerance-dedupe, and manual-authority tests"
+    },
+    {
+      "id": "media-duplicate-review",
+      "label": "Perceptual media duplicate tagging",
+      "observedPackages": ["phash-duplicate-tagger"],
+      "disposition": "native",
+      "replacement": "Versioned fingerprints with persisted evidence and keep/merge decisions",
+      "operationIds": ["startSeekAssetGeneration", "discoverDedupeCandidates", "reviewDedupeCandidate"],
+      "verification": "fingerprint and dedupe lifecycle tests"
+    },
+    {
+      "id": "marker-tag-copy",
+      "label": "Copy marker relationships to scenes",
+      "observedPackages": ["scene-marker-tags-to-scene"],
+      "disposition": "native",
+      "replacement": "Canonical marker and scene relationships instead of decision tags",
+      "operationIds": ["listSceneMarkers", "setSceneCatalogEntities"],
+      "verification": "marker and relationship public seam tests"
+    },
+    {
+      "id": "scene-cover-workflows",
+      "label": "Scene cover crop, selection, reset, and regeneration",
+      "observedPackages": ["scene-cover-cropper", "set-scene-cover"],
+      "disposition": "native",
+      "replacement": "Versioned artwork recipes with manual-choice preservation",
+      "operationIds": ["getCatalogArtwork", "generateCatalogArtwork", "selectCatalogArtwork", "resetCatalogArtwork"],
+      "verification": "artwork lifecycle and manual authority tests"
+    },
+    {
+      "id": "interactive-sidecars",
+      "label": "Funscript discovery, multi-axis binding, offsets, and motion summaries",
+      "observedPackages": ["StashInteractiveTools"],
+      "disposition": "native",
+      "replacement": "Rendition-bound timed actions and client-local permissioned drivers",
+      "operationIds": ["listRenditionTimedActions", "listTimedActionCandidates", "setRenditionTimedAction"],
+      "verification": "timed-action scanner, timeline, API, and player safety tests"
+    },
+    {
+      "id": "extended-statistics",
+      "label": "Extended statistics",
+      "observedPackages": ["extended-stats"],
+      "disposition": "native",
+      "replacement": "Logical and physical catalog statistics",
+      "operationIds": ["getCatalogStatistics"],
+      "verification": "archive-aware statistics tests"
+    },
+    {
+      "id": "tag-graph",
+      "label": "Navigable tag relationships",
+      "observedPackages": ["tag-graph"],
+      "disposition": "native",
+      "replacement": "Canonical hierarchical entity discovery",
+      "operationIds": ["searchCatalog", "listCatalogEntities"],
+      "verification": "hierarchy expansion and navigation-target tests"
+    },
+    {
+      "id": "batch-result-toggle",
+      "label": "Batch result selection",
+      "observedPackages": ["stash-batch-result-toggle"],
+      "disposition": "native",
+      "replacement": "Accessible explicit bulk preview selection and apply confirmation",
+      "operationIds": ["getAssistedPreview", "applyAssistedPreview", "bulkUpdateCatalogEntities"],
+      "verification": "assisted and bulk-operation Web tests"
+    },
+    {
+      "id": "legacy-ui-helper-runtime",
+      "label": "Userscript, UI-library, and Cropper.JS runtime injection",
+      "observedPackages": ["CommunityScriptsUILibrary", "stash-userscript-library", "userscript-functions", "cropper-js"],
+      "disposition": "retired",
+      "replacement": "Native Velvet Web workflows or signed, isolated extension routes; arbitrary page injection is not supported",
+      "operationIds": ["listExtensions", "installExtension", "getExtensionRoute"],
+      "verification": "extension isolation and Web no-Stash trace tests"
+    },
+    {
+      "id": "github-scraper-checker",
+      "label": "GitHub scraper checker",
+      "observedPackages": ["github-scraper-checker"],
+      "disposition": "retired",
+      "replacement": "Signed provider/extension packages and operator-visible provider health; runtime GitHub scraper execution is not supported",
+      "operationIds": ["listExtensions", "listMetadataProviders", "getComponentHealth"],
+      "verification": "extension package verification and provider health tests"
+    }
+  ]
+}

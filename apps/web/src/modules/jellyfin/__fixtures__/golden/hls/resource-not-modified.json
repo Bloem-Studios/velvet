@@ -1,0 +1,38 @@
+{
+  "id": "hls/resource-not-modified",
+  "profile": "player",
+  "route": "GET /Playback/:sessionId/resources/:resourceId",
+  "note": "If-None-Match with the resource's ETag: Core answers 304 itself, before ServeContent.",
+  "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"],
+  "bindings": [
+    {
+      "from": "hls/master-from-play-session",
+      "extract": { "manifestLinePrefix": "/jellyfin/Playback/" },
+      "into": "{{resourceUrl}}"
+    }
+  ],
+  "request": {
+    "method": "GET",
+    "path": "{{resourceUrl}}",
+    "headers": {
+      "Accept": "application/json",
+      "X-Emby-Token": "viewer:golden-code",
+      "If-None-Match": "\"5dfbabeedf318bf33c0927c43d7630f51b82f351740301354fa3d7fc51f0132e\""
+    }
+  },
+  "response": {
+    "status": 304,
+    "headers": {
+      "cache-control": "private, max-age=3600, immutable",
+      "etag": "\"5dfbabeedf318bf33c0927c43d7630f51b82f351740301354fa3d7fc51f0132e\""
+    }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/playback-sessions/77777777-7777-4777-8777-777777777771/resources/88888888-8888-4888-8888-888888888888",
+      "credential": "protocol+owner",
+      "ifNoneMatch": "\"5dfbabeedf318bf33c0927c43d7630f51b82f351740301354fa3d7fc51f0132e\""
+    }
+  ]
+}

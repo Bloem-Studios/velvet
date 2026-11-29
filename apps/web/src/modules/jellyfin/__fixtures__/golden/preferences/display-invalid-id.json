@@ -1,0 +1,16 @@
+{
+  "id": "preferences/display-invalid-id",
+  "profile": "player",
+  "route": "GET /DisplayPreferences/:displayPrefsId",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/DisplayPreferences/bad.id",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Invalid display preferences ID" }
+  },
+  "coreCalls": []
+}

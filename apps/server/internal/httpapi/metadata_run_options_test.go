@@ -1,0 +1,86 @@
+package httpapi_test
+
+import (
+	"context"
+	"net/http"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/Velvet-Project/velvet-server/internal/httpapi"
+	jobservice "github.com/Velvet-Project/velvet-server/internal/jobs"
+	"github.com/Velvet-Project/velvet-server/internal/storage"
+)
+
+// TestMetadataProviderRunRejectsConflictingOptions pins the run-option
+// combinations the HTTP API refuses and the message it gives for each.
+func TestMetadataProviderRunRejectsConflictingOptions(t *testing.T) {
+	database, library, scene := createHTTPCatalogFixture(t)
+	provider, err := database.CreateMetadataProvider(context.Background(), storage.CreateMetadataProviderParams{
+		LibraryID: library.ID, Key: "run-options", Name: "Run options", Version: "1",
+		Adapter: storage.MetadataProviderAdapterCustomJSON, Endpoint: "https://metadata.example/claims",
+		AllowedFields: []string{"external_alias"}, Timeout: time.Second, MaxResultBytes: 65536, RequestBudget: 2,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	jobs, err := jobservice.New(database)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = jobs.Close() })
+	handler := httpapi.NewTestHandler(t, httpapi.Dependencies{
+		Identity: identityResolverStub{principal: httpapi.Principal{
+			Kind: httpapi.PrincipalOIDCUser, Subject: "metadata-admin", Roles: []string{"admin"},
+		}},
+		Audit: database, Scenes: database, Metadata: database,
+		Jobs: jobs, JobRecords: database, Entities: database,
+	})
+	routes := handler.Routes()
+	const galleryMessage = "Gallery pulls cannot be combined with a search, an external ID, or background mode."
+	const lookupMessage = "Provide either a search query or an external ID, not both."
+	long := func(length int) string { return strings.Repeat("a", length) }
+	cases := []struct {
+		name    string
+		body    map[string]any
+		message string
+	}{
+		{name: "plain", body: map[string]any{}},
+		{name: "background", body: map[string]any{"background": true}},
+		{name: "gallery pull", body: map[string]any{"pullGalleries": true}},
+		{name: "blank search in background", body: map[string]any{"background": true, "searchQuery": "  "}},
+		{name: "search at limit", body: map[string]any{"searchQuery": " " + long(500) + " "}},
+		{name: "external id at limit", body: map[string]any{"externalId": long(512)}},
+		{name: "gallery pull search", body: map[string]any{"pullGalleries": true, "searchQuery": "q"}, message: galleryMessage},
+		{name: "gallery pull external id", body: map[string]any{"pullGalleries": true, "externalId": "e"}, message: galleryMessage},
+		{name: "gallery pull background", body: map[string]any{"pullGalleries": true, "background": true}, message: galleryMessage},
+		{name: "gallery pull search too long", body: map[string]any{"pullGalleries": true, "searchQuery": long(501)}, message: galleryMessage},
+		{name: "search too long", body: map[string]any{"searchQuery": long(501)}, message: lookupMessage},
+		{name: "external id too long", body: map[string]any{"externalId": long(513)}, message: lookupMessage},
+		{name: "search and external id", body: map[string]any{"searchQuery": "q", "externalId": "e"}, message: lookupMessage},
+		{name: "background search", body: map[string]any{"background": true, "searchQuery": "q"}, message: lookupMessage},
+		{name: "background external id", body: map[string]any{"background": true, "externalId": "e"}, message: lookupMessage},
+	}
+	for index, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			body := map[string]any{"entityId": scene.ID, "idempotencyKey": "run-options-" + strconv.Itoa(index)}
+			for key, value := range test.body {
+				body[key] = value
+			}
+			want := http.StatusAccepted
+			if test.message != "" {
+				want = http.StatusBadRequest
+			}
+			response := performJSONRequest(t, routes, http.MethodPost,
+				"/api/v1/libraries/"+library.ID+"/metadata/providers/"+provider.ID+"/runs", body, want)
+			if test.message == "" {
+				return
+			}
+			apiError, _ := response["error"].(map[string]any)
+			if apiError["code"] != "invalid_job_request" || apiError["message"] != test.message {
+				t.Fatalf("error = %#v, want message %q", response, test.message)
+			}
+		})
+	}
+}

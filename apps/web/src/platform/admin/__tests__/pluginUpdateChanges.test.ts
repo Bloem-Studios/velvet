@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest';
+
+import { pluginUpdateChanges } from '../pluginUpdateChanges';
+import type { ExtensionInstallation, ExtensionManifest } from '../../velvet/generated';
+
+const manifest = (overrides: Partial<ExtensionManifest> = {}): ExtensionManifest =>
+  ({
+    id: 'app.velvet.user-data',
+    name: 'User data',
+    version: '0.1.0',
+    contractRange: 'v1',
+    executable: 'user-data.wasm',
+    permissions: ['events:read'],
+    events: [],
+    tasks: [],
+    routes: [],
+    resources: [],
+    limits: {},
+    ...overrides,
+  }) as ExtensionManifest;
+
+const running = (overrides: Partial<ExtensionManifest> = {}, granted = ['events:read']) =>
+  ({
+    manifest: manifest(overrides),
+    digest: 'a'.repeat(64),
+    state: 'enabled',
+    grantedPermissions: granted,
+    appliedMigrations: [],
+  }) as unknown as ExtensionInstallation;
+
+describe('pluginUpdateChanges', () => {
+  it('lists nothing when an update widens nothing', () => {
+    expect(pluginUpdateChanges(running(), manifest({ version: '0.2.0' }))).toEqual([]);
+  });
+
+  // The TMDB version that can send a v3 API Key adds one credential handle and
+  // nothing else, so its review lists exactly that row. Catches the review hiding the handle or
+  // listing an unchanged host, method or budget. Pure, microseconds.
+  it('lists only the added credential handle for the TMDB API Key update', () => {
+    const broker = {
+      allowedHosts: ['api.themoviedb.org'],
+      allowedMethods: ['GET'],
+      credentialHandles: ['provider-bearer'],
+      maxRequests: 2,
+      maxRequestBytes: 0,
+      maxResponseBytes: 1048576,
+      timeoutSeconds: 10,
+      maxRedirects: 0,
+    };
+    const permissions = ['http-fetch:allowlist', 'secret:provider-credential'];
+    const changes = pluginUpdateChanges(
+      running({ permissions, httpBroker: broker } as Partial<ExtensionManifest>, permissions),
+      manifest({
+        version: '0.1.0',
+        permissions,
+        httpBroker: {
+          ...broker,
+          credentialHandles: ['provider-bearer', 'provider-query-api-key'],
+        },
+      } as Partial<ExtensionManifest>)
+    );
+    expect(changes).toEqual([
+      {
+        label: 'Credential handles',
+        before: ['provider-bearer'],
+        after: ['provider-bearer', 'provider-query-api-key'],
+        added: ['provider-query-api-key'],
+      },
+    ]);
+  });
+
+  it('names a new event subscription with its before and after', () => {
+    expect(pluginUpdateChanges(running(), manifest({ events: ['catalog.changed'] }))).toEqual([
+      {
+        label: 'Event subscriptions',
+        before: [],
+        after: ['catalog.changed'],
+        added: ['catalog.changed'],
+      },
+    ]);
+  });
+
+  it('compares permissions with the grants, not the declarations', () => {
+    const changes = pluginUpdateChanges(
+      running({ permissions: ['events:read', 'catalog:read'] }, ['events:read']),
+      manifest({ permissions: ['events:read', 'catalog:read'] })
+    );
+    expect(changes).toEqual([
+      {
+        label: 'Permissions',
+        before: ['events:read'],
+        after: ['events:read', 'catalog:read'],
+        added: ['catalog:read'],
+      },
+    ]);
+  });
+
+  it('names resources, contracts, brokers, database requirements and sensitive data', () => {
+    const labels = pluginUpdateChanges(
+      running(),
+      manifest({
+        resources: ['profiles'],
+        resourceContracts: { profiles: ['profiles.v1'] },
+        requiredBrokers: ['job:submit'],
+        databaseRequirements: [{ driver: 'postgres', feature: 'pgvector' }],
+        sensitiveData: true,
+        routes: ['GET /status'],
+      } as Partial<ExtensionManifest>)
+    ).map((change) => change.label);
+    expect(labels).toEqual([
+      'Routes',
+      'Resources',
+      'Resource contracts',
+      'Host brokers',
+      'Database requirements',
+      'Sensitive data',
+    ]);
+  });
+
+  it('lists a raised limit or budget before and after, and leaves lowered ones out', () => {
+    const limits = {
+      timeoutSeconds: 10,
+      maxConcurrentTasks: 1,
+      maxEventRetries: 2,
+      maxStorageBytes: 1048576,
+      maxResponseBytes: 1048576,
+    };
+    const broker = {
+      allowedHosts: ['api.example.test'],
+      allowedMethods: ['GET'],
+      credentialHandles: [],
+      maxRequests: 10,
+      maxRequestBytes: 1024,
+      maxResponseBytes: 1048576,
+      timeoutSeconds: 10,
+      maxRedirects: 1,
+    } as ExtensionManifest['httpBroker'];
+    const changes = pluginUpdateChanges(
+      running({ limits, httpBroker: broker }),
+      manifest({
+        limits: { ...limits, maxStorageBytes: 1099511627776, timeoutSeconds: 5 },
+        httpBroker: { ...broker!, maxRedirects: 5, maxRequestBytes: 512, timeoutSeconds: 30 },
+      })
+    );
+    expect(changes).toEqual([
+      {
+        label: 'Storage',
+        before: ['1 MiB'],
+        after: ['1 TiB'],
+        added: ['1 TiB'],
+        raised: true,
+      },
+      {
+        label: 'Outbound timeout',
+        before: ['10 s'],
+        after: ['30 s'],
+        added: ['30 s'],
+        raised: true,
+      },
+      {
+        label: 'Outbound redirects',
+        before: ['1'],
+        after: ['5'],
+        added: ['5'],
+        raised: true,
+      },
+    ]);
+  });
+
+  it('names new identity URLs', () => {
+    expect(
+      pluginUpdateChanges(
+        running(),
+        manifest({ identityUrls: ['https://api.example.test/p/{id}'] })
+      )
+    ).toEqual([
+      {
+        label: 'Identity URLs',
+        before: [],
+        after: ['https://api.example.test/p/{id}'],
+        added: ['https://api.example.test/p/{id}'],
+      },
+    ]);
+  });
+});

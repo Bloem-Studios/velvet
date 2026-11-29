@@ -1,0 +1,81 @@
+{
+  "id": "streamyfin/config-schema",
+  "profile": "player",
+  "route": "GET /streamyfin/config/schema",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/streamyfin/config/schema",
+    "headers": { "Accept": "application/json" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Streamyfin Configuration",
+      "type": "object",
+      "properties": {
+        "home": {
+          "type": "object",
+          "properties": {
+            "sections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "continueWatching",
+                      "latestAdded",
+                      "favorites",
+                      "random",
+                      "genre",
+                      "studio",
+                      "performer"
+                    ]
+                  },
+                  "title": { "type": "string" },
+                  "enabled": { "type": "boolean" },
+                  "filterId": {
+                    "type": "string",
+                    "description": "ID for genre/studio/performer sections"
+                  }
+                },
+                "required": ["type", "enabled"]
+              }
+            }
+          }
+        },
+        "playback": {
+          "type": "object",
+          "properties": {
+            "autoPlayNext": { "type": "boolean" },
+            "defaultQuality": {
+              "type": "string",
+              "enum": ["auto", "original", "1080p", "720p", "480p"]
+            },
+            "skipIntro": { "type": "boolean" }
+          }
+        },
+        "downloads": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "quality": { "type": "string" },
+            "wifiOnly": { "type": "boolean" }
+          }
+        },
+        "notifications": {
+          "type": "object",
+          "properties": {
+            "newContent": { "type": "boolean" },
+            "playbackStarted": { "type": "boolean" },
+            "sessionStarted": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  },
+  "coreCalls": []
+}

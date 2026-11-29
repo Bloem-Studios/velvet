@@ -1,0 +1,342 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "t-2",
+        "localDurationMs": 61000,
+        "matchedByFingerprint": true,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 0
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "t-2",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "t-2",
+        "localDurationMs": 61000,
+        "matchedByFingerprint": true,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 0
+      },
+      "field": "title",
+      "value": "Other"
+    }
+  ],
+  "outcome": "matched",
+  "requests": [
+    {
+      "operationName": "FindScenesBySceneFingerprints",
+      "variables": {
+        "fingerprints": [
+          [
+            {
+              "algorithm": "PHASH",
+              "hash": "123456789abcdef"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000001"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000002"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000003"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000004"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000005"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000006"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000007"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000008"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000009"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000000a"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000000b"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000000c"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000000d"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000000e"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000000f"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000010"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000011"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000012"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000013"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000014"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000015"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000016"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000017"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000018"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000019"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000001a"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000001b"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000001c"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000001d"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000001e"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000001f"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000020"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000021"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000022"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000023"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000024"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000025"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000026"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000027"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "operationName": "FindScenesBySceneFingerprints",
+      "variables": {
+        "fingerprints": [
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000028"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "0000000000000029"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000002a"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000002b"
+            }
+          ],
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "000000000000002c"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "operationName": "SearchScene",
+      "variables": {
+        "term": "Hinted Title"
+      }
+    },
+    {
+      "operationName": "FindScene",
+      "variables": {
+        "id": "t-2"
+      }
+    }
+  ]
+}

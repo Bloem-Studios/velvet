@@ -1,0 +1,52 @@
+{
+  "description": "A performer search with one exact name match resolves it, then one detail lookup hydrates it.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name"
+    ]
+  },
+  "entity": {
+    "kind": "performer",
+    "name": "Local name"
+  },
+  "responses": {
+    "SearchPerformer": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchPerformer": [
+              {
+                "id": "remote-42",
+                "name": "Local name"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "FindPerformer": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findPerformer": {
+              "id": "remote-42",
+              "name": "Local name",
+              "disambiguation": "",
+              "aliases": [],
+              "urls": [],
+              "images": [],
+              "deleted": false,
+              "merged_ids": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

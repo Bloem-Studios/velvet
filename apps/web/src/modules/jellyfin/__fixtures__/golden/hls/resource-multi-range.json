@@ -1,0 +1,44 @@
+{
+  "id": "hls/resource-multi-range",
+  "profile": "player",
+  "route": "GET /Playback/:sessionId/resources/:resourceId",
+  "note": "Two ranges: 206 multipart/byteranges, one part per range.",
+  "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"],
+  "bindings": [
+    {
+      "from": "hls/master-from-play-session",
+      "extract": { "manifestLinePrefix": "/jellyfin/Playback/" },
+      "into": "{{resourceUrl}}"
+    }
+  ],
+  "request": {
+    "method": "GET",
+    "path": "{{resourceUrl}}",
+    "headers": {
+      "Accept": "application/json",
+      "X-Emby-Token": "viewer:golden-code",
+      "Range": "bytes=0-1,4-5"
+    }
+  },
+  "response": {
+    "status": 206,
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "private, max-age=3600, immutable",
+      "content-disposition": "inline; filename=\"segment-000000.m4s\"",
+      "content-length": "330",
+      "content-type": "multipart/byteranges; boundary=<boundary>",
+      "etag": "\"5dfbabeedf318bf33c0927c43d7630f51b82f351740301354fa3d7fc51f0132e\"",
+      "last-modified": "Fri, 02 Jan 2026 03:04:05 GMT"
+    },
+    "bodyBase64": "LS08Ym91bmRhcnk+DQpDb250ZW50LVJhbmdlOiBieXRlcyAwLTEvMTYNCkNvbnRlbnQtVHlwZTogdmlkZW8vaXNvLnNlZ21lbnQNCg0KAQINCi0tPGJvdW5kYXJ5Pg0KQ29udGVudC1SYW5nZTogYnl0ZXMgNC01LzE2DQpDb250ZW50LVR5cGU6IHZpZGVvL2lzby5zZWdtZW50DQoNCgUGDQotLTxib3VuZGFyeT4tLQ0K"
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/playback-sessions/77777777-7777-4777-8777-777777777771/resources/88888888-8888-4888-8888-888888888888",
+      "credential": "protocol+owner",
+      "range": "bytes=0-1,4-5"
+    }
+  ]
+}

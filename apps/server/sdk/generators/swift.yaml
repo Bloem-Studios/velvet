@@ -1,0 +1,12 @@
+generatorName: swift6
+additionalProperties:
+  projectName: VelvetServerSDK
+  packageName: VelvetServerSDK
+  podLicense: "'Apache-2.0'"
+  hideGenerationTimestamp: true
+  responseAs: AsyncAwait
+nameMappings:
+  container: mediaContainer
+typeMappings:
+  object: JSONValue
+  Dictionary: JSONValue

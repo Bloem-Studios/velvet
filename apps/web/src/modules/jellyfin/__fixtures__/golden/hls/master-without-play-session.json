@@ -1,0 +1,85 @@
+{
+  "id": "hls/master-without-play-session",
+  "profile": "player",
+  "route": "GET /Videos/:itemId/stream",
+  "note": "Without a play session the adapter plans one with its fallback profile.",
+  "intended": {
+    "reason": "The plugin computes Content-Length and ETag from the rewritten manifest, on GET and HEAD alike. Node keeps Core's ETag, which describes the manifest before the rewrite, and on HEAD also Core's Content-Length.",
+    "response": { "headers": { "etag": "\"<sha256:body>\"" } }
+  },
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Videos/22222222-2222-4222-8222-222222222222/stream",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "private, no-cache",
+      "content-length": "242",
+      "content-type": "application/vnd.apple.mpegurl; charset=utf-8",
+      "etag": "\"ded0b39de48b3a85e2d10410956c78f4c427e89a131b5664ce581bf303856792\"",
+      "last-modified": "Fri, 02 Jan 2026 03:04:05 GMT"
+    },
+    "bodyText": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000000\n/jellyfin/Playback/77777777-7777-4777-8777-777777777771/resources/88888888-8888-4888-8888-888888888888?playSessionId=77777777-7777-4777-8777-777777777771.<proof>\n"
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/playback-sessions/77777777-7777-4777-8777-777777777771/master.m3u8",
+      "credential": "protocol+owner"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/playback-plans",
+      "credential": "protocol+owner",
+      "body": {
+        "editionId": "",
+        "presentationId": "",
+        "renditionId": "66666666-6666-4666-8666-666666666666",
+        "capabilities": {
+          "containers": ["mp4", "mkv", "webm"],
+          "videoCodecs": ["h264", "hevc", "vp9", "av1"],
+          "audioCodecs": ["aac", "opus", "ac3", "eac3"],
+          "subtitleFormats": ["webvtt", "vtt"],
+          "hdrFormats": ["sdr", "hdr10", "hlg", "dolby_vision"],
+          "maxWidth": 7680,
+          "maxHeight": 4320,
+          "maxBitrate": 40000000,
+          "projections": ["rectilinear", "equirectangular", "fisheye"],
+          "stereoLayouts": ["mono", "side_by_side", "top_bottom"],
+          "vrViewModes": ["immersive", "viewport_2d", "derived_2d"],
+          "preferredSourceIds": [],
+          "allowRemux": true,
+          "allowTranscode": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}

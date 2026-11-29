@@ -1,0 +1,598 @@
+{
+  "actions": [
+    {
+      "kind": "name_only_detach",
+      "split": {
+        "credits": [
+          {
+            "after": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 0
+            },
+            "before": {},
+            "entityId": "0197aaaa-0000-7000-8000-000000000111",
+            "sceneId": "sa3"
+          },
+          {
+            "after": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 0
+            },
+            "before": {},
+            "entityId": "0197aaaa-0000-7000-8000-000000000111",
+            "sceneId": "sa4"
+          },
+          {
+            "after": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-ex"
+                }
+              ],
+              "position": 0
+            },
+            "before": {},
+            "entityId": "0197aaaa-0000-7000-8000-000000000112",
+            "sceneId": "sa5"
+          },
+          {
+            "after": {},
+            "before": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 1
+            },
+            "entityId": "0197aaaa-0000-7000-8000-000000000101",
+            "sceneId": "sa3"
+          },
+          {
+            "after": {},
+            "before": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 1
+            },
+            "entityId": "0197aaaa-0000-7000-8000-000000000101",
+            "sceneId": "sa4"
+          },
+          {
+            "after": {},
+            "before": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-ex"
+                }
+              ],
+              "position": 1
+            },
+            "entityId": "0197aaaa-0000-7000-8000-000000000101",
+            "sceneId": "sa5"
+          }
+        ],
+        "nameOnlyRecords": [
+          {
+            "entityId": "0197aaaa-0000-7000-8000-000000000112",
+            "name": "Marzipan",
+            "providerIds": [
+              "stash-box:example.org:performer:ex-77"
+            ],
+            "sceneCount": 1,
+            "studios": [
+              {
+                "id": "0197aaaa-0000-7000-8000-000000000510",
+                "name": "Example South Studio"
+              }
+            ]
+          },
+          {
+            "entityId": "0197aaaa-0000-7000-8000-000000000111",
+            "name": "Marzipan",
+            "providerIds": [
+              "stash-box:theporndb.net:performer:4401"
+            ],
+            "sceneCount": 2,
+            "studios": [
+              {
+                "id": "0197aaaa-0000-7000-8000-000000000501",
+                "name": "Example North Studio",
+                "network": {
+                  "id": "0197aaaa-0000-7000-8000-000000000500",
+                  "name": "Example Network"
+                }
+              }
+            ]
+          }
+        ],
+        "newEntities": [
+          "0197aaaa-0000-7000-8000-000000000111",
+          "0197aaaa-0000-7000-8000-000000000112"
+        ],
+        "plan": {
+          "Ambiguous": false,
+          "EntityID": "0197aaaa-0000-7000-8000-000000000101",
+          "Groups": [
+            {
+              "IDs": [
+                "stash-box:stashdb.org:performer:5d3c0000-0000-4000-8000-000000000001"
+              ],
+              "Keeps": true,
+              "Name": "Marzipan",
+              "Scenes": [
+                "sa1",
+                "sa2"
+              ]
+            },
+            {
+              "IDs": [
+                "stash-box:theporndb.net:performer:4401"
+              ],
+              "Keeps": false,
+              "Name": "Marzipan",
+              "Scenes": [
+                "sa3",
+                "sa4"
+              ]
+            },
+            {
+              "IDs": [
+                "stash-box:example.org:performer:ex-77"
+              ],
+              "Keeps": false,
+              "Name": "Marzipan",
+              "Scenes": [
+                "sa5"
+              ]
+            }
+          ],
+          "Unmatched": 0
+        }
+      }
+    },
+    {
+      "kind": "name_only_detach",
+      "split": {
+        "credits": [
+          {
+            "after": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 0
+            },
+            "before": {},
+            "entityId": "0197aaaa-0000-7000-8000-000000000211",
+            "sceneId": "sb2"
+          },
+          {
+            "after": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 0
+            },
+            "before": {},
+            "entityId": "0197aaaa-0000-7000-8000-000000000211",
+            "sceneId": "sb3"
+          },
+          {
+            "after": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 0
+            },
+            "before": {},
+            "entityId": "0197aaaa-0000-7000-8000-000000000211",
+            "sceneId": "sb4"
+          },
+          {
+            "after": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 0
+            },
+            "before": {},
+            "entityId": "0197aaaa-0000-7000-8000-000000000211",
+            "sceneId": "sb5"
+          },
+          {
+            "after": {},
+            "before": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 1
+            },
+            "entityId": "0197aaaa-0000-7000-8000-000000000201",
+            "sceneId": "sb2"
+          },
+          {
+            "after": {},
+            "before": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 1
+            },
+            "entityId": "0197aaaa-0000-7000-8000-000000000201",
+            "sceneId": "sb3"
+          },
+          {
+            "after": {},
+            "before": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 1
+            },
+            "entityId": "0197aaaa-0000-7000-8000-000000000201",
+            "sceneId": "sb4"
+          },
+          {
+            "after": {},
+            "before": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 1
+            },
+            "entityId": "0197aaaa-0000-7000-8000-000000000201",
+            "sceneId": "sb5"
+          }
+        ],
+        "nameOnlyRecords": [
+          {
+            "entityId": "0197aaaa-0000-7000-8000-000000000211",
+            "name": "Quokka",
+            "providerIds": [
+              "stash-box:theporndb.net:performer:7702",
+              "stash-box:theporndb.net:performer:7703"
+            ],
+            "sceneCount": 4,
+            "studios": [
+              {
+                "id": "0197aaaa-0000-7000-8000-000000000521",
+                "name": "Example Orchard Studio",
+                "network": {
+                  "id": "0197aaaa-0000-7000-8000-000000000520",
+                  "name": "Example Orchard Group"
+                }
+              }
+            ]
+          }
+        ],
+        "nameOnlyReviews": [
+          {
+            "existingEntityId": "0197aaaa-0000-7000-8000-000000000290",
+            "newEntityId": "0197aaaa-0000-7000-8000-000000000211",
+            "sharedNetworks": [
+              {
+                "id": "0197aaaa-0000-7000-8000-000000000520",
+                "name": "Example Orchard Group"
+              }
+            ]
+          }
+        ],
+        "newEntities": [
+          "0197aaaa-0000-7000-8000-000000000211"
+        ],
+        "plan": {
+          "Ambiguous": false,
+          "EntityID": "0197aaaa-0000-7000-8000-000000000201",
+          "Groups": [
+            {
+              "IDs": [
+                "stash-box:theporndb.net:performer:7701"
+              ],
+              "Keeps": true,
+              "Name": "Quokka",
+              "Scenes": [
+                "sb1"
+              ]
+            },
+            {
+              "IDs": [
+                "stash-box:theporndb.net:performer:7702",
+                "stash-box:theporndb.net:performer:7703"
+              ],
+              "Keeps": false,
+              "Name": "Quokka",
+              "Scenes": [
+                "sb2",
+                "sb3",
+                "sb4",
+                "sb5"
+              ]
+            }
+          ],
+          "Unmatched": 0
+        }
+      }
+    },
+    {
+      "kind": "name_only_detach",
+      "split": {
+        "credits": [
+          {
+            "after": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-ex"
+                }
+              ],
+              "position": 0
+            },
+            "before": {},
+            "entityId": "0197aaaa-0000-7000-8000-000000000311",
+            "sceneId": "sc3"
+          },
+          {
+            "after": {},
+            "before": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-ex"
+                }
+              ],
+              "position": 1
+            },
+            "entityId": "0197aaaa-0000-7000-8000-000000000301",
+            "sceneId": "sc3"
+          }
+        ],
+        "nameOnlyRecords": [
+          {
+            "entityId": "0197aaaa-0000-7000-8000-000000000311",
+            "name": "Pip|*_[x](http://evil.test)`<b>hi</b>\nsecond line",
+            "providerIds": [
+              "stash-box:example.org:performer:ex-`9`"
+            ],
+            "sceneCount": 1,
+            "studios": [
+              {
+                "id": "0197aaaa-0000-7000-8000-000000000530",
+                "name": "Studio <i>Ink</i> & [Co] | `x`"
+              }
+            ]
+          }
+        ],
+        "newEntities": [
+          "0197aaaa-0000-7000-8000-000000000311"
+        ],
+        "plan": {
+          "Ambiguous": false,
+          "EntityID": "0197aaaa-0000-7000-8000-000000000301",
+          "Groups": [
+            {
+              "IDs": [
+                "stash-box:theporndb.net:performer:9901"
+              ],
+              "Keeps": true,
+              "Name": "Thimble",
+              "Scenes": [
+                "sc1",
+                "sc2"
+              ]
+            },
+            {
+              "IDs": [
+                "stash-box:example.org:performer:ex-`9`"
+              ],
+              "Keeps": false,
+              "Name": "Pip|*_[x](http://evil.test)`<b>hi</b>\nsecond line",
+              "Scenes": [
+                "sc3"
+              ]
+            }
+          ],
+          "Unmatched": 0
+        }
+      }
+    },
+    {
+      "kind": "detach_stale_ids",
+      "split": {
+        "plan": {
+          "Ambiguous": false,
+          "EntityID": "0197aaaa-0000-7000-8000-000000000401",
+          "Groups": [
+            {
+              "IDs": [
+                "stash-box:stashdb.org:performer:5d3c0000-0000-4000-8000-000000000002"
+              ],
+              "Keeps": true,
+              "Name": "Sample Stale",
+              "Scenes": [
+                "sd1"
+              ]
+            }
+          ],
+          "Unmatched": 0,
+          "staleIds": [
+            {
+              "createdAt": "2026-01-01T00:00:00Z",
+              "evidence": [
+                {
+                  "claimIds": [
+                    "claim-1"
+                  ],
+                  "sceneId": "sd1"
+                }
+              ],
+              "externalId": "5d3c0000-0000-4000-8000-0000000000ff",
+              "namespace": "stash-box:stashdb.org:performer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "correction": {
+        "closedProposals": [
+          "proposal-1"
+        ],
+        "credits": [
+          {
+            "after": {},
+            "before": {
+              "owners": [
+                {
+                  "active": true,
+                  "createdAt": "2026-11-01T00:00:00Z",
+                  "providerId": "prov-tpdb"
+                }
+              ],
+              "position": 1
+            },
+            "entityId": "0197aaaa-0000-7000-8000-000000000601",
+            "sceneId": "se1"
+          }
+        ],
+        "destinationId": "0197aaaa-0000-7000-8000-000000000602",
+        "destinationName": "Sample Doubled",
+        "rule": "stale_performer_credit",
+        "sourceId": "0197aaaa-0000-7000-8000-000000000601",
+        "sourceName": "Sample Doubled"
+      },
+      "kind": "stale_credit"
+    }
+  ],
+  "digest": "718a886c9f98e652d730f8d718a5f4c38f4ebff06d75e5526f69a66386b90c35",
+  "inputs": "performers=7:1234567;scene casts=16:7654321;expired latest scene casts=0:0",
+  "libraryId": "0197aaaa-0000-7000-8000-000000000001",
+  "top50": [
+    {
+      "entityId": "0197aaaa-0000-7000-8000-000000000201",
+      "name": "Quokka",
+      "scenes": 4
+    },
+    {
+      "entityId": "0197aaaa-0000-7000-8000-000000000211",
+      "name": "Quokka",
+      "scenes": 4
+    },
+    {
+      "entityId": "0197aaaa-0000-7000-8000-000000000101",
+      "name": "Marzipan",
+      "scenes": 3
+    },
+    {
+      "entityId": "0197aaaa-0000-7000-8000-000000000111",
+      "name": "Marzipan",
+      "scenes": 2
+    },
+    {
+      "entityId": "0197aaaa-0000-7000-8000-000000000112",
+      "name": "Marzipan",
+      "scenes": 1
+    },
+    {
+      "entityId": "0197aaaa-0000-7000-8000-000000000301",
+      "name": "Thimble",
+      "scenes": 1
+    },
+    {
+      "entityId": "0197aaaa-0000-7000-8000-000000000311",
+      "name": "Pip|*_[x](http://evil.test)`<b>hi</b>\nsecond line",
+      "scenes": 1
+    },
+    {
+      "entityId": "0197aaaa-0000-7000-8000-000000000601",
+      "name": "Sample Doubled",
+      "scenes": 1
+    }
+  ],
+  "totals": {
+    "creditsAdded": 8,
+    "creditsRemoved": 9,
+    "doubleCreditScenes": 1,
+    "doubleCreditScenesRemaining": 0,
+    "examined": 2,
+    "idsRehomed": 0,
+    "majorityAgreeingScenes": 0,
+    "majorityContradictingScenes": 0,
+    "majorityRehomes": 0,
+    "majorityUnconfirmedScenes": 0,
+    "nameOnlyExamined": 3,
+    "nameOnlyFullNameIdsSkipped": 2,
+    "nameOnlyIdsDetached": 5,
+    "nameOnlyRecordsCreated": 4,
+    "nameOnlyReviewSuggestions": 1,
+    "nameOnlyScenesMoved": 8,
+    "nameOnlyStudioMergesAvoided": 1,
+    "ownershipChanges": 18,
+    "pastSplits": 0,
+    "proposals": 0,
+    "recordsRetired": 0,
+    "sceneRuleFolds": 0,
+    "sceneRuleProposalsClosed": 0,
+    "sceneRuleRecords": 0,
+    "sceneRuleScenes": 0,
+    "splits": 0,
+    "staleIdsDetached": 1
+  },
+  "version": 5
+}

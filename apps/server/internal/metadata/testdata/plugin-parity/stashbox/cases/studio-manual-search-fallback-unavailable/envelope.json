@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    {
+      "displayName": "Brambles Exxcel",
+      "evidence": {
+        "aliasExact": false,
+        "aliases": [],
+        "deleted": false,
+        "existingProviderAlias": "",
+        "images": [],
+        "nameExact": false,
+        "providerId": "s-1",
+        "providerIdExact": false,
+        "urls": []
+      },
+      "externalId": "s-1"
+    },
+    {
+      "displayName": "Brambles Live",
+      "evidence": {
+        "aliasExact": true,
+        "aliases": [
+          "Brambles"
+        ],
+        "deleted": false,
+        "existingProviderAlias": "",
+        "images": [],
+        "nameExact": false,
+        "providerId": "s-2",
+        "providerIdExact": false,
+        "urls": []
+      },
+      "externalId": "s-2"
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "candidates"
+}

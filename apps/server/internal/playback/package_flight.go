@@ -1,0 +1,245 @@
+package playback
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"maps"
+	"sync"
+
+	"github.com/Velvet-Project/velvet-server/internal/storage"
+)
+
+// Encoding belongs to the package, not its first viewer. Every subscriber keeps
+// its own authorization, opaque resource IDs and cancellation boundary.
+type packageFlight struct {
+	mu      sync.Mutex
+	clients map[string]*packageClient
+	closed  bool
+	cancel  context.CancelFunc
+	// software is set once the encode left its GPU for software, so
+	// viewers that join later are switched to its software plan too.
+	software bool
+}
+
+type packageClient struct {
+	ctx       context.Context
+	publisher *packagePublisher
+	done      chan error
+}
+
+// add joins client to the encode; software reports that the encode already
+// runs in software instead of the GPU its sessions chose. A viewer joining a
+// software encode validates and publishes against its software plan
+// (softwareFallbackSession), as the viewers before it do.
+func (f *packageFlight) add(client *packageClient) (joined, software bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.closed {
+		return false, false
+	}
+	if f.software {
+		client.publisher.session = softwareFallbackSession(client.publisher.session)
+	}
+	f.clients[client.publisher.session.ID] = client
+	return true, f.software
+}
+
+// markSoftware records that the encode runs in software and switches every
+// viewer following it to the software plan the producer now packages
+// (softwareFallbackSession), so each validates the
+// software output against the plan it was encoded to. It returns their
+// sessions as they were, for their rows; later viewers are switched by add.
+// Only the producer's goroutine publishes, and it is the one switching, so
+// no publication reads a session while it changes.
+func (f *packageFlight) markSoftware() []storage.PlaybackSession {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.software = true
+	sessions := make([]storage.PlaybackSession, 0, len(f.clients))
+	for _, client := range f.clients {
+		sessions = append(sessions, client.publisher.session)
+		client.publisher.session = softwareFallbackSession(client.publisher.session)
+	}
+	return sessions
+}
+
+func (f *packageFlight) remove(id string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	delete(f.clients, id)
+	if len(f.clients) == 0 {
+		f.closed = true
+		f.cancel()
+	}
+}
+
+func (f *packageFlight) finish(err error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.closed = true
+	for id, client := range f.clients {
+		client.done <- err
+		delete(f.clients, id)
+	}
+}
+
+// sessionIDs are the sessions following the encode now.
+func (f *packageFlight) sessionIDs() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	ids := make([]string, 0, len(f.clients))
+	for id := range f.clients {
+		ids = append(ids, id)
+	}
+	return ids
+}
+
+func (f *packageFlight) resetUnpublished() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, client := range f.clients {
+		client.publisher.resetUnpublished()
+	}
+}
+
+func (f *packageFlight) publish(ctx context.Context, producer *packagePublisher, final bool) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	// Publish to a snapshot of the subscribers without holding the lock:
+	// an output check can take seconds, and a viewer joining or leaving must
+	// not wait for it. Only the producer's goroutine publishes, so no
+	// subscriber's publisher is ever published concurrently.
+	f.mu.Lock()
+	clients := maps.Clone(f.clients)
+	if final {
+		// The final snapshot is the last: a viewer joining from here on is
+		// refused and starts a new flight (the cached package), never woken
+		// with success and no resources.
+		f.closed = true
+	}
+	f.mu.Unlock()
+	finished := make(map[string]error)
+	for id, client := range clients {
+		p := client.publisher
+		p.raw, p.input, p.sourceInfo = producer.raw, producer.input, producer.sourceInfo
+		p.encodeCtx = ctx // output checks run on the producer's context
+		// Once any viewer received the encode, later ones join a
+		// validated playlist: no first-fragment rules, no encoder memory.
+		p.joining = producer.started
+		// This callback serializes subscribers; immutable checksums can be shared.
+		p.checksums = producer.checksums
+		err := client.ctx.Err()
+		if err == nil {
+			err = p.publish(client.ctx, final)
+			// Before anything is published, a failed check of the
+			// encode's own output (playlist and segment shape, level,
+			// bitrate, stream graph) fails the attempt, not the viewers: the
+			// producer retries in software once and they keep waiting for
+			// it. Any other error, or any error once this viewer has gone, is
+			// this viewer's alone and only drops it below.
+			var output *outputValidationError
+			if err != nil && !final && !producer.started && !p.started && errors.As(err, &output) &&
+				client.ctx.Err() == nil {
+				return err
+			}
+		}
+		producer.started = producer.started || p.started
+		if err != nil || final {
+			finished[id] = err
+		}
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for id, err := range finished {
+		// A viewer that left meanwhile was already removed.
+		if current, ok := f.clients[id]; ok && current == clients[id] {
+			current.done <- err
+			delete(f.clients, id)
+		}
+	}
+	if final || len(f.clients) == 0 {
+		f.closed = true
+	}
+	if !final && len(f.clients) == 0 {
+		f.cancel()
+		return context.Canceled
+	}
+	return nil
+}
+
+// followPackage packages work, or follows an encode of the same package
+// already running. A session that chose a GPU the file or device may no
+// longer use (hardwareRefused) is switched to its software fallback first,
+// so it starts or joins a software encode: it never joins a hardware encode
+// still running for that file. That encode is not interrupted by
+// design: its viewers keep it unless it stalls, which the stall
+// handling moves to software as before.
+func (service *DeliveryService) followPackage(ctx context.Context, work storage.PlaybackSessionWork) error {
+	if hardwareTranscode(work.Session) && service.hardwareRefused(work.Session) {
+		slog.Info("playback session chose a GPU its file or device may no longer use; it packages in software",
+			"executor", work.Session.Executor)
+		work.Session = service.beginSoftwareFallback(work.Session, nil)
+	}
+	key := playbackPackageKey(work)
+	if key == "" {
+		key = work.Session.ID
+	}
+	client := &packageClient{ctx: ctx, publisher: newPackagePublisher(service, work, ""), done: make(chan error, 1)}
+	var flight *packageFlight
+	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		service.mu.Lock()
+		if service.closed {
+			service.mu.Unlock()
+			return context.Canceled
+		}
+		flight = service.flights[key]
+		if flight == nil {
+			jobCtx, cancel := context.WithTimeout(service.ctx, service.config.Timeout)
+			// Register the first subscriber before exposing the new flight.
+			flight = &packageFlight{clients: map[string]*packageClient{work.Session.ID: client}, cancel: cancel}
+			service.flights[key] = flight
+			service.waiters.Add(1)
+			go func(flight *packageFlight) {
+				defer service.waiters.Done()
+				defer cancel()
+				err := service.packageWork(jobCtx, work, flight)
+				flight.finish(err)
+				service.mu.Lock()
+				if service.flights[key] == flight {
+					delete(service.flights, key)
+				}
+				service.mu.Unlock()
+			}(flight)
+			service.mu.Unlock()
+			break
+		}
+		service.mu.Unlock()
+		// Publication may be probing or doing storage I/O under the flight lock.
+		// Never hold the global admission/cancellation lock while waiting for it.
+		if joined, software := flight.add(client); joined {
+			// Joining viewers follow an encoder that is already running.
+			service.config.Startup.PipelineStarted(work.Session.ID, "shared")
+			if software {
+				service.recordSoftwareSessions(work.Session)
+			}
+			break
+		}
+		service.mu.Lock()
+		if service.flights[key] == flight {
+			delete(service.flights, key)
+		}
+		service.mu.Unlock()
+	}
+	defer flight.remove(work.Session.ID)
+	select {
+	case err := <-client.done:
+		return err
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}

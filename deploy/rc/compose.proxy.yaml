@@ -1,0 +1,23 @@
+# Optional: attach Web, and only Web, to your reverse proxy's existing Docker network, so a
+# Traefik or nginx container reaches Web on port 3000 there. No host port is published.
+#
+# VELVET_PROXY_NETWORK names that network (required with this file); create it first, for
+# example: docker network create velvet-proxy. Web gets no static address: point the proxy at
+# the service name (velvet-web:3000).
+#
+# With VELVET_WEB_BEHIND_PROXY=true every peer that can reach Web's port is trusted as the proxy,
+# so keep only the proxy on that network (see README.md, "Client addresses behind a proxy or CDN").
+# If other containers share it, have the proxy authenticate its hop instead
+# (VELVET_WEB_PROXY_SECRET_FILE; README.md, "Authenticate the proxy hop").
+#
+# Select it explicitly:
+#   COMPOSE_FILE=compose.yaml:compose.proxy.yaml   (in .env)
+services:
+  velvet-web:
+    networks:
+      velvet-proxy: {}
+
+networks:
+  velvet-proxy:
+    external: true
+    name: ${VELVET_PROXY_NETWORK:?Set VELVET_PROXY_NETWORK to your reverse proxy's Docker network}

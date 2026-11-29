@@ -1,0 +1,19 @@
+# Optional overlay. PostgreSQL, scan locations, local legacy files and playback
+# scratch remain unchanged. Never publish this bucket or put credentials in Web.
+services:
+  velvet-server:
+    environment:
+      VELVET_ASSET_STORAGE: "${VELVET_ASSET_STORAGE:-s3}"
+      VELVET_S3_BUCKET: "${VELVET_S3_BUCKET:?Set a private managed-artwork bucket}"
+      VELVET_S3_REGION: "${VELVET_S3_REGION:?Set the bucket signing region}"
+      VELVET_S3_ENDPOINT: "${VELVET_S3_ENDPOINT:-}"
+      VELVET_S3_PREFIX: "${VELVET_S3_PREFIX:-velvet}"
+      VELVET_S3_PATH_STYLE: "${VELVET_S3_PATH_STYLE:-false}"
+      VELVET_S3_ALLOW_HTTP: "false"
+      AWS_SHARED_CREDENTIALS_FILE: /run/secrets/velvet-s3-credentials
+    secrets:
+      - velvet-s3-credentials
+
+secrets:
+  velvet-s3-credentials:
+    file: "${VELVET_S3_CREDENTIALS_FILE:?Set the absolute path to an operator-owned AWS-format credentials file}"

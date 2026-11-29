@@ -1,0 +1,81 @@
+// Rollup moves the unassigned dependencies of a manual chunk into that chunk. Anything the
+// player shares with first-paint code (Vite's runtime helpers, floating-ui via Headless UI)
+// therefore needs an explicit home, or the entry ends up statically importing the player.
+const VITE_RUNTIME_HELPERS = [
+  '\0vite/preload-helper',
+  '\0vite/modulepreload-polyfill',
+  '\0commonjsHelpers',
+];
+
+// These glyphs are only used by featured category tiles. Let the bundler keep them with the tiles.
+const FEATURED_CATEGORY_ICONS =
+  /\/24\/outline\/(?:esm\/)?(?:Gift|GlobeEuropeAfrica|ShoppingBag|Swatch)Icon\.js$/;
+
+export function getManualChunkName(id: string): string | undefined {
+  if (VITE_RUNTIME_HELPERS.some((helper) => id.startsWith(helper))) {
+    // vendor-react is always eager, so the helpers cost no extra request.
+    return 'vendor-react';
+  }
+
+  if (!id.includes('node_modules')) {
+    return;
+  }
+
+  if (id.includes('/@heroicons/')) {
+    return FEATURED_CATEGORY_ICONS.test(id) ? undefined : 'vendor-icons';
+  }
+
+  if (id.includes('/@floating-ui/')) {
+    return 'vendor-floating-ui';
+  }
+
+  if (id.includes('/hls.js/')) {
+    return 'vendor-hls';
+  }
+
+  if (id.includes('/@vidstack/') || id.includes('/media-icons/')) {
+    return 'vendor-player';
+  }
+
+  if (
+    id.includes('/node_modules/react/') ||
+    id.includes('/node_modules/react-dom/') ||
+    id.includes('/node_modules/scheduler/')
+  ) {
+    return 'vendor-react';
+  }
+
+  if (id.includes('/three/examples/')) {
+    return 'vendor-xr-examples';
+  }
+
+  // three resolves to build/three.module.js (+ three.core.js), not /three/src/, so it cannot be
+  // split further by path. Only the lazily loaded VR180 surface imports it.
+  if (id.includes('/three/')) {
+    return 'vendor-three';
+  }
+
+  if (id.includes('/graphql/') || id.includes('/ts-invariant/') || id.includes('/optimism/')) {
+    return 'vendor-graphql';
+  }
+}
+
+// Rolldown (Vite 8) puts a module in the highest-priority group that captures it, and a group
+// also captures the dependencies of its modules. Ranking the shared first-paint chunks above the
+// lazily loaded vendors keeps, for example, the preload helper out of vendor-player.
+const CHUNK_PRIORITY = [
+  'vendor-react',
+  'vendor-floating-ui',
+  'vendor-icons',
+  'vendor-graphql',
+  'vendor-hls',
+  'vendor-three',
+  'vendor-xr-examples',
+  'vendor-player',
+] as const;
+
+export const manualChunkGroups = CHUNK_PRIORITY.map((name, index) => ({
+  name,
+  test: (id: string) => getManualChunkName(id) === name,
+  priority: CHUNK_PRIORITY.length - index,
+}));

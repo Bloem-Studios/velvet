@@ -1,0 +1,74 @@
+name: Transcode hardware conformance
+
+on:
+  workflow_dispatch:
+    inputs:
+      backend:
+        description: Hardware backend exposed by the selected lab runner
+        required: true
+        type: choice
+        options: [nvidia, qsv, vaapi, videotoolbox]
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: [self-hosted, velvet-hardware]
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/server
+    env:
+      VELVET_HARDWARE_BACKEND: ${{ inputs.backend }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: apps/server/go.mod
+          cache: true
+      - name: Capture planner, output, fallback, and health evidence
+        run: ./scripts/run-transcode-conformance.sh transcode-conformance-${{ inputs.backend }}.json
+      - name: Check hardware pHash decoding against the Stash parity goldens
+        if: inputs.backend == 'vaapi'
+        env:
+          VELVET_STASH_PARITY_REQUIRE_HARDWARE: vaapi
+        run: go test -count=1 -v -run 'TestHardwarePHashDecodeMatchesStash|TestStoredFingerprintsMatchStash' ./internal/stashparity
+      - name: Prove the documented container device boundary
+        if: inputs.backend == 'qsv' || inputs.backend == 'vaapi'
+        env:
+          VELVET_SERVER_IMAGE: velvet-server:hardware-conformance
+          VELVET_MEDIA_PATH: ${{ runner.temp }}/velvet-hardware-media
+          VELVET_POSTGRES_PASSWORD: hardware-conformance-only
+          VELVET_RENDER_GID: ${{ vars.VELVET_RENDER_GID }}
+        run: |
+          test -n "$VELVET_RENDER_GID"
+          # Every third-party image Compose would start, as it resolves them (shell, .env, defaults),
+          # must be one the release gate scans; only the image built here is exempt.
+          for image in $(docker compose -f compose.yaml -f deploy/compose/accelerator-vaapi.example.yaml config --images); do
+            [ "$image" = "$VELVET_SERVER_IMAGE" ] && continue
+            sh ../../scripts/deps/require-listed-images.sh compose-service-image "$image"
+          done
+          docker build --build-arg VERSION=hardware-conformance --build-arg BUNDLED_PLUGINS=optional -t "$VELVET_SERVER_IMAGE" .
+          mkdir -p "$VELVET_MEDIA_PATH" data
+          # data-init hands ./data to the container user, so remove it from a container too.
+          trap 'docker compose -f compose.yaml -f deploy/compose/accelerator-vaapi.example.yaml down --volumes; docker run --rm -v "$PWD:/w" alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf rm -rf /w/data' EXIT
+          docker compose -f compose.yaml -f deploy/compose/accelerator-vaapi.example.yaml up -d
+          for attempt in $(seq 1 60); do
+            docker compose -f compose.yaml -f deploy/compose/accelerator-vaapi.example.yaml exec -T velvet-server \
+              /velvet-server healthcheck http://127.0.0.1:8080/readyz && break
+            sleep 1
+          done
+          container=$(docker compose -f compose.yaml -f deploy/compose/accelerator-vaapi.example.yaml ps -q velvet-server)
+          docker inspect --format '{{json .HostConfig.Devices}}' "$container" | \
+            grep -F '"PathOnHost":"/dev/dri/renderD128"'
+          docker inspect --format '{{json .HostConfig.GroupAdd}}' "$container" | \
+            grep -F "\"$VELVET_RENDER_GID\""
+          curl --fail --silent http://127.0.0.1:8080/api/v1/system/info \
+            --header 'Velvet-API-Version: v1' > container-media-capabilities.json
+          grep -q '"softwareFallback":true' container-media-capabilities.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: transcode-conformance-${{ inputs.backend }}
+          path: apps/server/transcode-conformance-${{ inputs.backend }}*.json
+          if-no-files-found: error

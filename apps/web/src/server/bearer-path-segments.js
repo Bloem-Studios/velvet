@@ -1,0 +1,26 @@
+/**
+ * Path segments that are bearer credentials: the segment right after each prefix grants access on
+ * its own, so it is never written to a log (logger.js redacts it). The routes that carry one:
+ * - the DeoVR adapter's media, `/deovr/m/:grant/...` (`/m/:grant/...` relative to its mount);
+ * - Core's playback grants, `/api/v1/playback-grants/{grant}/...`;
+ * - Core's external playback grants, `/api/v1/external-playback/{grantId}`.
+ * A route added with a grant, token or ticket in its path must be listed here; the logger tests
+ * check every gateway route (velvet-gateway-routes.js) against this list.
+ */
+export const BEARER_PATH_PREFIXES = Object.freeze([
+  '/deovr/m/',
+  '/m/',
+  '/api/v1/playback-grants/',
+  '/api/v1/external-playback/',
+]);
+
+// Path parameters whose value is a bearer credential.
+export const BEARER_PATH_PARAMETERS = Object.freeze(['grant', 'grantId', 'token', 'ticket']);
+
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+
+/** Matches a bearer prefix and the segment after it (the segment is group 2). */
+export const BEARER_PATH_SEGMENT = new RegExp(
+  `(${BEARER_PATH_PREFIXES.map(escape).join('|')})([^/\\s?#'"]+)`,
+  'gi'
+);

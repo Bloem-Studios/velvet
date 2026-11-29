@@ -1,0 +1,20 @@
+{
+  "id": "sessions/playing",
+  "profile": "player",
+  "route": "POST /Sessions/Playing",
+  "knownBroken": {
+    "reason": "Only the persisted state is wrong: the answer is the success answer a fixed plugin also gives, but the write reaches a no-op gateway user-data store since user data moved to Core (design, Problem 2), so nothing is kept and later reads (resume, favorites, played state) do not see it."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/Sessions/Playing",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" },
+    "body": {
+      "ItemId": "22222222-2222-4222-8222-222222222222",
+      "PositionTicks": 50000000,
+      "PlayMethod": "DirectStream"
+    }
+  },
+  "response": { "status": 204, "headers": {} },
+  "coreCalls": []
+}

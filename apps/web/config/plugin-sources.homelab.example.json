@@ -1,0 +1,10 @@
+{
+  "plugins": {
+    "velvet-user-data": {
+      "kind": "path",
+      "path": "/plugins/velvet-user-data/current",
+      "package": "@velvet-project/velvet-user-data",
+      "version": "0.1.4"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+import rateLimit from 'express-rate-limit';
+
+import { clientAddressKey } from './client-address.js';
+
+/**
+ * express-rate-limit keyed on the client address (client-address.js): the socket peer, or the
+ * forwarded client only behind a proxy or CDN range listed in VELVET_WEB_TRUSTED_PROXIES. Never
+ * req.ip. Behind an unlisted proxy every client shares the proxy's budget, so list the proxy there.
+ * The only express-rate-limit user in Web (trust-policy-guard.node.test.js); a caller's options
+ * cannot replace the key.
+ *
+ * `trustedProxies` is the parsed list, or a function returning it, for a limiter built before the
+ * gateway hands its list over (the Jellyfin module's).
+ */
+export const addressRateLimit = ({ trustedProxies = null, ...options }) => {
+  const listOf = typeof trustedProxies === 'function' ? trustedProxies : () => trustedProxies;
+  return rateLimit({
+    standardHeaders: true,
+    legacyHeaders: false,
+    ...options,
+    keyGenerator: (request) => clientAddressKey(request, listOf()),
+    // The key is already an address bucket (IPv6 folded to /64), not req.ip.
+    validate: { keyGeneratorIpFallback: false },
+  });
+};

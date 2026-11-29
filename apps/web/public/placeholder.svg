@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <!-- Background -->
+  <rect width="400" height="300" fill="#1a1a1a"/>
+
+  <!-- Mountain/landscape icon -->
+  <path d="M 0 250 L 120 180 L 180 220 L 280 140 L 400 240 L 400 300 L 0 300 Z" fill="#2a2a2a"/>
+  <path d="M 0 260 L 100 200 L 160 230 L 260 160 L 400 250 L 400 300 L 0 300 Z" fill="#333333"/>
+
+  <!-- Sun/moon circle -->
+  <circle cx="320" cy="80" r="30" fill="#444444"/>
+
+  <!-- Text -->
+  <text x="200" y="280" font-family="Arial, sans-serif" font-size="14" fill="#666666" text-anchor="middle">Image Not Available</text>
+</svg>

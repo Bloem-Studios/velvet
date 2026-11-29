@@ -1,0 +1,15 @@
+# Optional overlay: the personalization PIN as a mounted secret instead of an environment variable.
+#   docker compose -f compose.yaml -f deploy/compose/personalization-pin.example.yaml up -d
+# The file holds the PIN alone (1-64 printable characters; a trailing newline is ignored). Keep it
+# operator-owned and readable by the server UID only. A client deterrent, not access control.
+services:
+  velvet-server:
+    environment:
+      VELVET_PERSONALIZATION_PIN: ""
+      VELVET_PERSONALIZATION_PIN_FILE: /run/secrets/velvet-personalization-pin
+    secrets:
+      - velvet-personalization-pin
+
+secrets:
+  velvet-personalization-pin:
+    file: "${VELVET_PERSONALIZATION_PIN_SECRET:?Set the absolute path to the personalization PIN file}"

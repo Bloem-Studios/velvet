@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://velvet-project.org/schemas/first-party-portfolio-v1.json",
+  "title": "Velvet first-party plugin portfolio",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "defaults", "publisher", "supportPolicy", "publicationGates", "plugins", "workflowDecisions"],
+  "properties": {
+    "$schema": {"type": "string", "maxLength": 200},
+    "schemaVersion": {"const": "1"},
+    "id": {"const": "org.velvet-project.first-party"},
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogAdditionInstalls", "installedPluginIds", "enabledPluginIds"],
+      "properties": {
+        "catalogAdditionInstalls": {"const": false},
+        "installedPluginIds": {"type": "array", "maxItems": 0},
+        "enabledPluginIds": {"type": "array", "maxItems": 0}
+      }
+    },
+    "publisher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "repository"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9.-]{3,120}$"},
+        "repository": {"type": "string", "format": "uri", "maxLength": 300}
+      }
+    },
+    "supportPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stableCoreReleaseCount", "stableSupportMonths", "deprecationNoticeDays", "deprecationCoreMinors"],
+      "properties": {
+        "stableCoreReleaseCount": {"type": "integer", "minimum": 1, "maximum": 10},
+        "stableSupportMonths": {"type": "integer", "minimum": 1, "maximum": 60},
+        "deprecationNoticeDays": {"type": "integer", "minimum": 30, "maximum": 730},
+        "deprecationCoreMinors": {"type": "integer", "minimum": 1, "maximum": 10}
+      }
+    },
+    "publicationGates": {"type": "array", "minItems": 8, "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "plugins": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/plugin"}},
+    "workflowDecisions": {"type": "array", "minItems": 1, "maxItems": 200, "items": {"$ref": "#/$defs/workflow"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "stringList": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "plugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "problem", "classification", "distribution", "status", "catalogVisibility", "installable", "defaultInstalled", "defaultEnabled", "repository", "packagePath", "license", "compatibility", "blockedBy", "permissions", "network", "ownedData", "dataLifecycle", "resourceProfile", "review", "replacesStashWorkflows"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^app\\.velvet\\.[a-z0-9.-]{1,100}$"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 120},
+        "problem": {"$ref": "#/$defs/text"},
+        "classification": {"enum": ["recommended", "optional", "experimental", "migration-only"]},
+        "distribution": {"enum": ["server-extension", "client-plugin"]},
+        "status": {"enum": ["planned", "demand-gated", "implemented", "released", "deprecated", "retired"]},
+        "catalogVisibility": {"enum": ["public-after-release", "public-after-privacy-review", "hidden-unless-migration-mode", "hidden-until-demand-review"]},
+        "installable": {"type": "boolean"},
+        "defaultInstalled": {"const": false},
+        "defaultEnabled": {"const": false},
+        "repository": {"type": "string", "format": "uri", "maxLength": 300},
+        "packagePath": {"type": "string", "pattern": "^plugins/[a-z0-9-]{1,100}$"},
+        "license": {"const": "AGPL-3.0-or-later"},
+        "compatibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["coreApiRange", "extensionContractRange", "clientPluginContractRange"],
+          "properties": {
+            "coreApiRange": {"type": "string", "pattern": "^>=api-v[0-9]+\\.[0-9]+\\.[0-9]+ <api-v[0-9]+\\.[0-9]+\\.[0-9]+$", "maxLength": 80},
+            "extensionContractRange": {"enum": ["v1", "not-applicable"]},
+            "clientPluginContractRange": {"enum": ["timed-action-driver-v1", "not-applicable"]}
+          }
+        },
+        "blockedBy": {"$ref": "#/$defs/stringList"},
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["v1", "requiredBrokers"],
+          "properties": {
+            "v1": {"type": "array", "uniqueItems": true, "maxItems": 8, "items": {"enum": ["catalog:read", "catalog:write", "events:read", "tasks:run", "resources:write", "user-data:store", "http-fetch:allowlist", "secret:provider-credential"]}},
+            "requiredBrokers": {"$ref": "#/$defs/stringList"}
+          }
+        },
+        "network": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "allowedHosts", "externalUpload"],
+          "properties": {
+            "mode": {"enum": ["none", "brokered-exact-hosts", "operator-configured-local-source", "client-local-device-only", "local-lan-only"]},
+            "allowedHosts": {"type": "array", "uniqueItems": true, "maxItems": 32, "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$"}},
+            "externalUpload": {"const": false}
+          }
+        },
+        "ownedData": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "dataLifecycle": {"$ref": "#/$defs/dataLifecycle"},
+        "resourceProfile": {"$ref": "#/$defs/resourceProfile"},
+        "review": {"$ref": "#/$defs/review"},
+        "databaseSupport": {"type": "object", "maxProperties": 8, "additionalProperties": {"$ref": "#/$defs/text"}},
+        "replacesStashWorkflows": {"$ref": "#/$defs/stringList"}
+      }
+    },
+    "dataLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retention", "export", "erasure", "disable", "uninstall"],
+      "properties": {"retention": {"$ref": "#/$defs/text"}, "export": {"$ref": "#/$defs/text"}, "erasure": {"$ref": "#/$defs/text"}, "disable": {"$ref": "#/$defs/text"}, "uninstall": {"$ref": "#/$defs/text"}}
+    },
+    "resourceProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu", "memory", "storage", "backgroundWork"],
+      "properties": {"cpu": {"$ref": "#/$defs/text"}, "memory": {"$ref": "#/$defs/text"}, "storage": {"$ref": "#/$defs/text"}, "backgroundWork": {"$ref": "#/$defs/text"}}
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["privacyRisk", "sensitiveData", "adminConsent", "manualAuthority", "maintenanceStatus"],
+      "properties": {"privacyRisk": {"$ref": "#/$defs/text"}, "sensitiveData": {"type": "boolean"}, "adminConsent": {"const": true}, "manualAuthority": {"$ref": "#/$defs/text"}, "maintenanceStatus": {"$ref": "#/$defs/text"}}
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workflow", "decision"],
+      "properties": {"workflow": {"type": "string", "minLength": 1, "maxLength": 160}, "decision": {"$ref": "#/$defs/text"}, "ownerId": {"type": "string", "pattern": "^app\\.velvet\\.[a-z0-9.-]{1,100}$"}}
+    }
+  }
+}

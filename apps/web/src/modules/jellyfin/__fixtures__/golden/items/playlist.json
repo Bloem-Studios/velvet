@@ -1,0 +1,16 @@
+{
+  "id": "items/playlist",
+  "profile": "player",
+  "route": "GET /Items/:itemId",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/playlist-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Playlist detail is available through the playlist API." }
+  },
+  "coreCalls": []
+}

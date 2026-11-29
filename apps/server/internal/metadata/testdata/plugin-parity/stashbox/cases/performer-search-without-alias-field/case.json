@@ -1,0 +1,32 @@
+{
+  "description": "A resolved search the administrator may not alias cannot name its detail lookup; Core reported an exhausted budget.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "name"
+    ]
+  },
+  "entity": {
+    "kind": "performer",
+    "name": "Local name"
+  },
+  "responses": {
+    "SearchPerformer": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchPerformer": [
+              {
+                "id": "remote-42",
+                "name": "Local name"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

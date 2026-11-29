@@ -1,0 +1,134 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": true,
+        "exactMatchCount": 1,
+        "externalId": "old-id",
+        "matchedByProviderId": true,
+        "mergedIntoId": "new-id"
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "new-id",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": true,
+        "exactMatchCount": 1,
+        "externalId": "old-id",
+        "matchedByProviderId": true,
+        "mergedIntoId": "new-id"
+      },
+      "field": "name",
+      "value": "Old Name"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": true,
+        "exactMatchCount": 1,
+        "externalId": "old-id",
+        "matchedByProviderId": true,
+        "mergedIntoId": "new-id"
+      },
+      "field": "images",
+      "value": [
+        {
+          "id": "portrait-1",
+          "url": "https://images.stashdb.org/p/1.jpg",
+          "width": 600,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": true,
+        "exactMatchCount": 1,
+        "externalId": "old-id",
+        "matchedByProviderId": true,
+        "mergedIntoId": "new-id"
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "older-id",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": true,
+        "exactMatchCount": 1,
+        "externalId": "old-id",
+        "matchedByProviderId": true,
+        "mergedIntoId": "new-id"
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "old-id",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": true,
+        "exactMatchCount": 1,
+        "externalId": "old-id",
+        "matchedByProviderId": true,
+        "mergedIntoId": "new-id"
+      },
+      "field": "performer_image_set",
+      "value": {
+        "galleryExternalId": "new-id:images",
+        "images": [
+          {
+            "attribution": "StashDB",
+            "externalId": "portrait-1",
+            "height": 900,
+            "rights": "provider terms apply",
+            "url": "https://images.stashdb.org/p/1.jpg",
+            "width": 600
+          }
+        ],
+        "performerExternalId": "new-id",
+        "provider": "stashdb",
+        "title": "Old Name — StashDB"
+      }
+    }
+  ],
+  "outcome": "matched",
+  "requests": [
+    {
+      "operationName": "FindPerformer",
+      "variables": {
+        "id": "old-id"
+      }
+    }
+  ]
+}

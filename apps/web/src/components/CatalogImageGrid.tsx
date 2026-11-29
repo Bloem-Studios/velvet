@@ -1,0 +1,330 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { t } from '@lingui/core/macro';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ExclamationTriangleIcon,
+  PhotoIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline';
+
+import type { CatalogImage } from '../platform/velvet/imageGallerySdk';
+import { useClientPolicy } from '../app/context/ClientPolicyProvider';
+import { catalogImageArtwork, type CatalogArtworkState } from '../modules/artwork/catalogArtwork';
+
+export type CatalogImageLayout = 'uniform' | 'original';
+
+interface CatalogImageGridProps {
+  images: CatalogImage[];
+  layout?: CatalogImageLayout;
+  showCaptions?: boolean;
+  selectable?: boolean;
+  selectedIds?: ReadonlySet<string>;
+  onSelectionChange?: (imageId: string, selected: boolean) => void;
+  maxSelection?: number;
+  libraryId?: string;
+  imagesAllowed?: boolean;
+}
+
+const assetStatusLabel = (state: CatalogArtworkState): string => {
+  if (state === 'regenerating') return t`Thumbnail regenerating`;
+  if (state === 'original-unavailable') return t`Original unavailable`;
+  if (state === 'failed') return t`Thumbnail failed`;
+  if (state === 'stale') return t`Thumbnail stale`;
+  return t`Thumbnail unavailable`;
+};
+
+const CatalogImageGrid: React.FC<CatalogImageGridProps> = ({
+  images,
+  layout = 'uniform',
+  showCaptions = true,
+  selectable = false,
+  selectedIds = new Set<string>(),
+  onSelectionChange,
+  maxSelection = 100,
+  libraryId = '',
+  imagesAllowed,
+}) => {
+  const globalPolicy = useClientPolicy();
+  const canShowImages = imagesAllowed ?? (libraryId ? false : globalPolicy.imagesAllowed);
+  const [loadedRatios, setLoadedRatios] = useState<Record<string, number>>({});
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const selectedImage = selectedIndex === null ? null : (images[selectedIndex] ?? null);
+  const selectedArtwork = selectedImage ? catalogImageArtwork(selectedImage, canShowImages) : null;
+  const viewer = selectedArtwork?.viewer;
+  const isViewerOpen = selectedIndex !== null;
+  const title = selectedImage?.title || t`Untitled image`;
+
+  useEffect(() => {
+    if (!isViewerOpen) return undefined;
+    const appRoot = document.getElementById('root') as (HTMLElement & { inert: boolean }) | null;
+    const wasInert = appRoot?.inert ?? false;
+    if (appRoot) appRoot.inert = true;
+    closeButtonRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedIndex(null);
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        const rtl = !!dialogRef.current && getComputedStyle(dialogRef.current).direction === 'rtl';
+        const step = (event.key === 'ArrowRight') !== rtl ? 1 : -1;
+        setSelectedIndex((current) =>
+          current === null ? 0 : (current + step + images.length) % images.length
+        );
+      }
+      if (event.key === 'Tab') {
+        const focusable = Array.from(
+          dialogRef.current?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
+          ) ?? []
+        );
+        if (focusable.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (appRoot) appRoot.inert = wasInert;
+      triggerRef.current?.focus();
+    };
+  }, [images.length, isViewerOpen]);
+
+  const relationshipNames = useMemo(
+    () => selectedImage?.relationships.map((relationship) => relationship.name) ?? [],
+    [selectedImage]
+  );
+
+  if (images.length === 0) {
+    return (
+      <div className="py-10 text-center">
+        <PhotoIcon className="mx-auto h-6 w-6 text-pearl-600" aria-hidden="true" />
+        <p className="mt-3 text-sm font-medium text-pearl-300">{t`No images yet`}</p>
+        <p className="mx-auto mt-1 max-w-sm text-sm text-pearl-500">
+          {t`Still images will appear here as your library is scanned.`}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <ul
+        className={
+          layout === 'original'
+            ? `catalog-photo-rows ${showCaptions ? '' : 'catalog-album-photos'}`
+            : 'grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6'
+        }
+      >
+        {images.map((image, index) => {
+          const artwork = catalogImageArtwork(image, canShowImages);
+          const ratio =
+            image.width > 0 && image.height > 0
+              ? image.width / image.height
+              : (loadedRatios[image.id] ?? 3 / 4);
+          return (
+            <li
+              key={image.id}
+              className="relative min-w-0"
+              style={
+                layout === 'original'
+                  ? ({ '--photo-ratio': ratio } as React.CSSProperties)
+                  : undefined
+              }
+            >
+              {selectable && (
+                <label className="absolute start-2 top-2 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-noir-950/85">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(image.id)}
+                    disabled={!selectedIds.has(image.id) && selectedIds.size >= maxSelection}
+                    onChange={(event) => onSelectionChange?.(image.id, event.target.checked)}
+                    aria-label={t`Select ${image.title || t`untitled image`}`}
+                    className="h-5 w-5 accent-crimson-600"
+                  />
+                </label>
+              )}
+              <button
+                type="button"
+                onClick={(event) => {
+                  triggerRef.current = event.currentTarget;
+                  setSelectedIndex(index);
+                }}
+                className={`group block w-full overflow-hidden text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400 ${showCaptions ? 'rounded-lg border border-noir-700 bg-noir-850 transition-colors hover:border-noir-500' : 'rounded-md'}`}
+                aria-label={t`Open ${image.title || t`untitled image`}`}
+              >
+                <div
+                  className={`relative bg-noir-900 ${layout === 'uniform' ? 'aspect-[3/4]' : ''}`}
+                  style={layout === 'original' ? { aspectRatio: ratio } : undefined}
+                >
+                  {artwork.url ? (
+                    <img
+                      src={artwork.url}
+                      alt=""
+                      loading="lazy"
+                      onLoad={(event) => {
+                        if (image.width > 0 && image.height > 0) return;
+                        const { naturalWidth, naturalHeight } = event.currentTarget;
+                        if (naturalWidth <= 0 || naturalHeight <= 0) return;
+                        const loadedRatio = naturalWidth / naturalHeight;
+                        setLoadedRatios((current) =>
+                          current[image.id] === loadedRatio
+                            ? current
+                            : { ...current, [image.id]: loadedRatio }
+                        );
+                      }}
+                      className={`absolute inset-0 h-full w-full ${layout === 'original' ? 'object-contain' : 'object-cover'}`}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex h-full flex-col items-center justify-center gap-3 p-4 text-center text-pearl-500">
+                      {artwork.originalMissing ? (
+                        <ExclamationTriangleIcon className="h-8 w-8" />
+                      ) : (
+                        <PhotoIcon className="h-8 w-8" />
+                      )}
+                      <span className="text-xs">{assetStatusLabel(artwork.state)}</span>
+                    </div>
+                  )}
+                </div>
+                {showCaptions && (
+                  <div className="p-3">
+                    <h2 className="truncate text-sm font-medium text-pearl-100">
+                      {image.title || t`Untitled image`}
+                    </h2>
+                    <p className="mt-1 truncate text-xs text-pearl-500">
+                      {image.width > 0 && image.height > 0
+                        ? `${image.width} × ${image.height}`
+                        : t`Dimensions pending`}
+                    </p>
+                  </div>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {selectedImage &&
+        selectedIndex !== null &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={dialogRef}
+            className="fixed inset-0 z-50 flex flex-col bg-noir-950/95"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="catalog-image-title"
+          >
+            <header className="flex min-h-[64px] items-center justify-between gap-4 border-b border-noir-700 px-4">
+              <div className="min-w-0">
+                <h2
+                  id="catalog-image-title"
+                  className="truncate text-base font-medium text-pearl-50"
+                >
+                  <bdi>{title}</bdi>
+                </h2>
+                <p className="text-xs text-pearl-500">
+                  {t`${selectedIndex + 1} of ${images.length}`}
+                </p>
+              </div>
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={() => setSelectedIndex(null)}
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-pearl-200 hover:bg-noir-800"
+                aria-label={t`Close image viewer`}
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </header>
+
+            <div className="relative flex min-h-0 flex-1 items-center justify-center p-4 sm:p-8">
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedIndex((selectedIndex - 1 + images.length) % images.length)
+                  }
+                  className="absolute start-2 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-noir-900/90 text-pearl-100 hover:bg-noir-800 sm:start-4"
+                  aria-label={t`Previous image`}
+                >
+                  <ChevronLeftIcon className="h-7 w-7 rtl:-scale-x-100" />
+                </button>
+              )}
+              {viewer?.kind === 'image' && !viewer.cachedThumbnail ? (
+                <img
+                  src={viewer.url}
+                  alt={title}
+                  className="max-h-full max-w-full object-contain"
+                />
+              ) : viewer?.kind === 'image' ? (
+                <div className="flex max-h-full flex-col items-center gap-3">
+                  <img
+                    src={viewer.url}
+                    alt={title}
+                    className="max-h-[70vh] max-w-full object-contain"
+                  />
+                  <p role="status" className="text-sm text-amber-200">
+                    {t`Original unavailable · showing the cached thumbnail`}
+                  </p>
+                </div>
+              ) : viewer?.kind === 'clip' ? (
+                <video
+                  src={viewer.url}
+                  controls
+                  dir="ltr"
+                  playsInline
+                  aria-label={t`${title} preview clip`}
+                  className="max-h-full max-w-full"
+                />
+              ) : (
+                <div role="status" className="max-w-sm text-center text-pearl-300">
+                  <ExclamationTriangleIcon className="mx-auto h-10 w-10 text-amber-400" />
+                  <p className="mt-3 font-medium">{assetStatusLabel(selectedArtwork!.state)}</p>
+                  <p className="mt-1 text-sm text-pearl-500">
+                    {t`Velvet keeps this catalog identity while the asset is missing or being rebuilt.`}
+                  </p>
+                </div>
+              )}
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex((selectedIndex + 1) % images.length)}
+                  className="absolute end-2 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-noir-900/90 text-pearl-100 hover:bg-noir-800 sm:end-4"
+                  aria-label={t`Next image`}
+                >
+                  <ChevronRightIcon className="h-7 w-7 rtl:-scale-x-100" />
+                </button>
+              )}
+            </div>
+
+            {(selectedImage.description || relationshipNames.length > 0) && (
+              <footer className="border-t border-noir-700 px-4 py-3 text-sm text-pearl-300">
+                {selectedImage.description && <p>{selectedImage.description}</p>}
+                {relationshipNames.length > 0 && (
+                  <p className="mt-1 text-xs text-pearl-500">{relationshipNames.join(' · ')}</p>
+                )}
+              </footer>
+            )}
+          </div>,
+          document.body
+        )}
+    </>
+  );
+};
+
+export default CatalogImageGrid;

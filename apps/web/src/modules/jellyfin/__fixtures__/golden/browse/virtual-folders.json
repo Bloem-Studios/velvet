@@ -1,0 +1,53 @@
+{
+  "id": "browse/virtual-folders",
+  "profile": "player",
+  "route": "GET /Library/VirtualFolders",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Library/VirtualFolders",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": [
+      {
+        "Name": "Scenes",
+        "Locations": ["/media/scenes"],
+        "CollectionType": "movies",
+        "LibraryOptions": {
+          "EnablePhotos": false,
+          "EnableRealtimeMonitor": false,
+          "EnableChapterImageExtraction": false,
+          "ExtractChapterImagesDuringLibraryScan": false,
+          "PathInfos": [{ "Path": "/media/scenes" }],
+          "SaveLocalMetadata": false,
+          "EnableInternetProviders": false,
+          "EnableAutomaticSeriesGrouping": false,
+          "EnableEmbeddedTitles": false,
+          "EnableEmbeddedEpisodeInfos": false,
+          "AutomaticRefreshIntervalDays": 0,
+          "PreferredMetadataLanguage": "",
+          "MetadataCountryCode": "",
+          "SeasonZeroDisplayName": "Specials",
+          "MetadataSavers": [],
+          "DisabledLocalMetadataReaders": [],
+          "LocalMetadataReaderOrder": [],
+          "DisabledSubtitleFetchers": [],
+          "SubtitleFetcherOrder": [],
+          "SkipSubtitlesIfEmbeddedSubtitlesPresent": false,
+          "SkipSubtitlesIfAudioTrackMatches": false,
+          "SubtitleDownloadLanguages": [],
+          "RequirePerfectSubtitleMatch": true,
+          "SaveSubtitlesWithMedia": true,
+          "TypeOptions": []
+        },
+        "ItemId": "library-scenes",
+        "PrimaryImageItemId": null,
+        "RefreshProgress": 0,
+        "RefreshStatus": "Idle"
+      }
+    ]
+  },
+  "coreCalls": []
+}

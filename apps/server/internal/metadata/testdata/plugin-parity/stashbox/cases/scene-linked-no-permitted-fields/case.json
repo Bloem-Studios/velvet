@@ -1,0 +1,43 @@
+{
+  "description": "A linked scene whose claims are all outside the allowed fields leaves Core nothing to store.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "marker_set"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "Local scene",
+    "externalId": "remote-scene"
+  },
+  "responses": {
+    "FindScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findScene": {
+              "id": "remote-scene",
+              "title": "Local scene",
+              "details": "",
+              "release_date": "",
+              "urls": [],
+              "studio": null,
+              "tags": [],
+              "images": [],
+              "performers": [],
+              "fingerprints": [],
+              "duration": 60,
+              "director": "",
+              "code": "",
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

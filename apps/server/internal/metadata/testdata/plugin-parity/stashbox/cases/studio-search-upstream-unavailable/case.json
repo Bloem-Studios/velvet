@@ -1,0 +1,27 @@
+{
+  "description": "An upstream failure of the primary lookup fails the run without fallbacks.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name",
+      "aliases",
+      "urls",
+      "images",
+      "studio_image_set"
+    ]
+  },
+  "entity": {
+    "kind": "studio",
+    "name": "AZQ"
+  },
+  "holdForReview": true,
+  "responses": {
+    "SearchStudio": [
+      {
+        "status": 502
+      }
+    ]
+  }
+}

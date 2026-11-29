@@ -1,0 +1,7 @@
+{
+  "contract": "metadata-provider.v1",
+  "failure": {
+    "code": "upstream_unavailable"
+  },
+  "outcome": "failed"
+}

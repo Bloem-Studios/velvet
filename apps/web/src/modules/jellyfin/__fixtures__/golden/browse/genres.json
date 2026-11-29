@@ -1,0 +1,36 @@
+{
+  "id": "browse/genres",
+  "profile": "player",
+  "route": "GET /Genres",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Genres",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "Items": [
+        {
+          "Id": "tag-55555555-5555-4555-8555-555555555555",
+          "ServerId": "3ab8d589b5e2c77ade96614f29ef4cc6",
+          "Name": "Drama",
+          "Type": "Genre",
+          "MovieCount": 1,
+          "ImageTags": {},
+          "SortName": "drama"
+        }
+      ],
+      "TotalRecordCount": 1,
+      "StartIndex": 0
+    }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/libraries/11111111-1111-4111-8111-111111111111/entity-directory/summary?kind=tag&limit=100",
+      "credential": "catalog"
+    }
+  ]
+}

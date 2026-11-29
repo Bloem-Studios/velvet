@@ -1,0 +1,50 @@
+{
+  "description": "A merged performer claims its primary identity, its merged aliases, and a portrait image set.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name",
+      "images",
+      "performer_image_set"
+    ]
+  },
+  "entity": {
+    "kind": "performer",
+    "name": "Old Name",
+    "externalId": "old-id"
+  },
+  "responses": {
+    "FindPerformer": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findPerformer": {
+              "id": "old-id",
+              "name": "Old Name",
+              "disambiguation": "",
+              "aliases": [],
+              "urls": [],
+              "images": [
+                {
+                  "id": "portrait-1",
+                  "url": "https://images.stashdb.org/p/1.jpg",
+                  "width": 600,
+                  "height": 900
+                }
+              ],
+              "deleted": true,
+              "merged_ids": [
+                "older-id"
+              ],
+              "merged_into_id": "new-id"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

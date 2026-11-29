@@ -1,0 +1,36 @@
+{
+  "id": "00000000-0000-4000-8000-000000000500",
+  "libraryId": "00000000-0000-4000-8000-000000000100",
+  "leftSceneId": "00000000-0000-4000-8000-000000000200",
+  "rightSceneId": "00000000-0000-4000-8000-000000000201",
+  "suggestedRelationship": "alternate_encode",
+  "score": 0.88,
+  "evidenceRevision": 2,
+  "reviewStatus": "keep_separate",
+  "classification": "edition",
+  "reviewedRevision": 2,
+  "createdAt": "2026-08-10T00:00:00Z",
+  "updatedAt": "2026-08-10T01:00:00Z",
+  "evidence": [
+    {
+      "id": "00000000-0000-4000-8000-000000000501",
+      "kind": "perceptual_video",
+      "algorithm": "velvet-video-phash",
+      "algorithmVersion": "1",
+      "score": 0.9,
+      "observations": { "distance": 3 },
+      "observedAt": "2026-08-10T00:00:00Z",
+      "createdAt": "2026-08-10T00:00:00Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000502",
+      "kind": "segment_overlap",
+      "algorithm": "velvet-segment-align",
+      "algorithmVersion": "1",
+      "score": 0.72,
+      "observations": { "overlapMs": 42000 },
+      "observedAt": "2026-08-10T01:00:00Z",
+      "createdAt": "2026-08-10T01:00:00Z"
+    }
+  ]
+}

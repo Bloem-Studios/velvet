@@ -1,0 +1,30 @@
+{
+  "id": "preferences/display-defaults",
+  "profile": "player",
+  "route": "GET /DisplayPreferences/:displayPrefsId",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/DisplayPreferences/usersettings?client=emby",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "Id": "usersettings",
+      "ViewType": "Poster",
+      "SortBy": "DateCreated",
+      "SortOrder": "Descending",
+      "RememberIndexing": false,
+      "PrimaryImageHeight": 250,
+      "PrimaryImageWidth": 167,
+      "CustomPrefs": {},
+      "ScrollDirection": "Horizontal",
+      "ShowBackdrop": true,
+      "RememberSorting": true,
+      "ShowSidebar": true,
+      "Client": "emby"
+    }
+  },
+  "coreCalls": []
+}

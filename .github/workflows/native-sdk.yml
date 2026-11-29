@@ -1,0 +1,93 @@
+name: Native SDKs
+
+# Generates the Swift and Kotlin SDKs from apps/server/api/openapi.yaml and publishes them as
+# versioned build artifacts. Native clients vendor an artifact and compare its SDK_SOURCE
+# (source commit, schema hash, generator) in their own drift checks.
+
+on:
+  push:
+    branches:
+      - main
+    # What the generator reads (scripts/generate-native-sdks.sh): the spec, the generators'
+    # settings, the hand-written native sources and the notices. The TypeScript SDK is not among
+    # them, so a change to it alone publishes nothing.
+    paths:
+      - apps/server/api/openapi.yaml
+      - apps/server/sdk/generators/**
+      - apps/server/sdk/native/**
+      - apps/server/sdk/NOTICE
+      - apps/server/LICENSES/Apache-2.0.txt
+      - apps/server/scripts/generate-native-sdks.sh
+      - apps/server/scripts/prepare-native-openapi.mjs
+      - apps/server/scripts/fix-generated-swift.mjs
+      - apps/server/scripts/docker-host-path.sh
+      - .github/workflows/native-sdk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publication at a time, never cancelled once started: a cancelled publication on main would not
+# be retried, as the next push may not touch the native SDKs (the same as release-container.yml's
+# runs on tags). GitHub keeps one run waiting per group; a newer push replaces it, and that newer
+# commit's SDKs are published.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # Every step runs in a pinned Debian container. The
+    # generator runs in its own container through the host's Docker socket, so its working files
+    # live under TMPDIR, a mount the host can see (scripts/docker-host-path.sh).
+    container:
+      image: node:26-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    steps:
+      - name: Point temporary files and container networks at the job container
+        # runner and job contexts exist only once the job runs, so not in job-level env.
+        working-directory: /
+        run: |
+          # The generator's bind mounts name host paths (scripts/docker-host-path.sh).
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Install the job's Debian tools
+        run: |
+          apt-get update
+          # docker-buildx: docker-cli only recommends it, and the generator image needs BuildKit.
+          apt-get install -y --no-install-recommends ca-certificates git docker-cli docker-buildx
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # The generator image (Debian's JRE and the pinned jar), built from the script's text.
+          path: ${{ runner.temp }}/openapi-generator-image.tar
+          key: openapi-generator-${{ hashFiles('apps/server/scripts/generate-native-sdks.sh') }}
+      - name: Load the cached generator image
+        run: |
+          if [ -f "$RUNNER_TEMP/openapi-generator-image.tar" ]; then
+            docker load --input "$RUNNER_TEMP/openapi-generator-image.tar"
+          fi
+      - name: Generate
+        run: sh apps/server/scripts/generate-native-sdks.sh "$RUNNER_TEMP/native-sdk"
+      - name: Package
+        run: |
+          version="$(date -u +%Y.%m.%d)-$(git rev-parse --short=12 HEAD)"
+          echo "SDK_VERSION=$version" >> "$GITHUB_ENV"
+          for sdk in swift kotlin; do
+            tar -C "$RUNNER_TEMP/native-sdk" -czf "$RUNNER_TEMP/velvet-sdk-$sdk-$version.tar.gz" "$sdk"
+          done
+          cat "$RUNNER_TEMP/native-sdk/swift/SDK_SOURCE"
+      - name: Keep the generator image for the cache
+        run: |
+          [ -f "$RUNNER_TEMP/openapi-generator-image.tar" ] ||
+            docker save --output "$RUNNER_TEMP/openapi-generator-image.tar" \
+              "$(docker images --format '{{.Repository}}:{{.Tag}}' velvet-openapi-generator | head -n 1)"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: velvet-native-sdk-${{ env.SDK_VERSION }}
+          path: ${{ runner.temp }}/velvet-sdk-*.tar.gz
+          retention-days: 90

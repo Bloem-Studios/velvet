@@ -1,0 +1,16 @@
+{
+  "id": "items/intros-user-prefixed",
+  "profile": "player",
+  "route": "GET /Users/:userId/Items/:itemId/Intros",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Users/0123456789abcdef0123456789abcdef/Items/22222222-2222-4222-8222-222222222222/Intros",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "Items": [], "TotalRecordCount": 0, "StartIndex": 0 }
+  },
+  "coreCalls": []
+}

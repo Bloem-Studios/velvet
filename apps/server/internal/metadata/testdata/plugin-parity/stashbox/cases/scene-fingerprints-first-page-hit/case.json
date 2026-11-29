@@ -1,0 +1,348 @@
+{
+  "description": "45 fingerprint groups page as 40 then 5; a first-page hit stops paging and is hydrated by detail.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "title"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "Filename-derived title",
+    "fingerprints": [
+      [
+        {
+          "hash": "123456789abcdef",
+          "algorithm": "PHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000001",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000002",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000003",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000004",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000005",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000006",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000007",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000008",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000009",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000000a",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000000b",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000000c",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000000d",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000000e",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000000f",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000010",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000011",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000012",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000013",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000014",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000015",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000016",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000017",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000018",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000019",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000001a",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000001b",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000001c",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000001d",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000001e",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000001f",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000020",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000021",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000022",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000023",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000024",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000025",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000026",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000027",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000028",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "0000000000000029",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000002a",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000002b",
+          "algorithm": "OSHASH"
+        }
+      ],
+      [
+        {
+          "hash": "000000000000002c",
+          "algorithm": "OSHASH"
+        }
+      ]
+    ]
+  },
+  "responses": {
+    "FindScenesBySceneFingerprints": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findScenesBySceneFingerprints": [
+              [
+                {
+                  "id": "remote-scene",
+                  "title": "Canonical provider title",
+                  "studio": null,
+                  "fingerprints": [
+                    {
+                      "hash": "123456789abcdef",
+                      "algorithm": "PHASH",
+                      "duration": 60
+                    }
+                  ],
+                  "duration": 60,
+                  "deleted": false
+                }
+              ]
+            ]
+          }
+        }
+      }
+    ],
+    "FindScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findScene": {
+              "id": "remote-scene",
+              "title": "Canonical provider title",
+              "details": "",
+              "release_date": "",
+              "urls": [],
+              "studio": null,
+              "tags": [],
+              "images": [],
+              "performers": [],
+              "fingerprints": [
+                {
+                  "hash": "123456789abcdef",
+                  "algorithm": "PHASH",
+                  "duration": 60
+                }
+              ],
+              "duration": 60,
+              "director": "",
+              "code": "",
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

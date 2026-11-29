@@ -1,0 +1,4717 @@
+{
+  "description": "Home feed composition (wave 2). The home feed is composed on the client; there is no server home-feed operation. Each case gives a homepage's inputs (Core's catalog page, recommendation candidates and later pages, the device's history, favorites, recommendation feedback, exposure, delivered cards, saved progress and settings) and the outputs of every stage: the pool, the recent pool, the personal history, recommendations, recommended performers, the featured performer and its rail, the feed (IDs, reasons and section labels) and continue watching. Web (src/modules/homepage/homeFeed.ts) checks every case; the native apps implement the same rules against this file. Labels are the English source strings (the translation keys). Times: now, seenAt and viewedAt are epoch milliseconds; continue-watching updatedAt is fractional epoch seconds. One now is used for the whole computation (exposure's two-hour window, the seven-day new-scene bonus and recency weights), so a value on a boundary is decided by that single now. History activeWatchSeconds: null is an unmeasured view (engagement 0.15, the entry still counts); zero or negative drops the entry from affinity. Scenes list studios (the first is the scene's studio); a candidate's sources are Core's recommendation sources (null for catalog scenes). Sorts are stable.",
+  "version": "2",
+  "constants": {
+    "discoverySeed": "home-v1",
+    "feedPageSize": 40,
+    "feedHeadroom": 100,
+    "historyWindow": 50,
+    "continueWatchingHistoryWindow": 6,
+    "recommendationLimit": 20,
+    "performerLimit": 20,
+    "performerPicksPerPerformer": 2,
+    "performerPickPerformers": 3,
+    "sectionSize": { "small": 18, "medium": 12, "large": 9 },
+    "performerRailSize": { "small": 12, "medium": 8, "large": 6 },
+    "homepageWeights": { "tag": 0.6, "performer": 0.3, "studio": 0.1 },
+    "exposureTtlMs": 7200000,
+    "exposureMaxEntries": 1000,
+    "playbackCompletedFraction": 0.9
+  },
+  "rules": [
+    {
+      "id": "pool.merge",
+      "rule": "The pool is Core's catalog page, then the candidates, then later pages. A scene appears once, at its first position, with the fields of its last appearance (a candidate keeps its sources)."
+    },
+    { "id": "pool.library", "rule": "Scenes of another library are dropped." },
+    {
+      "id": "pool.watched-hidden",
+      "rule": "With watched scenes hidden, every scene in the history leaves the pool."
+    },
+    {
+      "id": "pool.excluded-entities",
+      "rule": "A scene with an excluded scene ID, studio, performer or tag leaves the pool."
+    },
+    {
+      "id": "pool.recent",
+      "rule": "The recent pool (the \"new\" source) is the pool scenes without sources or whose sources include recent."
+    },
+    { "id": "history.window", "rule": "Personal history is the newest 50 entries by viewedAt." },
+    {
+      "id": "history.off",
+      "rule": "With recommendations off there is no personal history, no favorite signals and no performer picks."
+    },
+    {
+      "id": "history.category",
+      "rule": "Core filtered its lists by the content category; the client applies the same whole-word rule (content-category-cases.json) only to local history and continue watching."
+    },
+    {
+      "id": "history.vr",
+      "rule": "The VR filter (tag substring rule) applies to local history and continue watching."
+    },
+    {
+      "id": "recommendations.score",
+      "rule": "With history, pool scenes not in the history are scored (similarity times affinity with the homepage weights 0.6/0.3/0.1, plus rating, recency, favorite and multi-dimension bonuses, capped at 1); positive scores, highest first."
+    },
+    { "id": "recommendations.limit", "rule": "At most 20 recommendations." },
+    {
+      "id": "recommendations.without-history",
+      "rule": "Without history, recommendations are the scenes rated 4 or more, newest first."
+    },
+    {
+      "id": "feed.empty",
+      "rule": "With no catalog, candidates or recommendations the feed is empty."
+    },
+    {
+      "id": "feed.interleave",
+      "rule": "Two new, one recommendation, one discovery, repeated; an empty recommendation or discovery slot takes the next new scene; stop when a round adds nothing."
+    },
+    { "id": "feed.dedupe", "rule": "A scene is placed once, by the first slot that takes it." },
+    {
+      "id": "feed.discovery-order",
+      "rule": "Discovery is the pool without history scenes in seeded order (seed home-v1), then exploration-only candidates moved first."
+    },
+    {
+      "id": "feed.reasons",
+      "rule": "A followed studio (favorites on) gives followed_studio; a watched studio with affinity over 0.1 gives studio_new; tag or performer similarity over 0.1 gives recommendation because the best-matching watched title; else new_release. The new slot keeps only studio reasons; the recommendation slot turns new_release into recommendation with an empty because; discovery is always discovery."
+    },
+    {
+      "id": "feed.performer-picks",
+      "rule": "With history, before the interleave: the three performers with the highest affinity among those named in the personal history (ties in order of first appearance in the newest-first history) each reserve up to two pool scenes that feature them, are not in the history and are not yet reserved, in pool order. Reserved scenes are skipped by the new, recommendation and discovery slots. After the interleave, picks are inserted in reservation order: with n the interleaved length and k the number of picks, interval = max(floor(n / (k + 1)), section size); pick i goes at min(interval + i * (interval + 1), current length)."
+    },
+    {
+      "id": "feed.diversity",
+      "rule": "Each next card prefers the first remaining scene sharing no studio and no performer with the previous one; otherwise the next in order."
+    },
+    {
+      "id": "feed.sections",
+      "rule": "Headings are assigned last, on the final feed (after feedback, exposure, the delivered order and the rail). The first card starts a section; a card whose reason differs from the reason of its section's first card starts a new one once the section has a section size of cards. Labels: Just Added, Based on What You Watched, You Might Like, Fresh from <studio>, Because you follow <studio>, More with <performer>."
+    },
+    {
+      "id": "feed.feedback",
+      "rule": "Dismissed scenes are removed. Cards move back by their number of matching \"less\" choices and forward by one for \"more\"; equal counts keep their order. Choices match library and ID."
+    },
+    {
+      "id": "feed.exposure",
+      "rule": "Cards seen on this device (library:scene, seen within the last two hours, not in the future, newest 1,000) move after unseen cards; order is otherwise kept."
+    },
+    {
+      "id": "feed.delivered",
+      "rule": "Cards already delivered keep their delivered order at the front; delivered cards that are gone are dropped."
+    },
+    {
+      "id": "feed.performer-rail",
+      "rule": "Scenes in the featured performer's rail are removed from the feed."
+    },
+    {
+      "id": "feed.ties",
+      "rule": "Every sort is stable: equal scores, equal exposure and equal feedback keep their earlier order."
+    },
+    {
+      "id": "performers.recommended",
+      "rule": "With history, performers are scored by recency-weighted watches plus a co-performer lift, reduced by up to 40 % for watched share, highest first. Reasons: \"You've watched N of their scenes\" for two or more history entries, \"You recently watched one of their scenes\" for one."
+    },
+    { "id": "performers.limit", "rule": "At most 20 recommended performers." },
+    {
+      "id": "performers.directory-fallback",
+      "rule": "With recommendations off, no history, or no history performer in the directory, the performer list is Core's directory as returned."
+    },
+    {
+      "id": "performers.fill",
+      "rule": "With recommended performers, the list is those performers first, in their order and with their reasons, then Core's directory in its order, skipping performers already listed, up to 20 in all. A performer filled from the directory has no reason, and is never the featured performer's \"Because you watch\"."
+    },
+    {
+      "id": "featured.off",
+      "rule": "With recommendations off nobody is featured, so there is no rail and the feed keeps every scene."
+    },
+    {
+      "id": "featured.favorite",
+      "rule": "The featured performer is the first favorite performer found in the performer list (as listed), else the first favorite; heading \"Because you liked <name>\"."
+    },
+    {
+      "id": "featured.strongest-watched",
+      "rule": "Without favorite performers, the first listed performer who appears in a personal-history entry; heading \"Because you watch <name>\". The directory fallback lists nobody watched, so then nobody is featured and there is no rail."
+    },
+    {
+      "id": "featured.rail",
+      "rule": "The rail is the pool scenes (after feedback) featuring the featured performer, in pool order: 12 small, 8 medium, 6 large."
+    },
+    {
+      "id": "continue.threshold",
+      "rule": "Progress that is completed (position at 90 % of the duration when written) or has no position past zero is skipped."
+    },
+    {
+      "id": "continue.order",
+      "rule": "A progress scene resolves to the pool or the newest six history entries (history wins); unresolved progress is skipped; most recently updated first (updatedAt is fractional epoch seconds; equal times keep their order)."
+    },
+    {
+      "id": "continue.filters",
+      "rule": "The content category and VR filter apply to every continue-watching item."
+    },
+    {
+      "id": "continue.visibility",
+      "rule": "Continue watching shows when recommendations are on, the session is not ghost, and there is at least one item."
+    }
+  ],
+  "seededOrder": {
+    "description": "FNV-1a (32-bit, over the UTF-16 code units of seed + id), ascending; equal hashes order by id in UTF-16 code unit order (not locale collation). xailemKm-c and xL3ygiNGqN hash alike under home-v1, and code unit order puts the upper-case L first; the non-ASCII IDs pin hashing over UTF-16 code units (a surrogate pair is two units). The pair scene-18 and scene-𝒜 tells the two apart: hashed over UTF-16 code units, home-v1scene-𝒜 is 2805231802 and sorts before scene-18 (2860682890); hashed with U+1D49C as one scalar it would be 3313329485 and sort after.",
+    "cases": [
+      {
+        "seed": "home-v1",
+        "ids": ["c01", "c02", "c03", "c04", "c05"],
+        "expected": ["c05", "c04", "c03", "c02", "c01"]
+      },
+      {
+        "seed": "other-seed",
+        "ids": ["c01", "c02", "c03", "c04", "c05"],
+        "expected": ["c04", "c05", "c02", "c03", "c01"]
+      },
+      {
+        "seed": "home-v1",
+        "ids": ["scene-1212382", "scene-1049599", "scene-0"],
+        "expected": ["scene-0", "scene-1049599", "scene-1212382"]
+      },
+      {
+        "seed": "home-v1",
+        "ids": ["xailemKm-c", "xL3ygiNGqN"],
+        "expected": ["xL3ygiNGqN", "xailemKm-c"]
+      },
+      {
+        "seed": "home-v1",
+        "ids": ["scene-𝒜", "scène-é", "c01", "c02"],
+        "expected": ["c02", "c01", "scene-𝒜", "scène-é"]
+      },
+      { "seed": "home-v1", "ids": ["scene-18", "scene-𝒜"], "expected": ["scene-𝒜", "scene-18"] },
+      { "seed": "home-v1", "ids": [], "expected": [] }
+    ]
+  },
+  "playbackCompleted": {
+    "description": "A playback is completed (and leaves continue watching) at 90 % of a known, positive duration. Core additionally drops Continue items with under five seconds left when it reads them.",
+    "cases": [
+      { "positionSeconds": 540, "durationSeconds": 600, "completed": true },
+      { "positionSeconds": 539.9, "durationSeconds": 600, "completed": false },
+      { "positionSeconds": 700, "durationSeconds": 600, "completed": true },
+      { "positionSeconds": 10, "durationSeconds": 0, "completed": false },
+      { "positionSeconds": 0, "durationSeconds": 600, "completed": false }
+    ]
+  },
+  "cases": [
+    {
+      "name": "empty sources",
+      "rules": ["feed.empty", "continue.visibility"],
+      "summary": "No catalog page, candidates, history or directory: every output is empty.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": [],
+        "recentPool": [],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "catalog only, no history",
+      "rules": [
+        "feed.interleave",
+        "feed.reasons",
+        "feed.sections",
+        "feed.diversity",
+        "recommendations.without-history"
+      ],
+      "summary": "Only Core's catalog page. With no history, recommendations are the scenes rated 4 or more, newest first; they fill the recommendation slot with an empty \"because\". Once they are used up, the recommendation slot takes the next new scene. Diversity then moves a scene that shares no studio or performer with the previous card forward.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "n01",
+            "title": "New 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "n02",
+            "title": "New 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "n03",
+            "title": "New 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:36:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "n04",
+            "title": "New 4",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T04:48:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [],
+            "rating": 4,
+            "sources": null
+          },
+          {
+            "id": "n05",
+            "title": "New 5",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T00:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "n06",
+            "title": "New 6",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T19:12:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": 5,
+            "sources": null
+          },
+          {
+            "id": "n07",
+            "title": "New 7",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-03T00:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [],
+            "rating": 3,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["n01", "n02", "n03", "n04", "n05", "n06", "n07"],
+        "recentPool": ["n01", "n02", "n03", "n04", "n05", "n06", "n07"],
+        "personalHistory": [],
+        "recommendations": ["n04", "n06"],
+        "performers": [],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [
+          { "id": "n01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "n04", "reason": { "type": "recommendation", "because": "" }, "section": null },
+          { "id": "n02", "reason": { "type": "new_release" }, "section": null },
+          { "id": "n03", "reason": { "type": "discovery" }, "section": null },
+          { "id": "n05", "reason": { "type": "new_release" }, "section": null },
+          { "id": "n07", "reason": { "type": "new_release" }, "section": null },
+          { "id": "n06", "reason": { "type": "new_release" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "sources merged and de-duplicated",
+      "rules": ["pool.merge", "pool.library", "pool.recent", "feed.dedupe", "feed.discovery-order"],
+      "summary": "A scene in several sources appears once, at its first position, with the fields of its last appearance (so a candidate keeps its sources). Another library's scene is dropped. Candidates without the recent source are not \"new\"; exploration-only candidates lead the discovery order.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "m01",
+            "title": "Merge 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "m02",
+            "title": "Merge 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "m03",
+            "title": "Merge 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "m04",
+            "title": "Merge 4",
+            "libraryId": "lib-2",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [
+          {
+            "id": "m02",
+            "title": "Merge 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": ["related"]
+          },
+          {
+            "id": "m05",
+            "title": "Merge 5",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-13T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [],
+            "rating": null,
+            "sources": ["exploration"]
+          },
+          {
+            "id": "m06",
+            "title": "Merge 6",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [],
+            "rating": null,
+            "sources": ["recent", "exploration"]
+          },
+          {
+            "id": "m07",
+            "title": "Merge 7",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-03T00:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [],
+            "rating": null,
+            "sources": ["related"]
+          },
+          {
+            "id": "m08",
+            "title": "Merge 8",
+            "libraryId": "lib-1",
+            "createdAt": "2026-09-23T00:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": ["exploration"]
+          }
+        ],
+        "extra": [
+          {
+            "id": "m03",
+            "title": "Merge 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": ["recent"]
+          },
+          {
+            "id": "m09",
+            "title": "Merge 9",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T02:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "history": [],
+        "directory": [],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["m01", "m02", "m03", "m05", "m06", "m07", "m08", "m09"],
+        "recentPool": ["m01", "m03", "m06", "m09"],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [
+          { "id": "m01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "m03", "reason": { "type": "new_release" }, "section": null },
+          { "id": "m06", "reason": { "type": "new_release" }, "section": null },
+          { "id": "m05", "reason": { "type": "discovery" }, "section": null },
+          { "id": "m08", "reason": { "type": "discovery" }, "section": null },
+          { "id": "m09", "reason": { "type": "new_release" }, "section": null },
+          { "id": "m07", "reason": { "type": "discovery" }, "section": null },
+          { "id": "m02", "reason": { "type": "discovery" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "watched hidden and excluded entities",
+      "rules": ["pool.watched-hidden", "pool.excluded-entities"],
+      "summary": "With watched scenes hidden, every history scene leaves the pool. Excluded scenes, studios, performers and tags remove their scenes from every source.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "hide",
+          "thumbnailSize": "medium",
+          "excludedEntities": {
+            "scenes": [{ "id": "w02", "name": "Watch 2" }],
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }]
+          }
+        },
+        "catalog": [
+          {
+            "id": "w01",
+            "title": "Watch 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "w02",
+            "title": "Watch 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "w03",
+            "title": "Watch 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "w04",
+            "title": "Watch 4",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "w05",
+            "title": "Watch 5",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "w06",
+            "title": "Watch 6",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:36:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "w07",
+            "title": "Watch 7",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:12:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [
+          {
+            "id": "w06",
+            "title": "Watch 6",
+            "viewedAt": 1794355200000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 600,
+            "totalDuration": 1200,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-ava", "name": "Ava", "sceneCount": 3 },
+          { "id": "p-bea", "name": "Bea", "sceneCount": 4 },
+          { "id": "p-eve", "name": "Eve", "sceneCount": 2 }
+        ],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["w01", "w07"],
+        "recentPool": ["w01", "w07"],
+        "personalHistory": ["w06"],
+        "recommendations": ["w07", "w01"],
+        "performers": [
+          { "id": "p-eve", "reason": "You recently watched one of their scenes" },
+          { "id": "p-ava", "reason": null },
+          { "id": "p-bea", "reason": null }
+        ],
+        "featuredPerformer": { "id": "p-eve", "name": "Eve", "heading": "Because you watch Eve" },
+        "performerRail": [],
+        "feed": [
+          { "id": "w01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          {
+            "id": "w07",
+            "reason": { "type": "studio_new", "studioName": "East Studio" },
+            "section": null
+          }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "personal mix",
+      "rules": [
+        "history.window",
+        "recommendations.score",
+        "feed.interleave",
+        "feed.reasons",
+        "feed.discovery-order",
+        "feed.performer-picks",
+        "feed.diversity",
+        "feed.sections",
+        "performers.recommended",
+        "featured.favorite",
+        "featured.rail",
+        "feed.performer-rail"
+      ],
+      "summary": "History from one device personalises the feed: scored recommendations, reasons from the history (studio, \"because you watched\"), section labels every three rows (large thumbnails: 9 cards), and a favorite performer featured with a rail that leaves the feed. Ava, Bea and Cal have the highest affinity; each reserves its first two unwatched pool scenes as performer picks before the interleave, so discovery cannot take them. With 9 interleaved cards and 6 picks the interval is max(floor(9 / 7), 9) = 9, so the picks follow the interleaved cards, and diversity spreads them. The watched candidate x04 is not recent, not discovery and scores 0, so it appears nowhere. Headings are assigned after the rail's scenes leave the feed.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "large",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "c01",
+            "title": "Lakeside",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [
+              { "id": "p-ava", "name": "Ava" },
+              { "id": "p-dee", "name": "Dee" }
+            ],
+            "tags": [{ "id": "t-outdoor", "name": "Outdoor" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c02",
+            "title": "City Lights",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c03",
+            "title": "Harbor",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T12:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [{ "id": "t-couple", "name": "Couple" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c04",
+            "title": "Second Floor",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [
+              { "id": "t-pov", "name": "POV" },
+              { "id": "t-couple", "name": "Couple" }
+            ],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c05",
+            "title": "Studio Night",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-09T12:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c06",
+            "title": "Garden",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-09T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-outdoor", "name": "Outdoor" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c07",
+            "title": "Rooftop",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-08T12:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [
+              { "id": "t-outdoor", "name": "Outdoor" },
+              { "id": "t-pov", "name": "POV" }
+            ],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c08",
+            "title": "Back Room",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-08T00:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c09",
+            "title": "Long Weekend",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-04T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-couple", "name": "Couple" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c10",
+            "title": "Morning Run",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-03T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [{ "id": "t-outdoor", "name": "Outdoor" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c11",
+            "title": "Late Show",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-02T00:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c12",
+            "title": "Old Town",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-01T00:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [
+          {
+            "id": "x01",
+            "title": "Far Shore",
+            "libraryId": "lib-1",
+            "createdAt": "2026-09-13T00:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": ["exploration"]
+          },
+          {
+            "id": "x02",
+            "title": "North Trail",
+            "libraryId": "lib-1",
+            "createdAt": "2026-09-03T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [
+              { "id": "p-bea", "name": "Bea" },
+              { "id": "p-ava", "name": "Ava" }
+            ],
+            "tags": [
+              { "id": "t-outdoor", "name": "Outdoor" },
+              { "id": "t-couple", "name": "Couple" }
+            ],
+            "rating": null,
+            "sources": ["related"]
+          },
+          {
+            "id": "x03",
+            "title": "Rain Check",
+            "libraryId": "lib-1",
+            "createdAt": "2026-08-24T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-couple", "name": "Couple" }],
+            "rating": null,
+            "sources": ["exploration"]
+          },
+          {
+            "id": "x04",
+            "title": "Ava Again",
+            "libraryId": "lib-1",
+            "createdAt": "2026-08-14T00:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": ["related", "favorites"]
+          }
+        ],
+        "extra": [],
+        "history": [
+          {
+            "id": "h01",
+            "title": "Morning Light",
+            "viewedAt": 1794355200000,
+            "studio": { "id": "s-north", "name": "North Studio" },
+            "performers": [
+              { "id": "p-ava", "name": "Ava" },
+              { "id": "p-bea", "name": "Bea" }
+            ],
+            "tags": [
+              { "id": "t-outdoor", "name": "Outdoor" },
+              { "id": "t-couple", "name": "Couple" }
+            ],
+            "activeWatchSeconds": 1200,
+            "totalDuration": 1800,
+            "rewatched": false
+          },
+          {
+            "id": "h02",
+            "title": "Second Look",
+            "viewedAt": 1794182400000,
+            "studio": { "id": "s-north", "name": "North Studio" },
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 900,
+            "totalDuration": 1200,
+            "rewatched": true
+          },
+          {
+            "id": "h03",
+            "title": "Quiet Room",
+            "viewedAt": 1792713600000,
+            "studio": { "id": "s-south", "name": "South Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "activeWatchSeconds": null,
+            "totalDuration": null,
+            "rewatched": false
+          },
+          {
+            "id": "x04",
+            "title": "Ava Again",
+            "viewedAt": 1794009600000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 300,
+            "totalDuration": 1500,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-ava", "name": "Ava", "sceneCount": 10 },
+          { "id": "p-bea", "name": "Bea", "sceneCount": 4 },
+          { "id": "p-cal", "name": "Cal", "sceneCount": 2 },
+          { "id": "p-dee", "name": "Dee", "sceneCount": 8 },
+          { "id": "p-eve", "name": "Eve", "sceneCount": 5 },
+          { "id": "p-fay", "name": "Fay", "sceneCount": 3 }
+        ],
+        "favorites": {
+          "performers": [{ "id": "p-fay", "name": "Fay" }],
+          "scenes": [],
+          "studios": [],
+          "tags": []
+        },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "x01",
+          "x02",
+          "x03",
+          "x04"
+        ],
+        "recentPool": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12"
+        ],
+        "personalHistory": ["h01", "h02", "x04", "h03"],
+        "recommendations": [
+          "x02",
+          "c04",
+          "c09",
+          "c01",
+          "c03",
+          "c06",
+          "c07",
+          "c11",
+          "x03",
+          "c02",
+          "c12",
+          "c10",
+          "c08",
+          "c05",
+          "x01"
+        ],
+        "performers": [
+          { "id": "p-ava", "reason": "You've watched 3 of their scenes" },
+          { "id": "p-bea", "reason": "You recently watched one of their scenes" },
+          { "id": "p-cal", "reason": "You recently watched one of their scenes" },
+          { "id": "p-dee", "reason": null },
+          { "id": "p-eve", "reason": null },
+          { "id": "p-fay", "reason": null }
+        ],
+        "featuredPerformer": { "id": "p-fay", "name": "Fay", "heading": "Because you liked Fay" },
+        "performerRail": ["c03", "c08"],
+        "feed": [
+          {
+            "id": "c02",
+            "reason": { "type": "studio_new", "studioName": "South Studio" },
+            "section": "Fresh from South Studio"
+          },
+          {
+            "id": "x02",
+            "reason": { "type": "studio_new", "studioName": "North Studio" },
+            "section": null
+          },
+          { "id": "x01", "reason": { "type": "discovery" }, "section": null },
+          {
+            "id": "x03",
+            "reason": { "type": "studio_new", "studioName": "South Studio" },
+            "section": null
+          },
+          { "id": "c05", "reason": { "type": "new_release" }, "section": null },
+          {
+            "id": "c07",
+            "reason": { "type": "studio_new", "studioName": "East Studio" },
+            "section": null
+          },
+          {
+            "id": "c10",
+            "reason": { "type": "studio_new", "studioName": "South Studio" },
+            "section": null
+          },
+          {
+            "id": "c09",
+            "reason": { "type": "performer_pick", "performerName": "Ava" },
+            "section": null
+          },
+          {
+            "id": "c11",
+            "reason": { "type": "performer_pick", "performerName": "Bea" },
+            "section": null
+          },
+          {
+            "id": "c01",
+            "reason": { "type": "performer_pick", "performerName": "Ava" },
+            "section": "More with Ava"
+          },
+          {
+            "id": "c06",
+            "reason": { "type": "performer_pick", "performerName": "Cal" },
+            "section": null
+          },
+          {
+            "id": "c04",
+            "reason": { "type": "performer_pick", "performerName": "Bea" },
+            "section": null
+          },
+          {
+            "id": "c12",
+            "reason": { "type": "performer_pick", "performerName": "Cal" },
+            "section": null
+          }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "followed studio and favorite signals",
+      "rules": ["feed.reasons", "recommendations.score", "featured.favorite"],
+      "summary": "Favorites lift scores and a followed studio explains its scenes (\"Because you follow\"). A favorite performer is featured (\"Because you liked\"), taken from the performer list when listed there.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "c01",
+            "title": "Lakeside",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [
+              { "id": "p-ava", "name": "Ava" },
+              { "id": "p-dee", "name": "Dee" }
+            ],
+            "tags": [{ "id": "t-outdoor", "name": "Outdoor" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c02",
+            "title": "City Lights",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c03",
+            "title": "Harbor",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T12:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [{ "id": "t-couple", "name": "Couple" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c04",
+            "title": "Second Floor",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [
+              { "id": "t-pov", "name": "POV" },
+              { "id": "t-couple", "name": "Couple" }
+            ],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c05",
+            "title": "Studio Night",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-09T12:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c06",
+            "title": "Garden",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-09T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-outdoor", "name": "Outdoor" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c07",
+            "title": "Rooftop",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-08T12:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [
+              { "id": "t-outdoor", "name": "Outdoor" },
+              { "id": "t-pov", "name": "POV" }
+            ],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c08",
+            "title": "Back Room",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-08T00:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c09",
+            "title": "Long Weekend",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-04T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-couple", "name": "Couple" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c10",
+            "title": "Morning Run",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-03T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [{ "id": "t-outdoor", "name": "Outdoor" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c11",
+            "title": "Late Show",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-02T00:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "c12",
+            "title": "Old Town",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-01T00:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [
+          {
+            "id": "x01",
+            "title": "Far Shore",
+            "libraryId": "lib-1",
+            "createdAt": "2026-09-13T00:00:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": ["exploration"]
+          },
+          {
+            "id": "x02",
+            "title": "North Trail",
+            "libraryId": "lib-1",
+            "createdAt": "2026-09-03T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [
+              { "id": "p-bea", "name": "Bea" },
+              { "id": "p-ava", "name": "Ava" }
+            ],
+            "tags": [
+              { "id": "t-outdoor", "name": "Outdoor" },
+              { "id": "t-couple", "name": "Couple" }
+            ],
+            "rating": null,
+            "sources": ["related"]
+          },
+          {
+            "id": "x03",
+            "title": "Rain Check",
+            "libraryId": "lib-1",
+            "createdAt": "2026-08-24T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-couple", "name": "Couple" }],
+            "rating": null,
+            "sources": ["exploration"]
+          },
+          {
+            "id": "x04",
+            "title": "Ava Again",
+            "libraryId": "lib-1",
+            "createdAt": "2026-08-14T00:00:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": ["related", "favorites"]
+          }
+        ],
+        "extra": [],
+        "history": [
+          {
+            "id": "h01",
+            "title": "Morning Light",
+            "viewedAt": 1794355200000,
+            "studio": { "id": "s-north", "name": "North Studio" },
+            "performers": [
+              { "id": "p-ava", "name": "Ava" },
+              { "id": "p-bea", "name": "Bea" }
+            ],
+            "tags": [
+              { "id": "t-outdoor", "name": "Outdoor" },
+              { "id": "t-couple", "name": "Couple" }
+            ],
+            "activeWatchSeconds": 1200,
+            "totalDuration": 1800,
+            "rewatched": false
+          },
+          {
+            "id": "h02",
+            "title": "Second Look",
+            "viewedAt": 1794182400000,
+            "studio": { "id": "s-north", "name": "North Studio" },
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 900,
+            "totalDuration": 1200,
+            "rewatched": true
+          },
+          {
+            "id": "h03",
+            "title": "Quiet Room",
+            "viewedAt": 1792713600000,
+            "studio": { "id": "s-south", "name": "South Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "activeWatchSeconds": null,
+            "totalDuration": null,
+            "rewatched": false
+          },
+          {
+            "id": "x04",
+            "title": "Ava Again",
+            "viewedAt": 1794009600000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 300,
+            "totalDuration": 1500,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-ava", "name": "Ava", "sceneCount": 10 },
+          { "id": "p-bea", "name": "Bea", "sceneCount": 4 },
+          { "id": "p-cal", "name": "Cal", "sceneCount": 2 },
+          { "id": "p-dee", "name": "Dee", "sceneCount": 8 },
+          { "id": "p-eve", "name": "Eve", "sceneCount": 5 },
+          { "id": "p-fay", "name": "Fay", "sceneCount": 3 }
+        ],
+        "favorites": {
+          "performers": [
+            { "id": "p-zed", "name": "Zed" },
+            { "id": "p-eve", "name": "Eve" }
+          ],
+          "scenes": ["c06"],
+          "studios": ["s-east"],
+          "tags": ["t-solo"]
+        },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "x01",
+          "x02",
+          "x03",
+          "x04"
+        ],
+        "recentPool": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12"
+        ],
+        "personalHistory": ["h01", "h02", "x04", "h03"],
+        "recommendations": [
+          "c06",
+          "c07",
+          "c11",
+          "x02",
+          "c04",
+          "c02",
+          "c09",
+          "c01",
+          "c03",
+          "x03",
+          "c12",
+          "c10",
+          "x01",
+          "c05",
+          "c08"
+        ],
+        "performers": [
+          { "id": "p-ava", "reason": "You've watched 3 of their scenes" },
+          { "id": "p-bea", "reason": "You recently watched one of their scenes" },
+          { "id": "p-cal", "reason": "You recently watched one of their scenes" },
+          { "id": "p-dee", "reason": null },
+          { "id": "p-eve", "reason": null },
+          { "id": "p-fay", "reason": null }
+        ],
+        "featuredPerformer": { "id": "p-eve", "name": "Eve", "heading": "Because you liked Eve" },
+        "performerRail": ["c02", "c07", "x01"],
+        "feed": [
+          {
+            "id": "c03",
+            "reason": { "type": "followed_studio", "studioName": "East Studio" },
+            "section": "Because you follow East Studio"
+          },
+          {
+            "id": "x02",
+            "reason": { "type": "studio_new", "studioName": "North Studio" },
+            "section": null
+          },
+          { "id": "c05", "reason": { "type": "new_release" }, "section": null },
+          { "id": "x03", "reason": { "type": "discovery" }, "section": null },
+          { "id": "c08", "reason": { "type": "new_release" }, "section": null },
+          {
+            "id": "c10",
+            "reason": { "type": "studio_new", "studioName": "South Studio" },
+            "section": null
+          },
+          {
+            "id": "c09",
+            "reason": { "type": "performer_pick", "performerName": "Ava" },
+            "section": null
+          },
+          {
+            "id": "c11",
+            "reason": { "type": "performer_pick", "performerName": "Bea" },
+            "section": null
+          },
+          {
+            "id": "c01",
+            "reason": { "type": "performer_pick", "performerName": "Ava" },
+            "section": null
+          },
+          {
+            "id": "c06",
+            "reason": { "type": "performer_pick", "performerName": "Cal" },
+            "section": null
+          },
+          {
+            "id": "c04",
+            "reason": { "type": "performer_pick", "performerName": "Bea" },
+            "section": null
+          },
+          {
+            "id": "c12",
+            "reason": { "type": "performer_pick", "performerName": "Cal" },
+            "section": null
+          }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "favorite performer not listed",
+      "rules": ["featured.favorite"],
+      "summary": "When no favorite performer is in the performer list, the first favorite is featured as stored.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "f01",
+            "title": "Fav 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "f02",
+            "title": "Fav 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [
+          { "id": "p-ava", "name": "Ava", "sceneCount": 3 },
+          { "id": "p-bea", "name": "Bea", "sceneCount": 4 }
+        ],
+        "favorites": {
+          "performers": [
+            { "id": "p-zed", "name": "Zed" },
+            { "id": "p-yan", "name": "Yan" }
+          ],
+          "scenes": [],
+          "studios": [],
+          "tags": []
+        },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["f01", "f02"],
+        "recentPool": ["f01", "f02"],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [
+          { "id": "p-ava", "reason": null },
+          { "id": "p-bea", "reason": null }
+        ],
+        "featuredPerformer": { "id": "p-zed", "name": "Zed", "heading": "Because you liked Zed" },
+        "performerRail": [],
+        "feed": [
+          { "id": "f01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "f02", "reason": { "type": "new_release" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "history performers missing from the directory",
+      "rules": ["performers.directory-fallback", "featured.strongest-watched", "feed.sections"],
+      "summary": "No history performer is in Core's directory, so the list is the directory as returned. Nobody in it was watched and there is no favorite, so nobody is featured, there is no rail, and the feed keeps every scene, starting with a heading.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "d01",
+            "title": "Dir 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "d02",
+            "title": "Dir 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "d03",
+            "title": "Dir 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [
+              { "id": "p-ava", "name": "Ava" },
+              { "id": "p-cal", "name": "Cal" }
+            ],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [
+          {
+            "id": "d90",
+            "title": "Gone",
+            "viewedAt": 1794268800000,
+            "studio": { "id": "s-west", "name": "West Studio" },
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 300,
+            "totalDuration": 600,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-ava", "name": "Ava", "sceneCount": 3 },
+          { "id": "p-bea", "name": "Bea", "sceneCount": 4 },
+          { "id": "p-cal", "name": "Cal", "sceneCount": 1 }
+        ],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["d01", "d02", "d03"],
+        "recentPool": ["d01", "d02", "d03"],
+        "personalHistory": ["d90"],
+        "recommendations": ["d01", "d02", "d03"],
+        "performers": [
+          { "id": "p-ava", "reason": null },
+          { "id": "p-bea", "reason": null },
+          { "id": "p-cal", "reason": null }
+        ],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [
+          { "id": "d01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "d02", "reason": { "type": "new_release" }, "section": null },
+          { "id": "d03", "reason": { "type": "recommendation", "because": "" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "recommendations off",
+      "rules": [
+        "history.off",
+        "performers.directory-fallback",
+        "featured.off",
+        "continue.visibility",
+        "feed.reasons"
+      ],
+      "summary": "With recommendations off nothing personal is used: no history, no favorite signals (a followed studio explains nothing), the directory as returned. Nobody is featured, even a favorite performer, so the feed keeps every scene; continue watching is hidden although the session is local.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "off",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "o01",
+            "title": "Off 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "o02",
+            "title": "Off 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "o03",
+            "title": "Off 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "o04",
+            "title": "Off 4",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [
+          {
+            "id": "o02",
+            "title": "Off 2",
+            "viewedAt": 1794355200000,
+            "studio": { "id": "s-south", "name": "South Studio" },
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 300,
+            "totalDuration": 600,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-ava", "name": "Ava", "sceneCount": 3 },
+          { "id": "p-bea", "name": "Bea", "sceneCount": 4 }
+        ],
+        "favorites": {
+          "performers": [{ "id": "p-bea", "name": "Bea" }],
+          "scenes": [],
+          "studios": ["s-north"],
+          "tags": []
+        },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": [
+          {
+            "sceneId": "o01",
+            "positionSeconds": 120,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794438000
+          }
+        ]
+      },
+      "expected": {
+        "pool": ["o01", "o02", "o03", "o04"],
+        "recentPool": ["o01", "o02", "o03", "o04"],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [
+          { "id": "p-ava", "reason": null },
+          { "id": "p-bea", "reason": null }
+        ],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [
+          { "id": "o01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "o02", "reason": { "type": "new_release" }, "section": null },
+          { "id": "o03", "reason": { "type": "new_release" }, "section": null },
+          { "id": "o04", "reason": { "type": "discovery" }, "section": null }
+        ],
+        "continueWatching": ["o01"],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "content category filters only local history",
+      "rules": ["history.category", "continue.filters", "continue.order"],
+      "summary": "Core already filtered the catalog, candidates and directory, so a pool scene tagged \"Gay\" stays in the feed under Straight. History is local, so the browser applies the whole-word rule to it: \"Gay\" is dropped, \"Big Tits\" stays. Continue watching applies the rule to every item it shows, and takes the history entry for k03 (tagged \"Gay\") over the pool scene.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "straight",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "k01",
+            "title": "Cat 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-gay", "name": "Gay" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "k02",
+            "title": "Cat 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-bigtits", "name": "Big Tits" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "k03",
+            "title": "Cat 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-outdoor", "name": "Outdoor" }],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [
+          {
+            "id": "k90",
+            "title": "Hidden History",
+            "viewedAt": 1794355200000,
+            "studio": { "id": "s-north", "name": "North Studio" },
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [{ "id": "t-gay", "name": "Gay" }],
+            "activeWatchSeconds": 600,
+            "totalDuration": 1200,
+            "rewatched": false
+          },
+          {
+            "id": "k91",
+            "title": "Kept History",
+            "viewedAt": 1794268800000,
+            "studio": { "id": "s-south", "name": "South Studio" },
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [{ "id": "t-bigtits", "name": "Big Tits" }],
+            "activeWatchSeconds": 600,
+            "totalDuration": 1200,
+            "rewatched": false
+          },
+          {
+            "id": "k03",
+            "title": "Cat 3",
+            "viewedAt": 1794182400000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-gay", "name": "Gay" }],
+            "activeWatchSeconds": 600,
+            "totalDuration": 1200,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-dee", "name": "Dee", "sceneCount": 2 },
+          { "id": "p-eve", "name": "Eve", "sceneCount": 3 }
+        ],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": [
+          {
+            "sceneId": "k90",
+            "positionSeconds": 100,
+            "durationSeconds": 1200,
+            "completed": false,
+            "updatedAt": 1794438000
+          },
+          {
+            "sceneId": "k91",
+            "positionSeconds": 100,
+            "durationSeconds": 1200,
+            "completed": false,
+            "updatedAt": 1794434400
+          },
+          {
+            "sceneId": "k01",
+            "positionSeconds": 100,
+            "durationSeconds": 1200,
+            "completed": false,
+            "updatedAt": 1794430800
+          },
+          {
+            "sceneId": "k02",
+            "positionSeconds": 100,
+            "durationSeconds": 1200,
+            "completed": false,
+            "updatedAt": 1794427200
+          },
+          {
+            "sceneId": "k03",
+            "positionSeconds": 100,
+            "durationSeconds": 1200,
+            "completed": false,
+            "updatedAt": 1794423600
+          }
+        ]
+      },
+      "expected": {
+        "pool": ["k01", "k02", "k03"],
+        "recentPool": ["k01", "k02", "k03"],
+        "personalHistory": ["k91"],
+        "recommendations": ["k02", "k01", "k03"],
+        "performers": [
+          { "id": "p-eve", "reason": "You recently watched one of their scenes" },
+          { "id": "p-dee", "reason": null }
+        ],
+        "featuredPerformer": { "id": "p-eve", "name": "Eve", "heading": "Because you watch Eve" },
+        "performerRail": [],
+        "feed": [
+          { "id": "k01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          {
+            "id": "k02",
+            "reason": { "type": "studio_new", "studioName": "South Studio" },
+            "section": null
+          },
+          { "id": "k03", "reason": { "type": "recommendation", "because": "" }, "section": null }
+        ],
+        "continueWatching": ["k91", "k02"],
+        "continueWatchingVisible": true
+      }
+    },
+    {
+      "name": "VR filter on local history",
+      "rules": ["history.vr", "continue.filters"],
+      "summary": "The VR filter applies to history and continue watching (tag substring rule), not to Core's lists.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "no-vr",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "v01",
+            "title": "VR 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-vr", "name": "VR" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "v02",
+            "title": "Flat 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [
+          {
+            "id": "v90",
+            "title": "VR History",
+            "viewedAt": 1794355200000,
+            "studio": { "id": "s-north", "name": "North Studio" },
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-vr", "name": "VR" }],
+            "activeWatchSeconds": 600,
+            "totalDuration": 1200,
+            "rewatched": false
+          },
+          {
+            "id": "v91",
+            "title": "Flat History",
+            "viewedAt": 1794268800000,
+            "studio": { "id": "s-south", "name": "South Studio" },
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 600,
+            "totalDuration": 1200,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-ava", "name": "Ava", "sceneCount": 2 },
+          { "id": "p-bea", "name": "Bea", "sceneCount": 3 }
+        ],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": [
+          {
+            "sceneId": "v01",
+            "positionSeconds": 100,
+            "durationSeconds": 1200,
+            "completed": false,
+            "updatedAt": 1794438000
+          },
+          {
+            "sceneId": "v90",
+            "positionSeconds": 100,
+            "durationSeconds": 1200,
+            "completed": false,
+            "updatedAt": 1794434400
+          },
+          {
+            "sceneId": "v91",
+            "positionSeconds": 50,
+            "durationSeconds": 1200,
+            "completed": false,
+            "updatedAt": 1794430800
+          }
+        ]
+      },
+      "expected": {
+        "pool": ["v01", "v02"],
+        "recentPool": ["v01", "v02"],
+        "personalHistory": ["v91"],
+        "recommendations": ["v02", "v01"],
+        "performers": [
+          { "id": "p-bea", "reason": "You recently watched one of their scenes" },
+          { "id": "p-ava", "reason": null }
+        ],
+        "featuredPerformer": { "id": "p-bea", "name": "Bea", "heading": "Because you watch Bea" },
+        "performerRail": ["v02"],
+        "feed": [{ "id": "v01", "reason": { "type": "new_release" }, "section": "Just Added" }],
+        "continueWatching": ["v91"],
+        "continueWatchingVisible": true
+      }
+    },
+    {
+      "name": "exposure demotes repeats",
+      "rules": ["feed.exposure", "feed.sections"],
+      "summary": "Cards seen on this device in the last two hours move after unseen ones, keeping their order. An entry two hours old or older, one in the future, and one for another library do not count. Headings are assigned on the final order, so the first card has one and the moved card does not.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "e01",
+            "title": "Exposed 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e02",
+            "title": "Exposed 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e03",
+            "title": "Exposed 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e04",
+            "title": "Exposed 4",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e05",
+            "title": "Exposed 5",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e06",
+            "title": "Exposed 6",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:36:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e07",
+            "title": "Exposed 7",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:12:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e08",
+            "title": "Exposed 8",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T04:48:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [
+          { "libraryId": "lib-1", "sceneId": "e01", "seenAt": 1794441000000 },
+          { "libraryId": "lib-1", "sceneId": "e03", "seenAt": 1794434400001 },
+          { "libraryId": "lib-1", "sceneId": "e04", "seenAt": 1794434400000 },
+          { "libraryId": "lib-1", "sceneId": "e05", "seenAt": 1794441601000 },
+          { "libraryId": "lib-2", "sceneId": "e06", "seenAt": 1794441540000 }
+        ],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08"],
+        "recentPool": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08"],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [
+          { "id": "e02", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "e08", "reason": { "type": "discovery" }, "section": null },
+          { "id": "e05", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e04", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e06", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e07", "reason": { "type": "discovery" }, "section": null },
+          { "id": "e01", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e03", "reason": { "type": "new_release" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "all items exposed",
+      "rules": ["feed.exposure", "feed.ties"],
+      "summary": "When every card was seen, none moves: the order is the same as with no exposure.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "e01",
+            "title": "Exposed 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e02",
+            "title": "Exposed 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e03",
+            "title": "Exposed 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e04",
+            "title": "Exposed 4",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e05",
+            "title": "Exposed 5",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e06",
+            "title": "Exposed 6",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:36:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e07",
+            "title": "Exposed 7",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:12:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e08",
+            "title": "Exposed 8",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T04:48:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [
+          { "libraryId": "lib-1", "sceneId": "e01", "seenAt": 1794441540000 },
+          { "libraryId": "lib-1", "sceneId": "e02", "seenAt": 1794441540000 },
+          { "libraryId": "lib-1", "sceneId": "e03", "seenAt": 1794441540000 },
+          { "libraryId": "lib-1", "sceneId": "e04", "seenAt": 1794441540000 },
+          { "libraryId": "lib-1", "sceneId": "e05", "seenAt": 1794441540000 },
+          { "libraryId": "lib-1", "sceneId": "e06", "seenAt": 1794441540000 },
+          { "libraryId": "lib-1", "sceneId": "e07", "seenAt": 1794441540000 },
+          { "libraryId": "lib-1", "sceneId": "e08", "seenAt": 1794441540000 }
+        ],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08"],
+        "recentPool": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08"],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [
+          { "id": "e01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "e02", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e03", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e08", "reason": { "type": "discovery" }, "section": null },
+          { "id": "e05", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e04", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e06", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e07", "reason": { "type": "discovery" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "recommendation feedback",
+      "rules": ["feed.feedback"],
+      "summary": "A dismissed scene leaves the feed and the rails. Each \"less\" match moves a card back; \"more\" on a scene moves it forward. Ties keep the feed order.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "e01",
+            "title": "Exposed 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e02",
+            "title": "Exposed 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e03",
+            "title": "Exposed 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e04",
+            "title": "Exposed 4",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e05",
+            "title": "Exposed 5",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e06",
+            "title": "Exposed 6",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:36:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e07",
+            "title": "Exposed 7",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:12:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e08",
+            "title": "Exposed 8",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T04:48:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [
+          { "action": "dismiss", "kind": "scene", "id": "e02", "libraryId": "lib-1" },
+          { "action": "less", "kind": "performer", "id": "p-dee", "libraryId": "lib-1" },
+          { "action": "less", "kind": "studio", "id": "s-west", "libraryId": "lib-1" },
+          { "action": "more", "kind": "scene", "id": "e07", "libraryId": "lib-1" },
+          { "action": "more", "kind": "scene", "id": "e05", "libraryId": "lib-1" },
+          { "action": "less", "kind": "tag", "id": "t-pov", "libraryId": "lib-2" }
+        ],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08"],
+        "recentPool": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08"],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [
+          { "id": "e05", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "e01", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e08", "reason": { "type": "discovery" }, "section": null },
+          { "id": "e04", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e06", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e07", "reason": { "type": "discovery" }, "section": null },
+          { "id": "e03", "reason": { "type": "new_release" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "delivered cards keep their place",
+      "rules": ["feed.delivered"],
+      "summary": "Cards already revealed by the previous construction stay first in their delivered order; a delivered card that is gone now is dropped; new cards follow.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "e01",
+            "title": "Exposed 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e02",
+            "title": "Exposed 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e03",
+            "title": "Exposed 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-dee", "name": "Dee" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e04",
+            "title": "Exposed 4",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-eve", "name": "Eve" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e05",
+            "title": "Exposed 5",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-fay", "name": "Fay" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e06",
+            "title": "Exposed 6",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:36:00Z",
+            "studios": [{ "id": "s-east", "name": "East Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e07",
+            "title": "Exposed 7",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:12:00Z",
+            "studios": [{ "id": "s-west", "name": "West Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "e08",
+            "title": "Exposed 8",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T04:48:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": ["e05", "e01", "e99"],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08"],
+        "recentPool": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08"],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [
+          { "id": "e05", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "e01", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e02", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e03", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e08", "reason": { "type": "discovery" }, "section": null },
+          { "id": "e04", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e06", "reason": { "type": "new_release" }, "section": null },
+          { "id": "e07", "reason": { "type": "discovery" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "score ties keep pool order",
+      "rules": ["feed.ties", "recommendations.score"],
+      "summary": "Candidates with equal scores keep their pool order (stable sorts throughout). The featured favorite has no scenes, so the rail is empty and the feed keeps them.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "t01",
+            "title": "Tie 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-23T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "t02",
+            "title": "Tie 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-23T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "t03",
+            "title": "Tie 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-23T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "t04",
+            "title": "Other",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-23T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [
+          {
+            "id": "t90",
+            "title": "Seen",
+            "viewedAt": 1794355200000,
+            "studio": { "id": "s-north", "name": "North Studio" },
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 600,
+            "totalDuration": 600,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-bea", "name": "Bea", "sceneCount": 10 },
+          { "id": "p-cal", "name": "Cal", "sceneCount": 2 }
+        ],
+        "favorites": {
+          "performers": [{ "id": "p-zed", "name": "Zed" }],
+          "scenes": [],
+          "studios": [],
+          "tags": []
+        },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["t01", "t02", "t03", "t04"],
+        "recentPool": ["t01", "t02", "t03", "t04"],
+        "personalHistory": ["t90"],
+        "recommendations": ["t01", "t02", "t03"],
+        "performers": [
+          { "id": "p-bea", "reason": "You recently watched one of their scenes" },
+          { "id": "p-cal", "reason": null }
+        ],
+        "featuredPerformer": { "id": "p-zed", "name": "Zed", "heading": "Because you liked Zed" },
+        "performerRail": [],
+        "feed": [
+          {
+            "id": "t03",
+            "reason": { "type": "studio_new", "studioName": "North Studio" },
+            "section": "Fresh from North Studio"
+          },
+          { "id": "t04", "reason": { "type": "new_release" }, "section": null },
+          {
+            "id": "t01",
+            "reason": { "type": "performer_pick", "performerName": "Bea" },
+            "section": null
+          },
+          {
+            "id": "t02",
+            "reason": { "type": "performer_pick", "performerName": "Bea" },
+            "section": null
+          }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "one recommended performer, then the directory",
+      "rules": ["performers.recommended", "performers.fill", "performers.limit"],
+      "summary": "History names one performer, Bea, who is in the directory; the directory holds 22 more. The row is Bea with her reason, then the directory in its order without Bea, to 20 in all; the directory performers have no reason, and Bea, the only watched one, is the featured performer.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "t01",
+            "title": "Tie 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-23T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "t02",
+            "title": "Tie 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-23T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "t03",
+            "title": "Tie 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-23T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "t04",
+            "title": "Other",
+            "libraryId": "lib-1",
+            "createdAt": "2026-10-23T00:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-solo", "name": "Solo" }],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [
+          {
+            "id": "t90",
+            "title": "Seen",
+            "viewedAt": 1794355200000,
+            "studio": { "id": "s-north", "name": "North Studio" },
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 600,
+            "totalDuration": 600,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-d01", "name": "Directory 01", "sceneCount": 5 },
+          { "id": "p-d02", "name": "Directory 02", "sceneCount": 5 },
+          { "id": "p-bea", "name": "Bea", "sceneCount": 10 },
+          { "id": "p-d03", "name": "Directory 03", "sceneCount": 5 },
+          { "id": "p-d04", "name": "Directory 04", "sceneCount": 5 },
+          { "id": "p-d05", "name": "Directory 05", "sceneCount": 5 },
+          { "id": "p-d06", "name": "Directory 06", "sceneCount": 5 },
+          { "id": "p-d07", "name": "Directory 07", "sceneCount": 5 },
+          { "id": "p-d08", "name": "Directory 08", "sceneCount": 5 },
+          { "id": "p-d09", "name": "Directory 09", "sceneCount": 5 },
+          { "id": "p-d10", "name": "Directory 10", "sceneCount": 5 },
+          { "id": "p-d11", "name": "Directory 11", "sceneCount": 5 },
+          { "id": "p-d12", "name": "Directory 12", "sceneCount": 5 },
+          { "id": "p-d13", "name": "Directory 13", "sceneCount": 5 },
+          { "id": "p-d14", "name": "Directory 14", "sceneCount": 5 },
+          { "id": "p-d15", "name": "Directory 15", "sceneCount": 5 },
+          { "id": "p-d16", "name": "Directory 16", "sceneCount": 5 },
+          { "id": "p-d17", "name": "Directory 17", "sceneCount": 5 },
+          { "id": "p-d18", "name": "Directory 18", "sceneCount": 5 },
+          { "id": "p-d19", "name": "Directory 19", "sceneCount": 5 },
+          { "id": "p-d20", "name": "Directory 20", "sceneCount": 5 },
+          { "id": "p-d21", "name": "Directory 21", "sceneCount": 5 },
+          { "id": "p-d22", "name": "Directory 22", "sceneCount": 5 }
+        ],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": ["t01", "t02", "t03", "t04"],
+        "recentPool": ["t01", "t02", "t03", "t04"],
+        "personalHistory": ["t90"],
+        "recommendations": ["t01", "t02", "t03"],
+        "performers": [
+          { "id": "p-bea", "reason": "You recently watched one of their scenes" },
+          { "id": "p-d01", "reason": null },
+          { "id": "p-d02", "reason": null },
+          { "id": "p-d03", "reason": null },
+          { "id": "p-d04", "reason": null },
+          { "id": "p-d05", "reason": null },
+          { "id": "p-d06", "reason": null },
+          { "id": "p-d07", "reason": null },
+          { "id": "p-d08", "reason": null },
+          { "id": "p-d09", "reason": null },
+          { "id": "p-d10", "reason": null },
+          { "id": "p-d11", "reason": null },
+          { "id": "p-d12", "reason": null },
+          { "id": "p-d13", "reason": null },
+          { "id": "p-d14", "reason": null },
+          { "id": "p-d15", "reason": null },
+          { "id": "p-d16", "reason": null },
+          { "id": "p-d17", "reason": null },
+          { "id": "p-d18", "reason": null },
+          { "id": "p-d19", "reason": null }
+        ],
+        "featuredPerformer": { "id": "p-bea", "name": "Bea", "heading": "Because you watch Bea" },
+        "performerRail": ["t01", "t02", "t03"],
+        "feed": [{ "id": "t04", "reason": { "type": "new_release" }, "section": "Just Added" }],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "continue watching thresholds",
+      "rules": ["continue.threshold", "continue.order", "continue.visibility"],
+      "summary": "Saved progress that is completed or has no position past zero is skipped. A scene must be in the pool or in the newest six history entries (history wins for a scene in both). Most recently updated first.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "r01",
+            "title": "Resume 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "r02",
+            "title": "Resume 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [
+          {
+            "id": "r91",
+            "title": "History 1",
+            "viewedAt": 1794355200000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "r92",
+            "title": "History 2",
+            "viewedAt": 1794268800000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "r93",
+            "title": "History 3",
+            "viewedAt": 1794182400000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "r94",
+            "title": "History 4",
+            "viewedAt": 1794096000000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "r95",
+            "title": "History 5",
+            "viewedAt": 1794009600000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "r96",
+            "title": "History 6",
+            "viewedAt": 1793923200000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "r97",
+            "title": "History 7",
+            "viewedAt": 1793836800000,
+            "studio": { "id": "s-east", "name": "East Studio" },
+            "performers": [{ "id": "p-cal", "name": "Cal" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          }
+        ],
+        "directory": [{ "id": "p-cal", "name": "Cal", "sceneCount": 3 }],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": [
+          {
+            "sceneId": "r01",
+            "positionSeconds": 300,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794423600
+          },
+          {
+            "sceneId": "r02",
+            "positionSeconds": 0,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794438000
+          },
+          {
+            "sceneId": "r91",
+            "positionSeconds": 1,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794434400
+          },
+          {
+            "sceneId": "r96",
+            "positionSeconds": 10,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794439800
+          },
+          {
+            "sceneId": "r97",
+            "positionSeconds": 10,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794440700
+          },
+          {
+            "sceneId": "r01x",
+            "positionSeconds": 10,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794441240
+          },
+          {
+            "sceneId": "r92",
+            "positionSeconds": 590,
+            "durationSeconds": 600,
+            "completed": true,
+            "updatedAt": 1794430800
+          }
+        ]
+      },
+      "expected": {
+        "pool": ["r01", "r02"],
+        "recentPool": ["r01", "r02"],
+        "personalHistory": ["r91", "r92", "r93", "r94", "r95", "r96", "r97"],
+        "recommendations": ["r01", "r02"],
+        "performers": [{ "id": "p-cal", "reason": "You've watched 7 of their scenes" }],
+        "featuredPerformer": { "id": "p-cal", "name": "Cal", "heading": "Because you watch Cal" },
+        "performerRail": [],
+        "feed": [
+          { "id": "r01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "r02", "reason": { "type": "new_release" }, "section": null }
+        ],
+        "continueWatching": ["r96", "r91", "r01"],
+        "continueWatchingVisible": true
+      }
+    },
+    {
+      "name": "continue watching hidden in ghost sessions",
+      "rules": ["continue.visibility"],
+      "summary": "A ghost session shows no continue-watching rail even with recommendations on and resumable scenes.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "ghost",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "g01",
+            "title": "Ghost 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": [
+          {
+            "sceneId": "g01",
+            "positionSeconds": 100,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794438000
+          }
+        ]
+      },
+      "expected": {
+        "pool": ["g01"],
+        "recentPool": ["g01"],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [{ "id": "g01", "reason": { "type": "new_release" }, "section": "Just Added" }],
+        "continueWatching": ["g01"],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "performer rail size by thumbnail size",
+      "rules": ["featured.rail", "feed.performer-rail"],
+      "summary": "Small thumbnails give the featured performer a rail of twelve pool scenes; those scenes leave the feed.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "small",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "a01",
+            "title": "Ava 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a02",
+            "title": "Ava 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a03",
+            "title": "Ava 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a04",
+            "title": "Ava 4",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a05",
+            "title": "Ava 5",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a06",
+            "title": "Ava 6",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a07",
+            "title": "Ava 7",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:12:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a08",
+            "title": "Ava 8",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T04:48:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a09",
+            "title": "Ava 9",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T02:24:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a10",
+            "title": "Ava 10",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T00:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a11",
+            "title": "Ava 11",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T21:36:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a12",
+            "title": "Ava 12",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T19:12:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a13",
+            "title": "Ava 13",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T16:48:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a14",
+            "title": "Ava 14",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T14:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a15",
+            "title": "Ava 15",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T12:00:00Z",
+            "studios": [{ "id": "s-south", "name": "South Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "a16",
+            "title": "Ava 16",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-10T09:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-bea", "name": "Bea" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [
+          { "id": "p-ava", "name": "Ava", "sceneCount": 14 },
+          { "id": "p-bea", "name": "Bea", "sceneCount": 2 }
+        ],
+        "favorites": {
+          "performers": [{ "id": "p-ava", "name": "Ava" }],
+          "scenes": [],
+          "studios": [],
+          "tags": []
+        },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": [
+          "a01",
+          "a02",
+          "a03",
+          "a04",
+          "a05",
+          "a06",
+          "a07",
+          "a08",
+          "a09",
+          "a10",
+          "a11",
+          "a12",
+          "a13",
+          "a14",
+          "a15",
+          "a16"
+        ],
+        "recentPool": [
+          "a01",
+          "a02",
+          "a03",
+          "a04",
+          "a05",
+          "a06",
+          "a07",
+          "a08",
+          "a09",
+          "a10",
+          "a11",
+          "a12",
+          "a13",
+          "a14",
+          "a15",
+          "a16"
+        ],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [
+          { "id": "p-ava", "reason": null },
+          { "id": "p-bea", "reason": null }
+        ],
+        "featuredPerformer": { "id": "p-ava", "name": "Ava", "heading": "Because you liked Ava" },
+        "performerRail": [
+          "a01",
+          "a02",
+          "a03",
+          "a04",
+          "a05",
+          "a06",
+          "a07",
+          "a08",
+          "a09",
+          "a10",
+          "a11",
+          "a12"
+        ],
+        "feed": [
+          { "id": "a16", "reason": { "type": "discovery" }, "section": "You Might Like" },
+          { "id": "a15", "reason": { "type": "new_release" }, "section": null },
+          { "id": "a13", "reason": { "type": "discovery" }, "section": null },
+          { "id": "a14", "reason": { "type": "new_release" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    },
+    {
+      "name": "continue watching fractional and tied times",
+      "rules": ["continue.order", "feed.ties"],
+      "summary": "Progress updatedAt is fractional epoch seconds. Two updates within one second, given oldest first, come out newest first; two updates at the same instant keep their input order.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "q01",
+            "title": "Fraction 1",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T21:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "q02",
+            "title": "Fraction 2",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T19:12:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "q03",
+            "title": "Fraction 3",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T16:48:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "q04",
+            "title": "Fraction 4",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T14:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [],
+        "directory": [],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": [
+          {
+            "sceneId": "q01",
+            "positionSeconds": 30,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794438000.25
+          },
+          {
+            "sceneId": "q02",
+            "positionSeconds": 30,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794438000.75
+          },
+          {
+            "sceneId": "q03",
+            "positionSeconds": 30,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794434400.5
+          },
+          {
+            "sceneId": "q04",
+            "positionSeconds": 30,
+            "durationSeconds": 600,
+            "completed": false,
+            "updatedAt": 1794434400.5
+          }
+        ]
+      },
+      "expected": {
+        "pool": ["q01", "q02", "q03", "q04"],
+        "recentPool": ["q01", "q02", "q03", "q04"],
+        "personalHistory": [],
+        "recommendations": [],
+        "performers": [],
+        "featuredPerformer": null,
+        "performerRail": [],
+        "feed": [
+          { "id": "q01", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "q02", "reason": { "type": "new_release" }, "section": null },
+          { "id": "q03", "reason": { "type": "new_release" }, "section": null },
+          { "id": "q04", "reason": { "type": "discovery" }, "section": null }
+        ],
+        "continueWatching": ["q02", "q01", "q03", "q04"],
+        "continueWatchingVisible": true
+      }
+    },
+    {
+      "name": "history window and list limits",
+      "rules": [
+        "history.window",
+        "recommendations.limit",
+        "performers.limit",
+        "featured.strongest-watched"
+      ],
+      "summary": "Only the newest 50 of 52 history entries are personal history. Recommendations stop at 20 of 24 equal positive scores (pool order) and recommended performers at 20 of 50.",
+      "input": {
+        "now": 1794441600000,
+        "libraryId": "lib-1",
+        "settings": {
+          "recommendationMode": "local",
+          "sessionMode": "local",
+          "contentCategory": "all",
+          "vrFilter": "all",
+          "watchedSceneVisibility": "show",
+          "thumbnailSize": "medium",
+          "excludedEntities": { "scenes": [], "studios": [], "performers": [], "tags": [] }
+        },
+        "catalog": [
+          {
+            "id": "l00",
+            "title": "Limit 00",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T12:00:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l01",
+            "title": "Limit 01",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T11:45:36Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l02",
+            "title": "Limit 02",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T11:31:12Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l03",
+            "title": "Limit 03",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T11:16:48Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l04",
+            "title": "Limit 04",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T11:02:24Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l05",
+            "title": "Limit 05",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T10:48:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l06",
+            "title": "Limit 06",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T10:33:36Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l07",
+            "title": "Limit 07",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T10:19:12Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l08",
+            "title": "Limit 08",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T10:04:48Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l09",
+            "title": "Limit 09",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:50:24Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l10",
+            "title": "Limit 10",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:36:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l11",
+            "title": "Limit 11",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:21:36Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l12",
+            "title": "Limit 12",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T09:07:12Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l13",
+            "title": "Limit 13",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T08:52:48Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l14",
+            "title": "Limit 14",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T08:38:24Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l15",
+            "title": "Limit 15",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T08:24:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l16",
+            "title": "Limit 16",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T08:09:36Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l17",
+            "title": "Limit 17",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:55:12Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l18",
+            "title": "Limit 18",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:40:48Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l19",
+            "title": "Limit 19",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:26:24Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l20",
+            "title": "Limit 20",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T07:12:00Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l21",
+            "title": "Limit 21",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T06:57:36Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l22",
+            "title": "Limit 22",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T06:43:12Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          },
+          {
+            "id": "l23",
+            "title": "Limit 23",
+            "libraryId": "lib-1",
+            "createdAt": "2026-11-11T06:28:48Z",
+            "studios": [{ "id": "s-north", "name": "North Studio" }],
+            "performers": [{ "id": "p-ava", "name": "Ava" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "rating": null,
+            "sources": null
+          }
+        ],
+        "candidates": [],
+        "extra": [],
+        "history": [
+          {
+            "id": "wh00",
+            "title": "Window History 00",
+            "viewedAt": 1794441600000,
+            "studio": null,
+            "performers": [{ "id": "p-w00", "name": "Window 00" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh01",
+            "title": "Window History 01",
+            "viewedAt": 1794438000000,
+            "studio": null,
+            "performers": [{ "id": "p-w01", "name": "Window 01" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh02",
+            "title": "Window History 02",
+            "viewedAt": 1794434400000,
+            "studio": null,
+            "performers": [{ "id": "p-w02", "name": "Window 02" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh03",
+            "title": "Window History 03",
+            "viewedAt": 1794430800000,
+            "studio": null,
+            "performers": [{ "id": "p-w03", "name": "Window 03" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh04",
+            "title": "Window History 04",
+            "viewedAt": 1794427200000,
+            "studio": null,
+            "performers": [{ "id": "p-w04", "name": "Window 04" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh05",
+            "title": "Window History 05",
+            "viewedAt": 1794423600000,
+            "studio": null,
+            "performers": [{ "id": "p-w05", "name": "Window 05" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh06",
+            "title": "Window History 06",
+            "viewedAt": 1794420000000,
+            "studio": null,
+            "performers": [{ "id": "p-w06", "name": "Window 06" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh07",
+            "title": "Window History 07",
+            "viewedAt": 1794416400000,
+            "studio": null,
+            "performers": [{ "id": "p-w07", "name": "Window 07" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh08",
+            "title": "Window History 08",
+            "viewedAt": 1794412800000,
+            "studio": null,
+            "performers": [{ "id": "p-w08", "name": "Window 08" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh09",
+            "title": "Window History 09",
+            "viewedAt": 1794409200000,
+            "studio": null,
+            "performers": [{ "id": "p-w09", "name": "Window 09" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh10",
+            "title": "Window History 10",
+            "viewedAt": 1794405600000,
+            "studio": null,
+            "performers": [{ "id": "p-w10", "name": "Window 10" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh11",
+            "title": "Window History 11",
+            "viewedAt": 1794402000000,
+            "studio": null,
+            "performers": [{ "id": "p-w11", "name": "Window 11" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh12",
+            "title": "Window History 12",
+            "viewedAt": 1794398400000,
+            "studio": null,
+            "performers": [{ "id": "p-w12", "name": "Window 12" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh13",
+            "title": "Window History 13",
+            "viewedAt": 1794394800000,
+            "studio": null,
+            "performers": [{ "id": "p-w13", "name": "Window 13" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh14",
+            "title": "Window History 14",
+            "viewedAt": 1794391200000,
+            "studio": null,
+            "performers": [{ "id": "p-w14", "name": "Window 14" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh15",
+            "title": "Window History 15",
+            "viewedAt": 1794387600000,
+            "studio": null,
+            "performers": [{ "id": "p-w15", "name": "Window 15" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh16",
+            "title": "Window History 16",
+            "viewedAt": 1794384000000,
+            "studio": null,
+            "performers": [{ "id": "p-w16", "name": "Window 16" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh17",
+            "title": "Window History 17",
+            "viewedAt": 1794380400000,
+            "studio": null,
+            "performers": [{ "id": "p-w17", "name": "Window 17" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh18",
+            "title": "Window History 18",
+            "viewedAt": 1794376800000,
+            "studio": null,
+            "performers": [{ "id": "p-w18", "name": "Window 18" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh19",
+            "title": "Window History 19",
+            "viewedAt": 1794373200000,
+            "studio": null,
+            "performers": [{ "id": "p-w19", "name": "Window 19" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh20",
+            "title": "Window History 20",
+            "viewedAt": 1794369600000,
+            "studio": null,
+            "performers": [{ "id": "p-w20", "name": "Window 20" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh21",
+            "title": "Window History 21",
+            "viewedAt": 1794366000000,
+            "studio": null,
+            "performers": [{ "id": "p-w21", "name": "Window 21" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh22",
+            "title": "Window History 22",
+            "viewedAt": 1794362400000,
+            "studio": null,
+            "performers": [{ "id": "p-w22", "name": "Window 22" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh23",
+            "title": "Window History 23",
+            "viewedAt": 1794358800000,
+            "studio": null,
+            "performers": [{ "id": "p-w23", "name": "Window 23" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh24",
+            "title": "Window History 24",
+            "viewedAt": 1794355200000,
+            "studio": null,
+            "performers": [{ "id": "p-w24", "name": "Window 24" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh25",
+            "title": "Window History 25",
+            "viewedAt": 1794351600000,
+            "studio": null,
+            "performers": [{ "id": "p-w25", "name": "Window 25" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh26",
+            "title": "Window History 26",
+            "viewedAt": 1794348000000,
+            "studio": null,
+            "performers": [{ "id": "p-w26", "name": "Window 26" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh27",
+            "title": "Window History 27",
+            "viewedAt": 1794344400000,
+            "studio": null,
+            "performers": [{ "id": "p-w27", "name": "Window 27" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh28",
+            "title": "Window History 28",
+            "viewedAt": 1794340800000,
+            "studio": null,
+            "performers": [{ "id": "p-w28", "name": "Window 28" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh29",
+            "title": "Window History 29",
+            "viewedAt": 1794337200000,
+            "studio": null,
+            "performers": [{ "id": "p-w29", "name": "Window 29" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh30",
+            "title": "Window History 30",
+            "viewedAt": 1794333600000,
+            "studio": null,
+            "performers": [{ "id": "p-w30", "name": "Window 30" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh31",
+            "title": "Window History 31",
+            "viewedAt": 1794330000000,
+            "studio": null,
+            "performers": [{ "id": "p-w31", "name": "Window 31" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh32",
+            "title": "Window History 32",
+            "viewedAt": 1794326400000,
+            "studio": null,
+            "performers": [{ "id": "p-w32", "name": "Window 32" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh33",
+            "title": "Window History 33",
+            "viewedAt": 1794322800000,
+            "studio": null,
+            "performers": [{ "id": "p-w33", "name": "Window 33" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh34",
+            "title": "Window History 34",
+            "viewedAt": 1794319200000,
+            "studio": null,
+            "performers": [{ "id": "p-w34", "name": "Window 34" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh35",
+            "title": "Window History 35",
+            "viewedAt": 1794315600000,
+            "studio": null,
+            "performers": [{ "id": "p-w35", "name": "Window 35" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh36",
+            "title": "Window History 36",
+            "viewedAt": 1794312000000,
+            "studio": null,
+            "performers": [{ "id": "p-w36", "name": "Window 36" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh37",
+            "title": "Window History 37",
+            "viewedAt": 1794308400000,
+            "studio": null,
+            "performers": [{ "id": "p-w37", "name": "Window 37" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh38",
+            "title": "Window History 38",
+            "viewedAt": 1794304800000,
+            "studio": null,
+            "performers": [{ "id": "p-w38", "name": "Window 38" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh39",
+            "title": "Window History 39",
+            "viewedAt": 1794301200000,
+            "studio": null,
+            "performers": [{ "id": "p-w39", "name": "Window 39" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh40",
+            "title": "Window History 40",
+            "viewedAt": 1794297600000,
+            "studio": null,
+            "performers": [{ "id": "p-w40", "name": "Window 40" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh41",
+            "title": "Window History 41",
+            "viewedAt": 1794294000000,
+            "studio": null,
+            "performers": [{ "id": "p-w41", "name": "Window 41" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh42",
+            "title": "Window History 42",
+            "viewedAt": 1794290400000,
+            "studio": null,
+            "performers": [{ "id": "p-w42", "name": "Window 42" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh43",
+            "title": "Window History 43",
+            "viewedAt": 1794286800000,
+            "studio": null,
+            "performers": [{ "id": "p-w43", "name": "Window 43" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh44",
+            "title": "Window History 44",
+            "viewedAt": 1794283200000,
+            "studio": null,
+            "performers": [{ "id": "p-w44", "name": "Window 44" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh45",
+            "title": "Window History 45",
+            "viewedAt": 1794279600000,
+            "studio": null,
+            "performers": [{ "id": "p-w45", "name": "Window 45" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh46",
+            "title": "Window History 46",
+            "viewedAt": 1794276000000,
+            "studio": null,
+            "performers": [{ "id": "p-w46", "name": "Window 46" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh47",
+            "title": "Window History 47",
+            "viewedAt": 1794272400000,
+            "studio": null,
+            "performers": [{ "id": "p-w47", "name": "Window 47" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh48",
+            "title": "Window History 48",
+            "viewedAt": 1794268800000,
+            "studio": null,
+            "performers": [{ "id": "p-w48", "name": "Window 48" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh49",
+            "title": "Window History 49",
+            "viewedAt": 1794265200000,
+            "studio": null,
+            "performers": [{ "id": "p-w49", "name": "Window 49" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh50",
+            "title": "Window History 50",
+            "viewedAt": 1794261600000,
+            "studio": null,
+            "performers": [{ "id": "p-w50", "name": "Window 50" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          },
+          {
+            "id": "wh51",
+            "title": "Window History 51",
+            "viewedAt": 1794258000000,
+            "studio": null,
+            "performers": [{ "id": "p-w51", "name": "Window 51" }],
+            "tags": [{ "id": "t-pov", "name": "POV" }],
+            "activeWatchSeconds": 60,
+            "totalDuration": 600,
+            "rewatched": false
+          }
+        ],
+        "directory": [
+          { "id": "p-w00", "name": "Window 00", "sceneCount": 5 },
+          { "id": "p-w01", "name": "Window 01", "sceneCount": 5 },
+          { "id": "p-w02", "name": "Window 02", "sceneCount": 5 },
+          { "id": "p-w03", "name": "Window 03", "sceneCount": 5 },
+          { "id": "p-w04", "name": "Window 04", "sceneCount": 5 },
+          { "id": "p-w05", "name": "Window 05", "sceneCount": 5 },
+          { "id": "p-w06", "name": "Window 06", "sceneCount": 5 },
+          { "id": "p-w07", "name": "Window 07", "sceneCount": 5 },
+          { "id": "p-w08", "name": "Window 08", "sceneCount": 5 },
+          { "id": "p-w09", "name": "Window 09", "sceneCount": 5 },
+          { "id": "p-w10", "name": "Window 10", "sceneCount": 5 },
+          { "id": "p-w11", "name": "Window 11", "sceneCount": 5 },
+          { "id": "p-w12", "name": "Window 12", "sceneCount": 5 },
+          { "id": "p-w13", "name": "Window 13", "sceneCount": 5 },
+          { "id": "p-w14", "name": "Window 14", "sceneCount": 5 },
+          { "id": "p-w15", "name": "Window 15", "sceneCount": 5 },
+          { "id": "p-w16", "name": "Window 16", "sceneCount": 5 },
+          { "id": "p-w17", "name": "Window 17", "sceneCount": 5 },
+          { "id": "p-w18", "name": "Window 18", "sceneCount": 5 },
+          { "id": "p-w19", "name": "Window 19", "sceneCount": 5 },
+          { "id": "p-w20", "name": "Window 20", "sceneCount": 5 },
+          { "id": "p-w21", "name": "Window 21", "sceneCount": 5 },
+          { "id": "p-w22", "name": "Window 22", "sceneCount": 5 },
+          { "id": "p-w23", "name": "Window 23", "sceneCount": 5 },
+          { "id": "p-w24", "name": "Window 24", "sceneCount": 5 },
+          { "id": "p-w25", "name": "Window 25", "sceneCount": 5 },
+          { "id": "p-w26", "name": "Window 26", "sceneCount": 5 },
+          { "id": "p-w27", "name": "Window 27", "sceneCount": 5 },
+          { "id": "p-w28", "name": "Window 28", "sceneCount": 5 },
+          { "id": "p-w29", "name": "Window 29", "sceneCount": 5 },
+          { "id": "p-w30", "name": "Window 30", "sceneCount": 5 },
+          { "id": "p-w31", "name": "Window 31", "sceneCount": 5 },
+          { "id": "p-w32", "name": "Window 32", "sceneCount": 5 },
+          { "id": "p-w33", "name": "Window 33", "sceneCount": 5 },
+          { "id": "p-w34", "name": "Window 34", "sceneCount": 5 },
+          { "id": "p-w35", "name": "Window 35", "sceneCount": 5 },
+          { "id": "p-w36", "name": "Window 36", "sceneCount": 5 },
+          { "id": "p-w37", "name": "Window 37", "sceneCount": 5 },
+          { "id": "p-w38", "name": "Window 38", "sceneCount": 5 },
+          { "id": "p-w39", "name": "Window 39", "sceneCount": 5 },
+          { "id": "p-w40", "name": "Window 40", "sceneCount": 5 },
+          { "id": "p-w41", "name": "Window 41", "sceneCount": 5 },
+          { "id": "p-w42", "name": "Window 42", "sceneCount": 5 },
+          { "id": "p-w43", "name": "Window 43", "sceneCount": 5 },
+          { "id": "p-w44", "name": "Window 44", "sceneCount": 5 },
+          { "id": "p-w45", "name": "Window 45", "sceneCount": 5 },
+          { "id": "p-w46", "name": "Window 46", "sceneCount": 5 },
+          { "id": "p-w47", "name": "Window 47", "sceneCount": 5 },
+          { "id": "p-w48", "name": "Window 48", "sceneCount": 5 },
+          { "id": "p-w49", "name": "Window 49", "sceneCount": 5 },
+          { "id": "p-w50", "name": "Window 50", "sceneCount": 5 },
+          { "id": "p-w51", "name": "Window 51", "sceneCount": 5 }
+        ],
+        "favorites": { "performers": [], "scenes": [], "studios": [], "tags": [] },
+        "feedback": [],
+        "exposure": [],
+        "delivered": [],
+        "continueWatching": []
+      },
+      "expected": {
+        "pool": [
+          "l00",
+          "l01",
+          "l02",
+          "l03",
+          "l04",
+          "l05",
+          "l06",
+          "l07",
+          "l08",
+          "l09",
+          "l10",
+          "l11",
+          "l12",
+          "l13",
+          "l14",
+          "l15",
+          "l16",
+          "l17",
+          "l18",
+          "l19",
+          "l20",
+          "l21",
+          "l22",
+          "l23"
+        ],
+        "recentPool": [
+          "l00",
+          "l01",
+          "l02",
+          "l03",
+          "l04",
+          "l05",
+          "l06",
+          "l07",
+          "l08",
+          "l09",
+          "l10",
+          "l11",
+          "l12",
+          "l13",
+          "l14",
+          "l15",
+          "l16",
+          "l17",
+          "l18",
+          "l19",
+          "l20",
+          "l21",
+          "l22",
+          "l23"
+        ],
+        "personalHistory": [
+          "wh00",
+          "wh01",
+          "wh02",
+          "wh03",
+          "wh04",
+          "wh05",
+          "wh06",
+          "wh07",
+          "wh08",
+          "wh09",
+          "wh10",
+          "wh11",
+          "wh12",
+          "wh13",
+          "wh14",
+          "wh15",
+          "wh16",
+          "wh17",
+          "wh18",
+          "wh19",
+          "wh20",
+          "wh21",
+          "wh22",
+          "wh23",
+          "wh24",
+          "wh25",
+          "wh26",
+          "wh27",
+          "wh28",
+          "wh29",
+          "wh30",
+          "wh31",
+          "wh32",
+          "wh33",
+          "wh34",
+          "wh35",
+          "wh36",
+          "wh37",
+          "wh38",
+          "wh39",
+          "wh40",
+          "wh41",
+          "wh42",
+          "wh43",
+          "wh44",
+          "wh45",
+          "wh46",
+          "wh47",
+          "wh48",
+          "wh49"
+        ],
+        "recommendations": [
+          "l00",
+          "l01",
+          "l02",
+          "l03",
+          "l04",
+          "l05",
+          "l06",
+          "l07",
+          "l08",
+          "l09",
+          "l10",
+          "l11",
+          "l12",
+          "l13",
+          "l14",
+          "l15",
+          "l16",
+          "l17",
+          "l18",
+          "l19"
+        ],
+        "performers": [
+          { "id": "p-w00", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w01", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w02", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w03", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w04", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w05", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w06", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w07", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w08", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w09", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w10", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w11", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w12", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w13", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w14", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w15", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w16", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w17", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w18", "reason": "You recently watched one of their scenes" },
+          { "id": "p-w19", "reason": "You recently watched one of their scenes" }
+        ],
+        "featuredPerformer": {
+          "id": "p-w00",
+          "name": "Window 00",
+          "heading": "Because you watch Window 00"
+        },
+        "performerRail": [],
+        "feed": [
+          { "id": "l00", "reason": { "type": "new_release" }, "section": "Just Added" },
+          { "id": "l01", "reason": { "type": "new_release" }, "section": null },
+          {
+            "id": "l02",
+            "reason": { "type": "recommendation", "because": "Window History 00" },
+            "section": null
+          },
+          { "id": "l19", "reason": { "type": "discovery" }, "section": null },
+          { "id": "l03", "reason": { "type": "new_release" }, "section": null },
+          { "id": "l04", "reason": { "type": "new_release" }, "section": null },
+          {
+            "id": "l05",
+            "reason": { "type": "recommendation", "because": "Window History 00" },
+            "section": null
+          },
+          { "id": "l18", "reason": { "type": "discovery" }, "section": null },
+          { "id": "l06", "reason": { "type": "new_release" }, "section": null },
+          { "id": "l07", "reason": { "type": "new_release" }, "section": null },
+          {
+            "id": "l08",
+            "reason": { "type": "recommendation", "because": "Window History 00" },
+            "section": null
+          },
+          { "id": "l13", "reason": { "type": "discovery" }, "section": null },
+          { "id": "l09", "reason": { "type": "new_release" }, "section": null },
+          { "id": "l10", "reason": { "type": "new_release" }, "section": null },
+          {
+            "id": "l11",
+            "reason": { "type": "recommendation", "because": "Window History 00" },
+            "section": "Based on What You Watched"
+          },
+          { "id": "l12", "reason": { "type": "discovery" }, "section": null },
+          { "id": "l14", "reason": { "type": "new_release" }, "section": null },
+          { "id": "l15", "reason": { "type": "new_release" }, "section": null },
+          {
+            "id": "l16",
+            "reason": { "type": "recommendation", "because": "Window History 00" },
+            "section": null
+          },
+          { "id": "l17", "reason": { "type": "discovery" }, "section": null },
+          { "id": "l20", "reason": { "type": "new_release" }, "section": null },
+          { "id": "l21", "reason": { "type": "new_release" }, "section": null },
+          { "id": "l22", "reason": { "type": "new_release" }, "section": null },
+          { "id": "l23", "reason": { "type": "discovery" }, "section": null }
+        ],
+        "continueWatching": [],
+        "continueWatchingVisible": false
+      }
+    }
+  ]
+}

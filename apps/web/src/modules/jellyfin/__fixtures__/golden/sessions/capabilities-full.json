@@ -1,0 +1,13 @@
+{
+  "id": "sessions/capabilities-full",
+  "profile": "player",
+  "route": "POST /Sessions/Capabilities/Full",
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/Sessions/Capabilities/Full",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" },
+    "body": { "PlayableMediaTypes": ["Video"], "SupportsMediaControl": false }
+  },
+  "response": { "status": 204, "headers": {} },
+  "coreCalls": []
+}

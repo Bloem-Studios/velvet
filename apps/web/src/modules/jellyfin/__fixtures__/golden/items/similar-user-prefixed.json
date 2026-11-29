@@ -1,0 +1,42 @@
+{
+  "id": "items/similar-user-prefixed",
+  "profile": "player",
+  "route": "GET /Users/:userId/Items/:itemId/Similar",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Users/0123456789abcdef0123456789abcdef/Items/22222222-2222-4222-8222-222222222223/Similar?Limit=5",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "Items": [], "TotalRecordCount": 0, "StartIndex": 0 }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}

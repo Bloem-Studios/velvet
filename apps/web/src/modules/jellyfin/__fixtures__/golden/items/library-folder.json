@@ -1,0 +1,16 @@
+{
+  "id": "items/library-folder",
+  "profile": "player",
+  "route": "GET /Items/:itemId",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/library-scenes",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 400,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Invalid item ID" }
+  },
+  "coreCalls": []
+}

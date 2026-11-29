@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Scale 1rem with the OS text size where supported; other browsers ignore it. -->
+    <meta name="text-scale" content="scale" />
+    <meta name="RATING" content="RTA-5042-1996-1400-1577-RTA" />
+    <title>Velvet</title>
+    <!-- Initial direction, viewport override, IdP preconnect and viewport beacon. External (not inline) so the
+         Content-Security-Policy does not need 'unsafe-inline'. -->
+    <script src="/velvet-entry.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

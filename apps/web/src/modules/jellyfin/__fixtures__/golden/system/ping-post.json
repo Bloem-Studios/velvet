@@ -1,0 +1,16 @@
+{
+  "id": "system/ping-post",
+  "profile": "player",
+  "route": "POST /System/Ping",
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/System/Ping",
+    "headers": { "Accept": "application/json" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "text/html; charset=utf-8" },
+    "bodyText": "Alive"
+  },
+  "coreCalls": []
+}

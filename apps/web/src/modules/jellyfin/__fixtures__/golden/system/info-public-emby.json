@@ -1,0 +1,33 @@
+{
+  "id": "system/info-public-emby",
+  "profile": "player",
+  "route": "GET /System/Info/Public",
+  "note": "The /emby prefix serves the same router.",
+  "request": {
+    "method": "GET",
+    "path": "/emby/System/Info/Public",
+    "headers": { "Accept": "application/json" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "LocalAddress": "http://localhost:3000",
+      "ServerName": "Stash Media Server",
+      "ProductName": "Jellyfin Server",
+      "Version": "10.10.3",
+      "Id": "3ab8d589b5e2c77ade96614f29ef4cc6",
+      "OperatingSystem": "Linux",
+      "StartupWizardCompleted": true,
+      "SupportsLibraryMonitor": false,
+      "WebSocketPortNumber": 3000,
+      "CompletedInstallations": [],
+      "CanSelfRestart": false,
+      "CanLaunchWebBrowser": false,
+      "HasUpdateAvailable": false,
+      "HasPendingRestart": false,
+      "IsShuttingDown": false
+    }
+  },
+  "coreCalls": []
+}

@@ -1,0 +1,75 @@
+{
+  "id": "browse/user-items-page",
+  "profile": "player",
+  "route": "GET /Users/:userId/Items",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Users/0123456789abcdef0123456789abcdef/Items?StartIndex=1&Limit=1",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "Items": [
+        {
+          "Id": "22222222-2222-4222-8222-222222222223",
+          "ServerId": "3ab8d589b5e2c77ade96614f29ef4cc6",
+          "Name": "Second scene",
+          "OriginalTitle": "Second scene",
+          "Type": "Movie",
+          "MediaType": "Video",
+          "IsFolder": false,
+          "RunTimeTicks": 0,
+          "PremiereDate": null,
+          "ProductionYear": null,
+          "DateCreated": "2026-01-01T00:00:00.000Z",
+          "Overview": "",
+          "Tagline": "",
+          "Studios": [],
+          "People": [],
+          "Genres": [],
+          "GenreItems": [],
+          "ImageTags": {
+            "Primary": "22222222-2222-4222-8222-222222222223",
+            "Backdrop": "22222222-2222-4222-8222-222222222223"
+          },
+          "BackdropImageTags": ["22222222-2222-4222-8222-222222222223"],
+          "UserData": {
+            "PlaybackPositionTicks": 0,
+            "PlayCount": 0,
+            "Played": false,
+            "PlayedPercentage": 0,
+            "IsFavorite": false,
+            "Key": "22222222-2222-4222-8222-222222222223",
+            "UnplayedItemCount": 1
+          },
+          "MediaSources": [],
+          "VideoType": "VideoFile",
+          "LocationType": "Remote",
+          "SupportsSync": true,
+          "CanDownload": true,
+          "CanDelete": false,
+          "HasSubtitles": false,
+          "Container": "mp4",
+          "SortName": "second scene",
+          "ForcedSortName": null,
+          "ExternalUrls": [],
+          "Path": null,
+          "EnableMediaSourceDisplay": true,
+          "ChannelId": null,
+          "ChannelName": null
+        }
+      ],
+      "TotalRecordCount": 2,
+      "StartIndex": 1
+    }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/libraries/11111111-1111-4111-8111-111111111111/scenes?limit=200",
+      "credential": "catalog"
+    }
+  ]
+}

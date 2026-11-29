@@ -1,0 +1,131 @@
+{
+  "id": "playback/playback-info-get",
+  "profile": "player",
+  "route": "GET /Items/:itemId/PlaybackInfo",
+  "note": "No body: the adapter plans with its fallback device profile.",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/22222222-2222-4222-8222-222222222223/PlaybackInfo",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "MediaSources": [
+        {
+          "Id": "66666666-6666-4666-8666-666666666667",
+          "Name": "Second scene",
+          "Path": "/jellyfin/Videos/22222222-2222-4222-8222-222222222223/stream.m3u8?playSessionId=77777777-7777-4777-8777-777777777771.<proof>",
+          "Protocol": "Http",
+          "Type": "Default",
+          "Container": "hls",
+          "Size": 5678,
+          "RunTimeTicks": 1205000000,
+          "SupportsDirectPlay": true,
+          "SupportsDirectStream": true,
+          "SupportsTranscoding": false,
+          "VideoType": "VideoFile",
+          "MediaStreams": [
+            {
+              "Index": 0,
+              "Type": "Video",
+              "Codec": "hevc",
+              "Width": 3840,
+              "Height": 2160,
+              "AspectRatio": "3840:2160",
+              "BitRate": 20000000,
+              "FrameRate": null,
+              "IsDefault": true,
+              "IsForced": false,
+              "IsInterlaced": false,
+              "IsExternal": false
+            },
+            {
+              "Index": 1,
+              "Type": "Audio",
+              "Codec": "ac3",
+              "Channels": 2,
+              "SampleRate": 48000,
+              "IsDefault": true,
+              "IsForced": false,
+              "IsExternal": false
+            }
+          ],
+          "DirectStreamUrl": "/jellyfin/Videos/22222222-2222-4222-8222-222222222223/stream.m3u8?playSessionId=77777777-7777-4777-8777-777777777771.<proof>",
+          "DirectPlayUrl": "/jellyfin/Videos/22222222-2222-4222-8222-222222222223/stream.m3u8?playSessionId=77777777-7777-4777-8777-777777777771.<proof>",
+          "TranscodingUrl": null,
+          "TranscodingSubProtocol": null,
+          "TranscodingContainer": null,
+          "IsRemote": false,
+          "ReadAtNativeFramerate": false,
+          "IgnoreDts": false,
+          "IgnoreIndex": false,
+          "GenPtsInput": false,
+          "SupportsProbing": true,
+          "IsInfiniteStream": false,
+          "RequiresOpening": false,
+          "RequiresClosing": false,
+          "RequiresLooping": false,
+          "DefaultAudioStreamIndex": 1,
+          "DefaultSubtitleStreamIndex": -1
+        }
+      ],
+      "PlaySessionId": "77777777-7777-4777-8777-777777777771.<proof>"
+    }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223",
+      "credential": "catalog",
+      "actingAccount": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/playback-plans",
+      "credential": "protocol+owner",
+      "body": {
+        "editionId": "",
+        "presentationId": "",
+        "renditionId": "66666666-6666-4666-8666-666666666667",
+        "capabilities": {
+          "containers": ["mp4", "mkv", "webm"],
+          "videoCodecs": ["h264", "hevc", "vp9", "av1"],
+          "audioCodecs": ["aac", "opus", "ac3", "eac3"],
+          "subtitleFormats": ["webvtt", "vtt"],
+          "hdrFormats": ["sdr", "hdr10", "hlg", "dolby_vision"],
+          "maxWidth": 7680,
+          "maxHeight": 4320,
+          "maxBitrate": 40000000,
+          "projections": ["rectilinear", "equirectangular", "fisheye"],
+          "stereoLayouts": ["mono", "side_by_side", "top_bottom"],
+          "vrViewModes": ["immersive", "viewport_2d", "derived_2d"],
+          "preferredSourceIds": [],
+          "allowRemux": true,
+          "allowTranscode": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}

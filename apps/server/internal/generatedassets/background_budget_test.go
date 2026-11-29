@@ -1,0 +1,407 @@
+package generatedassets
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/Velvet-Project/velvet-server/internal/hardwarestall"
+	"github.com/Velvet-Project/velvet-server/internal/hwgraph"
+	"github.com/Velvet-Project/velvet-server/internal/mediaexec"
+	"github.com/Velvet-Project/velvet-server/internal/storage"
+	"github.com/Velvet-Project/velvet-server/internal/testsupport/storagetest"
+)
+
+func TestBackgroundCPUAdmissionCountsParallelGrabsAndUsesLiveLimit(t *testing.T) {
+	var percent atomic.Int32
+	percent.Store(50)
+	budget := NewBackgroundBudget(func(context.Context) (int, bool) { return int(percent.Load()), true })
+	budget.cores = 12
+	ctx := context.WithValue(WithBackgroundMedia(t.Context()), backgroundBudgetKey{}, budget)
+	software := PlannedExecutor{Generator: ffmpegGenerator{}}
+	fingerprint, releaseFingerprint, err := backgroundExecutor(ctx, software, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer releaseFingerprint()
+	if threads := mediaexec.ThreadLimit(fingerprint); threads != 3 {
+		t.Fatalf("two parallel grabs at 50%% of twelve cores got %d threads each", threads)
+	}
+	limited, cancel := context.WithTimeout(ctx, 40*time.Millisecond)
+	defer cancel()
+	if _, release, err := backgroundExecutor(limited, software, false); !errors.Is(err, context.DeadlineExceeded) {
+		release()
+		t.Fatalf("a concurrent software job exceeded the six-thread budget: %v", err)
+	}
+	// An interactive job can run immediately while all background CPU
+	// capacity is reserved. It also keeps the native FFmpeg options.
+	foreground, release, err := backgroundExecutor(t.Context(), software, false)
+	if err != nil || mediaexec.ThreadLimit(foreground) != 0 {
+		t.Fatalf("foreground was subject to background admission: %v", err)
+	}
+	release()
+
+	percent.Store(75)
+	small, releaseSmall, err := backgroundExecutor(ctx, software, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer releaseSmall()
+	if threads := mediaexec.ThreadLimit(small); threads != 3 {
+		t.Fatalf("live increase should allow the next job only the three remaining threads, got %d", threads)
+	}
+
+	// GPU slots are per device and independent of the saturated CPU pool.
+	hardware := PlannedExecutor{Generator: ffmpegGenerator{hwaccel: "cuda", device: "0"}}
+	_, releaseGPU, err := backgroundExecutor(ctx, hardware, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer releaseGPU()
+	other := PlannedExecutor{Generator: ffmpegGenerator{hwaccel: "vaapi", device: "/dev/dri/renderD128"}}
+	_, releaseOther, err := backgroundExecutor(ctx, other, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer releaseOther()
+	limitedGPU, cancelGPU := context.WithTimeout(ctx, 40*time.Millisecond)
+	defer cancelGPU()
+	if _, free, err := backgroundExecutor(limitedGPU, hardware, false); !errors.Is(err, context.DeadlineExceeded) {
+		free()
+		t.Fatalf("a second job exceeded its GPU's slot limit: %v", err)
+	}
+
+	percent.Store(25)
+	releaseSmall()
+	lowered, cancelLowered := context.WithTimeout(ctx, 40*time.Millisecond)
+	defer cancelLowered()
+	if _, free, err := backgroundExecutor(lowered, software, false); !errors.Is(err, context.DeadlineExceeded) {
+		free()
+		t.Fatalf("the lower live limit admitted work while a prior allotment finished: %v", err)
+	}
+	releaseFingerprint()
+	reopened, free, err := backgroundExecutor(ctx, software, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer free()
+	if got := mediaexec.ThreadLimit(reopened); got != 3 {
+		t.Fatalf("after old work drained, cap = %d, want 3", got)
+	}
+}
+
+func TestHeavyGPUOutageHoldsForADayThenAllowsOneJob(t *testing.T) {
+	now := time.Now()
+	breaker := hardwarestall.New(time.Hour)
+	breaker.SetClock(func() time.Time { return now })
+	service, _ := newTwoDeviceService(t, Config{
+		HardwareStall:    breaker,
+		BackgroundBudget: NewBackgroundBudget(func(context.Context) (int, bool) { return 50, true }),
+	})
+	ctx := t.Context()
+	trip := func(device Capability) {
+		t.Helper()
+		if !breaker.Trip(hardwarestall.Stall{Device: hardwarestall.DeviceKey(device.Backend, device.RuntimeSelector),
+			Trigger: hardwarestall.TriggerProbeTimeout}) {
+			t.Fatal("test stall did not pause the GPU")
+		}
+	}
+	trip(fakeIntel)
+	if mode := service.HeavyBackgroundMode(ctx); mode != HeavyBackgroundNormal {
+		t.Fatalf("healthy alternate GPU should leave the queue open, got %q", mode)
+	}
+	trip(fakeNVIDIA)
+	if mode := service.HeavyBackgroundMode(ctx); mode != HeavyBackgroundHeld {
+		t.Fatalf("both GPUs stalled, got %q", mode)
+	}
+	now = now.Add(BackgroundGPUHold - time.Minute)
+	if mode := service.HeavyBackgroundMode(ctx); mode != HeavyBackgroundHeld {
+		t.Fatalf("outage resumed work before 24 hours, got %q", mode)
+	}
+	now = now.Add(2 * time.Minute)
+	if mode := service.HeavyBackgroundMode(ctx); mode != HeavyBackgroundSlow {
+		t.Fatalf("outage did not resume heavy jobs after 24 hours, got %q", mode)
+	}
+	release, ok := service.TryHeavyBackground()
+	if !ok {
+		t.Fatal("first heavy job did not resume")
+	}
+	defer release()
+	if other, ok := service.TryHeavyBackground(); ok {
+		other()
+		t.Fatal("two heavy jobs were admitted during the outage")
+	}
+	release()
+	if next, ok := service.TryHeavyBackground(); ok {
+		next()
+	} else {
+		t.Fatal("next heavy job did not resume")
+	}
+	key := hardwarestall.DeviceKey(fakeIntel.Backend, fakeIntel.RuntimeSelector)
+	if !breaker.DeviceProbesPassed(key, breaker.Generation(key)) {
+		t.Fatal("a passing GPU recovery probe was rejected")
+	}
+	if mode := service.HeavyBackgroundMode(ctx); mode != HeavyBackgroundNormal {
+		t.Fatalf("verified GPU recovery did not reopen the queue, got %q", mode)
+	}
+}
+
+func TestRecoveryProbeClearsOutageWithTheCPUFull(t *testing.T) {
+	const cooldown = time.Minute
+	breaker := hardwarestall.New(cooldown)
+	now := time.Now()
+	breaker.SetClock(func() time.Time { return now })
+	budget := NewBackgroundBudget(func(context.Context) (int, bool) { return 100, true })
+	budget.cores = 1
+	service := newBudgetProbeService(t, breaker, budget)
+	service.graphs.timeout = 50 * time.Millisecond
+	key := hardwarestall.DeviceKey(fakeIntel.Backend, fakeIntel.RuntimeSelector)
+	if !service.graphProbePassed(t.Context(), fakeIntel, hwgraph.SpriteTile, true) {
+		t.Fatal("initial hardware probe did not pass")
+	}
+	_, releaseCPU, err := budget.wait(t.Context(), "", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer releaseCPU()
+	_, releaseGPU, err := budget.wait(t.Context(), key, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer releaseGPU()
+
+	breaker.Trip(hardwarestall.Stall{Device: key, Trigger: hardwarestall.TriggerProbeTimeout})
+	check := func() {
+		t.Helper()
+		now = now.Add(cooldown)
+		// A read after the cooldown triggers the device check.
+		breaker.DeviceOutage(key)
+		done := make(chan struct{})
+		go func() {
+			breaker.Wait()
+			close(done)
+		}()
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Fatal("recovery probe did not complete while the background CPU was full")
+		}
+	}
+	check()
+	if duration, stalled := breaker.DeviceOutage(key); !stalled || duration != cooldown || breaker.Open(key) {
+		t.Fatalf("inconclusive check changed the outage: %v, %t", duration, stalled)
+	}
+	releaseGPU()
+	check()
+	if _, stalled := breaker.DeviceOutage(key); stalled || !breaker.DeviceRecovered(key) {
+		t.Fatal("passing recovery probe did not clear the outage")
+	}
+}
+
+func TestCapabilityProbeStopsWaitingForABusyDevice(t *testing.T) {
+	breaker := hardwarestall.New(0)
+	budget := NewBackgroundBudget(func(context.Context) (int, bool) { return 100, true })
+	service := newBudgetProbeService(t, breaker, budget)
+	service.graphs.timeout = 50 * time.Millisecond
+	key := hardwarestall.DeviceKey(fakeIntel.Backend, fakeIntel.RuntimeSelector)
+	_, release, err := budget.wait(t.Context(), key, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+
+	done := make(chan bool, 1)
+	go func() { done <- service.graphProbePassed(t.Context(), fakeIntel, hwgraph.SpriteTile, true) }()
+	select {
+	case passed := <-done:
+		if passed {
+			t.Fatal("probe ran while its GPU slot was occupied")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("probe waited indefinitely for the GPU slot")
+	}
+	if _, known := service.graphProbeResult(fakeIntel, hwgraph.SpriteTile); known {
+		t.Fatal("waiting for the slot yielded a capability result")
+	}
+	if _, stalled := breaker.DeviceOutage(key); stalled {
+		t.Fatal("waiting for the slot was counted as a GPU stall")
+	}
+	release()
+	if !service.graphProbePassed(t.Context(), fakeIntel, hwgraph.SpriteTile, true) {
+		t.Fatal("probe did not pass once the device slot was free")
+	}
+}
+
+func newBudgetProbeService(t *testing.T, breaker *hardwarestall.Breaker, budget *BackgroundBudget) *Service {
+	t.Helper()
+	service := New(&generatedAssetRepositoryStub{}, Config{PersistentRoot: t.TempDir(),
+		RuntimeRoot: t.TempDir(), HardwareStall: breaker, BackgroundBudget: budget})
+	service.planner = &twoDevicePlanner{devices: []Capability{fakeIntel}}
+	service.graphs.sourceDir = t.TempDir()
+	accept := func(context.Context, ffmpegGenerator, hwgraph.Operation, graphWorkload, string) error { return nil }
+	service.graphs.run, service.graphs.validate = accept, accept
+	t.Cleanup(func() {
+		_ = service.CloseGraphProbes()
+		breaker.Wait()
+	})
+	return service
+}
+
+func TestHardwareSpriteFreesDeviceBeforeWaitingForCPU(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		failSecond bool
+	}{
+		{name: "mux"},
+		{name: "software check", failSecond: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root := t.TempDir()
+			ffmpeg := filepath.Join(root, "ffmpeg")
+			script := "#!/bin/sh\nfor last do :; done\n"
+			if test.failSecond {
+				// The second tile is past the last keyframe on both decoders.
+				script += "case \"$last\" in *frame-0001.jpg) exit 1;; esac\n"
+			}
+			script += "printf x > \"$last\"\n"
+			if err := os.WriteFile(ffmpeg, []byte(script), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			cpuWaiting := make(chan struct{}, 1)
+			budget := NewBackgroundBudget(func(context.Context) (int, bool) {
+				select {
+				case cpuWaiting <- struct{}{}:
+				default:
+				}
+				return 100, true
+			})
+			budget.cores = 1
+			ctx := context.WithValue(WithBackgroundMedia(t.Context()), backgroundBudgetKey{}, budget)
+			_, releaseCPU, err := budget.wait(ctx, "", 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer releaseCPU()
+			<-cpuWaiting
+
+			ctx, cancel := context.WithCancel(ctx)
+			defer cancel()
+			generator := ffmpegGenerator{path: ffmpeg, hwaccel: "vaapi", device: fakeIntel.RuntimeSelector}
+			executor := PlannedExecutor{Generator: generator}
+			spriteCtx, releaseGPU, err := backgroundExecutor(ctx, executor, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			output := filepath.Join(root, "sprite.jpg")
+			params := GenerateThumbnailParams{Width: 32, Height: 18, IntervalMS: 1_000, Columns: 2, Rows: 1}
+			done := make(chan error, 1)
+			go func() {
+				defer close(done)
+				defer releaseGPU()
+				done <- generator.generateSprite(spriteCtx, "scene.mp4", output, params)
+			}()
+			t.Cleanup(func() {
+				cancel()
+				// Even on failure the sprite must finish before its scratch directory is removed.
+				select {
+				case <-done:
+				case <-time.After(2 * time.Second):
+					t.Error("sprite did not stop after cancellation")
+				}
+			})
+			select {
+			case <-cpuWaiting:
+			case <-time.After(2 * time.Second):
+				t.Fatal("sprite never reached its CPU step")
+			}
+			wait, stop := context.WithTimeout(ctx, 250*time.Millisecond)
+			defer stop()
+			_, next, err := backgroundExecutor(wait, executor, false)
+			if err != nil {
+				t.Fatalf("sprite kept its GPU slot while waiting for CPU: %v", err)
+			}
+			defer next()
+			releaseCPU()
+			select {
+			case err := <-done:
+				if err != nil {
+					t.Fatal(err)
+				}
+			case <-time.After(2 * time.Second):
+				t.Fatal("sprite did not finish after the CPU permit was released")
+			}
+			if _, err := os.Stat(output); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestHeavyGPUOutageClockSurvivesRestartUntilRecovery(t *testing.T) {
+	ctx := t.Context()
+	dsn := storagetest.DSN(t)
+	restart := func(now time.Time) *hardwarestall.Breaker {
+		t.Helper()
+		db, err := storage.Open(ctx, storage.Config{DSN: dsn})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = db.Close() })
+		breaker := hardwarestall.New(time.Hour)
+		breaker.SetClock(func() time.Time { return now })
+		if err := breaker.RestoreDeviceOutages(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(breaker.Shutdown)
+		return breaker
+	}
+
+	started := time.Now().UTC().Truncate(time.Second)
+	intel := hardwarestall.DeviceKey(fakeIntel.Backend, fakeIntel.RuntimeSelector)
+	nvidia := hardwarestall.DeviceKey(fakeNVIDIA.Backend, fakeNVIDIA.RuntimeSelector)
+	trip := func(breaker *hardwarestall.Breaker, key string) {
+		t.Helper()
+		if !breaker.Trip(hardwarestall.Stall{Device: key, Trigger: hardwarestall.TriggerProbeTimeout}) {
+			t.Fatal("device did not trip")
+		}
+	}
+	first := restart(started)
+	trip(first, intel)
+	trip(first, nvidia)
+
+	elapsed := BackgroundGPUHold + time.Minute
+	second := restart(started.Add(elapsed))
+	budget := NewBackgroundBudget(func(context.Context) (int, bool) { return 50, true })
+	service, _ := newTwoDeviceService(t, Config{HardwareStall: second, BackgroundBudget: budget})
+	if duration, stalled := second.DeviceOutage(intel); !stalled || duration != elapsed {
+		t.Fatalf("restored outage = %v, %t, want %v, true", duration, stalled, elapsed)
+	}
+	if mode := service.HeavyBackgroundMode(ctx); mode != HeavyBackgroundSlow {
+		t.Fatalf("heavy work after an outage lasting more than a day and a restart = %q", mode)
+	}
+	if !second.DeviceProbesPassed(intel, second.Generation(intel)) {
+		t.Fatal("recovery probe was rejected")
+	}
+	third := restart(started.Add(elapsed + time.Minute))
+	if _, stalled := third.DeviceOutage(intel); stalled {
+		t.Fatal("a cleared outage returned after restart")
+	}
+	if duration, stalled := third.DeviceOutage(nvidia); !stalled || duration != elapsed+time.Minute {
+		t.Fatalf("recovery erased the other device's outage: %v, %t", duration, stalled)
+	}
+	thirdService, _ := newTwoDeviceService(t, Config{HardwareStall: third, BackgroundBudget: budget})
+	if mode := thirdService.HeavyBackgroundMode(ctx); mode != HeavyBackgroundNormal {
+		t.Fatalf("healthy device did not reopen the queue after restart: %q", mode)
+	}
+	trip(third, intel)
+	if duration, stalled := third.DeviceOutage(intel); !stalled || duration != 0 {
+		t.Fatalf("new stall after restart used an old outage clock: %v, %t", duration, stalled)
+	}
+	if mode := thirdService.HeavyBackgroundMode(ctx); mode != HeavyBackgroundHeld {
+		t.Fatalf("fresh outage did not hold heavy work: %q", mode)
+	}
+}

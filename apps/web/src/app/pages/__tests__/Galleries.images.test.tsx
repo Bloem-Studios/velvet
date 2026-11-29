@@ -1,0 +1,262 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useLocation } from '@tanstack/react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { TanStackRouterTestProvider } from '../../../test/TanStackRouterTestProvider';
+import Galleries from '../Galleries';
+import { getCatalogGallery, listCatalogGalleries } from '../../../platform/velvet/imageGallerySdk';
+
+vi.mock('../../context/SessionAuthProvider', () => ({
+  useSessionAuth: () => ({ user: { authDisabled: true } }),
+}));
+vi.mock('../../../platform/velvet/canonicalScenesSdk', () => ({
+  listVelvetLibraries: vi.fn(async () => [{ id: 'library-1', name: 'Main library' }]),
+}));
+vi.mock('../../../platform/velvet/imageGallerySdk', () => ({
+  listCatalogGalleries: vi.fn(),
+  getCatalogGallery: vi.fn(),
+  updateCatalogGallery: vi.fn(async () => undefined),
+  bulkUpdateCatalogGalleries: vi.fn(async () => undefined),
+  deleteCatalogGallery: vi.fn(async () => undefined),
+}));
+
+const image = {
+  id: 'image-1',
+  libraryId: 'library-1',
+  blobId: 'blob-1',
+  blobSha256: 'a'.repeat(64),
+  identityNamespace: 'velvet-sha256',
+  identityKey: 'a'.repeat(64),
+  title: 'Gallery shot',
+  description: '',
+  capturedAt: null,
+  width: 1200,
+  height: 800,
+  assets: {
+    original: { id: 'original-1', status: 'ready' as const, url: '/api/original-1' },
+    thumbnail: { id: 'thumb-1', status: 'ready' as const, url: '/api/thumb-1' },
+    clip: { id: '', status: 'missing' as const, url: '' },
+  },
+  artwork: { id: 'image-artwork-1', status: 'ready' as const, url: '/api/thumb-1' },
+  relationships: [],
+  relationshipEvidence: [],
+  createdAt: '2026-08-11T00:00:00Z',
+  updatedAt: '2026-08-11T00:00:00Z',
+};
+const gallery = {
+  id: 'gallery-1',
+  libraryId: 'library-1',
+  identityNamespace: 'velvet-manual',
+  identityKey: 'gallery-1',
+  name: 'Gallery One',
+  description: '',
+  originDigest: 'b'.repeat(64),
+  kind: 'manual' as const,
+  coverImageId: image.id,
+  artwork: { id: '', status: 'missing' as const, url: '' },
+  chapters: [{ index: 0, title: 'Chapter One' }],
+  items: [{ image, position: 0, chapterIndex: 0 }],
+  scenes: [],
+  relationships: [],
+  relationshipEvidence: [],
+  createdAt: '2026-08-11T00:00:00Z',
+  updatedAt: '2026-08-11T00:00:00Z',
+};
+
+const CurrentRoute = () => <output aria-label="Current route">{useLocation().href}</output>;
+
+const renderGalleries = (cacheLegacyArtwork = false, initialEntry = '/galleries') => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
+  if (cacheLegacyArtwork)
+    queryClient.setQueryData(['velvet', 'galleries', 'library-1', ''], {
+      pages: [
+        {
+          items: [{ ...gallery, id: 'old-folder', name: 'Studio thumbnails', kind: 'folder' }],
+          total: 1,
+          nextCursor: null,
+        },
+      ],
+      pageParams: [null],
+    });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <TanStackRouterTestProvider initialEntries={[initialEntry]}>
+        <Galleries />
+        <CurrentRoute />
+      </TanStackRouterTestProvider>
+    </QueryClientProvider>
+  );
+};
+
+describe('Galleries page', () => {
+  beforeEach(() => {
+    vi.mocked(listCatalogGalleries).mockResolvedValue({ items: [gallery], nextCursor: null });
+    vi.mocked(getCatalogGallery).mockResolvedValue({
+      ...gallery,
+      artwork: { id: 'gallery-artwork-1', status: 'ready' as const, url: '/api/gallery-cover' },
+    });
+  });
+
+  it('loads the classified gallery feed instead of restoring the old cached artwork folders', async () => {
+    renderGalleries(true);
+    expect(await screen.findByRole('button', { name: 'Open Gallery One' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Open Studio thumbnails' })).toBeNull();
+    expect(listCatalogGalleries).toHaveBeenCalled();
+  });
+
+  it('opens an ordered Velvet gallery with chapters and canonical image delivery', async () => {
+    vi.mocked(getCatalogGallery).mockResolvedValue({
+      ...gallery,
+      artwork: { id: 'gallery-artwork-1', status: 'ready', url: '/api/gallery-cover' },
+      items: [
+        {
+          image: { ...image, id: 'portrait', title: 'Portrait', width: 800, height: 1200 },
+          position: 1,
+          chapterIndex: 0,
+        },
+        ...gallery.items,
+      ],
+    });
+    renderGalleries();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Gallery One' }));
+    expect(await screen.findByRole('heading', { name: 'Chapter One' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Open Gallery One' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Gallery One' })).toHaveFocus();
+    expect(screen.queryByRole('textbox', { name: 'Gallery name' })).toBeNull();
+    const opener = screen.getByRole('button', { name: 'Open Gallery shot' });
+    expect(opener.querySelector('img')).toHaveAttribute('src', '/api/thumb-1');
+    fireEvent.click(opener);
+    expect(
+      within(screen.getByRole('dialog')).getByRole('heading', { name: 'Gallery shot' })
+    ).toBeVisible();
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(
+      within(screen.getByRole('dialog')).getByRole('heading', { name: 'Portrait' })
+    ).toBeVisible();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(document.activeElement).toBe(opener);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to galleries' }));
+    expect(await screen.findByRole('button', { name: 'Open Gallery One' })).toHaveFocus();
+    expect(getCatalogGallery).toHaveBeenCalledWith(
+      'library-1',
+      'gallery-1',
+      expect.any(AbortSignal)
+    );
+  });
+
+  it('keeps bulk selection behind an explicit mode and clears it when cancelled', async () => {
+    renderGalleries();
+    await screen.findByRole('button', { name: 'Open Gallery One' });
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Select galleries' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Gallery One' }));
+    expect(screen.getByRole('region', { name: 'Bulk gallery edit' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel selection' }));
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Bulk gallery edit' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Select galleries' }));
+    expect(screen.getByRole('checkbox', { name: 'Select Gallery One' })).not.toBeChecked();
+  });
+
+  it('returns an album opened from a performer to that profile’s gallery source', async () => {
+    renderGalleries(
+      false,
+      '/galleries?library=library-1&gallery=gallery-1&performer=performer-1&source=babepedia%3Agallery'
+    );
+    await screen.findByRole('heading', { name: 'Gallery One' });
+    const back = screen.getByRole('link', { name: 'Back to performer' });
+    const destination = new URL(back.getAttribute('href')!, 'http://localhost');
+    expect(destination.pathname).toBe('/performer/performer-1');
+    expect(destination.searchParams.get('tab')).toBe('galleries');
+    expect(destination.searchParams.get('source')).toBe('babepedia:gallery');
+    expect(destination.hash).toBe('#performer-galleries-heading');
+    fireEvent.click(back);
+    await waitFor(() =>
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/performer/performer-1')
+    );
+  });
+
+  it('focuses the replacement view when album loading fails and returns to its opener', async () => {
+    vi.mocked(getCatalogGallery).mockRejectedValue(new Error('Album unavailable'));
+    renderGalleries();
+    const opener = await screen.findByRole('button', { name: 'Open Gallery One' });
+    opener.focus();
+    fireEvent.click(opener);
+    await screen.findByText('Album unavailable');
+    expect(screen.getByRole('heading', { name: 'Gallery' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to galleries' }));
+    expect(await screen.findByRole('button', { name: 'Open Gallery One' })).toHaveFocus();
+  });
+
+  it('navigates album relationships within the SPA and scopes tag results to the active library', async () => {
+    vi.mocked(getCatalogGallery).mockResolvedValue({
+      ...gallery,
+      libraryId: 'library-2',
+      relationships: [
+        {
+          id: 'tag-1',
+          libraryId: 'library-2',
+          kind: 'tag',
+          name: 'Featured tag',
+          description: '',
+          sceneCount: 1,
+          artworkState: 'missing',
+          artworkUrl: '',
+          parentId: null,
+          createdAt: gallery.createdAt,
+          updatedAt: gallery.updatedAt,
+        },
+      ],
+      scenes: [{ id: 'scene-1', title: 'Linked scene' }],
+    });
+    renderGalleries(false, '/galleries?library=library-2&gallery=gallery-1');
+    const tag = await screen.findByRole('link', { name: 'Featured tag' });
+    expect
+      .soft(new URL(tag.getAttribute('href') || '', 'http://localhost').searchParams.get('library'))
+      .toBe('library-2');
+    fireEvent.click(screen.getByRole('link', { name: 'Linked scene' }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/scene/scene-1')
+    );
+  });
+
+  it.each([
+    ['the original when its thumbnail failed', 'missing', '', '/api/album-photo'],
+    ['selected image artwork before the original', 'ready', '/api/selected', '/api/selected'],
+    ['no original while selected artwork rebuilds', 'running', '', null],
+  ] as const)('shows %s on a gallery card', async (_name, status, url, expectedUrl) => {
+    const logo = {
+      ...image,
+      id: 'logo-1',
+      title: 'Album photo',
+      assets: {
+        ...image.assets,
+        original: { id: 'logo-original', status: 'ready' as const, url: '/api/album-photo' },
+        thumbnail: { id: 'thumb-failed', status: 'failed' as const, url: '' },
+      },
+      artwork: { id: 'selected', status, url },
+    };
+    vi.mocked(listCatalogGalleries).mockResolvedValue({
+      items: [
+        {
+          ...gallery,
+          name: 'Photo album',
+          coverImageId: 'logo-1',
+          artwork: { id: '', status: 'missing' as const, url: '' },
+          items: [{ image: logo, position: 0, chapterIndex: null }],
+        },
+      ],
+      nextCursor: null,
+    });
+
+    const { container } = renderGalleries();
+
+    await screen.findByRole('button', { name: 'Open Photo album' });
+    expect(container.querySelector('img')?.getAttribute('src') ?? null).toBe(expectedUrl);
+  });
+});

@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: "${VELVET_PGVECTOR_IMAGE:?Set VELVET_PGVECTOR_IMAGE to a reviewed immutable pgvector image reference}"
+    volumes:
+      - ./deploy/postgres/init-pgvector.sql:/docker-entrypoint-initdb.d/10-pgvector.sql:ro
+
+  people-inference:
+    image: "${VELVET_PEOPLE_INFERENCE_IMAGE:?Set VELVET_PEOPLE_INFERENCE_IMAGE to a reviewed immutable worker image reference}"
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    network_mode: none
+    read_only: true
+    environment:
+      VELVET_FACE_MODEL_MANIFEST: /app/models.json
+      VELVET_FACE_DETECTOR_MODEL: /models/detector.onnx
+      VELVET_FACE_EMBEDDER_MODEL: /models/embedder.onnx
+      VELVET_FACE_INFERENCE_SOCKET: /run/velvet-face/worker.sock
+    volumes:
+      - type: bind
+        source: ./data/velvet/extension-models/people-identification
+        target: /models
+        read_only: true
+      - people-inference-runtime:/run/velvet-face
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: "${VELVET_PEOPLE_INFERENCE_MEMORY:-1g}"
+    cpus: "${VELVET_PEOPLE_INFERENCE_CPUS:-2}"
+
+  velvet-server:
+    environment:
+      VELVET_FACE_INFERENCE_SOCKET: /run/velvet-face/worker.sock
+      VELVET_FACE_INFERENCE_TIMEOUT: "${VELVET_FACE_INFERENCE_TIMEOUT:-30s}"
+      VELVET_FACE_INFERENCE_MODEL_ROOT: /data/velvet/extension-models/people-identification
+    volumes:
+      - people-inference-runtime:/run/velvet-face
+    depends_on:
+      people-inference:
+        condition: service_started
+
+volumes:
+  people-inference-runtime:

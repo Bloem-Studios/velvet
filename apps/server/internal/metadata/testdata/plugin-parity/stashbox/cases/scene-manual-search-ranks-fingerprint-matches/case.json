@@ -1,0 +1,144 @@
+{
+  "description": "A manual search with fingerprints queries both, merges them, and ranks oshash and phash matches first for review.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "title"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "Pool Scene",
+    "durationMs": 60000,
+    "fingerprints": [
+      [
+        {
+          "hash": "abcdef0123456789",
+          "algorithm": "OSHASH"
+        },
+        {
+          "hash": "123456789abcdef",
+          "algorithm": "PHASH"
+        }
+      ]
+    ]
+  },
+  "holdForReview": true,
+  "responses": {
+    "FindScenesBySceneFingerprints": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findScenesBySceneFingerprints": [
+              [
+                {
+                  "id": "fingerprint-only-scene",
+                  "title": "Pool Scene alternate",
+                  "studio": null,
+                  "performers": [],
+                  "fingerprints": [
+                    {
+                      "hash": "abcdef0123456789",
+                      "algorithm": "OSHASH",
+                      "duration": 60
+                    }
+                  ],
+                  "duration": 60,
+                  "deleted": false
+                }
+              ]
+            ]
+          }
+        }
+      }
+    ],
+    "SearchScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchScene": [
+              {
+                "id": "title-scene",
+                "title": "Pool Scene",
+                "release_date": "2024-03-01",
+                "studio": {
+                  "id": "studio-1",
+                  "name": "Studio"
+                },
+                "images": [
+                  {
+                    "id": "image-1",
+                    "url": "https://images.stashdb.org/scene.jpg",
+                    "width": 640,
+                    "height": 360
+                  }
+                ],
+                "performers": [
+                  {
+                    "performer": {
+                      "id": "performer-1",
+                      "name": "Ada"
+                    },
+                    "as": ""
+                  }
+                ],
+                "fingerprints": [],
+                "duration": 60,
+                "deleted": false
+              },
+              {
+                "id": "phash-scene",
+                "title": "Other",
+                "release_date": "2024-05-03",
+                "studio": null,
+                "performers": [],
+                "fingerprints": [
+                  {
+                    "hash": "0123456789abcdef",
+                    "algorithm": "PHASH",
+                    "duration": 60
+                  }
+                ],
+                "duration": 60,
+                "deleted": false
+              },
+              {
+                "id": "hash-scene",
+                "title": "Unrelated",
+                "release_date": "2024-04-02",
+                "studio": null,
+                "performers": [
+                  {
+                    "performer": {
+                      "id": "performer-2",
+                      "name": "Bea"
+                    },
+                    "as": ""
+                  }
+                ],
+                "fingerprints": [
+                  {
+                    "hash": "abcdef0123456789",
+                    "algorithm": "OSHASH",
+                    "duration": 60
+                  },
+                  {
+                    "hash": "0123456789abcdee",
+                    "algorithm": "PHASH",
+                    "duration": 60
+                  }
+                ],
+                "duration": 10,
+                "deleted": false
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

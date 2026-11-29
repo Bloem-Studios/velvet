@@ -1,0 +1,75 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "hash-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": true,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 42000,
+        "titleSimilarity": 1
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "hash-scene",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "hash-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": true,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 42000,
+        "titleSimilarity": 1
+      },
+      "field": "title",
+      "value": "Lingering On The Shore"
+    }
+  ],
+  "outcome": "matched",
+  "requests": [
+    {
+      "operationName": "FindScenesBySceneFingerprints",
+      "variables": {
+        "fingerprints": [
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "abcdef0123456789"
+            },
+            {
+              "algorithm": "PHASH",
+              "hash": "123456789abcdef"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "operationName": "SearchScene",
+      "variables": {
+        "term": "Lingering On The Shore"
+      }
+    },
+    {
+      "operationName": "FindScene",
+      "variables": {
+        "id": "hash-scene"
+      }
+    }
+  ]
+}

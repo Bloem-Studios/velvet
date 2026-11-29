@@ -1,0 +1,18 @@
+{
+  "failure": "upstream_unavailable",
+  "outcome": "failed",
+  "requests": [
+    {
+      "operationName": "SearchPerformer",
+      "variables": {
+        "term": "Local name"
+      }
+    },
+    {
+      "operationName": "FindPerformer",
+      "variables": {
+        "id": "remote-42"
+      }
+    }
+  ]
+}

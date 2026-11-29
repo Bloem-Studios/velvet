@@ -1,0 +1,7 @@
+{
+  "contract": "metadata-provider.v1",
+  "failure": {
+    "code": "authentication_failed"
+  },
+  "outcome": "failed"
+}

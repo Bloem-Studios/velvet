@@ -1,0 +1,17 @@
+{
+  "id": "auth/authenticate-by-name-wrong-code",
+  "profile": "player",
+  "route": "POST /Users/AuthenticateByName",
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/Users/AuthenticateByName",
+    "headers": { "Accept": "application/json" },
+    "body": { "Username": "viewer", "Pw": "wrong-code" }
+  },
+  "response": {
+    "status": 401,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Unauthorized", "message": "Invalid credentials" }
+  },
+  "coreCalls": []
+}

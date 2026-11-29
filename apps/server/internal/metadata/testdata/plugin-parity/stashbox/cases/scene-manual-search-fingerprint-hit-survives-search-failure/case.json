@@ -1,0 +1,116 @@
+{
+  "description": "A unique fingerprint hit from a manual search applies even when the text search fails upstream.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "title"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "Lingering On The Shore",
+    "fingerprints": [
+      [
+        {
+          "hash": "abcdef0123456789",
+          "algorithm": "OSHASH"
+        },
+        {
+          "hash": "123456789abcdef",
+          "algorithm": "PHASH"
+        }
+      ]
+    ]
+  },
+  "holdForReview": true,
+  "responses": {
+    "FindScenesBySceneFingerprints": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findScenesBySceneFingerprints": [
+              [
+                {
+                  "id": "hash-scene",
+                  "title": "Lingering On The Shore",
+                  "studio": {
+                    "id": "studio-1",
+                    "name": "Studio"
+                  },
+                  "release_date": "2024-03-01",
+                  "performers": [
+                    {
+                      "performer": {
+                        "id": "performer-1",
+                        "name": "Ada"
+                      }
+                    }
+                  ],
+                  "fingerprints": [
+                    {
+                      "hash": "abcdef0123456789",
+                      "algorithm": "OSHASH",
+                      "duration": 42
+                    }
+                  ],
+                  "duration": 42,
+                  "deleted": false
+                }
+              ]
+            ]
+          }
+        }
+      }
+    ],
+    "SearchScene": [
+      {
+        "status": 504
+      }
+    ],
+    "FindScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findScene": {
+              "id": "hash-scene",
+              "title": "Lingering On The Shore",
+              "details": "",
+              "release_date": "2024-03-01",
+              "urls": [],
+              "studio": {
+                "id": "studio-1",
+                "name": "Studio"
+              },
+              "tags": [],
+              "images": [],
+              "performers": [
+                {
+                  "performer": {
+                    "id": "performer-1",
+                    "name": "Ada"
+                  },
+                  "as": ""
+                }
+              ],
+              "fingerprints": [
+                {
+                  "hash": "abcdef0123456789",
+                  "algorithm": "OSHASH",
+                  "duration": 42
+                }
+              ],
+              "duration": 42,
+              "director": "",
+              "code": "",
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

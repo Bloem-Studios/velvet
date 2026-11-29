@@ -1,0 +1,680 @@
+name: Release container conformance
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release-container.yml
+      - apps/server/**
+      - apps/server/scripts/assert-offline-egress-trace.sh
+      - apps/web/**
+      - deploy/**
+      - scripts/**
+  push:
+    tags: ['v*', 'rc*']
+
+# A pull request and an rc* tag run every proof below on both architectures and keep the images and
+# archives as workflow artifacts. Only a v* tag publishes, in the publish job, once every proof and
+# the vulnerability gate passed on both architectures: it pushes the scanned archives to ghcr.io and
+# creates the GitHub Release. Only that job may write; nothing is signed with an OIDC token.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-container-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Service images match the multi-architecture index digests pinned in apps/server/compose.yaml and
+# listed in scripts/deps/third-party-images.txt, which the release gate below scans.
+env:
+  VELVET_POSTGRES_IMAGE: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+  VELVET_VALKEY_IMAGE: valkey/valkey:8-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+  VELVET_INIT_IMAGE: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+
+# Every step that builds, tests or runs our code runs in a pinned Debian container; the Ubuntu
+# host only orchestrates, except in the rootless job, which needs its rootless Docker daemon.
+jobs:
+  container:
+    # Once per architecture, each on its own native runner (no emulation): images, archives, the
+    # vulnerability gate, the Stash parity goldens and every proof run where the image runs.
+    strategy:
+      # Finish both architectures so one run shows every failure.
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    # The job container drives the host's Docker daemon through its socket, with no privileges of
+    # its own: the egress trace runs in a sidecar that joins only the server container's process
+    # namespace (scripts/egress-trace.sh).
+    container:
+      image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+        working-directory: apps/server
+    env:
+      RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'conformance' }}
+    steps:
+      - name: Point temporary files and container networks at the job container
+        # runner and job contexts exist only once the job runs, so not in job-level env.
+        working-directory: /
+        run: |
+          # Bind mounts name host paths; working files must lie on a mount the host can see
+          # (scripts/docker-host-path.sh).
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Install the job's Debian tools
+        working-directory: /
+        run: |
+          apt-get update
+          # busybox-static and nodejs: the Stash parity goldens' shell inside the image, and their guard.
+          apt-get install -y --no-install-recommends ca-certificates curl git docker-cli docker-buildx \
+            docker-compose openssl jq busybox-static nodejs
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/velvet-plugins"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      # The server image bundles the first-party plugins from the velvet-plugins
+      # repository; its Dockerfile refuses to build without them. While that
+      # repository is private, an org-owned GitHub App (client ID
+      # VELVET_PLUGINS_APP_CLIENT_ID, key VELVET_PLUGINS_APP_PRIVATE_KEY) mints a
+      # short-lived read-only token for it. Once it is public, leave the client ID
+      # unset: the checkout then uses the workflow's own token, which reads any
+      # public repository. VELVET_PLUGINS_REF pins the ref (default main); the
+      # commit it resolved to is labelled on the server image and named in the
+      # release notes.
+      - name: Mint a read-only token for the bundled plugins
+        id: plugins-token
+        if: vars.VELVET_PLUGINS_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.VELVET_PLUGINS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.VELVET_PLUGINS_APP_PRIVATE_KEY }}
+          owner: Velvet-Project
+          repositories: velvet-plugins
+          permission-contents: read
+      - name: Check out the bundled plugins
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: Velvet-Project/velvet-plugins
+          ref: ${{ vars.VELVET_PLUGINS_REF || 'main' }}
+          token: ${{ steps.plugins-token.outputs.token || github.token }}
+          path: velvet-plugins
+          persist-credentials: false
+      - name: Record the bundled plugins' commit
+        working-directory: /
+        run: echo "VELVET_PLUGINS_REVISION=$(git -C "$GITHUB_WORKSPACE/velvet-plugins" rev-parse HEAD)" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: apps/server/go.mod
+          cache: true
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          # Pinned: GitHub's cache service v2 needs a newer buildx than Debian packages (0.13.1).
+          version: v0.38.2
+          driver-opts: image=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+      # Each image is built once, exported to the OCI archive that is scanned and uploaded, with its
+      # SBOM and provenance, and then loaded into the engine for the proofs below. The engine cannot
+      # load an index with attestations, so the load is a second export of the same build: every
+      # step a cache hit, SOURCE_DATE_EPOCH fixing the config's timestamps, and
+      # scripts/deps/assert-same-image.sh proving its config is the archive's, byte for byte.
+      - name: Export the release server image with provenance and SBOM
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/server
+          build-contexts: velvet-plugins=./velvet-plugins
+          outputs: type=oci,dest=${{ env.TMPDIR }}/velvet-server-${{ env.RELEASE_VERSION }}.oci.tar
+          tags: velvet-server:${{ env.RELEASE_VERSION }}
+          labels: org.velvet-project.bundled-plugins.revision=${{ env.VELVET_PLUGINS_REVISION }}
+          sbom: true
+          provenance: mode=max
+          build-args: |
+            VERSION=${{ env.RELEASE_VERSION }}
+            COMMIT=${{ github.sha }}
+            BUILT_AT=1970-01-01T00:00:00Z
+            SBOM_EVIDENCE=oci-attestation
+            SOURCE_DATE_EPOCH=0
+          # Reads CI's server cache scope and writes none: release builds differ from CI's only in the
+          # bundled plugins, and a second full scope would crowd GitHub's 10 GB cache.
+          cache-from: type=gha,scope=velvet-server
+      - name: Load the same server build for the proofs
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/server
+          build-contexts: velvet-plugins=./velvet-plugins
+          load: true
+          tags: velvet-server:${{ env.RELEASE_VERSION }}
+          labels: org.velvet-project.bundled-plugins.revision=${{ env.VELVET_PLUGINS_REVISION }}
+          sbom: false
+          provenance: false
+          build-args: |
+            VERSION=${{ env.RELEASE_VERSION }}
+            COMMIT=${{ github.sha }}
+            BUILT_AT=1970-01-01T00:00:00Z
+            SBOM_EVIDENCE=oci-attestation
+            SOURCE_DATE_EPOCH=0
+          cache-from: type=gha,scope=velvet-server
+      - name: Export the release Web image with provenance and SBOM
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/web
+          outputs: type=oci,dest=${{ env.TMPDIR }}/velvet-web-${{ env.RELEASE_VERSION }}.oci.tar
+          tags: velvet-web:${{ env.RELEASE_VERSION }}
+          sbom: true
+          provenance: mode=max
+          build-args: |
+            VERSION=${{ env.RELEASE_VERSION }}
+            COMMIT=${{ github.sha }}
+            BUILT_AT=1970-01-01T00:00:00Z
+            SOURCE_DATE_EPOCH=0
+          cache-from: type=gha,scope=velvet-web
+      - name: Load the same Web build for the proofs
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/web
+          load: true
+          tags: velvet-web:${{ env.RELEASE_VERSION }}
+          sbom: false
+          provenance: false
+          build-args: |
+            VERSION=${{ env.RELEASE_VERSION }}
+            COMMIT=${{ github.sha }}
+            BUILT_AT=1970-01-01T00:00:00Z
+            SOURCE_DATE_EPOCH=0
+          cache-from: type=gha,scope=velvet-web
+      - name: Prove the loaded images are the archives that are scanned and uploaded
+        run: |
+          sh ../../scripts/deps/assert-same-image.sh "$RUNNER_TEMP/velvet-server-${RELEASE_VERSION}.oci.tar" "velvet-server:${RELEASE_VERSION}"
+          sh ../../scripts/deps/assert-same-image.sh "$RUNNER_TEMP/velvet-web-${RELEASE_VERSION}.oci.tar" "velvet-web:${RELEASE_VERSION}"
+          # The upload steps check these sums: what is uploaded is what was scanned.
+          cd "$RUNNER_TEMP"
+          sha256sum "velvet-server-${RELEASE_VERSION}.oci.tar" "velvet-web-${RELEASE_VERSION}.oci.tar" > velvet-release-oci.sha256
+      - name: Stash parity goldens inside the release server image
+        # pHash, OSHash and MD5 against Stash on this runner's architecture, inside the server image
+        # this job scans and publishes, against its own ffmpeg and ffprobe (docs/media-fingerprints.md),
+        # as CI's server-parity job does on amd64. The guard requires every golden and each manifest
+        # fixture beneath it to pass, with no skip. A mismatch on either architecture fails that leg,
+        # and the publish job, which needs both, never runs.
+        env:
+          VELVET_TEST_IMAGE_BUSYBOX: /usr/bin/busybox
+          VELVET_TEST_POSTGRES_NETWORK: ${{ job.container.network }}
+          VELVET_TEST_IMAGE_NETWORK: ${{ job.container.network }}
+        run: |
+          set -o pipefail
+          # Two goldens store fingerprints, so they need the test PostgreSQL.
+          eval "$(./scripts/test-postgres.sh start velvet-release-parity-postgres | sed 's/^/export /')"
+          trap './scripts/test-postgres.sh stop velvet-release-parity-postgres' EXIT
+          docker run --rm --entrypoint /opt/velvet-media/bin/ffmpeg "velvet-server:${RELEASE_VERSION}" -hide_banner -version | sed -n 1p
+          ./scripts/test-in-runtime-image.sh "velvet-server:${RELEASE_VERSION}" -count=1 -v ./internal/stashparity ./internal/fingerprint | tee "$RUNNER_TEMP/parity-goldens.log"
+          ./scripts/test-in-runtime-image.sh "velvet-server:${RELEASE_VERSION}" -count=1 -run '^TestStashPHashCompatibilityFixture$' -v ./internal/generatedassets | tee -a "$RUNNER_TEMP/parity-goldens.log"
+          node scripts/check-parity-goldens.mjs "$RUNNER_TEMP/parity-goldens.log" internal/stashparity/testdata/manifest.json
+      - name: Reject fixable high and critical vulnerabilities
+        # The release vulnerability gate (docs/ci.md), on the OCI archives this job uploads, the
+        # apps' lockfiles, and the third-party images the offline bundle ships
+        # (scripts/deps/third-party-images.txt, for this runner's platform, before they are pulled
+        # and bundled): the exception files checked first (cmd/velvet-trivy-exceptions), then the
+        # pinned Trivy release binary, checksum-verified, in this Debian job container. An expired or
+        # malformed exception fails it, and so does a scan that could not run.
+        run: |
+          VELVET_SCAN_PLATFORM="linux/$(docker version --format '{{.Server.Arch}}')" \
+          VELVET_SCAN_DIRECT=1 sh ../../scripts/deps/scan-images.sh --archives \
+            "$RUNNER_TEMP/velvet-server-${RELEASE_VERSION}.oci.tar" "$RUNNER_TEMP/velvet-web-${RELEASE_VERSION}.oci.tar"
+          # Written only once the gate passed: the publish job pushes nothing these sums do not name.
+          cp "$RUNNER_TEMP/velvet-release-oci.sha256" "$RUNNER_TEMP/velvet-release-scanned.sha256"
+      - name: Preload offline service images
+        run: |
+          # Only images the release gate scanned (scripts/deps/third-party-images.txt), or exit 2.
+          sh ../../scripts/deps/require-listed-images.sh VELVET_POSTGRES_IMAGE "$VELVET_POSTGRES_IMAGE" \
+            VELVET_VALKEY_IMAGE "$VELVET_VALKEY_IMAGE" VELVET_INIT_IMAGE "$VELVET_INIT_IMAGE"
+          docker pull "$VELVET_POSTGRES_IMAGE"
+          docker pull "$VELVET_VALKEY_IMAGE"
+          docker pull "$VELVET_INIT_IMAGE"
+      - name: Prove the deployed private workflow on an isolated network
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/velvet-offline-conformance" \
+            ./cmd/velvet-offline-conformance
+          ./scripts/run-offline-release-conformance.sh \
+            "velvet-server:${RELEASE_VERSION}" \
+            "$RUNNER_TEMP/velvet-offline-conformance-work" \
+            "$RUNNER_TEMP/velvet-offline-conformance"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: velvet-private-offline-proof-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
+          path: |
+            ${{ runner.temp }}/velvet-offline-conformance-work/offline-egress-summary.txt
+            ${{ runner.temp }}/velvet-offline-conformance-work/privacy-summary.txt
+            ${{ runner.temp }}/velvet-offline-conformance-work/result.json
+          if-no-files-found: error
+      - name: Build the isolated demo image
+        # Through build-push-action with load: built on the buildx (docker-container) builder
+        # without it, the image stayed in the build cache and the demo proof could not find it.
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/server
+          target: demo
+          load: true
+          tags: velvet-server:demo-conformance
+          build-args: |
+            VERSION=demo-conformance
+            COMMIT=${{ github.sha }}
+            BUILT_AT=1970-01-01T00:00:00Z
+          cache-from: type=gha,scope=velvet-server
+      - name: Prove the deterministic rights-cleared demo deployment
+        run: |
+          ./scripts/run-demo-release-conformance.sh \
+            velvet-server:demo-conformance \
+            "$RUNNER_TEMP/velvet-demo-conformance-work" \
+            "$RUNNER_TEMP/velvet-offline-conformance"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: velvet-public-demo-proof-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
+          path: |
+            ${{ runner.temp }}/velvet-demo-conformance-work/demo-egress-summary.txt
+            ${{ runner.temp }}/velvet-demo-conformance-work/demo-isolation-summary.txt
+            ${{ runner.temp }}/velvet-demo-conformance-work/result.json
+          if-no-files-found: error
+      - name: Prove network-denied startup and restart
+        shell: bash
+        run: |
+          . ./scripts/docker-host-path.sh
+          mkdir -p "$RUNNER_TEMP/velvet-data"/{instance,generated,backups,exports,extensions,velvet} "$RUNNER_TEMP/velvet-media"
+          chown -R 65532:65532 "$RUNNER_TEMP/velvet-data"
+          # Core is Postgres only. The database has no network either;
+          # the server reaches it through the socket volume alone. It stays up
+          # for the rollback check below.
+          ./scripts/socket-postgres.sh start velvet-offline-postgres velvet-offline-postgres-socket velvet
+          awk '/^-- statement$/{print ";"; next} {print} END {print ";"}' internal/storage/testdata/deployment/previous-schema.sql |
+            ./scripts/socket-postgres.sh psql velvet-offline-postgres velvet
+          docker run --detach --name velvet-offline \
+            --network=none --read-only --tmpfs /run/velvet:size=256m,mode=1777 \
+            --mount type=bind,src="$(docker_host_path "$RUNNER_TEMP/velvet-data")",dst=/data \
+            --mount type=bind,src="$(docker_host_path "$RUNNER_TEMP/velvet-media")",dst=/media,readonly \
+            --mount type=volume,src=velvet-offline-postgres-socket,dst=/run/postgresql \
+            --env VELVET_DATABASE_DRIVER=postgres \
+            --env VELVET_DATABASE_DSN="host=/run/postgresql dbname=velvet user=velvet sslmode=disable" \
+            --env VELVET_RUNTIME_DIR=/run/velvet \
+            velvet-server:${RELEASE_VERSION}
+          trap 'docker rm --force velvet-offline >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 30); do
+            test "$(docker inspect --format='{{.State.Health.Status}}' velvet-offline)" = healthy && break
+            sleep 1
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' velvet-offline)" = healthy
+          test "$(./scripts/socket-postgres.sh psql velvet-offline-postgres velvet -Atc \
+            "SELECT name FROM libraries WHERE id='00000000-0000-4000-8000-000000000001'")" = "Main Library"
+          docker stop --time 20 velvet-offline
+          test "$(docker inspect --format='{{.State.ExitCode}}' velvet-offline)" = 0
+          docker start velvet-offline
+          for attempt in $(seq 1 30); do
+            test "$(docker inspect --format='{{.State.Health.Status}}' velvet-offline)" = healthy && break
+            sleep 1
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' velvet-offline)" = healthy
+          test "$(./scripts/socket-postgres.sh psql velvet-offline-postgres velvet -Atc \
+            "SELECT name FROM libraries WHERE id='00000000-0000-4000-8000-000000000001'")" = "Main Library"
+      - name: Render offline Compose deployment
+        env:
+          VELVET_SERVER_IMAGE: velvet-server:${{ env.RELEASE_VERSION }}
+          VELVET_MEDIA_PATH: ${{ runner.temp }}/velvet-media
+          VELVET_POSTGRES_PASSWORD: conformance-only
+          VELVET_RENDER_GID: 109
+        run: |
+          docker compose -f compose.yaml -f compose.offline.yaml config --quiet
+          docker compose -f compose.yaml -f compose.offline.yaml -f compose.rootless.yaml config --quiet
+          docker compose -f compose.yaml -f deploy/compose/accelerator-vaapi.example.yaml config --quiet
+          test -z "$(docker inspect --format='{{json .HostConfig.Devices}}' velvet-offline | tr -d '[]')"
+      - name: Prove rollback refusal is diagnostic and non-destructive
+        run: |
+          . ./scripts/docker-host-path.sh
+          docker rm --force velvet-offline >/dev/null 2>&1 || true
+          trap './scripts/socket-postgres.sh stop velvet-offline-postgres velvet-offline-postgres-socket' EXIT
+          database() { ./scripts/socket-postgres.sh psql velvet-offline-postgres velvet "$@"; }
+          current=$(database -Atc 'SELECT MAX(version) FROM schema_migrations')
+          future=$((current + 1))
+          database -c "INSERT INTO schema_migrations(version,name,applied_at) VALUES ($future,'future release','2026-08-13T00:00:00Z')"
+          before=$(./scripts/socket-postgres.sh dump-digest velvet-offline-postgres velvet)
+          if docker run --name velvet-rollback-check \
+            --network=none --read-only --tmpfs /run/velvet:size=256m,mode=1777 \
+            --mount type=bind,src="$(docker_host_path "$RUNNER_TEMP/velvet-data")",dst=/data \
+            --mount type=bind,src="$(docker_host_path "$RUNNER_TEMP/velvet-media")",dst=/media,readonly \
+            --mount type=volume,src=velvet-offline-postgres-socket,dst=/run/postgresql \
+            --env VELVET_DATABASE_DRIVER=postgres \
+            --env VELVET_DATABASE_DSN="host=/run/postgresql dbname=velvet user=velvet sslmode=disable" \
+            --env VELVET_RUNTIME_DIR=/run/velvet \
+            velvet-server:${RELEASE_VERSION} >"$RUNNER_TEMP/rollback.log" 2>&1; then
+            echo "older server unexpectedly accepted a newer schema" >&2
+            exit 1
+          fi
+          grep -F 'database schema version' "$RUNNER_TEMP/rollback.log"
+          grep -F 'is newer than server version' "$RUNNER_TEMP/rollback.log"
+          test "$before" = "$(./scripts/socket-postgres.sh dump-digest velvet-offline-postgres velvet)"
+          docker rm velvet-rollback-check
+      - name: Create network-independent installation bundle
+        run: ./scripts/create-offline-bundle.sh "velvet-server:${RELEASE_VERSION}" "$RUNNER_TEMP/velvet-offline-bundle-${RELEASE_VERSION}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: velvet-offline-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/velvet-offline-bundle-${{ env.RELEASE_VERSION }}
+          # The bundle's .env.example, which its SHA256SUMS lists, is a hidden file.
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Assemble direct-install archive from the verified image
+        run: |
+          archive="$RUNNER_TEMP/velvet-direct-linux-${RELEASE_VERSION}-${RUNNER_ARCH}"
+          mkdir -p "$archive/bin" "$archive/lib/velvet-media" "$archive/share/velvet/plugins" "$archive/share/licenses" "$archive/systemd"
+          container=$(docker create "velvet-server:${RELEASE_VERSION}")
+          trap 'docker rm "$container" >/dev/null 2>&1 || true' EXIT
+          CGO_ENABLED=0 go build -trimpath \
+            -ldflags="-s -w -X github.com/Velvet-Project/velvet-server/internal/buildinfo.Version=${RELEASE_VERSION} -X github.com/Velvet-Project/velvet-server/internal/buildinfo.Commit=${GITHUB_SHA} -X github.com/Velvet-Project/velvet-server/internal/buildinfo.BuiltAt=1970-01-01T00:00:00Z -X github.com/Velvet-Project/velvet-server/internal/buildinfo.PackageType=direct" \
+            -o "$archive/bin/velvet-server" ./cmd/velvet-server
+          docker cp "$container:/opt/velvet-media/bin/ffmpeg" "$archive/lib/velvet-media/ffmpeg"
+          docker cp "$container:/opt/velvet-media/bin/ffprobe" "$archive/lib/velvet-media/ffprobe"
+          docker cp "$container:/usr/share/velvet/ffmpeg.lock.json" "$archive/share/velvet/ffmpeg.lock.json"
+          docker cp "$container:/usr/share/velvet/plugins/." "$archive/share/velvet/plugins/"
+          docker cp "$container:/usr/share/licenses/velvet-server/." "$archive/share/licenses/"
+          # FFmpeg's and every linked library's licence texts travel with the binaries.
+          test -f "$archive/share/licenses/ffmpeg/FFmpeg/COPYING.GPLv3"
+          cp deploy/systemd/velvet-server.service deploy/systemd/velvet-server.env.example deploy/systemd/README.md "$archive/systemd/"
+          echo "archive=$archive" >> "$GITHUB_ENV"
+      - name: Reject fixable high and critical vulnerabilities in the direct-install archive
+        # Its velvet-server is built here for direct installs, not taken from the scanned image, so
+        # the staged tree is scanned as it will be packed, with the same gate and exceptions.
+        run: VELVET_SCAN_DIRECT=1 sh ../../scripts/deps/scan-images.sh --rootfs "$archive"
+      - name: Install the direct-install archive on a Debian systemd host
+        # A Debian 13 host with systemd as PID 1, started through the socket, stands in for the
+        # operator's machine: it installs the README's host libraries for the packaged ffmpeg
+        # from Debian, never on the runner. PostgreSQL shares its network namespace, so the
+        # example environment's 127.0.0.1:5432 is that server.
+        run: |
+          # --load: the job's buildx builder (docker-container) keeps images in its cache otherwise.
+          docker buildx build --load --tag velvet-direct-host - <<'DOCKERFILE'
+          FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+          RUN apt-get update && apt-get install -y --no-install-recommends \
+                systemd systemd-sysv ca-certificates libx264-164 libdav1d7 libva2 libva-drm2 libdrm2 \
+              && rm -rf /var/lib/apt/lists/*
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/sbin/init"]
+          DOCKERFILE
+          docker run --detach --name velvet-direct-host --privileged --cgroupns=private \
+            --tmpfs /run --tmpfs /run/lock velvet-direct-host
+          trap 'docker rm --force velvet-direct-postgres velvet-direct-host >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name velvet-direct-postgres --network container:velvet-direct-host \
+            --env POSTGRES_USER=velvet --env POSTGRES_DB=velvet --env POSTGRES_HOST_AUTH_METHOD=trust \
+            postgres:18.7-trixie@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+          host() { docker exec velvet-direct-host "$@"; }
+          until host systemctl is-system-running --wait >/dev/null 2>&1 || \
+            [ "$(host systemctl is-system-running 2>/dev/null)" = degraded ]; do sleep 1; done
+          # After boot, and outside /tmp, which systemd mounts afresh while it starts.
+          docker cp "$archive" velvet-direct-host:/opt/archive
+          host useradd --system --no-create-home velvet
+          host install -m 0755 /opt/archive/bin/velvet-server /usr/local/bin/velvet-server
+          host install -d -m 0755 /usr/local/lib/velvet-media
+          host install -m 0755 /opt/archive/lib/velvet-media/ffmpeg /usr/local/lib/velvet-media/ffmpeg
+          host install -m 0755 /opt/archive/lib/velvet-media/ffprobe /usr/local/lib/velvet-media/ffprobe
+          host /usr/local/lib/velvet-media/ffmpeg -hide_banner -version | sed -n 1p
+          host install -d -m 0755 /usr/local/share/velvet
+          host cp -R /opt/archive/share/velvet/plugins /usr/local/share/velvet/plugins
+          host test -f /usr/local/share/velvet/plugins/index.json
+          host install -d -m 0750 /etc/velvet /data /data/instance /data/generated /data/backups /data/extensions /data/velvet /media
+          host chown -R velvet:velvet /data
+          host install -m 0600 /opt/archive/systemd/velvet-server.env.example /etc/velvet/velvet-server.env
+          host install -m 0644 /opt/archive/systemd/velvet-server.service /etc/systemd/system/velvet-server.service
+          host systemd-analyze verify /opt/archive/systemd/velvet-server.service
+          # The example environment's PostgreSQL: a local server on 127.0.0.1:5432 with the
+          # velvet role and database. This one is for the check only, so it trusts loopback.
+          until docker exec velvet-direct-postgres pg_isready --quiet --host 127.0.0.1 --username velvet; do sleep 1; done
+          host env VELVET_DATABASE_DRIVER=postgres \
+            VELVET_DATABASE_DSN="host=127.0.0.1 port=5432 user=velvet dbname=velvet sslmode=disable" \
+            VELVET_BACKUP_DIR=/tmp/direct-backups VELVET_MANAGED_MEDIA_ROOT=/tmp/direct-media \
+            /opt/archive/bin/velvet-server backup list 00000000-0000-4000-8000-000000000001 >/dev/null
+          host systemctl daemon-reload
+          host systemctl start velvet-server
+          for attempt in $(seq 1 30); do
+            host /usr/local/bin/velvet-server healthcheck http://127.0.0.1:8080/readyz && break
+            sleep 1
+          done
+          host /usr/local/bin/velvet-server healthcheck http://127.0.0.1:8080/readyz
+          host systemctl stop velvet-server
+          test "$(host systemctl show velvet-server --property=Result --value)" = success
+      - name: Package the direct-install archive
+        run: |
+          tar -C "$RUNNER_TEMP" -czf "$archive.tar.gz" "$(basename "$archive")"
+          sha256sum "$archive.tar.gz" > "$archive.tar.gz.sha256"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: velvet-direct-linux-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
+          path: |
+            ${{ runner.temp }}/velvet-direct-linux-${{ env.RELEASE_VERSION }}-${{ runner.arch }}.tar.gz
+            ${{ runner.temp }}/velvet-direct-linux-${{ env.RELEASE_VERSION }}-${{ runner.arch }}.tar.gz.sha256
+          if-no-files-found: error
+      - name: Check the OCI archives are the ones that were scanned
+        run: cd "$RUNNER_TEMP" && sha256sum --check --strict velvet-release-oci.sha256
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: velvet-server-oci-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/velvet-server-${{ env.RELEASE_VERSION }}.oci.tar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: velvet-web-oci-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/velvet-web-${{ env.RELEASE_VERSION }}.oci.tar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: velvet-release-scanned-${{ env.RELEASE_VERSION }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/velvet-release-scanned.sha256
+          if-no-files-found: error
+
+  rootless:
+    # The one job without a Debian job container: it proves a rootless deployment, so the daemon
+    # under test is docker/setup-docker-action's rootless daemon, started on the host as the
+    # runner's unprivileged user (host user namespaces, the cgroupfs driver). A job container could
+    # mount that daemon's socket, but GitHub starts job containers through the rootful daemon
+    # before any step runs, so the job container would be the one thing here not running
+    # rootless; its steps would still only drive the rootless daemon. They do so from the host:
+    # every image they build and run is the Debian server image or a pinned service image.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/server
+    env:
+      VELVET_SERVER_IMAGE: velvet-server:rootless-conformance
+      VELVET_MEDIA_PATH: ${{ github.workspace }}/.rootless-media
+      VELVET_POSTGRES_PASSWORD: rootless-conformance-only
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      # As in the container job: the app token while the plugins repository is private, the
+      # workflow's own token once it is public.
+      - name: Mint a read-only token for the bundled plugins
+        id: plugins-token
+        if: vars.VELVET_PLUGINS_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.VELVET_PLUGINS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.VELVET_PLUGINS_APP_PRIVATE_KEY }}
+          owner: Velvet-Project
+          repositories: velvet-plugins
+          permission-contents: read
+      - name: Check out the bundled plugins
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: Velvet-Project/velvet-plugins
+          ref: ${{ vars.VELVET_PLUGINS_REF || 'main' }}
+          token: ${{ steps.plugins-token.outputs.token || github.token }}
+          path: velvet-plugins
+          persist-credentials: false
+      - name: Start an unprivileged Docker daemon
+        uses: docker/setup-docker-action@2bf61fb9464cc67f0cbdeabed6aa0380accd1c70 # v5.5.0
+        with:
+          rootless: true
+          daemon-config: |
+            {
+              "exec-opts": ["native.cgroupdriver=cgroupfs"]
+            }
+      - name: Build and preload the rootless deployment
+        run: |
+          sh ../../scripts/deps/require-listed-images.sh VELVET_POSTGRES_IMAGE "$VELVET_POSTGRES_IMAGE" \
+            VELVET_VALKEY_IMAGE "$VELVET_VALKEY_IMAGE" VELVET_INIT_IMAGE "$VELVET_INIT_IMAGE"
+          docker build --build-arg VERSION=rootless-conformance --build-context velvet-plugins="$GITHUB_WORKSPACE/velvet-plugins" -t "$VELVET_SERVER_IMAGE" .
+          docker pull "$VELVET_POSTGRES_IMAGE"
+          docker pull "$VELVET_VALKEY_IMAGE"
+          docker pull "$VELVET_INIT_IMAGE"
+          mkdir -p data "$VELVET_MEDIA_PATH"
+      - name: Boot, restart, and stop rootless Compose without pulls
+        run: |
+          docker compose -f compose.yaml -f compose.offline.yaml -f compose.rootless.yaml up -d
+          trap 'docker compose -f compose.yaml -f compose.offline.yaml -f compose.rootless.yaml down --volumes' EXIT
+          for attempt in $(seq 1 60); do
+            docker compose -f compose.yaml -f compose.offline.yaml -f compose.rootless.yaml exec -T velvet-server \
+              /velvet-server healthcheck http://127.0.0.1:8080/readyz && break
+            sleep 1
+          done
+          docker compose -f compose.yaml -f compose.offline.yaml -f compose.rootless.yaml exec -T velvet-server \
+            /velvet-server healthcheck http://127.0.0.1:8080/readyz
+          docker compose -f compose.yaml -f compose.offline.yaml -f compose.rootless.yaml restart velvet-server
+          for attempt in $(seq 1 60); do
+            docker compose -f compose.yaml -f compose.offline.yaml -f compose.rootless.yaml exec -T velvet-server \
+              /velvet-server healthcheck http://127.0.0.1:8080/readyz && break
+            sleep 1
+          done
+          docker compose -f compose.yaml -f compose.offline.yaml -f compose.rootless.yaml exec -T velvet-server \
+            /velvet-server healthcheck http://127.0.0.1:8080/readyz
+          docker compose -f compose.yaml -f compose.offline.yaml -f compose.rootless.yaml stop --timeout 20 velvet-server
+
+  publish:
+    # A v* tag only, once both architectures' container legs (every proof, the Stash parity goldens
+    # and the vulnerability gate) and the rootless proof passed: a failed or skipped leg skips this
+    # job. It pushes the archives the gate scanned, unchanged (their digests are the scanned ones),
+    # merges them into one index per image, and creates the GitHub Release.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [container, rootless]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the GitHub Release
+      packages: write # ghcr.io/velvet-project/velvet-server and velvet-web
+    container:
+      image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    env:
+      RELEASE_VERSION: ${{ github.ref_name }}
+      # A tag with a pre-release part (v0.1.0-beta.1) is a GitHub pre-release and never moves latest.
+      PRERELEASE: ${{ contains(github.ref_name, '-') }}
+      REGISTRY: ghcr.io/velvet-project
+    steps:
+      - name: Point temporary files at the job container
+        working-directory: /
+        run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Install the job's Debian tools
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git jq skopeo docker-cli docker-buildx gh
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: velvet-*-${{ env.RELEASE_VERSION }}-*
+          path: ${{ runner.temp }}/release-artifacts
+      - name: Check every archive is one the release gate scanned, for its architecture
+        working-directory: ${{ runner.temp }}/release-artifacts
+        run: |
+          for arch in X64:amd64 ARM64:arm64; do
+            runner=${arch%%:*} platform=${arch##*:}
+            oci="$RUNNER_TEMP/release-oci-$platform"
+            mkdir -p "$oci"
+            mv "velvet-server-oci-${RELEASE_VERSION}-$runner/velvet-server-${RELEASE_VERSION}.oci.tar" \
+              "velvet-web-oci-${RELEASE_VERSION}-$runner/velvet-web-${RELEASE_VERSION}.oci.tar" \
+              "velvet-release-scanned-${RELEASE_VERSION}-$runner/velvet-release-scanned.sha256" "$oci/"
+            (cd "$oci" && sha256sum --check --strict velvet-release-scanned.sha256)
+            for app in server web; do
+              test "$(sh "$GITHUB_WORKSPACE/scripts/release/oci-archive.sh" platform "$oci/velvet-$app-${RELEASE_VERSION}.oci.tar")" = "linux/$platform"
+            done
+          done
+          # Both architectures bundle the same plugins commit.
+          for platform in amd64 arm64; do
+            sh "$GITHUB_WORKSPACE/scripts/release/oci-archive.sh" label "$RUNNER_TEMP/release-oci-$platform/velvet-server-${RELEASE_VERSION}.oci.tar" \
+              org.velvet-project.bundled-plugins.revision
+          done | sort -u > "$RUNNER_TEMP/plugins-revision"
+          test "$(wc -l < "$RUNNER_TEMP/plugins-revision")" = 1 && test -s "$RUNNER_TEMP/plugins-revision"
+      - name: Push the scanned images and their multi-architecture indexes
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          auth="$RUNNER_TEMP/registry-auth.json"
+          printf '%s' "$REGISTRY_TOKEN" | skopeo login --authfile "$auth" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          export DOCKER_CONFIG="$RUNNER_TEMP/docker-config"
+          mkdir -p "$DOCKER_CONFIG" && cp "$auth" "$DOCKER_CONFIG/config.json"
+          for app in server web; do
+            repository="$REGISTRY/velvet-$app"
+            for platform in amd64 arm64; do
+              archive="$RUNNER_TEMP/release-oci-$platform/velvet-$app-${RELEASE_VERSION}.oci.tar"
+              # --all --preserve-digests: the image, its SBOM and provenance attestation, byte for byte.
+              skopeo copy --all --preserve-digests --authfile "$auth" \
+                "oci-archive:$archive" "docker://$repository:${RELEASE_VERSION}-$platform"
+              test "$(skopeo inspect --raw --authfile "$auth" "docker://$repository:${RELEASE_VERSION}-$platform" | sha256sum | cut -d' ' -f1)" = \
+                "$(tar -xOf "$archive" index.json | jq -r '.manifests[0].digest' | cut -d: -f2)"
+            done
+            tags=(--tag "$repository:${RELEASE_VERSION}")
+            [ "$PRERELEASE" = true ] || tags+=(--tag "$repository:latest")
+            docker buildx imagetools create "${tags[@]}" \
+              "$repository:${RELEASE_VERSION}-amd64" "$repository:${RELEASE_VERSION}-arm64"
+            skopeo inspect --raw --authfile "$auth" "docker://$repository:${RELEASE_VERSION}" > "$RUNNER_TEMP/velvet-$app-index.json"
+            jq -e '[.manifests[] | select(.platform.os == "linux") | .platform.architecture] | sort == ["amd64", "arm64"]' \
+              "$RUNNER_TEMP/velvet-$app-index.json" >/dev/null
+            jq -e '[.manifests[] | select(.annotations["vnd.docker.reference.type"] == "attestation-manifest")] | length == 2' \
+              "$RUNNER_TEMP/velvet-$app-index.json" >/dev/null
+            echo "velvet-$app=sha256:$(sha256sum < "$RUNNER_TEMP/velvet-$app-index.json" | cut -d' ' -f1)" >> "$RUNNER_TEMP/index-digests"
+          done
+          rm -rf "$auth" "$DOCKER_CONFIG"
+      - name: Assemble the release assets
+        working-directory: ${{ runner.temp }}/release-artifacts
+        run: |
+          assets="$RUNNER_TEMP/release-assets"
+          mkdir -p "$assets"
+          for arch in X64:amd64 ARM64:arm64; do
+            runner=${arch%%:*} platform=${arch##*:}
+            for app in server web; do
+              sh "$GITHUB_WORKSPACE/scripts/release/oci-archive.sh" sbom "$RUNNER_TEMP/release-oci-$platform/velvet-$app-${RELEASE_VERSION}.oci.tar" \
+                > "$assets/velvet-$app-${RELEASE_VERSION}-linux-$platform.spdx.json"
+            done
+            bundle="velvet-offline-${RELEASE_VERSION}-linux-$platform"
+            mv "velvet-offline-${RELEASE_VERSION}-$runner" "$bundle"
+            (cd "$bundle" && sha256sum --check --strict SHA256SUMS)
+            tar -czf "$assets/$bundle.tar.gz" "$bundle"
+            direct="velvet-direct-linux-${RELEASE_VERSION}-$runner"
+            # Its .sha256 names the packing job's absolute path, so the sums are compared instead.
+            test "$(sha256sum < "$direct/$direct.tar.gz" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$direct/$direct.tar.gz.sha256")"
+            mv "$direct/$direct.tar.gz" "$assets/"
+          done
+          cd "$assets"
+          sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLUGINS_REF: ${{ vars.VELVET_PLUGINS_REF || 'main' }}
+        run: |
+          server_digest=$(sed -n 's/^velvet-server=//p' "$RUNNER_TEMP/index-digests")
+          web_digest=$(sed -n 's/^velvet-web=//p' "$RUNNER_TEMP/index-digests")
+          {
+            echo "Velvet ${RELEASE_VERSION}, built from ${GITHUB_SHA}."
+            echo
+            echo "Container images for linux/amd64 and linux/arm64, each with SBOM and provenance attestations:"
+            echo
+            echo "- \`$REGISTRY/velvet-server:${RELEASE_VERSION}\` (\`$server_digest\`)"
+            echo "- \`$REGISTRY/velvet-web:${RELEASE_VERSION}\` (\`$web_digest\`)"
+            echo
+            echo "The server bundles the first-party plugins from Velvet-Project/velvet-plugins at $(cat "$RUNNER_TEMP/plugins-revision") (ref \`$PLUGINS_REF\`)."
+            echo
+            echo "Before anything was published, each architecture's images passed the release vulnerability gate and the Stash fingerprint parity goldens (pHash, OSHash and MD5) inside the server image itself."
+            echo
+            echo "Attached: the offline installation bundles and direct-install archives for both architectures, an SPDX SBOM per image and architecture, and \`SHA256SUMS\` (check with \`sha256sum --check SHA256SUMS\`)."
+          } > "$RUNNER_TEMP/release-notes.md"
+          flags=(--verify-tag --title "Velvet ${RELEASE_VERSION}" --notes-file "$RUNNER_TEMP/release-notes.md")
+          if [ "$PRERELEASE" = true ]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" "${flags[@]}" "$RUNNER_TEMP"/release-assets/*

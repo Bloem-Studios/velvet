@@ -1,0 +1,19 @@
+{
+  "id": "userdata/resume-short",
+  "profile": "player",
+  "route": "GET /UserItems/Resume",
+  "knownBroken": {
+    "reason": "User data reaches a no-op store: the adapter reads favorites, resume and played state from the gateway user-data provider, and none is registered since user data moved to Core (design, Problem 2). Nothing is read or kept."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/UserItems/Resume",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "Items": [], "TotalRecordCount": 0, "StartIndex": 0 }
+  },
+  "coreCalls": []
+}

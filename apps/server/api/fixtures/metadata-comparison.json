@@ -1,0 +1,56 @@
+{
+  "claims": [
+    {
+      "id": "00000000-0000-4000-8000-000000000401",
+      "field": "name",
+      "value": "Provider title",
+      "provider": "fixture-provider",
+      "providerVersion": "1.0.0",
+      "evidence": { "externalId": "fixture-42" },
+      "confidence": 0.9,
+      "authority": 20,
+      "observedAt": "2026-08-10T12:00:00Z",
+      "status": "eligible",
+      "expiredAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000403",
+      "field": "name",
+      "value": "Expired TMDB title",
+      "provider": "fixture-tmdb",
+      "providerVersion": "1.0.0",
+      "evidence": { "externalId": "tmdb-7" },
+      "confidence": 1,
+      "authority": 90,
+      "observedAt": "2026-01-15T09:30:00Z",
+      "status": "expired",
+      "expiredAt": "2026-07-15T09:30:01Z"
+    }
+  ],
+  "resolution": {
+    "entityId": "00000000-0000-4000-8000-000000000101",
+    "field": "name",
+    "source": "provider_claim",
+    "providerKey": "fixture-provider",
+    "providerVersion": "1.0.0",
+    "claimId": "00000000-0000-4000-8000-000000000401",
+    "overrideId": null,
+    "value": "Provider title",
+    "confidence": 0.9,
+    "authority": 20,
+    "candidateCount": 1,
+    "observedAt": "2026-08-10T12:00:00Z",
+    "reason": "only provider claim"
+  },
+  "overrideHistory": [
+    {
+      "id": "00000000-0000-4000-8000-000000000402",
+      "field": "name",
+      "value": "Former operator title",
+      "actor": "fixture-operator",
+      "createdAt": "2026-08-10T11:00:00Z",
+      "clearedAt": "2026-08-10T11:30:00Z",
+      "clearedBy": "fixture-operator"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+generatorName: csharp
+additionalProperties:
+  packageName: Velvet.Server.Sdk
+  packageGuid: '{8A221AB2-1FEA-4BCB-B34A-22BD071999A7}'
+  library: generichost
+  targetFramework: net8.0
+  nullableReferenceTypes: true
+  hideGenerationTimestamp: true

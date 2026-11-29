@@ -1,0 +1,37 @@
+{
+  "id": "hls/resource-head",
+  "profile": "player",
+  "route": "HEAD /Playback/:sessionId/resources/:resourceId",
+  "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"],
+  "bindings": [
+    {
+      "from": "hls/master-from-play-session",
+      "extract": { "manifestLinePrefix": "/jellyfin/Playback/" },
+      "into": "{{resourceUrl}}"
+    }
+  ],
+  "request": {
+    "method": "HEAD",
+    "path": "{{resourceUrl}}",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "private, max-age=3600, immutable",
+      "content-disposition": "inline; filename=\"segment-000000.m4s\"",
+      "content-length": "16",
+      "content-type": "video/iso.segment",
+      "etag": "\"5dfbabeedf318bf33c0927c43d7630f51b82f351740301354fa3d7fc51f0132e\"",
+      "last-modified": "Fri, 02 Jan 2026 03:04:05 GMT"
+    }
+  },
+  "coreCalls": [
+    {
+      "method": "HEAD",
+      "path": "/api/v1/playback-sessions/77777777-7777-4777-8777-777777777771/resources/88888888-8888-4888-8888-888888888888",
+      "credential": "protocol+owner"
+    }
+  ]
+}

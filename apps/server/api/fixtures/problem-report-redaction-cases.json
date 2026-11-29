@@ -1,0 +1,757 @@
+{
+  "description": "Problem report redaction. Since report parts became typed (problem-report-schema.json), the rules run on the one free text a report carries, the person's description, as best effort; Core and every client run the same rules. Each case's input must redact to exactly expected, replacing redactions values, and redacting expected again must change nothing. serverHosts names the user's own server: Core knows it from the request, Web from the signed-in origin, and its names become [server] whatever their suffix. Fail closed: every dotted name ending in letters (any script) or punycode is a host unless it is a file name (fileExtensionLabels) or a two-label code property (a codeReceiverLabels first label, no port, a last label not in genericTopLevelDomains). generatedCases is the seeded generated property corpus of description lines: both sides generate it, assert no secret survives, and match the digest of every output.",
+  "genericTopLevelDomains": [
+    "aero",
+    "africa",
+    "agency",
+    "amsterdam",
+    "app",
+    "arpa",
+    "asia",
+    "berlin",
+    "biz",
+    "blog",
+    "cat",
+    "cloud",
+    "club",
+    "com",
+    "company",
+    "coop",
+    "corp",
+    "dev",
+    "digital",
+    "edu",
+    "email",
+    "eus",
+    "example",
+    "family",
+    "gal",
+    "gov",
+    "group",
+    "home",
+    "info",
+    "int",
+    "internal",
+    "intranet",
+    "invalid",
+    "jobs",
+    "lan",
+    "local",
+    "localdomain",
+    "london",
+    "media",
+    "mil",
+    "mobi",
+    "museum",
+    "net",
+    "network",
+    "news",
+    "nyc",
+    "onion",
+    "online",
+    "org",
+    "paris",
+    "photography",
+    "post",
+    "private",
+    "pro",
+    "scot",
+    "services",
+    "shop",
+    "site",
+    "solutions",
+    "space",
+    "studio",
+    "systems",
+    "tech",
+    "tel",
+    "tokyo",
+    "top",
+    "travel",
+    "wales",
+    "website",
+    "world",
+    "xyz"
+  ],
+  "fileExtensionLabels": [
+    "ass",
+    "avi",
+    "bak",
+    "bat",
+    "bin",
+    "cjs",
+    "conf",
+    "cpp",
+    "cs",
+    "css",
+    "csv",
+    "dat",
+    "db",
+    "dll",
+    "dylib",
+    "exe",
+    "flac",
+    "gif",
+    "go",
+    "gradle",
+    "gz",
+    "htm",
+    "html",
+    "ico",
+    "ini",
+    "java",
+    "jpeg",
+    "jpg",
+    "js",
+    "json",
+    "jsx",
+    "kts",
+    "lock",
+    "log",
+    "map",
+    "md",
+    "mjs",
+    "mkv",
+    "otf",
+    "pdf",
+    "plist",
+    "png",
+    "proto",
+    "py",
+    "rb",
+    "rs",
+    "sh",
+    "so",
+    "srt",
+    "svg",
+    "swift",
+    "tar",
+    "tgz",
+    "tmp",
+    "toml",
+    "ts",
+    "tsx",
+    "ttf",
+    "txt",
+    "vtt",
+    "wasm",
+    "wav",
+    "webm",
+    "webp",
+    "woff",
+    "xml",
+    "xz",
+    "yaml",
+    "yml"
+  ],
+  "codeReceiverLabels": [
+    "app",
+    "args",
+    "config",
+    "context",
+    "ctx",
+    "data",
+    "describe",
+    "document",
+    "el",
+    "error",
+    "event",
+    "expect",
+    "exports",
+    "file",
+    "it",
+    "item",
+    "module",
+    "node",
+    "obj",
+    "options",
+    "os",
+    "params",
+    "path",
+    "pattern",
+    "process",
+    "props",
+    "re",
+    "regex",
+    "req",
+    "request",
+    "res",
+    "response",
+    "row",
+    "self",
+    "state",
+    "suite",
+    "test",
+    "this",
+    "user",
+    "window"
+  ],
+  "cases": [
+    {
+      "expected": "GET /api/v1/libraries Authorization: Bearer [token]",
+      "input": "GET /api/v1/libraries Authorization: Bearer abcdefghijklmnop0123456789",
+      "name": "authorization header",
+      "redactions": 1
+    },
+    {
+      "expected": "retrying with bearer [token]",
+      "input": "retrying with bearer 9f8e7d6c5b4a3210ffee",
+      "name": "bare bearer value",
+      "redactions": 1
+    },
+    {
+      "expected": "token expired [token] while refreshing",
+      "input": "token expired eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJl while refreshing",
+      "name": "jwt",
+      "redactions": 1
+    },
+    {
+      "expected": "request headers\n\nAccept: */*",
+      "input": "request headers\nCookie: velvet.sid=s%3Aabc.def; other=1\nAccept: */*",
+      "name": "cookie header",
+      "redactions": 1
+    },
+    {
+      "expected": "",
+      "input": "Set-Cookie: velvet.sid=xyz; Path=/; HttpOnly",
+      "name": "set-cookie header",
+      "redactions": 1
+    },
+    {
+      "expected": "fetch failed https://[host]/api/v1/scenes/7",
+      "input": "fetch failed https://alice:hunter2@media.example.com:8443/api/v1/scenes/7?api_key=k#frag",
+      "name": "credentialed url with query and fragment",
+      "redactions": 1
+    },
+    {
+      "expected": "callback https://[host]/callback",
+      "input": "callback https://auth.example.org/callback?code=SplxlOBeZQQYbYS6WxSbIA&state=af0ifjsldkj",
+      "name": "oidc callback code and state",
+      "redactions": 1
+    },
+    {
+      "expected": "GET /api/v1/libraries/abc/scenes 200",
+      "input": "GET /api/v1/libraries/abc/scenes?q=secret+search&cursor=xyz 200",
+      "name": "relative path query string",
+      "redactions": 1
+    },
+    {
+      "expected": "loading /api/v1/playback-grants/[resource]/media.mp4",
+      "input": "loading /api/v1/playback-grants/g.eyJ2IjoxfQ.sig/media.mp4",
+      "name": "external player grant",
+      "redactions": 1
+    },
+    {
+      "expected": "segment 404 /api/v1/playback-sessions/0195f3a2-1111-7000-8000-000000000001/resources/[resource]",
+      "input": "segment 404 /api/v1/playback-sessions/0195f3a2-1111-7000-8000-000000000001/resources/r-7f3a9c2e",
+      "name": "playback session resource",
+      "redactions": 1
+    },
+    {
+      "expected": "hls https://[host]/api/v1/playback-grants/[resource]/video.json",
+      "input": "hls https://cdn.example.net/api/v1/playback-grants/abc123/video.json?sig=deadbeef",
+      "name": "signed media url",
+      "redactions": 1
+    },
+    {
+      "expected": "signed in as [email] today",
+      "input": "signed in as jane.doe+velvet@mail.example.com today",
+      "name": "email",
+      "redactions": 1
+    },
+    {
+      "expected": "player paired with code [secret]",
+      "input": "player paired with code abcd-efgh-jkmn",
+      "name": "device credential code",
+      "redactions": 1
+    },
+    {
+      "expected": "scene 9a3e5c2b-7d4f-4a8e-9b6c-2d5e8f3a7b9c opened",
+      "input": "scene 9a3e5c2b-7d4f-4a8e-9b6c-2d5e8f3a7b9c opened",
+      "name": "uuid is kept",
+      "redactions": 0
+    },
+    {
+      "expected": "PIN [secret] rejected",
+      "input": "PIN 482913 rejected",
+      "name": "personalization pin",
+      "redactions": 1
+    },
+    {
+      "expected": "verify pin=[secret]",
+      "input": "verify pin=1234",
+      "name": "pin with separator",
+      "redactions": 1
+    },
+    {
+      "expected": "config password=[secret] api_key: [secret] secret=[secret]",
+      "input": "config password=hunter2 api_key: 'k-123' secret=\"shh\"",
+      "name": "password and api key values",
+      "redactions": 3
+    },
+    {
+      "expected": "refresh_token=[token] access_token: [token]",
+      "input": "refresh_token=rt.abc access_token: at.def",
+      "name": "token values",
+      "redactions": 2
+    },
+    {
+      "expected": "connect ECONNREFUSED [host]",
+      "input": "connect ECONNREFUSED 192.168.1.20:8080",
+      "name": "ipv4 with port",
+      "redactions": 1
+    },
+    {
+      "expected": "from [host] via [host]",
+      "input": "from 10.0.0.5 via 10.0.0.1",
+      "name": "two ipv4 addresses side by side",
+      "redactions": 2
+    },
+    {
+      "expected": "peer [host] closed",
+      "input": "peer fe80::1ff:fe23:4567:890a closed",
+      "name": "ipv6",
+      "redactions": 1
+    },
+    {
+      "expected": "listening on [host]",
+      "input": "listening on ::1",
+      "name": "ipv6 loopback",
+      "redactions": 1
+    },
+    {
+      "expected": "at 12:34:56 the player stalled",
+      "input": "at 12:34:56 the player stalled",
+      "name": "time is not an ipv6 address",
+      "redactions": 0
+    },
+    {
+      "expected": "resolving [host] and [host] failed",
+      "input": "resolving nas.local and media.example.com failed",
+      "name": "bare hostnames",
+      "redactions": 2
+    },
+    {
+      "expected": "dev server [host] up",
+      "input": "dev server localhost:5173 up",
+      "name": "localhost",
+      "redactions": 1
+    },
+    {
+      "expected": "error in main.ts and video.mp4 via index.js",
+      "input": "error in main.ts and video.mp4 via index.js",
+      "name": "file names are not hosts",
+      "redactions": 0
+    },
+    {
+      "expected": "open ~/Movies/a.mp4 and ~/x and ~\\clip.mp4",
+      "input": "open /Users/jane/Movies/a.mp4 and /home/bob/x and C:\\Users\\Ann\\clip.mp4",
+      "name": "home directory paths",
+      "redactions": 3
+    },
+    {
+      "expected": "key material [secret] left in log",
+      "input": "key material AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCd left in log",
+      "name": "long opaque value",
+      "redactions": 1
+    },
+    {
+      "expected": "X-Request-ID 6f1c2a9e8b7d4c3f2e1d0c9b8a7f6e5d",
+      "input": "X-Request-ID 6f1c2a9e8b7d4c3f2e1d0c9b8a7f6e5d",
+      "name": "request id is kept",
+      "redactions": 0
+    },
+    {
+      "expected": "playback_failed code=session_failed status 503 after 3 retries",
+      "input": "playback_failed code=session_failed status 503 after 3 retries",
+      "name": "error codes and words are kept",
+      "redactions": 0
+    },
+    {
+      "expected": "Velvet 2026.09.20.1615 on Safari 26.1",
+      "input": "Velvet 2026.09.20.1615 on Safari 26.1",
+      "name": "version strings are kept",
+      "redactions": 0
+    },
+    {
+      "expected": "GET https://[server]/api/v1/health from [server]",
+      "input": "GET https://velvet.example.com/api/v1/health from velvet.example.com",
+      "name": "the user's own server",
+      "redactions": 2,
+      "serverHosts": [
+        "velvet.example.com"
+      ]
+    },
+    {
+      "expected": "GET https://[host]/api/v1/scenes Authorization: Bearer [token] [email] [secret] ~/x",
+      "input": "GET https://[host]/api/v1/scenes Authorization: Bearer [token] [email] [secret] ~/x",
+      "name": "already redacted text is unchanged",
+      "redactions": 0
+    },
+    {
+      "expected": "fetch https://[host]/api failed",
+      "input": "fetch https%3A%2F%2Falice%3Ahunter2%40media%2Eexample%2Ecom%2Fapi%3Ftoken%3Dabcdef failed",
+      "name": "percent-encoded credentialed url",
+      "redactions": 1
+    },
+    {
+      "expected": "Authorization: Basic [token]",
+      "input": "Authorization:\u00a0Basic\u00a0YWxpY2U6aHVudGVyMg==",
+      "name": "no-break spaces in an authorization header",
+      "redactions": 1
+    },
+    {
+      "expected": "from [host] today",
+      "input": "from \uff11\uff19\uff12\uff0e\uff11\uff16\uff18\uff0e\uff11\uff0e\uff12\uff10 today",
+      "name": "fullwidth ip address",
+      "redactions": 1
+    },
+    {
+      "expected": "\nAccept: */*",
+      "input": "Cookie: a=abc;\n  b=secret\nAccept: */*",
+      "name": "cookie header continuation line",
+      "redactions": 1
+    },
+    {
+      "expected": "Authorisation: Bearer [token]",
+      "input": "Authorisation: Bearer abcdefghijkl1234",
+      "name": "british authorisation header",
+      "redactions": 1
+    },
+    {
+      "expected": "blob [secret] end",
+      "input": "blob dGhpcyBpcyBhIHNlY3JldA+Zm9vYmFyYmF6 end",
+      "name": "base64 with plus",
+      "redactions": 1
+    },
+    {
+      "expected": "key material [secret] end",
+      "input": "key material aGVsbG8gd29ybGQgc2VjcmV0= end",
+      "name": "base64 with padding",
+      "redactions": 1
+    },
+    {
+      "expected": "src/App2/Foo3Bar/index.ts",
+      "input": "src/App2/Foo3Bar/index.ts",
+      "name": "code paths are not base64",
+      "redactions": 0
+    },
+    {
+      "expected": "the pin is [secret]",
+      "input": "the pin is 482913",
+      "name": "pin in a sentence",
+      "redactions": 1
+    },
+    {
+      "expected": "open ~/Movies/a.mp4",
+      "input": "open /Users/jane doe/Movies/a.mp4",
+      "name": "home path with a space",
+      "redactions": 1
+    },
+    {
+      "expected": "copy [host]",
+      "input": "copy \\\\nas\\homes\\jane\\clip.mp4 failed",
+      "name": "unc path with a username",
+      "redactions": 1
+    },
+    {
+      "expected": "host [host] is down",
+      "input": "host media.museum is down",
+      "name": "bare hostname on a long top-level domain",
+      "redactions": 1
+    },
+    {
+      "expected": "connect [host] refused",
+      "input": "connect [2001:db8::1]:8443 refused",
+      "name": "bracketed ipv6 with port",
+      "redactions": 1
+    },
+    {
+      "expected": "peer [host] closed",
+      "input": "peer ::ffff:192.0.2.1 closed",
+      "name": "ipv4-mapped ipv6",
+      "redactions": 1
+    },
+    {
+      "expected": "password=[secret]",
+      "input": "pa\u017f\u017fword=hunter2",
+      "name": "long s folds to s",
+      "redactions": 1
+    },
+    {
+      "expected": "password=[secret]",
+      "input": "pass\u200bword=hunter2",
+      "name": "zero-width space inside a key",
+      "redactions": 1
+    },
+    {
+      "expected": "{\"password\":[secret],\"api_key\":[secret],\"access_token\":[token],\"pin\":[secret],\"Authorization\":\"Basic [token]\"}",
+      "input": "{\"password\":\"hunter2\",\"api_key\":\"k-123\",\"access_token\":\"x\",\"pin\":482913,\"Authorization\":\"Basic YWxpY2U6aHVudGVyMg==\"}",
+      "name": "secrets in serialized json text",
+      "redactions": 5
+    },
+    {
+      "expected": "{\"",
+      "input": "{\"cookie\":\"auth=x\"}",
+      "name": "cookie in serialized json text",
+      "redactions": 1
+    },
+    {
+      "expected": "TypeError: props.id is undefined in window.location",
+      "input": "TypeError: props.id is undefined in window.location",
+      "name": "code properties are not hosts",
+      "redactions": 0
+    },
+    {
+      "expected": "Authorization: [token]",
+      "input": "Authorization: Basic\r\n Zm9vOmJhcg==",
+      "name": "folded authorization header with basic",
+      "redactions": 1
+    },
+    {
+      "expected": "Authorization: [token]",
+      "input": "Authorization: Bearer\n supersecretvalue",
+      "name": "folded authorization header with bearer",
+      "redactions": 1
+    },
+    {
+      "expected": "open [host]",
+      "input": "open \\\\MY NAS\\Private Share\\Alice Smith\\file.mp4",
+      "name": "unc path with spaces and a person's folder",
+      "redactions": 1
+    },
+    {
+      "expected": "[host]",
+      "input": "\\\\nas\\share name\\secret.txt",
+      "name": "unc path with a spaced share",
+      "redactions": 1
+    },
+    {
+      "expected": "connect to [host] failed",
+      "input": "connect to velvet.test failed",
+      "name": "host on the test suffix",
+      "redactions": 1
+    },
+    {
+      "expected": "[host] refused the connection",
+      "input": "velvet.name refused the connection",
+      "name": "host on the name suffix",
+      "redactions": 1
+    },
+    {
+      "expected": "user.name is empty; regex.test(input) failed",
+      "input": "user.name is empty; regex.test(input) failed",
+      "name": "code properties on ambiguous suffixes are not hosts",
+      "redactions": 0
+    },
+    {
+      "expected": "GET https://[server]/api/v1/x and [server] is slow",
+      "input": "GET https://velvet.test:8443/api/v1/x and velvet.test is slow",
+      "name": "the server's own host on any suffix",
+      "redactions": 2,
+      "serverHosts": [
+        "velvet.test"
+      ]
+    },
+    {
+      "expected": "[server] timed out at [server]",
+      "input": "nas.box timed out at NAS.BOX:8096",
+      "name": "the server's own host on a suffix nothing else knows",
+      "redactions": 2,
+      "serverHosts": [
+        "nas.box"
+      ]
+    },
+    {
+      "expected": "http://[host]/a",
+      "input": "http%253A%252F%252Fuser%253Asecret%2540files.example%252Fa",
+      "name": "a url encoded twice",
+      "redactions": 1
+    },
+    {
+      "expected": "Chrome/[host] on [host] and [host]",
+      "input": "Chrome/131.0.0.0 on 10.0.0.0 and 192.168.0.0",
+      "name": "dotted quads in free text stay addresses",
+      "redactions": 3
+    },
+    {
+      "expected": "[host], [host], [host], [host] and [host]",
+      "input": "user.home, user.home:8080, app.home, node.home:8080 and user.photos.home",
+      "name": "names on home are always hosts",
+      "redactions": 5
+    },
+    {
+      "expected": "connect [host]; connect [host]; [host]",
+      "input": "connect app.alice.home:8443; connect user.name:8080; this.photos.test",
+      "name": "a port or a further label makes a code name a host",
+      "redactions": 3
+    },
+    {
+      "expected": "Failed [host](connection refused) at [host](",
+      "input": "Failed alice.test(connection refused) at velvet.test(",
+      "name": "a call after a host is still a host",
+      "redactions": 2
+    },
+    {
+      "expected": "[host], [host] and [server]:8096 then [server].",
+      "input": "media.alice.example, media.alice and media:8096 then media.",
+      "name": "a known server name never weakens a longer host",
+      "redactions": 4,
+      "serverHosts": [
+        "media"
+      ]
+    },
+    {
+      "expected": "[host]",
+      "input": "\\\\nas\\share\\Users\\alice\\Documents\\tax.pdf",
+      "name": "unc path with more components than server and share",
+      "redactions": 1
+    },
+    {
+      "expected": "http://[host]/a",
+      "input": "http%25253A%25252F%25252Fuser%25253Asecret%252540files.example%25252Fa",
+      "name": "a url encoded three times",
+      "redactions": 1
+    },
+    {
+      "expected": "[server]. [server] and [server].",
+      "input": "VELVET.HOMELAB. velvet.homelab:8443 and velvet.homelab.",
+      "name": "a trailing-dot server name is still the server's",
+      "redactions": 3,
+      "serverHosts": [
+        "velvet.homelab."
+      ]
+    },
+    {
+      "expected": "[host], [host] and [host]",
+      "input": "caf\u00e9.local, nas.\u0440\u0444 and xn--e1afmkfd.xn--p1ai",
+      "name": "unicode and punycode names are hosts",
+      "redactions": 3
+    },
+    {
+      "expected": "open [server] and [server]",
+      "input": "open \u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444 and xn--e1afmkfd.xn--p1ai",
+      "name": "a unicode server name is matched in both forms",
+      "redactions": 2,
+      "serverHosts": [
+        "\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+      ]
+    },
+    {
+      "expected": "password= [secret] token= [token]",
+      "input": "password%3D little-secret token%3D tiny-token",
+      "name": "a secret split across whitespace by encoding",
+      "redactions": 2
+    },
+    {
+      "expected": "[redacted]",
+      "input": "%FFhttps%3A%2F%2Falice%3AmyPassword%40nas.homelab%2Fpath",
+      "name": "an encoded run that cannot be decoded is redacted whole",
+      "redactions": 1
+    },
+    {
+      "expected": "[redacted]",
+      "input": "x=%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%41%3Aalice%3Asecret%40nas.homelab",
+      "name": "an encoded run longer than the limit is redacted whole",
+      "redactions": 1
+    },
+    {
+      "expected": "[redacted]",
+      "input": "alice%2525252540nas",
+      "name": "an encoded run with more than four layers is redacted whole",
+      "redactions": 1
+    },
+    {
+      "expected": "~/movie ~/x ~\\a ~\\b",
+      "input": "/users/Alice/movie /HOME/bob/x C:\\USERS\\carol\\a d:\\documents and settings\\dave\\b",
+      "name": "home paths in any case",
+      "redactions": 4
+    },
+    {
+      "expected": "https://[host]/x [host] ~\\\\x [host]",
+      "input": "https:\\/\\/alice:pw@nas.local\\/x caf\\u00e9.local C:\\\\Users\\\\erin\\\\x \\\\\\\\nas\\\\share\\\\frank",
+      "name": "JSON-escaped urls, hosts and paths",
+      "redactions": 4
+    },
+    {
+      "expected": "see \\u12 and [redacted]",
+      "input": "see \\u12 and \\/x\\q",
+      "name": "an invalid JSON escape is redacted whole",
+      "redactions": 1
+    },
+    {
+      "expected": "see a.txt [host] and main.go [host]",
+      "input": "see a.txt xysnqh.org and main.go 10.1.2.3",
+      "name": "a name kept as code never shadows the host beside it",
+      "redactions": 2
+    },
+    {
+      "expected": "password=[secret] and token=[token]",
+      "input": "pass\u00adword=hunter2 and to\u034fken=abcd1234efgh",
+      "name": "default-ignorable characters never split a secret",
+      "redactions": 2
+    },
+    {
+      "expected": "it says [host] but means [host]",
+      "input": "it says \u202enas.local\u202c but means nas\u200e.lan",
+      "name": "bidi controls never hide a host",
+      "redactions": 2
+    },
+    {
+      "expected": "db_password=[secret] PG_PASSWORD=[secret] user_secret: [secret]",
+      "input": "db_password=hunter2 PG_PASSWORD=x2 user_secret: s3",
+      "name": "an underscore is a keyword boundary",
+      "redactions": 3
+    },
+    {
+      "expected": "rsync [secret]@[host] failed, so did [secret]@[host]",
+      "input": "rsync alice:hunter2@backup.lan failed, so did bob:pw@10.0.0.4",
+      "name": "user info without a scheme",
+      "redactions": 2
+    },
+    {
+      "expected": "tried [host], [host], [host], [host] and [host]",
+      "input": "tried 0x7f000001, 2130706433, 0177.0.0.1, 127.1 and 0x7f.1",
+      "name": "every inet_aton form of an address",
+      "redactions": 5
+    },
+    {
+      "expected": "it took 1.5 s on 10.2, then [host] and @[host]",
+      "input": "it took 1.5 s on 10.2, then 10.0.1:8080 and @10.1",
+      "name": "short decimal forms only where they look like an address",
+      "redactions": 2
+    },
+    {
+      "expected": "peer [host] closed",
+      "input": "peer ::ffff:7f00:1 closed",
+      "name": "a hex IPv4-mapped address",
+      "redactions": 1
+    },
+    {
+      "expected": "it lives in ~/Movies",
+      "input": "it lives in /Users//alice/Movies",
+      "name": "a doubled slash after Users",
+      "redactions": 1
+    },
+    {
+      "expected": "reach [host], [host] or [host]",
+      "input": "reach 3232235796, 0xc0a80114 or 0300.0250.1.024",
+      "name": "the server's own address in every number form",
+      "redactions": 3,
+      "serverHosts": [
+        "192.168.1.20"
+      ]
+    },
+    {
+      "name": "a path that reads as JSON escapes is redacted whole",
+      "input": "copy \\\\nas\\share\\u2a2fx\\file.txt failed",
+      "expected": "copy [redacted] failed",
+      "redactions": 1
+    }
+  ],
+  "generatedCases": {
+    "seed": 1592660532,
+    "count": 4000,
+    "digest": "61421405834da6bd0a58fbdccb426437bb0f8f997ebb786cd1eaa48cd0276bc2"
+  }
+}

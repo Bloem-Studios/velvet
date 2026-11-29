@@ -1,0 +1,53 @@
+{
+  "description": "A linked studio is read directly, including its logo image set.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name",
+      "aliases",
+      "urls",
+      "images",
+      "studio_image_set"
+    ]
+  },
+  "entity": {
+    "kind": "studio",
+    "name": "Local Studio",
+    "externalId": "remote-studio"
+  },
+  "responses": {
+    "FindStudio": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findStudio": {
+              "id": "remote-studio",
+              "name": "Local Studio",
+              "aliases": [
+                "Studio Alias"
+              ],
+              "urls": [
+                {
+                  "url": "https://example.test/studio"
+                }
+              ],
+              "images": [
+                {
+                  "id": "logo-1",
+                  "url": "https://images.example/logo.jpg",
+                  "width": 800,
+                  "height": 800
+                }
+              ],
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

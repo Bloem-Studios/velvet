@@ -1,0 +1,12 @@
+{
+  "id": "development/sync-job-delete",
+  "profile": "development",
+  "route": "DELETE /Sync/Jobs/:jobId",
+  "request": {
+    "method": "DELETE",
+    "path": "/jellyfin/Sync/Jobs/job-1",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "development:local-device" }
+  },
+  "response": { "status": 204, "headers": {} },
+  "coreCalls": []
+}

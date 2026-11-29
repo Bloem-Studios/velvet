@@ -1,0 +1,19 @@
+{
+  "id": "streamyfin/config",
+  "profile": "player",
+  "route": "GET /streamyfin/config",
+  "knownBroken": {
+    "reason": "Reads the gateway userDataStore/playbackStore, which fall back to no-op stores since user data moved to Core (storage-boundary.js; design, Problem 2)."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/streamyfin/config",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {}
+  },
+  "coreCalls": []
+}

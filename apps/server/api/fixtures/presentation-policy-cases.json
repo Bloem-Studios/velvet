@@ -1,0 +1,266 @@
+{
+  "version": "v1",
+  "cases": [
+    {
+      "policy": {
+      "id": "web-french-custom-copy",
+      "environment": "production",
+      "locale": {
+        "requested": "fr-CA",
+        "supported": ["en", "fr"],
+        "defaultLocale": "en",
+        "customTranslations": { "library.title": "Ma bibliothèque" },
+        "messages": {
+          "en": { "library.title": "Library", "unknown.fallback": "Fallback message" },
+          "fr": { "library.title": "Bibliothèque" }
+        },
+        "missingMessage": "fallback_locale_then_key",
+        "timeZone": "UTC"
+      },
+      "accessibility": {
+        "textScale": 1.25,
+        "reducedMotion": true,
+        "contrast": "high",
+        "focus": "always",
+        "screenReaderLabel": "Open scene",
+        "inputMode": "pointer"
+      },
+      "category": {
+        "category": "all",
+        "imageTreatment": "original",
+        "labelOverrides": {},
+        "visibleFields": ["title", "performers", "studio", "tags", "group"],
+        "hiddenFields": [],
+        "dataSource": "configured_server",
+        "allowDemoFallback": false
+      }
+      },
+      "expected": {
+        "resolvedLocale": "fr",
+        "customMessage": "Ma bibliothèque",
+        "fallbackMessage": "Fallback message",
+        "missingMessage": "missing.key",
+        "numberDecimalSeparator": ",",
+        "dateYear": "2026",
+        "dateMonthToken": "août",
+        "dateDay": "11"
+      }
+    },
+    {
+      "policy": {
+      "id": "mobile-locale-fallback",
+      "environment": "production",
+      "locale": {
+        "requested": "pt-BR",
+        "supported": ["en", "es"],
+        "defaultLocale": "en",
+        "customTranslations": {},
+        "messages": {
+          "en": { "library.title": "Library" },
+          "es": { "library.title": "Biblioteca" }
+        },
+        "missingMessage": "fallback_locale_then_key",
+        "timeZone": "UTC"
+      },
+      "accessibility": {
+        "textScale": 1.5,
+        "reducedMotion": false,
+        "contrast": "standard",
+        "focus": "auto",
+        "screenReaderLabel": "Open scene",
+        "inputMode": "touch"
+      },
+      "category": {
+        "category": "all",
+        "imageTreatment": "original",
+        "labelOverrides": {},
+        "visibleFields": ["title", "performers", "studio", "tags", "group"],
+        "hiddenFields": [],
+        "dataSource": "configured_server",
+        "allowDemoFallback": false
+      }
+      },
+      "expected": {
+        "resolvedLocale": "en",
+        "customMessage": "Library",
+        "fallbackMessage": "Library",
+        "missingMessage": "missing.key",
+        "numberDecimalSeparator": ".",
+        "dateYear": "2026",
+        "dateMonthToken": "Aug",
+        "dateDay": "11"
+      }
+    },
+    {
+      "policy": {
+      "id": "tv-sfw-presentation",
+      "environment": "production",
+      "locale": {
+        "requested": "en",
+        "supported": ["en"],
+        "defaultLocale": "en",
+        "customTranslations": {},
+        "messages": { "en": { "scene.play": "Play feature" } },
+        "missingMessage": "fallback_locale_then_key",
+        "timeZone": "UTC"
+      },
+      "accessibility": {
+        "textScale": 1.35,
+        "reducedMotion": true,
+        "contrast": "high",
+        "focus": "always",
+        "screenReaderLabel": "Play feature",
+        "inputMode": "remote"
+      },
+      "category": {
+        "category": "sfw",
+        "imageTreatment": "placeholder",
+        "labelOverrides": { "scene": "Feature", "performer": "Cast" },
+        "visibleFields": ["title", "studio"],
+        "hiddenFields": ["performers", "tags", "group"],
+        "dataSource": "configured_server",
+        "allowDemoFallback": false
+      }
+      },
+      "expected": {
+        "resolvedLocale": "en",
+        "customMessage": "Play feature",
+        "fallbackMessage": "Play feature",
+        "missingMessage": "missing.key",
+        "numberDecimalSeparator": ".",
+        "dateYear": "2026",
+        "dateMonthToken": "Aug",
+        "dateDay": "11"
+      }
+    },
+    {
+      "policy": {
+      "id": "xr-controller-accessibility",
+      "environment": "production",
+      "locale": {
+        "requested": "en",
+        "supported": ["en"],
+        "defaultLocale": "en",
+        "customTranslations": {},
+        "messages": { "en": { "scene.open": "Open immersive scene" } },
+        "missingMessage": "fallback_locale_then_key",
+        "timeZone": "UTC"
+      },
+      "accessibility": {
+        "textScale": 1.4,
+        "reducedMotion": true,
+        "contrast": "high",
+        "focus": "always",
+        "screenReaderLabel": "Open immersive scene",
+        "inputMode": "controller"
+      },
+      "category": {
+        "category": "all",
+        "imageTreatment": "original",
+        "labelOverrides": {},
+        "visibleFields": ["title", "performers", "studio", "tags", "group"],
+        "hiddenFields": [],
+        "dataSource": "configured_server",
+        "allowDemoFallback": false
+      }
+      },
+      "expected": {
+        "resolvedLocale": "en",
+        "customMessage": "Open immersive scene",
+        "fallbackMessage": "Open immersive scene",
+        "missingMessage": "missing.key",
+        "numberDecimalSeparator": ".",
+        "dateYear": "2026",
+        "dateMonthToken": "Aug",
+        "dateDay": "11"
+      }
+    },
+    {
+      "policy": {
+      "id": "isolated-demo-catalog",
+      "environment": "demo",
+      "locale": {
+        "requested": "en",
+        "supported": ["en"],
+        "defaultLocale": "en",
+        "customTranslations": {},
+        "messages": { "en": { "library.title": "Velvet Demo" } },
+        "missingMessage": "fallback_locale_then_key",
+        "timeZone": "UTC"
+      },
+      "accessibility": {
+        "textScale": 1,
+        "reducedMotion": false,
+        "contrast": "standard",
+        "focus": "auto",
+        "screenReaderLabel": "Open demo title",
+        "inputMode": "touch"
+      },
+      "category": {
+        "category": "sfw",
+        "imageTreatment": "original",
+        "labelOverrides": { "scene": "Film" },
+        "visibleFields": ["title", "studio"],
+        "hiddenFields": ["performers", "tags", "group"],
+        "dataSource": "bundled_demo",
+        "allowDemoFallback": false
+      }
+      },
+      "expected": {
+        "resolvedLocale": "en",
+        "customMessage": "Velvet Demo",
+        "fallbackMessage": "Velvet Demo",
+        "missingMessage": "missing.key",
+        "numberDecimalSeparator": ".",
+        "dateYear": "2026",
+        "dateMonthToken": "Aug",
+        "dateDay": "11"
+      }
+    },
+    {
+      "policy": {
+      "id": "xr-gaze-language-order",
+      "environment": "production",
+      "locale": {
+        "requested": "en-AU",
+        "supported": ["en-US", "en-GB"],
+        "defaultLocale": "en-GB",
+        "customTranslations": {},
+        "messages": {
+          "en-US": { "library.title": "Library" },
+          "en-GB": { "library.title": "Library" }
+        },
+        "missingMessage": "fallback_locale_then_key",
+        "timeZone": "UTC"
+      },
+      "accessibility": {
+        "textScale": 1.4,
+        "reducedMotion": true,
+        "contrast": "high",
+        "focus": "always",
+        "screenReaderLabel": "Open immersive scene",
+        "inputMode": "gaze"
+      },
+      "category": {
+        "category": "all",
+        "imageTreatment": "original",
+        "labelOverrides": {},
+        "visibleFields": ["title", "performers", "studio", "tags", "group"],
+        "hiddenFields": [],
+        "dataSource": "configured_server",
+        "allowDemoFallback": false
+      }
+      },
+      "expected": {
+        "resolvedLocale": "en-US",
+        "customMessage": "Library",
+        "fallbackMessage": "Library",
+        "missingMessage": "missing.key",
+        "numberDecimalSeparator": ".",
+        "dateYear": "2026",
+        "dateMonthToken": "Aug",
+        "dateDay": "11"
+      }
+    }
+  ]
+}

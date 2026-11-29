@@ -1,0 +1,21 @@
+{
+  "id": "hls/resource-head-tampered-session",
+  "profile": "player",
+  "route": "HEAD /Playback/:sessionId/resources/:resourceId",
+  "note": "HEAD errors have an empty body.",
+  "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"],
+  "bindings": [
+    {
+      "from": "hls/master-from-play-session",
+      "extract": { "manifestLinePrefix": "/jellyfin/Playback/", "urlPart": "pathname" },
+      "into": "{{resourcePath}}"
+    }
+  ],
+  "request": {
+    "method": "HEAD",
+    "path": "{{resourcePath}}?playSessionId=invalid",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": { "status": 404, "headers": {} },
+  "coreCalls": []
+}

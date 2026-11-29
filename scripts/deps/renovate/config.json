@@ -1,0 +1,36 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-global-schema.json",
+  "description": "Global configuration for make deps-report only: Renovate on the local platform in lookup-only dry-run mode, so it reads the checkout and the registries and changes nothing anywhere. scripts/deps/report.sh also passes --platform=local --dry-run=lookup on the command line, which outranks this file and the environment, and gives the container no token. It is not a repository configuration: a Renovate run against the hosted repository would not read it.",
+  "platform": "local",
+  "dryRun": "lookup",
+  "onboarding": false,
+  "requireConfig": "optional",
+  "repositoryCache": "disabled",
+  "persistRepoData": false,
+  "allowScripts": false,
+  "ignoreScripts": true,
+  "cacheDir": "/var/cache/velvet/renovate",
+  "reportType": "file",
+  "reportPath": "/out/renovate-report.json",
+  "enabledManagers": ["dockerfile", "docker-compose", "npm", "gomod", "gradle", "github-actions", "custom.regex"],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/testdata/**",
+    ".tmp/**",
+    ".scratch/**",
+    "demo-corpus/**",
+    "refs/**",
+    "docs/**"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Digest-pinned images that scripts, workflow steps, the check's bake file and the release gate's third-party image list name outside an image: or FROM line",
+      "managerFilePatterns": ["/(^|/)[^/]+\\.sh$/", "/^\\.github/workflows/[^/]+\\.ya?ml$/", "/(^|/)docker-bake\\.hcl$/", "/^scripts/deps/third-party-images\\.txt$/"],
+      "matchStrings": [
+        "(?<depName>[a-z0-9][a-z0-9._/-]*[a-z0-9]):(?<currentValue>[A-Za-z0-9][A-Za-z0-9._-]*)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

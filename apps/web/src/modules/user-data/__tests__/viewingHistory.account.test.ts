@@ -1,0 +1,321 @@
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const session = vi.hoisted(() => ({
+  user: null as { id: string; sub?: string } | null,
+  coreHasUserData: true,
+  lookup: null as (() => Promise<void>) | null,
+}));
+
+vi.mock('../../../platform/query/sessionAuthQueryOptions', () => ({
+  getAuthenticatedSessionUser: async () => {
+    if (session.lookup) await session.lookup();
+    return session.user;
+  },
+}));
+vi.mock(
+  '../../../platform/velvet/accountCollectionsSdk',
+  () => import('../../../test/accountCollectionsFake')
+);
+
+type Fake = typeof import('../../../test/accountCollectionsFake');
+type Owner = typeof import('../viewingHistory');
+
+const observeSession = async () => {
+  const { observeOfflineAccount } = await import('../accountState');
+  const { accountSubject } = await import('../../../platform/query/accountSubject');
+  return () => observeOfflineAccount(accountSubject(session.user));
+};
+const switchToBob = (observe: () => void) => {
+  session.user = { id: 'bob', sub: 'bob-sub' };
+  observe();
+};
+const loadPage = async (hydrate = true): Promise<{ owner: Owner; core: Fake }> => {
+  vi.resetModules();
+  (await observeSession())();
+  const core = (await import('../../../platform/velvet/accountCollectionsSdk')) as unknown as Fake;
+  const owner = await import('../viewingHistory');
+  if (hydrate) {
+    const { bootstrapUserDataModule } = await import('../module');
+    await bootstrapUserDataModule();
+    await owner.hydrateViewingHistory();
+  }
+  return { owner, core };
+};
+
+// Lets fire-and-forget writes (session lookup, lazily loaded capability, Core call) settle.
+const flush = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+const storedKeys = (): string[] =>
+  Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index) ?? '');
+
+const view = (sceneId: string, positionSeconds = 10) => ({
+  sceneId,
+  positionSeconds,
+  durationSeconds: 100,
+  details: { title: `Scene ${sceneId}` },
+});
+
+describe('viewing history per account', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  beforeEach(async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem('sessionMode', 'local');
+    session.user = null;
+    session.lookup = null;
+    session.coreHasUserData = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (request: Request) => {
+        expect(new URL(request.url).pathname).toBe('/api/v1/system/info');
+        return Response.json({ userData: { available: session.coreHasUserData } });
+      })
+    );
+    const core =
+      (await import('../../../platform/velvet/accountCollectionsSdk')) as unknown as Fake;
+    core.coreCollections.reset();
+    vi.clearAllMocks();
+  });
+
+  it('keeps browser history apart for signed-out use and each account without Core user data', async () => {
+    session.coreHasUserData = false;
+    let { owner } = await loadPage();
+    owner.recordSceneView(view('signed-out'));
+
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    ({ owner } = await loadPage());
+    expect(owner.readViewingHistory()).toEqual([]);
+    owner.recordSceneView(view('alice'));
+    await owner.hydrateViewingHistory();
+
+    session.user = { id: 'bob', sub: 'bob-sub' };
+    ({ owner } = await loadPage());
+    expect(owner.readViewingHistory()).toEqual([]);
+    owner.recordSceneView(view('bob'));
+    await flush();
+
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    ({ owner } = await loadPage());
+    expect(owner.readViewingHistory().map((entry) => entry.id)).toEqual(['alice']);
+    session.user = null;
+    ({ owner } = await loadPage());
+    expect(owner.readViewingHistory().map((entry) => entry.id)).toEqual(['signed-out']);
+    const keys = storedKeys();
+    expect(keys.some((key) => key.includes('alice'))).toBe(false);
+  });
+
+  it('reads and writes a signed-in account’s history only through Velvet Core', async () => {
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    const { owner, core } = await loadPage();
+    const keysBefore = storedKeys();
+
+    expect(owner.recordSceneView(view('scene-a', 5))).toBe(true);
+    expect(owner.readViewingHistory().map((entry) => entry.id)).toEqual(['scene-a']);
+    expect(owner.recordSceneWatchProgress(view('scene-a', 40))).toBe(true);
+    await vi.waitFor(() => expect(core.recordViewingHistory).toHaveBeenCalledTimes(2));
+
+    expect(core.recordViewingHistory).toHaveBeenNthCalledWith(
+      1,
+      'scene-a',
+      expect.objectContaining({ plays: 1, watchedSeconds: 5, title: 'Scene scene-a' }),
+      expect.objectContaining({ subject: expect.stringContaining('alice-sub') })
+    );
+    expect(core.recordViewingHistory).toHaveBeenNthCalledWith(
+      2,
+      'scene-a',
+      expect.objectContaining({ plays: 0, watchedSeconds: 40 }),
+      expect.objectContaining({ subject: expect.stringContaining('alice-sub') })
+    );
+    expect(core.coreCollections.state.history).toMatchObject([
+      { sceneId: 'scene-a', playCount: 1, watchedSeconds: 40 },
+    ]);
+    expect(storedKeys()).toEqual(keysBefore);
+
+    // A new page reads the history back from Core.
+    const next = await loadPage();
+    expect(next.owner.readViewingHistory()).toMatchObject([
+      { id: 'scene-a', watchDuration: 40, title: 'Scene scene-a' },
+    ]);
+    expect(next.owner.getViewingHistoryPlayCount('scene-a')).toBe(1);
+
+    next.owner.clearViewingHistory();
+    expect(next.owner.readViewingHistory()).toEqual([]);
+    await vi.waitFor(() => expect(next.core.coreCollections.state.history).toEqual([]));
+  });
+
+  it('drops a view when its account changes during storage lookup', async () => {
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    const { owner, core } = await loadPage();
+    const observe = await observeSession();
+    const gate = Promise.withResolvers<void>();
+    session.lookup = vi.fn(() => gate.promise);
+
+    owner.recordSceneView(view('alice-only'));
+    await vi.waitFor(() => expect(session.lookup).toHaveBeenCalled());
+    switchToBob(observe);
+    gate.resolve();
+    await owner.hydrateViewingHistory();
+
+    expect(core.recordViewingHistory).not.toHaveBeenCalled();
+    expect(owner.readViewingHistory()).toEqual([]);
+  });
+
+  it('hides the previous account from readers and the mounted hook before the new bucket resolves', async () => {
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    const { owner, core } = await loadPage();
+    await core.recordViewingHistory('alice-only', { plays: 1, watchedSeconds: 10 });
+    await owner.hydrateViewingHistory();
+    const observe = await observeSession();
+    const { useSessionHistory } = await import('../../../hooks/useSessionHistory');
+    const { result, unmount } = renderHook(() => useSessionHistory(true));
+    expect(result.current.history.map(({ id }) => id)).toEqual(['alice-only']);
+
+    const gate = Promise.withResolvers<void>();
+    session.lookup = () => gate.promise;
+    act(() => switchToBob(observe));
+    try {
+      expect(owner.exportViewingHistory(true)).toEqual([]);
+      expect(owner.getViewingHistoryPlayCount('alice-only')).toBe(0);
+      expect(result.current.history).toEqual([]);
+      expect(result.current.historyStoredOnCore).toBe(false);
+    } finally {
+      unmount();
+      gate.resolve();
+      await owner.hydrateViewingHistory();
+    }
+  });
+
+  it('rehydrates from Core and sends new views when browser storage loses authority', async () => {
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    session.coreHasUserData = false;
+    const { owner, core } = await loadPage();
+    owner.recordSceneView(view('offline-view'));
+    await vi.waitFor(() => expect(owner.readViewingHistory()[0]?.id).toBe('offline-view'));
+
+    session.coreHasUserData = true;
+    const { queryClient } = await import('../../../platform/query/client');
+    const { queryKeys } = await import('../../../platform/query/keys');
+    queryClient.removeQueries({ queryKey: queryKeys.userDataStatus() });
+    queryClient.removeQueries({ queryKey: queryKeys.userDataCapability() });
+    const { resolveUserDataHome } = await import('../userDataHome');
+    expect(await resolveUserDataHome()).toBe('core');
+    expect(owner.readViewingHistory()).toEqual([]);
+
+    owner.recordSceneView(view('online-view'));
+    await vi.waitFor(() =>
+      expect(core.coreCollections.state.history).toMatchObject([{ sceneId: 'online-view' }])
+    );
+    expect(owner.readViewingHistory().map(({ id }) => id)).toEqual(['online-view']);
+    expect(owner.viewingHistoryStoredOnCore()).toBe(true);
+  });
+
+  it('keeps a new Core view when another collection falls back during the initial History read', async () => {
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    const { owner, core } = await loadPage(false);
+    const gate = Promise.withResolvers<[]>();
+    core.listViewingHistory.mockImplementationOnce(() => gate.promise);
+    const hydration = owner.hydrateViewingHistory();
+    await vi.waitFor(() => expect(core.listViewingHistory).toHaveBeenCalledTimes(1));
+    const { inUserDataHome } = await import('../userDataHome');
+    const { VelvetSdkError } = await import('../../../platform/velvet/sdkTransport');
+    expect(
+      await inUserDataHome(
+        () => {
+          throw new VelvetSdkError('Favorites are unavailable.', 'command_forbidden', {
+            status: 403,
+            method: 'GET',
+          });
+        },
+        () => 'browser'
+      )
+    ).toBe('browser');
+
+    owner.recordSceneView(view('during-hydration'));
+    gate.resolve([]);
+    await hydration;
+
+    await vi.waitFor(() =>
+      expect(core.coreCollections.state.history).toMatchObject([{ sceneId: 'during-hydration' }])
+    );
+    expect(owner.readViewingHistory().map(({ id }) => id)).toEqual(['during-hydration']);
+  });
+
+  it('keeps the history in the account’s browser bucket when Core’s plugin is too old', async () => {
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    const { owner, core } = await loadPage();
+    core.coreCollections.failWith('user_data_upgrade_required');
+
+    owner.recordSceneView(view('scene-a'));
+    await vi.waitFor(() =>
+      expect(storedKeys().some((key) => key.includes('.account.'))).toBe(true)
+    );
+    await owner.hydrateViewingHistory();
+
+    expect(owner.readViewingHistory().map((entry) => entry.id)).toEqual(['scene-a']);
+    expect(core.recordViewingHistory).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves an account’s browser history into Core once Core holds user data, keeping times and plays', async () => {
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    session.coreHasUserData = false;
+    let { owner } = await loadPage();
+    owner.recordSceneView(view('scene-a'));
+    owner.recordSceneView(view('scene-a'));
+    await flush();
+    const viewedAt = owner.readViewingHistory()[0].viewedAt;
+
+    session.coreHasUserData = true;
+    const page = await loadPage();
+    owner = page.owner;
+    expect(await owner.moveBrowserHistoryToCore()).toBe(true);
+
+    expect(page.core.coreCollections.state.history).toMatchObject([
+      { sceneId: 'scene-a', playCount: 2, viewedAt: new Date(viewedAt).toISOString() },
+    ]);
+    expect(owner.readViewingHistory().map((entry) => entry.id)).toEqual(['scene-a']);
+    expect(await owner.moveBrowserHistoryToCore()).toBe(false);
+  });
+
+  it('removes each browser entry once Core has counted it, so a retry never counts it twice', async () => {
+    session.user = { id: 'alice', sub: 'alice-sub' };
+    session.coreHasUserData = false;
+    let { owner } = await loadPage();
+    owner.recordSceneView(view('scene-a'));
+    owner.recordSceneView(view('scene-a'));
+    owner.recordSceneView(view('scene-b'));
+    await flush();
+    const browserBucket = () =>
+      storedKeys()
+        .filter((key) => key.includes('.account.'))
+        .map((key) => localStorage.getItem(key) ?? '')
+        .join('');
+
+    session.coreHasUserData = true;
+    const page = await loadPage();
+    owner = page.owner;
+    const write = vi.mocked(page.core.recordViewingHistory);
+    const succeed = write.getMockImplementation()!;
+    write.mockImplementation((sceneId, body) =>
+      sceneId === 'scene-b' ? Promise.reject(new Error('network down')) : succeed(sceneId, body)
+    );
+
+    await expect(owner.moveBrowserHistoryToCore()).rejects.toThrow('network down');
+    expect(page.core.coreCollections.state.history).toMatchObject([
+      { sceneId: 'scene-a', playCount: 2 },
+    ]);
+    expect(browserBucket()).not.toContain('scene-a');
+    expect(browserBucket()).toContain('scene-b');
+
+    write.mockClear();
+    write.mockImplementation(succeed);
+    expect(await owner.moveBrowserHistoryToCore()).toBe(true);
+
+    expect(write.mock.calls.map(([sceneId]) => sceneId)).toEqual(['scene-b']);
+    const counts = Object.fromEntries(
+      page.core.coreCollections.state.history.map((entry) => [entry.sceneId, entry.playCount])
+    );
+    expect(counts).toEqual({ 'scene-a': 2, 'scene-b': 1 });
+    expect(browserBucket()).not.toContain('scene-');
+  });
+});

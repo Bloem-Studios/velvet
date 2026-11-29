@@ -1,0 +1,31 @@
+{
+  "description": "A manual scene search keeps its query and an empty answer is a no-match.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "title"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "Sunny Pool VRArbour",
+    "studioHints": [
+      "VRArbour"
+    ]
+  },
+  "holdForReview": true,
+  "responses": {
+    "SearchScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchScene": []
+          }
+        }
+      }
+    ]
+  }
+}

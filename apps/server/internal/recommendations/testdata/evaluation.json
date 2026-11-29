@@ -1,0 +1,26 @@
+[
+  {
+    "name": "distinct same-title identities survive cold start",
+    "seed": "evaluation",
+    "snapshot": { "scenes": [{"id":"a","title":"Same title","studios":[{"id":"one","name":"One"}]},{"id":"b","title":"Same title","studios":[{"id":"two","name":"Two"}]}], "sources":{"a":["recent"],"b":["exploration"]} },
+    "expectedCount": 2, "minimumStudios": 2
+  },
+  {
+    "name": "explicit matching performers outrank unrelated new additions",
+    "seed": "evaluation",
+    "snapshot": { "context":{"id":"context","performers":[{"id":"performer","name":"Performer"}]}, "scenes":[{"id":"relevant","performers":[{"id":"performer","name":"Performer"}]},{"id":"unrelated"}], "sources":{"relevant":["related"],"unrelated":["recent"]} },
+    "expectedCount": 2, "firstId": "relevant", "firstReason":"shared_performers"
+  },
+  {
+    "name": "small single-studio catalog fills rather than hard-filtering diversity",
+    "seed": "evaluation",
+    "snapshot": { "scenes":[{"id":"a","studios":[{"id":"one","name":"One"}]},{"id":"b","studios":[{"id":"one","name":"One"}]},{"id":"c","studios":[{"id":"one","name":"One"}]}],"sources":{"a":["recent"],"b":["recent"],"c":["recent"]} },
+    "expectedCount": 3, "minimumStudios": 1
+  },
+  {
+    "name": "older exploration reaches the first four results",
+    "seed": "evaluation",
+    "snapshot": {"scenes":[{"id":"new-a"},{"id":"new-b"},{"id":"new-c"},{"id":"new-d"},{"id":"old"}],"sources":{"new-a":["recent"],"new-b":["recent"],"new-c":["recent"],"new-d":["recent"],"old":["exploration"]}},
+    "expectedCount": 5, "firstFourInclude":"old"
+  }
+]

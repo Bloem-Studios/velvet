@@ -1,0 +1,22 @@
+# Optional: give Velvet Server one GPU render node for hardware decoding and encoding (Intel and
+# AMD on Linux: VAAPI, QSV and AMF all use the render node). Without this file the stack is
+# software-only, which is always safe: hardware is used only where the server proves it works,
+# and software stays the fallback.
+#
+# Find the render node and the host group that owns it, for example:
+#   ls -l /dev/dri/          # renderD128 is usually the first GPU
+#   stat -c %g /dev/dri/renderD128
+# then set both in .env and select this file:
+#   VELVET_RENDER_DEVICE=/dev/dri/renderD128
+#   VELVET_RENDER_GID=<that group ID>
+#   COMPOSE_FILE=compose.yaml:compose.gpu.yaml   (add your proxy overlay, if any)
+#
+# NVIDIA GPUs use the NVIDIA Container Toolkit instead of a render node; see
+# apps/server/deploy/compose/accelerators.md. Only this one device is mapped: never the whole of
+# /dev/dri, never privileged.
+services:
+  velvet-server:
+    devices:
+      - "${VELVET_RENDER_DEVICE:-/dev/dri/renderD128}:/dev/dri/renderD128:rw"
+    group_add:
+      - "${VELVET_RENDER_GID:?Set VELVET_RENDER_GID to the host group that owns the render node}"

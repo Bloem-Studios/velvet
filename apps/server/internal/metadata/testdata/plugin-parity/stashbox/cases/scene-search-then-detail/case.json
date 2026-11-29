@@ -1,0 +1,69 @@
+{
+  "description": "An exact scene title search resolves one compact candidate, then one detail lookup hydrates it.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "title",
+      "details"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "Local scene"
+  },
+  "responses": {
+    "SearchScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchScene": [
+              {
+                "id": "remote-scene",
+                "title": "Local scene",
+                "studio": {
+                  "id": "studio-1",
+                  "name": "Studio"
+                },
+                "fingerprints": [],
+                "duration": 60,
+                "deleted": false
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "FindScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findScene": {
+              "id": "remote-scene",
+              "title": "Local scene",
+              "details": "Provider details",
+              "release_date": "2026-01-02",
+              "urls": [],
+              "studio": {
+                "id": "studio-1",
+                "name": "Studio"
+              },
+              "tags": [],
+              "images": [],
+              "performers": [],
+              "fingerprints": [],
+              "duration": 60,
+              "director": "",
+              "code": "",
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

@@ -1,0 +1,30 @@
+{
+  "id": "development/sync-jobs-create",
+  "profile": "development",
+  "route": "POST /Sync/Jobs",
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/Sync/Jobs",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "development:local-device" },
+    "body": {
+      "ItemIds": ["22222222-2222-4222-8222-222222222222"],
+      "Name": "Offline",
+      "Quality": "Original"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "Id": "<uuid-1>",
+      "TargetId": "dev-user",
+      "Name": "Offline",
+      "Quality": "Original",
+      "Status": "Queued",
+      "Progress": 0,
+      "ItemCount": 1,
+      "DateCreated": "<now>"
+    }
+  },
+  "coreCalls": []
+}

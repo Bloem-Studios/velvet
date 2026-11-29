@@ -1,0 +1,55 @@
+{
+  "id": "development/download",
+  "profile": "development",
+  "route": "GET /Items/:itemId/Download",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/22222222-2222-4222-8222-222222222222/Download",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "development:local-device" }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "private, no-store",
+      "content-disposition": "attachment",
+      "content-length": "16",
+      "content-type": "video/mp4",
+      "etag": "\"f8cdb6d5200483a31120aec5dbf7ffb6c1c8cd39605cc6f983099f87f78dbc5d\"",
+      "last-modified": "Fri, 02 Jan 2026 03:04:05 GMT"
+    },
+    "bodyBase64": "kJGSk5SVlpeYmZqbnJ2enw=="
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/tag",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/renditions/66666666-6666-4666-8666-666666666666/original",
+      "credential": "protocol"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "development/sync-jobs",
+  "profile": "development",
+  "route": "GET /Sync/Jobs",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Sync/Jobs",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "development:local-device" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": []
+  },
+  "coreCalls": []
+}

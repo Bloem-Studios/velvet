@@ -1,0 +1,105 @@
+package hardwarestall
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"maps"
+	"sync"
+	"time"
+)
+
+// DeviceOutageStore persists the first trip of every device still awaiting
+// a passing recovery probe.
+type DeviceOutageStore interface {
+	LoadGPUDeviceOutages(context.Context) (map[string]time.Time, error)
+	SaveGPUDeviceOutages(context.Context, map[string]time.Time) error
+}
+
+// RestoreDeviceOutages loads the outage clocks before the breaker is shared
+// with playback, generated assets or the startup probes.
+func (breaker *Breaker) RestoreDeviceOutages(ctx context.Context, store DeviceOutageStore) error {
+	outages, err := store.LoadGPUDeviceOutages(ctx)
+	if err != nil {
+		return fmt.Errorf("load GPU outage clocks: %w", err)
+	}
+	breaker.mu.Lock()
+	defer breaker.mu.Unlock()
+	breaker.unavailable = outages
+	breaker.outagePersistence = &deviceOutagePersistence{store: store}
+	retryAt := breaker.clock().Add(breaker.cooldownDuration())
+	for device := range outages {
+		// Startup probes can confirm recovery immediately. If they cannot,
+		// the breaker will check again without changing the outage clock.
+		breaker.retryRecoveryLocked(device, retryAt)
+	}
+	return nil
+}
+
+// HasDeviceOutages reports whether any device is still awaiting recovery.
+func (breaker *Breaker) HasDeviceOutages() bool {
+	breaker.mu.Lock()
+	defer breaker.mu.Unlock()
+	return len(breaker.unavailable) != 0
+}
+
+const (
+	deviceOutageWriteTimeout = 2 * time.Second
+	deviceOutageWriteRetry   = 30 * time.Second
+)
+
+type deviceOutagePersistence struct {
+	store DeviceOutageStore
+
+	// Serialize snapshots and writes so a recovery and another trip cannot
+	// overwrite each other out of order. No I/O holds the breaker lock.
+	mu      sync.Mutex
+	retry   *time.Timer
+	stopped bool
+}
+
+func (breaker *Breaker) persistDeviceOutages() {
+	persistence := breaker.outagePersistence
+	if persistence == nil {
+		return
+	}
+	persistence.mu.Lock()
+	defer persistence.mu.Unlock()
+	if persistence.stopped {
+		return
+	}
+	if persistence.retry != nil {
+		persistence.retry.Stop()
+		persistence.retry = nil
+	}
+	if err := persistence.write(breaker); err != nil {
+		slog.Warn("could not save GPU outage clocks", "error", err)
+		persistence.retry = time.AfterFunc(deviceOutageWriteRetry, breaker.persistDeviceOutages)
+	}
+}
+
+func (persistence *deviceOutagePersistence) write(breaker *Breaker) error {
+	breaker.mu.Lock()
+	outages := maps.Clone(breaker.unavailable)
+	breaker.mu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), deviceOutageWriteTimeout)
+	defer cancel()
+	return persistence.store.SaveGPUDeviceOutages(ctx, outages)
+}
+
+func (breaker *Breaker) stopDeviceOutageWrites() {
+	persistence := breaker.outagePersistence
+	if persistence == nil {
+		return
+	}
+	persistence.mu.Lock()
+	defer persistence.mu.Unlock()
+	persistence.stopped = true
+	if persistence.retry != nil {
+		persistence.retry.Stop()
+		persistence.retry = nil
+		if err := persistence.write(breaker); err != nil {
+			slog.Warn("could not save GPU outage clocks at shutdown", "error", err)
+		}
+	}
+}

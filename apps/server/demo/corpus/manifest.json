@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "velvet-demo-corpus-v1",
+  "corpusId": "velvet-synthetic-demo-v1",
+  "libraryName": "Velvet Public Demo",
+  "assets": [
+    {
+      "id": "flat-captioned",
+      "relativePath": "flat/Velvet_Demo_Flat_Captioned.mp4",
+      "sha256": "3c08daeaec833ce0e9f337b6f098fba019f49f324cd691f5dbf5a81a28c4c1aa",
+      "bytes": 617656,
+      "mediaType": "video/mp4",
+      "source": "urn:velvet:generated:flat-captioned-v1",
+      "attribution": "Velvet Project — synthetic test pattern and original captions",
+      "spdxLicense": "CC0-1.0",
+      "redistributionApproved": true,
+      "generator": {
+        "tool": "FFmpeg",
+        "version": "8.1.2",
+        "recipe": "velvet-flat-captioned-v1: testsrc2 640x360@24fps + 440Hz sine + embedded English mov_text; three seconds; MPEG-4/AAC; CPU flags disabled; single-threaded filters and encoders"
+      },
+      "presentation": {
+        "kind": "flat",
+        "projection": "rectilinear",
+        "stereoLayout": "mono"
+      },
+      "captions": [
+        {
+          "language": "en",
+          "format": "mov_text",
+          "embedded": true
+        }
+      ]
+    },
+    {
+      "id": "vr180-sbs",
+      "relativePath": "vr/Velvet_Demo_VR180_SBS.mp4",
+      "sha256": "92f45d9f2e90058fead9a91e4e87a8ef38141d22e8cc6dcc3f96ec0fa850de2d",
+      "bytes": 474681,
+      "mediaType": "video/mp4",
+      "source": "urn:velvet:generated:vr180-sbs-v1",
+      "attribution": "Velvet Project — synthetic left/right test pattern",
+      "spdxLicense": "CC0-1.0",
+      "redistributionApproved": true,
+      "generator": {
+        "tool": "FFmpeg",
+        "version": "8.1.2",
+        "recipe": "velvet-vr180-sbs-v1: horizontally stacked 320x360 testsrc2 and SMPTE bars + 660Hz sine; three seconds; MPEG-4/AAC; CPU flags disabled; single-threaded filters and encoders"
+      },
+      "presentation": {
+        "kind": "vr180",
+        "projection": "equirectangular_180",
+        "stereoLayout": "side_by_side"
+      },
+      "captions": []
+    },
+    {
+      "id": "big-buck-bunny-720p-30s",
+      "relativePath": "flat/Big_Buck_Bunny_720p_30s.mp4",
+      "sha256": "f50333f7a19cd8b40b1d386c98c8586d1ca49ceef931f95f2d8d9cdf51ed7f97",
+      "bytes": 9864274,
+      "mediaType": "video/mp4",
+      "source": "https://github.com/chintan9/Big-Buck-Bunny/blob/master/BigBuckBunny720p30s.mp4",
+      "attribution": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+      "spdxLicense": "CC-BY-3.0",
+      "redistributionApproved": true,
+      "generator": {
+        "tool": "Blender Foundation Peach open movie project",
+        "version": "2008",
+        "recipe": "Thirty-second 1280x720 H.264/AAC excerpt mirrored by chintan9/Big-Buck-Bunny; upstream movie and rights: https://peach.blender.org/about/"
+      },
+      "presentation": {
+        "kind": "flat",
+        "projection": "rectilinear",
+        "stereoLayout": "mono"
+      },
+      "captions": []
+    }
+  ]
+}

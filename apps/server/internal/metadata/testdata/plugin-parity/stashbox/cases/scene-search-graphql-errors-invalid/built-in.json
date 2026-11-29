@@ -1,0 +1,12 @@
+{
+  "failure": "invalid_result",
+  "outcome": "failed",
+  "requests": [
+    {
+      "operationName": "SearchScene",
+      "variables": {
+        "term": "Local scene"
+      }
+    }
+  ]
+}

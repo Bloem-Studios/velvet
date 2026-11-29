@@ -1,0 +1,16 @@
+{
+  "id": "search/hints-too-short",
+  "profile": "player",
+  "route": "GET /Search/Hints",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Search/Hints?SearchTerm=c",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "SearchHints": [], "TotalRecordCount": 0 }
+  },
+  "coreCalls": []
+}

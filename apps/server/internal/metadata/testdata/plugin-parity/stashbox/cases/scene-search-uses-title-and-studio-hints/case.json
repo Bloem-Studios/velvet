@@ -1,0 +1,75 @@
+{
+  "description": "The filename title hint is the search term and the studio-folder hint corroborates the match.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "title",
+      "studio"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "Unhelpful imported title",
+    "titleHints": [
+      "Amazing Scene"
+    ],
+    "studioHints": [
+      "Example Studio"
+    ]
+  },
+  "responses": {
+    "SearchScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchScene": [
+              {
+                "id": "remote-scene",
+                "title": "Amazing Scene",
+                "studio": {
+                  "id": "studio-1",
+                  "name": "Example Studio"
+                },
+                "fingerprints": [],
+                "duration": 60,
+                "deleted": false
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "FindScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findScene": {
+              "id": "remote-scene",
+              "title": "Amazing Scene",
+              "details": "Provider details",
+              "release_date": "2026-01-02",
+              "urls": [],
+              "studio": {
+                "id": "studio-1",
+                "name": "Example Studio"
+              },
+              "tags": [],
+              "images": [],
+              "performers": [],
+              "fingerprints": [],
+              "duration": 60,
+              "director": "",
+              "code": "",
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

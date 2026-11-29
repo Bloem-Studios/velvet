@@ -1,0 +1,69 @@
+import React from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  prefetchPlaybackPlayer: vi.fn(),
+  getCanonicalScene: vi.fn(),
+  warmPlaybackSession: vi.fn(),
+}));
+
+vi.mock('../../components/playerChunks', () => ({
+  prefetchPlaybackPlayer: mocks.prefetchPlaybackPlayer,
+}));
+vi.mock('../../platform/velvet/canonicalScenesSdk', () => ({
+  getCanonicalScene: mocks.getCanonicalScene,
+}));
+vi.mock('../../platform/velvet/playbackSessions', () => ({
+  warmPlaybackSession: mocks.warmPlaybackSession,
+}));
+
+import { usePlaybackWarmIntent } from '../usePlaybackWarmIntent';
+
+const renderWarmIntent = () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: React.ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  return renderHook(() => usePlaybackWarmIntent('scene-1'), { wrapper });
+};
+
+describe('usePlaybackWarmIntent player prefetch', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mocks.prefetchPlaybackPlayer.mockClear();
+    mocks.getCanonicalScene.mockReset().mockRejectedValue(new Error('offline'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('prefetches the player chunk after the 250 ms hover dwell', async () => {
+    const { result } = renderWarmIntent();
+
+    act(() => result.current.onMouseEnter());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(249);
+    });
+    expect(mocks.prefetchPlaybackPlayer).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(mocks.prefetchPlaybackPlayer).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not prefetch when the pointer leaves before the dwell completes', async () => {
+    const { result } = renderWarmIntent();
+
+    act(() => result.current.onFocus());
+    act(() => result.current.onBlur());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+
+    expect(mocks.prefetchPlaybackPlayer).not.toHaveBeenCalled();
+  });
+});

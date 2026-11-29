@@ -1,0 +1,19 @@
+{
+  "id": "hls/sync-jobs-refused-for-players",
+  "profile": "player",
+  "route": "GET /Sync/Jobs",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Sync/Jobs",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 403,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "error": "Downloads disabled",
+      "message": "Downloading originals is not available to media players signed in with a code."
+    }
+  },
+  "coreCalls": []
+}

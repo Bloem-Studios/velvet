@@ -1,0 +1,25 @@
+// Starts downloading the app shell while startup is still reading config, the locale and the
+// account. The production build lists the shell's chunks in a <meta name="velvet-app-shell">
+// tag (src/config/viteAppShellPreload.ts). Modulepreload fetches and compiles the modules
+// without evaluating them, so the shell's import-time code still runs only when main.tsx
+// imports it. A no-op in development, where the tag is absent.
+export const APP_SHELL_META_NAME = 'velvet-app-shell';
+
+export const preloadAppShell = (doc: Document = document): void => {
+  const content = doc.querySelector(`meta[name="${APP_SHELL_META_NAME}"]`)?.getAttribute('content');
+  if (!content) return;
+  const preloaded = new Set(
+    Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"]'), (link) =>
+      link.getAttribute('href')
+    )
+  );
+  for (const href of content.split(/\s+/)) {
+    if (!href || preloaded.has(href)) continue;
+    preloaded.add(href);
+    const link = doc.createElement('link');
+    link.rel = 'modulepreload';
+    link.crossOrigin = '';
+    link.href = href;
+    doc.head.appendChild(link);
+  }
+};

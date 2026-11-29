@@ -1,0 +1,149 @@
+name: velvet-demo
+
+services:
+  data-init:
+    image: "${VELVET_DEMO_INIT_IMAGE:-alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf}"
+    user: "0:0"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      DEPLOYMENT_ID: "${VELVET_DEMO_DEPLOYMENT_ID:?Set a unique VELVET_DEMO_DEPLOYMENT_ID}"
+    command:
+      - sh
+      - -c
+      - |
+        case "$$PUID" in ''|*[!0-9]*) echo 'PUID must be a positive integer' >&2; exit 1;; esac
+        case "$$PGID" in ''|*[!0-9]*) echo 'PGID must be a positive integer' >&2; exit 1;; esac
+        [ "$$PUID" -gt 0 ] && [ "$$PGID" -gt 0 ] || { echo 'PUID and PGID must be nonzero' >&2; exit 1; }
+        umask 027
+        marker="velvet-demo-v1:$$DEPLOYMENT_ID"
+        if [ -e /data/.velvet-demo-root ]; then
+          [ "$$(cat /data/.velvet-demo-root)" = "$$marker" ] || { echo 'demo data root belongs to another deployment' >&2; exit 1; }
+        elif [ -n "$$(find /data -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+          echo 'demo data root must be empty or carry its matching demo marker' >&2
+          exit 1
+        else
+          printf '%s\n' "$$marker" > /data/.velvet-demo-root
+        fi
+        mkdir -p /data/instance /data/generated /data/backups /data/extensions /data/velvet
+        chmod 0640 /data/.velvet-demo-root
+        chmod 0750 /data/instance /data/generated /data/backups /data/extensions /data/velvet
+        chown "$$PUID:$$PGID" /data/.velvet-demo-root /data/instance /data/generated /data/backups /data/extensions /data/velvet
+    volumes:
+      - type: bind
+        source: "${VELVET_DEMO_DATA_PATH:?Set VELVET_DEMO_DATA_PATH in demo/.env}"
+        target: /data
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+
+  # The demo's own PostgreSQL. It has no network: the demo server
+  # reaches it only through the socket volume, mounted at the data root's
+  # instance/postgres, and its data lives in a volume of this project only.
+  postgres-demo:
+    image: "${VELVET_DEMO_POSTGRES_IMAGE:-postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73}"
+    restart: unless-stopped
+    network_mode: none
+    # JIT off for every client of this PostgreSQL, not only Velvet's sessions (which already send
+    # jit=off): JIT compilation only slows the short indexed queries Velvet and its tools run. Set on
+    # the command line, not with ALTER SYSTEM, so it lives in this file rather than in the data directory.
+    command: ["postgres", "-c", "unix_socket_permissions=0777", "-c", "jit=off"]
+    environment:
+      POSTGRES_DB: velvet_demo
+      POSTGRES_USER: velvet_demo
+      # Only containers given the socket volume can connect at all.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - velvet-demo-postgres:/var/lib/postgresql/data
+      - velvet-demo-postgres-socket:/var/run/postgresql
+    healthcheck:
+      # Loopback, not the socket: the initialization server listens on the
+      # socket only and is stopped before the final server starts.
+      test: ["CMD-SHELL", "pg_isready --host 127.0.0.1 -U velvet_demo -d velvet_demo"]
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+  velvet-demo:
+    build:
+      context: ..
+      target: demo
+    image: "${VELVET_DEMO_SERVER_IMAGE:-velvet-server:demo}"
+    restart: unless-stopped
+    ports:
+      - "${VELVET_DEMO_PORT:-18080}:8080"
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      VELVET_DEPLOYMENT_MODE: demo
+      VELVET_DEPLOYMENT_ID: "${VELVET_DEMO_DEPLOYMENT_ID:?Set a unique VELVET_DEMO_DEPLOYMENT_ID}"
+      VELVET_DEMO_DATA_ROOT: /data
+      VELVET_DATABASE_DRIVER: postgres
+      VELVET_DATABASE_DSN: "host=/data/instance/postgres dbname=velvet_demo user=velvet_demo sslmode=disable"
+      VELVET_DEMO_CORPUS_MANIFEST: /demo/manifest.json
+      VELVET_DEMO_CORPUS_ROOT: /media/demo
+      VELVET_OIDC_ISSUER: "${VELVET_DEMO_OIDC_ISSUER:?Set the demo-only OIDC issuer}"
+      VELVET_OIDC_CLIENT_ID: "${VELVET_DEMO_OIDC_CLIENT_ID:?Set the demo-only OIDC client ID}"
+      VELVET_FFPROBE_PATH: /opt/velvet-media/bin/ffprobe
+      VELVET_FFMPEG_PATH: /opt/velvet-media/bin/ffmpeg
+      VELVET_GENERATED_ASSET_DIR: /data/generated
+      VELVET_RUNTIME_DIR: /run/velvet
+      VELVET_PLAYBACK_RUNTIME_DIR: /data/generated/.playback-runtime
+      VELVET_EXTENSION_DIR: /data/extensions
+      VELVET_BACKUP_DIR: /data/backups
+      VELVET_MANAGED_MEDIA_ROOT: /data/velvet
+      VELVET_WRITABLE_MEDIA_ROOTS: /data/velvet
+      VELVET_METADATA_IMAGE_IMPORTS: "false"
+      TMPDIR: /run/velvet
+    volumes:
+      - type: bind
+        source: "${VELVET_DEMO_DATA_PATH:?Set VELVET_DEMO_DATA_PATH in demo/.env}"
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${VELVET_DEMO_CORPUS_PATH:?Generate and set VELVET_DEMO_CORPUS_PATH}/media"
+        target: /media/demo
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${VELVET_DEMO_CORPUS_PATH:?Generate and set VELVET_DEMO_CORPUS_PATH}/manifest.json"
+        target: /demo/manifest.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: velvet-demo-postgres-socket
+        target: /data/instance/postgres
+    depends_on:
+      data-init:
+        condition: service_completed_successfully
+      postgres-demo:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /run/velvet:size=256m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "/velvet-server", "healthcheck", "http://127.0.0.1:8080/readyz"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+volumes:
+  velvet-demo-postgres:
+  velvet-demo-postgres-socket:

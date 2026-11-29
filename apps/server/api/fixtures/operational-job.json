@@ -1,0 +1,30 @@
+{
+  "id": "00000000-0000-4000-8000-000000000600",
+  "libraryId": "00000000-0000-4000-8000-000000000100",
+  "type": "synthetic_media",
+  "idempotencyKey": "native-job-1",
+  "parentJobId": "",
+  "status": "succeeded",
+  "progress": { "current": 2, "total": 2, "unit": "steps" },
+  "attempt": 1,
+  "maxAttempts": 3,
+  "cancellationRequestedAt": null,
+  "result": { "synthetic": true },
+  "error": { "code": "", "message": "" },
+  "startedAt": "2026-08-10T00:00:00Z",
+  "completedAt": "2026-08-10T00:00:01Z",
+  "createdAt": "2026-08-10T00:00:00Z",
+  "updatedAt": "2026-08-10T00:00:01Z",
+  "subtasks": [
+    {
+      "id": "00000000-0000-4000-8000-000000000601",
+      "key": "analyze",
+      "label": "Analyze synthetic media",
+      "status": "succeeded",
+      "progress": { "current": 1, "total": 1, "unit": "steps" },
+      "error": { "code": "", "message": "" },
+      "createdAt": "2026-08-10T00:00:00Z",
+      "updatedAt": "2026-08-10T00:00:01Z"
+    }
+  ]
+}

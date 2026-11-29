@@ -1,0 +1,200 @@
+{
+  "description": "The Velvet Core state every golden case runs against. The Node recorder serves it as Core's /api/v1 HTTP answers; the protocol-jellyfin plugin's fake broker serves the same rows as catalog:query and playback:plan results. User data (resume, played, favorites, playlists) is deliberately absent: the recorded Node implementation reads it from no-op stores.",
+  "libraryId": "11111111-1111-4111-8111-111111111111",
+  "libraryName": "Movies",
+  "legacySceneAliases": {
+    "42": "22222222-2222-4222-8222-222222222222"
+  },
+  "scenes": [
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "libraryId": "11111111-1111-4111-8111-111111111111",
+      "title": "Canonical scene",
+      "description": "A scene with artwork, people, a studio, a tag and a marker.",
+      "releaseDate": "2025-06-07",
+      "createdAt": "2026-01-02T03:04:05Z",
+      "updatedAt": "2026-01-02T03:04:05Z",
+      "artworkState": "ready",
+      "artworkUrl": "/api/v1/libraries/11111111-1111-4111-8111-111111111111/generated-assets/asset-1/content",
+      "presentation": {
+        "id": "presentation-1",
+        "editionId": "edition-1",
+        "kind": "flat",
+        "projection": "rectilinear"
+      },
+      "rendition": {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "container": "mp4",
+        "videoCodec": "h264",
+        "audioCodec": "aac",
+        "width": 1920,
+        "height": 1080,
+        "bitrate": 8000000,
+        "durationMs": 90000,
+        "size": 1234
+      },
+      "relationships": {
+        "performer": [
+          {
+            "id": "33333333-3333-4333-8333-333333333333",
+            "name": "Actor One"
+          }
+        ],
+        "studio": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "name": "Studio One"
+          }
+        ],
+        "tag": [
+          {
+            "id": "55555555-5555-4555-8555-555555555555",
+            "name": "Drama"
+          }
+        ]
+      },
+      "markers": [
+        {
+          "id": "99999999-9999-4999-8999-999999999999",
+          "title": "Opening",
+          "startMs": 5000,
+          "endMs": 15000
+        }
+      ]
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222223",
+      "libraryId": "11111111-1111-4111-8111-111111111111",
+      "title": "Second scene",
+      "description": "",
+      "releaseDate": null,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z",
+      "artworkState": "missing",
+      "artworkUrl": "",
+      "presentation": {
+        "id": "presentation-2",
+        "editionId": "edition-2",
+        "kind": "flat",
+        "projection": "rectilinear"
+      },
+      "rendition": {
+        "id": "66666666-6666-4666-8666-666666666667",
+        "container": "mkv",
+        "videoCodec": "hevc",
+        "audioCodec": "ac3",
+        "width": 3840,
+        "height": 2160,
+        "bitrate": 20000000,
+        "durationMs": 120500,
+        "size": 5678
+      },
+      "relationships": {
+        "performer": [],
+        "studio": [],
+        "tag": []
+      },
+      "markers": []
+    }
+  ],
+  "entities": [
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "kind": "performer",
+      "name": "Actor One",
+      "description": "A performer.",
+      "sceneIds": ["22222222-2222-4222-8222-222222222222"]
+    },
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "kind": "studio",
+      "name": "Studio One",
+      "description": "",
+      "sceneIds": ["22222222-2222-4222-8222-222222222222"]
+    },
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "kind": "tag",
+      "name": "Drama",
+      "description": "",
+      "sceneIds": ["22222222-2222-4222-8222-222222222222"]
+    }
+  ],
+  "playback": {
+    "sessionIdsByIntent": {
+      "direct": "77777777-7777-4777-8777-777777777771",
+      "remux": "77777777-7777-4777-8777-777777777772",
+      "transcode": "77777777-7777-4777-8777-777777777773"
+    },
+    "intentRule": "409 bitrate_exceeds_policy when the offered audio codecs leave out aac; otherwise direct when the offered containers include the rendition's container, remux when they include mp4 or mkv, transcode otherwise",
+    "resourceId": "88888888-8888-4888-8888-888888888888",
+    "segmentBytesBase64": "AQIDBAUGBwgJCgsMDQ4PEA==",
+    "originalBytesBase64": "kJGSk5SVlpeYmZqbnJ2enw==",
+    "artworkBytesBase64": "/9j/2Q==",
+    "lastModified": "Fri, 02 Jan 2026 03:04:05 GMT",
+    "mediaRule": {
+      "description": "How Core answers media (apps/server/internal/httpapi/playback.go and images.go). For each kind Core sets `headers`, answers If-None-Match itself when coreIfNoneMatch is true (see coreIfNoneMatch below), then sets `headersAfterIfNoneMatch` and hands the content to Go's http.ServeContent with lastModified as its modification time. <sha256> is the lowercase hex SHA-256 of the whole content. The Node fake Core runs a port of ServeContent (server/__tests__/go-serve-content.js, tested against Go).",
+      "kinds": {
+        "master": {
+          "core": "GET and HEAD /api/v1/playback-sessions/{sessionId}/master.m3u8 (servePlaybackMasterManifest)",
+          "headers": {
+            "Content-Type": "application/vnd.apple.mpegurl",
+            "ETag": "\"<sha256>\"",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-cache"
+          },
+          "coreIfNoneMatch": true,
+          "headersAfterIfNoneMatch": {}
+        },
+        "resource": {
+          "core": "GET and HEAD /api/v1/playback-sessions/{sessionId}/resources/{resourceId} (serveResolvedPlaybackResource, then servePrivateRootFile)",
+          "cacheControlNote": "This Cache-Control is Core's branch for a resource that is neither a master nor a media playlist (a segment, which is what these fixtures request); Core sends private, no-cache for master and media playlist resources.",
+          "headers": {
+            "Content-Type": "video/iso.segment",
+            "ETag": "\"<sha256>\"",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, max-age=3600, immutable"
+          },
+          "coreIfNoneMatch": true,
+          "headersAfterIfNoneMatch": {
+            "Content-Disposition": "inline; filename=\"segment-000000.m4s\""
+          }
+        },
+        "original": {
+          "core": "GET and HEAD /api/v1/scenes/{sceneId}/renditions/{renditionId}/original (serveRenditionOriginal, then servePrivateRootFile; the type comes from the .mp4 extension)",
+          "headers": {
+            "Cache-Control": "private, no-store",
+            "Content-Disposition": "attachment",
+            "ETag": "\"<sha256>\"",
+            "Content-Type": "video/mp4"
+          },
+          "coreIfNoneMatch": false,
+          "headersAfterIfNoneMatch": {}
+        },
+        "artwork": {
+          "core": "GET (and so HEAD) /api/v1/libraries/{libraryId}/generated-assets/{assetId}/content (serveGeneratedAssetContent, then serveManagedFile for cover.jpg)",
+          "headers": {
+            "ETag": "\"<sha256>\"",
+            "Cache-Control": "private, max-age=300"
+          },
+          "coreIfNoneMatch": true,
+          "headersAfterIfNoneMatch": {
+            "Content-Type": "image/jpeg",
+            "Content-Disposition": "inline; filename=\"cover.jpg\""
+          }
+        }
+      },
+      "coreIfNoneMatch": "Core's etagMatches: If-None-Match split on commas and trimmed; '*', the ETag, or W/ followed by the ETag matches. A match answers 304 with only `headers`, minus Content-Type (Go's server drops Content-Type and Content-Length from every 304), and no body.",
+      "serveContent": [
+        "Sets Last-Modified to lastModified.",
+        "Preconditions, RFC 7232 section 6: If-Match (strong comparison, * matches), or without it If-Unmodified-Since before lastModified, fails with 412, the headers so far and Content-Length 0. If-None-Match (weak comparison, * matches) answers 304 on GET and HEAD (412 on other methods); without If-None-Match, If-Modified-Since at or after lastModified answers 304. A 304 drops Content-Type, Content-Length and Content-Encoding, and Last-Modified when an ETag is set.",
+        "An If-Range that is not the strong ETag or exactly lastModified makes Range ignored.",
+        "Range must start with 'bytes=', or it is 416 'invalid range'. Specs are comma-separated and trimmed; empty specs are skipped; more than 200 specs ignore the header. 'a-b' clamps b to size-1 and a > b is 416 'invalid range'; 'a-' runs to the end; '-n' is the last n bytes, n clamped to the size; a spec without '-' or with a non-number is 416 'invalid range'. A spec starting at or past the size is skipped; when every spec is skipped the answer is 416 'invalid range: failed to overlap' with Content-Range 'bytes */<size>' (200 with the body for empty content).",
+        "Every 416 goes through serveError: it deletes Cache-Control, Content-Encoding, ETag and Last-Modified, then http.Error sets Content-Type 'text/plain; charset=utf-8' and X-Content-Type-Options nosniff and writes '<message>\\n' with its Content-Length (HEAD too, without the body). Accept-Ranges is not set; headers the kind set that serveError does not delete (Content-Disposition, X-Content-Type-Options) stay.",
+        "Ranges whose lengths add up to more than the size are ignored: 200 with the whole body.",
+        "One range: 206, Content-Range 'bytes <first>-<last>/<size>', the slice. Several: 206, Content-Type 'multipart/byteranges; boundary=<60 random hex characters>', each part with Content-Range and Content-Type (the kind's) headers, in request order, no Content-Range on the answer.",
+        "Every 200 and 206 sets Accept-Ranges bytes and the Content-Length of what it sends. HEAD answers the same status and headers with no body."
+      ]
+    }
+  }
+}

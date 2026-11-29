@@ -1,0 +1,144 @@
+{
+  "id": "018f0000-0000-7000-8000-000000000001",
+  "library": {
+    "id": "018f0000-0000-4000-8000-000000000002",
+    "name": "Fixture Library"
+  },
+  "title": "Canonical Fixture Scene",
+  "description": "",
+  "createdAt": "2026-08-10T12:00:00Z",
+  "updatedAt": "2026-08-10T12:00:00Z",
+  "editions": [
+    {
+      "id": "018f0000-0000-4000-8000-000000000003",
+      "name": "Original",
+      "position": 0,
+      "presentations": [
+        {
+          "id": "018f0000-0000-4000-8000-000000000004",
+          "position": 0,
+          "kind": "vr180",
+          "projection": "equirectangular_180",
+          "horizontalFov": 180,
+          "verticalFov": 180,
+          "stereoLayout": "side_by_side",
+          "eyeOrder": "left_first",
+          "lensProfile": "fixture",
+          "flatViewMode": "viewport",
+          "projectionEvidence": null,
+          "rendering": {
+            "orientation": { "yaw": 0, "pitch": 0, "roll": 0 },
+            "projectionBounds": { "u": 0, "v": 0, "width": 1, "height": 1 },
+            "leftEyeRegion": { "u": 0, "v": 0, "width": 0.5, "height": 1 },
+            "rightEyeRegion": { "u": 0.5, "v": 0, "width": 0.5, "height": 1 },
+            "leftLens": {
+              "model": "none",
+              "version": "1",
+              "focalScale": 1,
+              "centerX": 0.5,
+              "centerY": 0.5,
+              "radiusX": 0.5,
+              "radiusY": 0.5,
+              "coefficients": []
+            },
+            "rightLens": {
+              "model": "none",
+              "version": "1",
+              "focalScale": 1,
+              "centerX": 0.5,
+              "centerY": 0.5,
+              "radiusX": 0.5,
+              "radiusY": 0.5,
+              "coefficients": []
+            },
+            "cubemap": { "layout": "", "paddingRatioU": 0, "paddingRatioV": 0 }
+          },
+          "renditions": [
+            {
+              "id": "018f0000-0000-4000-8000-000000000005",
+              "position": 0,
+              "label": "8K VR",
+              "container": "mp4",
+              "videoCodec": "hevc",
+              "audioCodec": "aac",
+              "subtitleCodec": "webvtt",
+              "hdrFormat": "sdr",
+              "bitDepth": 8,
+              "width": 7680,
+              "height": 3840,
+              "bitrate": 48000000,
+              "durationMs": 60000,
+              "frameRate": "30/1",
+              "blob": {
+                "id": "018f0000-0000-4000-8000-000000000006",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "sizeBytes": 360000000
+              },
+              "availability": [
+                {
+                  "locationId": "018f0000-0000-4000-8000-000000000007",
+                  "libraryId": "018f0000-0000-4000-8000-000000000002",
+                  "sourceId": "018f0000-0000-4000-8000-000000000008",
+                  "source": {
+                    "id": "018f0000-0000-4000-8000-000000000008",
+                    "name": "Primary",
+                    "kind": "filesystem",
+                    "enabled": true
+                  },
+                  "available": true,
+                  "missingAt": null
+                }
+              ],
+              "seekAssets": [
+                {
+                  "type": "preview",
+                  "status": "missing",
+                  "assetId": "",
+                  "generatorVersion": "",
+                  "url": ""
+                },
+                {
+                  "type": "sprite",
+                  "status": "missing",
+                  "assetId": "",
+                  "generatorVersion": "",
+                  "url": ""
+                },
+                {
+                  "type": "vtt",
+                  "status": "missing",
+                  "assetId": "",
+                  "generatorVersion": "",
+                  "url": ""
+                },
+                {
+                  "type": "perceptual_fingerprint",
+                  "status": "missing",
+                  "assetId": "",
+                  "generatorVersion": "",
+                  "url": ""
+                },
+                {
+                  "type": "heatmap",
+                  "status": "missing",
+                  "assetId": "",
+                  "generatorVersion": "",
+                  "url": ""
+                }
+              ],
+              "timedActions": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "externalAliases": [
+    {
+      "namespace": "stash:fixture",
+      "externalId": "scene-42"
+    }
+  ],
+  "artworkState": "missing",
+  "artworkUrl": ""
+}

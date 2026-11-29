@@ -1,0 +1,1361 @@
+{
+  "description": "Content category rule v3 (with the solo rule, replacing the earlier hide-only rule). Each of Straight, Gay and Trans selects scenes, and a scene can be in several; All lists everything. Genders decide first, from each performer's resolved gender (an override wins): any trans performer (intersex and non-binary are grouped with trans) makes it Trans; a woman and a man in any group, Straight; two or more performers, all women or all men, Gay; a solo woman or solo man, Straight only (2026-11-19: Gay needs two or more performers, all women or all men). When some performers' genders are unknown, the known ones decide if they can; otherwise, and when every performer's gender is unknown, the scene's category tags decide, and with none it is Straight (a solo performer of unknown gender too). A scene with no performers is in the categories its tags name, or All only. Tags never override genders that decide. A tag names a category when its name contains one of that category's keywords as whole words: words are the longest runs of letters, digits and combining marks in the name's match key (NFKC, case-folded, whitespace collapsed); a keyword matches consecutive whole words, and its last word also matches that word plus a plural s. Genders are lower-cased with each space or hyphen read as an underscore. Under a category and a VR or flat choice, a performer is listed only with at least one scene that passes both. Velvet Core (internal/contentcategory), Web (src/utils/contentCategory.ts) and the native clients check these cases. Each tag case also lists Core's match key (namekey.Key) and its words, and keys lists Core's match key for names that exercise each normalisation step.",
+  "version": "3",
+  "tagKeywords": {
+    "straight": [
+      "straight",
+      "heterosexual",
+      "male-female",
+      "mf",
+      "boy-girl",
+      "bg"
+    ],
+    "gay": [
+      "gay",
+      "homosexual",
+      "male-male",
+      "mm",
+      "boy-boy",
+      "bb"
+    ],
+    "trans": [
+      "trans",
+      "transgender",
+      "transsexual",
+      "ts",
+      "tgirl",
+      "shemale",
+      "ladyboy",
+      "crossdresser",
+      "sissy",
+      "femboy",
+      "mtf",
+      "ftm"
+    ]
+  },
+  "genderGroups": {
+    "woman": [
+      "female",
+      "woman"
+    ],
+    "man": [
+      "male",
+      "man"
+    ],
+    "trans": [
+      "transgender_female",
+      "transgender_male",
+      "trans",
+      "transgender",
+      "trans_female",
+      "trans_male",
+      "trans_woman",
+      "trans_man",
+      "intersex",
+      "non_binary",
+      "nonbinary"
+    ]
+  },
+  "tags": [
+    {
+      "name": "Big Tits",
+      "key": "big tits",
+      "words": [
+        "big",
+        "tits"
+      ],
+      "categories": [],
+      "note": "ts inside a word; Web hid it from Straight and Gay"
+    },
+    {
+      "name": "Cumming",
+      "key": "cumming",
+      "words": [
+        "cumming"
+      ],
+      "categories": [],
+      "note": "mm inside a word; Web hid it from Straight and Trans"
+    },
+    {
+      "name": "Mommy",
+      "key": "mommy",
+      "words": [
+        "mommy"
+      ],
+      "categories": [],
+      "note": "mm inside a word"
+    },
+    {
+      "name": "Chubby",
+      "key": "chubby",
+      "words": [
+        "chubby"
+      ],
+      "categories": [],
+      "note": "bb inside a word"
+    },
+    {
+      "name": "Bubblegum",
+      "key": "bubblegum",
+      "words": [
+        "bubblegum"
+      ],
+      "categories": [],
+      "note": "bb inside a word"
+    },
+    {
+      "name": "BBC",
+      "key": "bbc",
+      "words": [
+        "bbc"
+      ],
+      "categories": [],
+      "note": "bb is not the whole word"
+    },
+    {
+      "name": "Comfort",
+      "key": "comfort",
+      "words": [
+        "comfort"
+      ],
+      "categories": [],
+      "note": "mf inside a word"
+    },
+    {
+      "name": "Shorts",
+      "key": "shorts",
+      "words": [
+        "shorts"
+      ],
+      "categories": [],
+      "note": "ts inside a word"
+    },
+    {
+      "name": "Transparent Clothing",
+      "key": "transparent clothing",
+      "words": [
+        "transparent",
+        "clothing"
+      ],
+      "categories": [],
+      "note": "trans inside a word"
+    },
+    {
+      "name": "Hotgirl",
+      "key": "hotgirl",
+      "words": [
+        "hotgirl"
+      ],
+      "categories": [],
+      "note": "tgirl inside a word"
+    },
+    {
+      "name": "Gaze",
+      "key": "gaze",
+      "words": [
+        "gaze"
+      ],
+      "categories": []
+    },
+    {
+      "name": "Bisexual",
+      "key": "bisexual",
+      "words": [
+        "bisexual"
+      ],
+      "categories": []
+    },
+    {
+      "name": "MMF",
+      "key": "mmf",
+      "words": [
+        "mmf"
+      ],
+      "categories": [],
+      "note": "no keyword is the whole word mmf"
+    },
+    {
+      "name": "Gay",
+      "key": "gay",
+      "words": [
+        "gay"
+      ],
+      "categories": [
+        "gay"
+      ]
+    },
+    {
+      "name": "gay bareback",
+      "key": "gay bareback",
+      "words": [
+        "gay",
+        "bareback"
+      ],
+      "categories": [
+        "gay"
+      ]
+    },
+    {
+      "name": "Homosexual",
+      "key": "homosexual",
+      "words": [
+        "homosexual"
+      ],
+      "categories": [
+        "gay"
+      ]
+    },
+    {
+      "name": "MM",
+      "key": "mm",
+      "words": [
+        "mm"
+      ],
+      "categories": [
+        "gay"
+      ]
+    },
+    {
+      "name": "Male-Male",
+      "key": "male-male",
+      "words": [
+        "male",
+        "male"
+      ],
+      "categories": [
+        "gay"
+      ]
+    },
+    {
+      "name": "Male / Male",
+      "key": "male / male",
+      "words": [
+        "male",
+        "male"
+      ],
+      "categories": [
+        "gay"
+      ],
+      "note": "a keyword's words may be separated by any non-word characters"
+    },
+    {
+      "name": "Boy–Boy",
+      "key": "boy-boy",
+      "words": [
+        "boy",
+        "boy"
+      ],
+      "categories": [
+        "gay"
+      ],
+      "note": "en dash"
+    },
+    {
+      "name": "BB",
+      "key": "bb",
+      "words": [
+        "bb"
+      ],
+      "categories": [
+        "gay"
+      ]
+    },
+    {
+      "name": "Straight",
+      "key": "straight",
+      "words": [
+        "straight"
+      ],
+      "categories": [
+        "straight"
+      ]
+    },
+    {
+      "name": "Heterosexual",
+      "key": "heterosexual",
+      "words": [
+        "heterosexual"
+      ],
+      "categories": [
+        "straight"
+      ]
+    },
+    {
+      "name": "Straight (MF)",
+      "key": "straight (mf)",
+      "words": [
+        "straight",
+        "mf"
+      ],
+      "categories": [
+        "straight"
+      ]
+    },
+    {
+      "name": "MF",
+      "key": "mf",
+      "words": [
+        "mf"
+      ],
+      "categories": [
+        "straight"
+      ]
+    },
+    {
+      "name": "Male Female",
+      "key": "male female",
+      "words": [
+        "male",
+        "female"
+      ],
+      "categories": [
+        "straight"
+      ]
+    },
+    {
+      "name": "Boy/Girl",
+      "key": "boy/girl",
+      "words": [
+        "boy",
+        "girl"
+      ],
+      "categories": [
+        "straight"
+      ],
+      "note": "Web's substring match missed this"
+    },
+    {
+      "name": "BG",
+      "key": "bg",
+      "words": [
+        "bg"
+      ],
+      "categories": [
+        "straight"
+      ]
+    },
+    {
+      "name": "Trans",
+      "key": "trans",
+      "words": [
+        "trans"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "Trans Woman",
+      "key": "trans woman",
+      "words": [
+        "trans",
+        "woman"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "Transgender",
+      "key": "transgender",
+      "words": [
+        "transgender"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "TRANSSEXUAL",
+      "key": "transsexual",
+      "words": [
+        "transsexual"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "TS",
+      "key": "ts",
+      "words": [
+        "ts"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "ＴＳ",
+      "key": "ts",
+      "words": [
+        "ts"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "note": "full-width letters fold to ts"
+    },
+    {
+      "name": "TS.",
+      "key": "ts",
+      "words": [
+        "ts"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "TGirl",
+      "key": "tgirl",
+      "words": [
+        "tgirl"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "Tgirls",
+      "key": "tgirls",
+      "words": [
+        "tgirls"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "note": "plural s on the last word"
+    },
+    {
+      "name": "Shemales",
+      "key": "shemales",
+      "words": [
+        "shemales"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "note": "plural s on the last word"
+    },
+    {
+      "name": "Ladyboy",
+      "key": "ladyboy",
+      "words": [
+        "ladyboy"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "Crossdresser",
+      "key": "crossdresser",
+      "words": [
+        "crossdresser"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "Sissy",
+      "key": "sissy",
+      "words": [
+        "sissy"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "Femboy",
+      "key": "femboy",
+      "words": [
+        "femboy"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "MtF",
+      "key": "mtf",
+      "words": [
+        "mtf"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "FTM",
+      "key": "ftm",
+      "words": [
+        "ftm"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "Big Tits, Trans",
+      "key": "big tits, trans",
+      "words": [
+        "big",
+        "tits",
+        "trans"
+      ],
+      "categories": [
+        "trans"
+      ]
+    },
+    {
+      "name": "Gay Trans",
+      "key": "gay trans",
+      "words": [
+        "gay",
+        "trans"
+      ],
+      "categories": [
+        "gay",
+        "trans"
+      ]
+    },
+    {
+      "name": "Male & Female",
+      "key": "male and female",
+      "words": [
+        "male",
+        "and",
+        "female"
+      ],
+      "categories": [],
+      "note": "a standalone & reads and, so the words are male, and, female: not male-female"
+    },
+    {
+      "name": "Boy & Girl",
+      "key": "boy and girl",
+      "words": [
+        "boy",
+        "and",
+        "girl"
+      ],
+      "categories": [],
+      "note": "a standalone & reads and: boy, and, girl"
+    },
+    {
+      "name": "Male & Male",
+      "key": "male and male",
+      "words": [
+        "male",
+        "and",
+        "male"
+      ],
+      "categories": [],
+      "note": "a standalone & reads and: male, and, male"
+    },
+    {
+      "name": "Male &Female",
+      "key": "male &female",
+      "words": [
+        "male",
+        "female"
+      ],
+      "categories": [
+        "straight"
+      ],
+      "note": "& reads and only when it stands alone; here it separates words"
+    },
+    {
+      "name": "TSʼ",
+      "key": "ts'",
+      "words": [
+        "ts"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "note": "the modifier apostrophe folds to ' and separates words"
+    },
+    {
+      "name": "Sissy’s",
+      "key": "sissy's",
+      "words": [
+        "sissy",
+        "s"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "note": "the curly apostrophe separates words: sissy, s"
+    },
+    {
+      "name": "TRANẞEXUAL",
+      "key": "transsexual",
+      "words": [
+        "transsexual"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "note": "case folding turns capital sharp s into ss (lower case would not)"
+    },
+    {
+      "name": "Tranßexual",
+      "key": "transsexual",
+      "words": [
+        "transsexual"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "note": "case folding turns sharp s into ss"
+    },
+    {
+      "name": "SİSSY",
+      "key": "si̇ssy",
+      "words": [
+        "si̇ssy"
+      ],
+      "categories": [],
+      "note": "dotted capital I folds to i plus a combining dot, which stays in the word"
+    },
+    {
+      "name": "Gay.",
+      "key": "gay",
+      "words": [
+        "gay"
+      ],
+      "categories": [
+        "gay"
+      ],
+      "note": "trailing punctuation goes"
+    },
+    {
+      "name": "MtF – Trans",
+      "key": "mtf - trans",
+      "words": [
+        "mtf",
+        "trans"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "note": "en dash"
+    }
+  ],
+  "keys": [
+    {
+      "name": "Name  of   Scene",
+      "key": "name of scene"
+    },
+    {
+      "name": "Don’t Stop",
+      "key": "don't stop"
+    },
+    {
+      "name": "Say ″Hi″",
+      "key": "say \"hi\""
+    },
+    {
+      "name": "Studio Name!?",
+      "key": "studio name"
+    },
+    {
+      "name": "Tuxly & Vesta",
+      "key": "tuxly and vesta"
+    },
+    {
+      "name": "Blanket — Raw",
+      "key": "blanket - raw"
+    },
+    {
+      "name": "Ｔｕｘｌｙ",
+      "key": "tuxly"
+    },
+    {
+      "name": "ＡＺＱ　Girls",
+      "key": "azq girls"
+    },
+    {
+      "name": "  ÉLODIE  ",
+      "key": "élodie"
+    },
+    {
+      "name": "Straße",
+      "key": "strasse"
+    },
+    {
+      "name": "STRASSE",
+      "key": "strasse"
+    },
+    {
+      "name": "ΟΔΥΣΣΕΥΣ",
+      "key": "οδυσσευσ"
+    },
+    {
+      "name": "Σίσυφος",
+      "key": "σίσυφοσ"
+    },
+    {
+      "name": "Studio &.",
+      "key": "studio and"
+    },
+    {
+      "name": "Studio & !",
+      "key": "studio and"
+    },
+    {
+      "name": "& .",
+      "key": "and"
+    },
+    {
+      "name": "&",
+      "key": "and"
+    },
+    {
+      "name": " & & ",
+      "key": "and and"
+    },
+    {
+      "name": "Tod &. Jory",
+      "key": "tod &. jory"
+    },
+    {
+      "name": "Straße.",
+      "key": "strasse"
+    },
+    {
+      "name": "ΣΑΣ",
+      "key": "σασ"
+    },
+    {
+      "name": "Ｓｔｕｄｉｏ　＆．",
+      "key": "studio and"
+    },
+    {
+      "name": "Say ″Hi″.",
+      "key": "say \"hi\""
+    },
+    {
+      "name": "ﬁ & ﬂ",
+      "key": "fi and fl"
+    },
+    {
+      "name": "Ǆemal",
+      "key": "džemal"
+    },
+    {
+      "name": "İstanbul",
+      "key": "i̇stanbul"
+    },
+    {
+      "name": "x – – y ;",
+      "key": "x - - y"
+    },
+    {
+      "name": "ﬀ...",
+      "key": "ff"
+    },
+    {
+      "name": "ẞ",
+      "key": "ss"
+    },
+    {
+      "name": "a & b",
+      "key": "a and b"
+    },
+    {
+      "name": "ẛ̣",
+      "key": "ṩ"
+    },
+    {
+      "name": "ΐ",
+      "key": "ΐ"
+    },
+    {
+      "name": "Å & Å",
+      "key": "å and å"
+    },
+    {
+      "name": "x　&　y!",
+      "key": "x and y"
+    },
+    {
+      "name": "A&B",
+      "key": "a&b"
+    },
+    {
+      "name": "Fumes.test",
+      "key": "fumes.test"
+    },
+    {
+      "name": "Studio-X",
+      "key": "studio-x"
+    },
+    {
+      "name": "Chloé",
+      "key": "chloé"
+    },
+    {
+      "name": "ᏻꭻ",
+      "key": "ᏻꭻ"
+    },
+    {
+      "name": "KK",
+      "key": "kk"
+    },
+    {
+      "name": "x́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́",
+      "key": "x́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́͏́",
+      "note": "Go's norm inserts U+034F before the 31st non-starter in a row (stream-safe text); the port does the same"
+    }
+  ],
+  "genders": [
+    {
+      "gender": "FEMALE",
+      "group": "woman"
+    },
+    {
+      "gender": "Female",
+      "group": "woman"
+    },
+    {
+      "gender": "Male",
+      "group": "man"
+    },
+    {
+      "gender": "MALE",
+      "group": "man"
+    },
+    {
+      "gender": "TRANSGENDER_FEMALE",
+      "group": "trans"
+    },
+    {
+      "gender": "Transgender Male",
+      "group": "trans"
+    },
+    {
+      "gender": "transgender-female",
+      "group": "trans"
+    },
+    {
+      "gender": "INTERSEX",
+      "group": "trans",
+      "note": "grouped with trans for now (open question)"
+    },
+    {
+      "gender": "Non Binary",
+      "group": "trans",
+      "note": "grouped with trans for now (open question)"
+    },
+    {
+      "gender": "non-binary",
+      "group": "trans"
+    },
+    {
+      "gender": "Trans",
+      "group": "trans"
+    },
+    {
+      "gender": "",
+      "group": "unknown"
+    },
+    {
+      "gender": "Unknown",
+      "group": "unknown",
+      "note": "not a listed gender"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "a trans performer",
+      "performers": [
+        "TRANSGENDER_FEMALE",
+        "MALE"
+      ],
+      "tags": [],
+      "categories": [
+        "trans"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "a solo trans performer",
+      "performers": [
+        "Transgender Male"
+      ],
+      "tags": [],
+      "categories": [
+        "trans"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "an intersex performer counts as trans",
+      "performers": [
+        "INTERSEX"
+      ],
+      "tags": [],
+      "categories": [
+        "trans"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "open question"
+    },
+    {
+      "name": "a non-binary performer counts as trans",
+      "performers": [
+        "Non Binary",
+        "FEMALE"
+      ],
+      "tags": [],
+      "categories": [
+        "trans"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "open question"
+    },
+    {
+      "name": "a trans performer with a woman and a man",
+      "performers": [
+        "TRANSGENDER_FEMALE",
+        "FEMALE",
+        "MALE"
+      ],
+      "tags": [],
+      "categories": [
+        "straight",
+        "trans"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "a woman and a man in any group is Straight"
+    },
+    {
+      "name": "a woman and a man",
+      "performers": [
+        "FEMALE",
+        "MALE"
+      ],
+      "tags": [],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "a woman and a man tagged gay",
+      "performers": [
+        "FEMALE",
+        "MALE"
+      ],
+      "tags": [
+        "Gay"
+      ],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "genders beat tags"
+    },
+    {
+      "name": "a woman and a man tagged trans",
+      "performers": [
+        "Female",
+        "Male"
+      ],
+      "tags": [
+        "TS"
+      ],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "genders beat tags"
+    },
+    {
+      "name": "two women and a man",
+      "performers": [
+        "FEMALE",
+        "FEMALE",
+        "MALE"
+      ],
+      "tags": [],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "two men and a woman",
+      "performers": [
+        "MALE",
+        "MALE",
+        "FEMALE"
+      ],
+      "tags": [],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "two women",
+      "performers": [
+        "FEMALE",
+        "FEMALE"
+      ],
+      "tags": [],
+      "categories": [
+        "gay"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "girl-girl is Gay"
+    },
+    {
+      "name": "two men",
+      "performers": [
+        "MALE",
+        "MALE"
+      ],
+      "tags": [],
+      "categories": [
+        "gay"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "three men tagged straight",
+      "performers": [
+        "MALE",
+        "MALE",
+        "MALE"
+      ],
+      "tags": [
+        "Straight"
+      ],
+      "categories": [
+        "gay"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "genders beat tags"
+    },
+    {
+      "name": "a solo woman",
+      "performers": [
+        "FEMALE"
+      ],
+      "tags": [],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "rule v3 (2026-11-19): a solo woman or man is Straight only"
+    },
+    {
+      "name": "a solo man",
+      "performers": [
+        "MALE"
+      ],
+      "tags": [],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "rule v3 (2026-11-19): a solo woman or man is Straight only"
+    },
+    {
+      "name": "a solo woman tagged trans",
+      "performers": [
+        "FEMALE"
+      ],
+      "tags": [
+        "Trans"
+      ],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "genders beat tags"
+    },
+    {
+      "name": "a solo woman tagged gay",
+      "performers": [
+        "FEMALE"
+      ],
+      "tags": [
+        "Gay"
+      ],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "genders decide, so the gay tag does not make a solo woman Gay"
+    },
+    {
+      "name": "a solo man tagged gay",
+      "performers": [
+        "MALE"
+      ],
+      "tags": [
+        "Gay"
+      ],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false,
+      "note": "genders decide, so the gay tag does not make a solo man Gay"
+    },
+    {
+      "name": "a solo performer of unknown gender",
+      "performers": [
+        ""
+      ],
+      "tags": [],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": true
+    },
+    {
+      "name": "a solo performer of unknown gender tagged trans",
+      "performers": [
+        ""
+      ],
+      "tags": [
+        "Trans"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "mixed": false,
+      "fallback": true,
+      "note": "the genders do not decide, so the tags do"
+    },
+    {
+      "name": "a solo performer of unknown gender tagged gay",
+      "performers": [
+        "Unknown"
+      ],
+      "tags": [
+        "Gay"
+      ],
+      "categories": [
+        "gay"
+      ],
+      "mixed": false,
+      "fallback": true,
+      "note": "the genders do not decide, so the tags do: Gay"
+    },
+    {
+      "name": "a solo performer of unknown gender tagged gay and trans",
+      "performers": [
+        ""
+      ],
+      "tags": [
+        "Gay",
+        "Trans"
+      ],
+      "categories": [
+        "gay",
+        "trans"
+      ],
+      "mixed": false,
+      "fallback": true,
+      "note": "the tags decide every category they name"
+    },
+    {
+      "name": "two performers of unknown gender",
+      "performers": [
+        "",
+        ""
+      ],
+      "tags": [],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": true
+    },
+    {
+      "name": "two performers of unknown gender tagged gay",
+      "performers": [
+        "",
+        "Unknown"
+      ],
+      "tags": [
+        "gay bareback"
+      ],
+      "categories": [
+        "gay"
+      ],
+      "mixed": false,
+      "fallback": true
+    },
+    {
+      "name": "a woman and an unknown performer",
+      "performers": [
+        "FEMALE",
+        ""
+      ],
+      "tags": [],
+      "categories": [
+        "straight"
+      ],
+      "mixed": true,
+      "fallback": true,
+      "note": "the known performer does not settle it and there is no category tag"
+    },
+    {
+      "name": "a woman and an unknown performer tagged gay",
+      "performers": [
+        "FEMALE",
+        ""
+      ],
+      "tags": [
+        "Gay"
+      ],
+      "categories": [
+        "gay"
+      ],
+      "mixed": true,
+      "fallback": true
+    },
+    {
+      "name": "two women and an unknown performer",
+      "performers": [
+        "FEMALE",
+        "FEMALE",
+        ""
+      ],
+      "tags": [],
+      "categories": [
+        "gay"
+      ],
+      "mixed": true,
+      "fallback": false,
+      "note": "the known performers settle it"
+    },
+    {
+      "name": "a woman, a man and an unknown performer",
+      "performers": [
+        "FEMALE",
+        "MALE",
+        ""
+      ],
+      "tags": [
+        "Gay"
+      ],
+      "categories": [
+        "straight"
+      ],
+      "mixed": true,
+      "fallback": false,
+      "note": "the known performers settle it; tags lose"
+    },
+    {
+      "name": "a trans and an unknown performer",
+      "performers": [
+        "TRANSGENDER_FEMALE",
+        ""
+      ],
+      "tags": [],
+      "categories": [
+        "trans"
+      ],
+      "mixed": true,
+      "fallback": false
+    },
+    {
+      "name": "no performers, tagged gay",
+      "performers": [],
+      "tags": [
+        "Gay"
+      ],
+      "categories": [
+        "gay"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "no performers, tagged trans",
+      "performers": [],
+      "tags": [
+        "Shemales"
+      ],
+      "categories": [
+        "trans"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "no performers, tagged straight",
+      "performers": [],
+      "tags": [
+        "Straight (MF)"
+      ],
+      "categories": [
+        "straight"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "no performers, tagged gay and trans",
+      "performers": [],
+      "tags": [
+        "Gay Trans"
+      ],
+      "categories": [
+        "gay",
+        "trans"
+      ],
+      "mixed": false,
+      "fallback": false
+    },
+    {
+      "name": "no performers and no category tag",
+      "performers": [],
+      "tags": [
+        "Big Tits",
+        "Cumming"
+      ],
+      "categories": [],
+      "mixed": false,
+      "fallback": false,
+      "note": "All only: no category lists it"
+    },
+    {
+      "name": "no performers and no tags",
+      "performers": [],
+      "tags": [],
+      "categories": [],
+      "mixed": false,
+      "fallback": false,
+      "note": "All only"
+    }
+  ]
+}

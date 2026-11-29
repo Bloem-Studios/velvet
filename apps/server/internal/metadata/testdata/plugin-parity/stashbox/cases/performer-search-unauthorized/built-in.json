@@ -1,0 +1,12 @@
+{
+  "failure": "authentication_failed",
+  "outcome": "failed",
+  "requests": [
+    {
+      "operationName": "SearchPerformer",
+      "variables": {
+        "term": "Local name"
+      }
+    }
+  ]
+}

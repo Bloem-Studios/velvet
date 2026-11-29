@@ -1,0 +1,44 @@
+{
+  "id": "hls/resource-multi-range-too-large",
+  "profile": "player",
+  "route": "GET /Playback/:sessionId/resources/:resourceId",
+  "note": "Ranges adding up to more bytes than the resource has are ignored: 200 with the whole body.",
+  "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"],
+  "bindings": [
+    {
+      "from": "hls/master-from-play-session",
+      "extract": { "manifestLinePrefix": "/jellyfin/Playback/" },
+      "into": "{{resourceUrl}}"
+    }
+  ],
+  "request": {
+    "method": "GET",
+    "path": "{{resourceUrl}}",
+    "headers": {
+      "Accept": "application/json",
+      "X-Emby-Token": "viewer:golden-code",
+      "Range": "bytes=0-10,5-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "private, max-age=3600, immutable",
+      "content-disposition": "inline; filename=\"segment-000000.m4s\"",
+      "content-length": "16",
+      "content-type": "video/iso.segment",
+      "etag": "\"5dfbabeedf318bf33c0927c43d7630f51b82f351740301354fa3d7fc51f0132e\"",
+      "last-modified": "Fri, 02 Jan 2026 03:04:05 GMT"
+    },
+    "bodyBase64": "AQIDBAUGBwgJCgsMDQ4PEA=="
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/playback-sessions/77777777-7777-4777-8777-777777777771/resources/88888888-8888-4888-8888-888888888888",
+      "credential": "protocol+owner",
+      "range": "bytes=0-10,5-15"
+    }
+  ]
+}

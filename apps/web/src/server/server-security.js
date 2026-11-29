@@ -1,0 +1,44 @@
+const originOf = (value) => {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+};
+
+const buildContentSecurityDirectives = ({ nodeEnv = process.env.NODE_ENV, oidcAuthority } = {}) => {
+  const oidcOrigin = oidcAuthority ? originOf(oidcAuthority) : null;
+  const directives = {
+    defaultSrc: ["'self'"],
+    // No inline scripts (index.html loads /velvet-entry.js), no eval and no WebAssembly.
+    scriptSrc: ["'self'"],
+    scriptSrcAttr: ["'none'"],
+    // React and Vidstack set style attributes at runtime; inline styles stay allowed.
+    styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+    fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+    imgSrc: ["'self'", 'data:', 'blob:'],
+    mediaSrc: ["'self'", 'blob:'],
+    connectSrc: ["'self'", 'blob:', ...(oidcAuthority ? [oidcAuthority] : [])],
+    workerSrc: ["'self'", 'blob:'],
+    frameSrc: ["'none'"],
+    frameAncestors: ["'none'"],
+    objectSrc: ["'none'"],
+    baseUri: ["'self'"],
+    // Sign-out is a form POST that the gateway redirects to the provider's end-session page.
+    formAction: ["'self'", ...(oidcOrigin ? [oidcOrigin] : [])],
+  };
+
+  if (nodeEnv === 'development') {
+    directives.upgradeInsecureRequests = null;
+  }
+
+  return directives;
+};
+
+export const buildHelmetOptions = ({ nodeEnv = process.env.NODE_ENV, oidcAuthority } = {}) => ({
+  contentSecurityPolicy: {
+    directives: buildContentSecurityDirectives({ nodeEnv, oidcAuthority }),
+  },
+  crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+});

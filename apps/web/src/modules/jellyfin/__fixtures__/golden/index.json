@@ -1,0 +1,516 @@
+{
+  "description": "Every golden case. Each case replays on its own fresh adapter, after the cases in its dependsOn run on that adapter in the order listed (their answers are not compared, and their own dependsOn is not run: the list is complete), so a case may reuse their answers through its bindings (a play-session ID, a resource URL) or their state (display preferences). knownBroken marks a recorded answer that is wrong; intended marks a case whose fixture lists the answer the plugin gives instead, field by field. See README.md.",
+  "cases": [
+    { "id": "system/info-public", "profile": "player", "route": "GET /System/Info/Public" },
+    { "id": "system/info-public-emby", "profile": "player", "route": "GET /System/Info/Public" },
+    { "id": "system/info", "profile": "player", "route": "GET /System/Info" },
+    { "id": "system/ping-get", "profile": "player", "route": "GET /System/Ping" },
+    { "id": "system/ping-post", "profile": "player", "route": "POST /System/Ping" },
+    {
+      "id": "system/branding-configuration",
+      "profile": "player",
+      "route": "GET /Branding/Configuration"
+    },
+    {
+      "id": "system/activity-log",
+      "profile": "player",
+      "route": "GET /System/ActivityLog/Entries"
+    },
+    { "id": "system/plugins", "profile": "player", "route": "GET /Plugins" },
+    { "id": "system/prefix-root", "profile": "player", "route": "GET /" },
+    { "id": "system/web-redirect", "profile": "player", "route": "GET /web" },
+    { "id": "system/web-redirect-path", "profile": "player", "route": "GET /web/{*splat}" },
+    {
+      "id": "system/unknown-route",
+      "profile": "player",
+      "route": "ALL /{*splat}",
+      "intended": true
+    },
+    { "id": "auth/users-public", "profile": "player", "route": "GET /Users/Public" },
+    {
+      "id": "auth/quick-connect-enabled",
+      "profile": "player",
+      "route": "GET /QuickConnect/Enabled"
+    },
+    {
+      "id": "auth/authenticate-by-name",
+      "profile": "player",
+      "route": "POST /Users/AuthenticateByName"
+    },
+    {
+      "id": "auth/authenticate-by-name-pasted",
+      "profile": "player",
+      "route": "POST /Users/AuthenticateByName"
+    },
+    {
+      "id": "auth/authenticate-by-name-wrong-code",
+      "profile": "player",
+      "route": "POST /Users/AuthenticateByName"
+    },
+    {
+      "id": "auth/authenticate-by-name-missing-fields",
+      "profile": "player",
+      "route": "POST /Users/AuthenticateByName"
+    },
+    { "id": "auth/users-me", "profile": "player", "route": "GET /Users/Me" },
+    { "id": "auth/users-me-mediabrowser-header", "profile": "player", "route": "GET /Users/Me" },
+    { "id": "auth/users-me-missing-token", "profile": "player", "route": "GET /Users/Me" },
+    { "id": "auth/users-me-invalid-token", "profile": "player", "route": "GET /Users/Me" },
+    { "id": "auth/user-by-id", "profile": "player", "route": "GET /Users/:userId" },
+    {
+      "id": "auth/user-configuration",
+      "profile": "player",
+      "route": "GET /Users/:userId/Configuration"
+    },
+    {
+      "id": "auth/user-grouping-options",
+      "profile": "player",
+      "route": "GET /Users/:userId/GroupingOptions"
+    },
+    { "id": "browse/virtual-folders", "profile": "player", "route": "GET /Library/VirtualFolders" },
+    { "id": "browse/user-views", "profile": "player", "route": "GET /Users/:userId/Views" },
+    { "id": "browse/user-views-short", "profile": "player", "route": "GET /UserViews" },
+    { "id": "browse/user-items", "profile": "player", "route": "GET /Users/:userId/Items" },
+    { "id": "browse/user-items-page", "profile": "player", "route": "GET /Users/:userId/Items" },
+    {
+      "id": "browse/user-items-studios-library",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items"
+    },
+    {
+      "id": "browse/user-items-tags-library",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items"
+    },
+    {
+      "id": "browse/user-items-performer-parent",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items"
+    },
+    {
+      "id": "browse/user-items-studio-filter",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items"
+    },
+    {
+      "id": "browse/user-items-genre-filter-vr",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items"
+    },
+    {
+      "id": "browse/user-items-latest",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items/Latest"
+    },
+    { "id": "browse/items-latest", "profile": "player", "route": "GET /Items/Latest" },
+    { "id": "browse/items-suggestions", "profile": "player", "route": "GET /Items/Suggestions" },
+    { "id": "browse/items-search-term", "profile": "player", "route": "GET /Items" },
+    { "id": "browse/items-entity-library", "profile": "player", "route": "GET /Items" },
+    { "id": "browse/genres", "profile": "player", "route": "GET /Genres" },
+    { "id": "browse/genre-by-name", "profile": "player", "route": "GET /Genres/:genreName" },
+    { "id": "browse/genre-not-found", "profile": "player", "route": "GET /Genres/:genreName" },
+    { "id": "browse/studios", "profile": "player", "route": "GET /Studios" },
+    { "id": "browse/studio-by-name", "profile": "player", "route": "GET /Studios/:studioName" },
+    { "id": "browse/persons", "profile": "player", "route": "GET /Persons" },
+    { "id": "browse/shows-next-up", "profile": "player", "route": "GET /Shows/NextUp" },
+    { "id": "browse/shows-upcoming", "profile": "player", "route": "GET /Shows/Upcoming" },
+    { "id": "items/scene", "profile": "player", "route": "GET /Items/:itemId" },
+    {
+      "id": "items/scene-user-prefixed",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items/:itemId"
+    },
+    {
+      "id": "items/scene-without-artwork-or-people",
+      "profile": "player",
+      "route": "GET /Items/:itemId"
+    },
+    { "id": "items/scene-legacy-numeric-id", "profile": "player", "route": "GET /Items/:itemId" },
+    {
+      "id": "items/scene-unknown",
+      "profile": "player",
+      "route": "GET /Items/:itemId",
+      "intended": true
+    },
+    { "id": "items/invalid-id", "profile": "player", "route": "GET /Items/:itemId" },
+    { "id": "items/library-folder", "profile": "player", "route": "GET /Items/:itemId" },
+    { "id": "items/performer", "profile": "player", "route": "GET /Items/:itemId" },
+    { "id": "items/studio", "profile": "player", "route": "GET /Items/:itemId" },
+    { "id": "items/tag", "profile": "player", "route": "GET /Items/:itemId" },
+    { "id": "items/playlist", "profile": "player", "route": "GET /Items/:itemId" },
+    { "id": "items/similar", "profile": "player", "route": "GET /Items/:itemId/Similar" },
+    {
+      "id": "items/similar-user-prefixed",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items/:itemId/Similar"
+    },
+    { "id": "items/intros", "profile": "player", "route": "GET /Items/:itemId/Intros" },
+    {
+      "id": "items/intros-user-prefixed",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items/:itemId/Intros"
+    },
+    { "id": "search/hints", "profile": "player", "route": "GET /Search/Hints" },
+    { "id": "search/hints-camel-case", "profile": "player", "route": "GET /Search/Hints" },
+    { "id": "search/hints-too-short", "profile": "player", "route": "GET /Search/Hints" },
+    {
+      "id": "playback/playback-info-direct",
+      "profile": "player",
+      "route": "POST /Items/:itemId/PlaybackInfo"
+    },
+    {
+      "id": "playback/playback-info-remux",
+      "profile": "player",
+      "route": "POST /Items/:itemId/PlaybackInfo"
+    },
+    {
+      "id": "playback/playback-info-transcode",
+      "profile": "player",
+      "route": "POST /Items/:itemId/PlaybackInfo"
+    },
+    {
+      "id": "playback/playback-info-no-compatible-stream",
+      "profile": "player",
+      "route": "POST /Items/:itemId/PlaybackInfo"
+    },
+    {
+      "id": "playback/playback-info-get",
+      "profile": "player",
+      "route": "GET /Items/:itemId/PlaybackInfo"
+    },
+    {
+      "id": "playback/playback-info-user-prefixed-post",
+      "profile": "player",
+      "route": "POST /Users/:userId/Items/:itemId/PlaybackInfo"
+    },
+    {
+      "id": "playback/playback-info-user-prefixed-get",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items/:itemId/PlaybackInfo"
+    },
+    {
+      "id": "hls/master-from-play-session",
+      "profile": "player",
+      "route": "GET /Videos/:itemId/stream.:format",
+      "intended": true,
+      "dependsOn": ["playback/playback-info-direct"]
+    },
+    {
+      "id": "hls/master-without-play-session",
+      "profile": "player",
+      "route": "GET /Videos/:itemId/stream",
+      "intended": true
+    },
+    {
+      "id": "hls/master-head",
+      "profile": "player",
+      "route": "HEAD /Videos/:itemId/stream",
+      "intended": true,
+      "dependsOn": ["playback/playback-info-direct"]
+    },
+    {
+      "id": "hls/direct-play-url-with-format",
+      "profile": "player",
+      "route": "GET /Videos/:itemId/stream.:format",
+      "intended": true,
+      "dependsOn": ["playback/playback-info-direct"]
+    },
+    {
+      "id": "hls/direct-play-url-head-with-format",
+      "profile": "player",
+      "route": "HEAD /Videos/:itemId/stream.:format",
+      "intended": true,
+      "dependsOn": ["playback/playback-info-direct"]
+    },
+    {
+      "id": "hls/master-with-play-session",
+      "profile": "player",
+      "route": "GET /Videos/:itemId/stream",
+      "intended": true,
+      "dependsOn": ["playback/playback-info-direct"]
+    },
+    {
+      "id": "hls/master-emby",
+      "profile": "player",
+      "route": "GET /Videos/:itemId/stream",
+      "intended": true,
+      "dependsOn": ["playback/playback-info-direct"]
+    },
+    {
+      "id": "hls/resource-range",
+      "profile": "player",
+      "route": "GET /Playback/:sessionId/resources/:resourceId",
+      "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"]
+    },
+    {
+      "id": "hls/resource-range-unsatisfiable",
+      "profile": "player",
+      "route": "GET /Playback/:sessionId/resources/:resourceId",
+      "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"]
+    },
+    {
+      "id": "hls/resource-range-invalid",
+      "profile": "player",
+      "route": "GET /Playback/:sessionId/resources/:resourceId",
+      "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"]
+    },
+    {
+      "id": "hls/resource-multi-range",
+      "profile": "player",
+      "route": "GET /Playback/:sessionId/resources/:resourceId",
+      "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"]
+    },
+    {
+      "id": "hls/resource-multi-range-too-large",
+      "profile": "player",
+      "route": "GET /Playback/:sessionId/resources/:resourceId",
+      "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"]
+    },
+    {
+      "id": "hls/resource-not-modified",
+      "profile": "player",
+      "route": "GET /Playback/:sessionId/resources/:resourceId",
+      "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"]
+    },
+    {
+      "id": "hls/resource-head",
+      "profile": "player",
+      "route": "HEAD /Playback/:sessionId/resources/:resourceId",
+      "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"]
+    },
+    {
+      "id": "hls/resource-tampered-session",
+      "profile": "player",
+      "route": "GET /Playback/:sessionId/resources/:resourceId",
+      "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"]
+    },
+    {
+      "id": "hls/resource-head-tampered-session",
+      "profile": "player",
+      "route": "HEAD /Playback/:sessionId/resources/:resourceId",
+      "dependsOn": ["playback/playback-info-direct", "hls/master-from-play-session"]
+    },
+    {
+      "id": "hls/download-refused-for-players",
+      "profile": "player",
+      "route": "GET /Items/:itemId/Download"
+    },
+    { "id": "hls/sync-jobs-refused-for-players", "profile": "player", "route": "GET /Sync/Jobs" },
+    {
+      "id": "sessions/capabilities-full",
+      "profile": "player",
+      "route": "POST /Sessions/Capabilities/Full"
+    },
+    {
+      "id": "sessions/playing",
+      "profile": "player",
+      "route": "POST /Sessions/Playing",
+      "knownBroken": true
+    },
+    {
+      "id": "sessions/playing-progress",
+      "profile": "player",
+      "route": "POST /Sessions/Playing/Progress",
+      "knownBroken": true
+    },
+    {
+      "id": "sessions/playing-stopped",
+      "profile": "player",
+      "route": "POST /Sessions/Playing/Stopped",
+      "knownBroken": true,
+      "dependsOn": ["playback/playback-info-direct"]
+    },
+    {
+      "id": "userdata/mark-played",
+      "profile": "player",
+      "route": "POST /Users/:userId/PlayedItems/:itemId",
+      "knownBroken": true
+    },
+    {
+      "id": "userdata/mark-unplayed",
+      "profile": "player",
+      "route": "DELETE /Users/:userId/PlayedItems/:itemId",
+      "knownBroken": true
+    },
+    {
+      "id": "userdata/add-favorite",
+      "profile": "player",
+      "route": "POST /Users/:userId/FavoriteItems/:itemId",
+      "knownBroken": true
+    },
+    {
+      "id": "userdata/favorite-items",
+      "profile": "player",
+      "route": "GET /Users/:userId/FavoriteItems",
+      "knownBroken": true
+    },
+    {
+      "id": "userdata/items-is-favorite-filter",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items",
+      "knownBroken": true
+    },
+    {
+      "id": "userdata/scene-after-favorite",
+      "profile": "player",
+      "route": "GET /Items/:itemId",
+      "knownBroken": true
+    },
+    {
+      "id": "userdata/remove-favorite",
+      "profile": "player",
+      "route": "DELETE /Users/:userId/FavoriteItems/:itemId",
+      "knownBroken": true
+    },
+    {
+      "id": "userdata/resume",
+      "profile": "player",
+      "route": "GET /Users/:userId/Items/Resume",
+      "knownBroken": true
+    },
+    {
+      "id": "userdata/resume-short",
+      "profile": "player",
+      "route": "GET /UserItems/Resume",
+      "knownBroken": true
+    },
+    {
+      "id": "playlists/list",
+      "profile": "player",
+      "route": "GET /Users/:userId/Playlists",
+      "knownBroken": true
+    },
+    {
+      "id": "playlists/items",
+      "profile": "player",
+      "route": "GET /Users/:userId/Playlists/:playlistId/Items",
+      "knownBroken": true
+    },
+    {
+      "id": "playlists/image",
+      "profile": "player",
+      "route": "GET /Items/playlist-:playlistId/Images/:imageType",
+      "knownBroken": true,
+      "intended": true
+    },
+    {
+      "id": "images/scene-primary",
+      "profile": "player",
+      "route": "GET /Items/:itemId/Images/:imageType"
+    },
+    {
+      "id": "images/scene-primary-range",
+      "profile": "player",
+      "route": "GET /Items/:itemId/Images/:imageType"
+    },
+    {
+      "id": "images/scene-primary-not-modified-since",
+      "profile": "player",
+      "route": "GET /Items/:itemId/Images/:imageType"
+    },
+    {
+      "id": "images/scene-primary-indexed",
+      "profile": "player",
+      "route": "GET /Items/:itemId/Images/:imageType/:imageIndex"
+    },
+    {
+      "id": "images/scene-without-artwork",
+      "profile": "player",
+      "route": "GET /Items/:itemId/Images/:imageType"
+    },
+    {
+      "id": "images/performer",
+      "profile": "player",
+      "route": "GET /Items/:itemId/Images/:imageType"
+    },
+    {
+      "id": "preferences/display-defaults",
+      "profile": "player",
+      "route": "GET /DisplayPreferences/:displayPrefsId"
+    },
+    {
+      "id": "preferences/display-update",
+      "profile": "player",
+      "route": "POST /DisplayPreferences/:displayPrefsId"
+    },
+    {
+      "id": "preferences/display-after-update",
+      "profile": "player",
+      "route": "GET /DisplayPreferences/:displayPrefsId",
+      "dependsOn": ["preferences/display-update"]
+    },
+    {
+      "id": "preferences/display-invalid-id",
+      "profile": "player",
+      "route": "GET /DisplayPreferences/:displayPrefsId"
+    },
+    {
+      "id": "streamyfin/config",
+      "profile": "player",
+      "route": "GET /streamyfin/config",
+      "knownBroken": true
+    },
+    {
+      "id": "streamyfin/config-yaml",
+      "profile": "player",
+      "route": "GET /streamyfin/config/yaml",
+      "knownBroken": true
+    },
+    {
+      "id": "streamyfin/config-yaml-update",
+      "profile": "player",
+      "route": "POST /streamyfin/config/yaml",
+      "knownBroken": true
+    },
+    {
+      "id": "streamyfin/config-schema",
+      "profile": "player",
+      "route": "GET /streamyfin/config/schema"
+    },
+    {
+      "id": "streamyfin/config-default",
+      "profile": "player",
+      "route": "GET /streamyfin/config/default"
+    },
+    {
+      "id": "development/authenticate-by-name",
+      "profile": "development",
+      "route": "POST /Users/AuthenticateByName"
+    },
+    { "id": "development/users-me", "profile": "development", "route": "GET /Users/Me" },
+    {
+      "id": "development/image-with-catalog-credential",
+      "profile": "development",
+      "route": "GET /Items/:itemId/Images/:imageType"
+    },
+    {
+      "id": "development/playback-info",
+      "profile": "development",
+      "route": "POST /Items/:itemId/PlaybackInfo"
+    },
+    {
+      "id": "development/download",
+      "profile": "development",
+      "route": "GET /Items/:itemId/Download"
+    },
+    {
+      "id": "development/download-range",
+      "profile": "development",
+      "route": "GET /Items/:itemId/Download"
+    },
+    { "id": "development/sync-jobs", "profile": "development", "route": "GET /Sync/Jobs" },
+    { "id": "development/sync-jobs-create", "profile": "development", "route": "POST /Sync/Jobs" },
+    { "id": "development/sync-job-items", "profile": "development", "route": "GET /Sync/JobItems" },
+    {
+      "id": "development/sync-job-items-empty",
+      "profile": "development",
+      "route": "GET /Sync/JobItems"
+    },
+    {
+      "id": "development/sync-job-delete",
+      "profile": "development",
+      "route": "DELETE /Sync/Jobs/:jobId"
+    },
+    { "id": "development/sync-options", "profile": "development", "route": "GET /Sync/Options" }
+  ]
+}

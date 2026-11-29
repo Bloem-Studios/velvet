@@ -1,0 +1,12 @@
+{
+  "id": "system/web-redirect-path",
+  "profile": "player",
+  "route": "GET /web/{*splat}",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/web/index.html",
+    "headers": { "Accept": "application/json" }
+  },
+  "response": { "status": 302, "headers": { "location": "/jellyfin-login" } },
+  "coreCalls": []
+}

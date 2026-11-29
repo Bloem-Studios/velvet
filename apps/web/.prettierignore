@@ -1,0 +1,29 @@
+# Build outputs
+dist
+build
+.next
+out
+
+# Dependencies
+node_modules
+
+# Logs
+*.log
+
+# Cache
+.cache
+.parcel-cache
+.turbo
+
+# Misc
+coverage
+.DS_Store
+*.pem
+
+# Lock files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Generated files
+CHANGELOG.md

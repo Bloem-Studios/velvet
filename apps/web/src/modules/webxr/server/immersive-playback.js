@@ -1,0 +1,275 @@
+import crypto from 'crypto';
+import { Readable } from 'stream';
+
+import {
+  createVelvetPlaybackClient,
+  rewritePlaybackManifest,
+} from '../../../server/protocol/velvet-playback-client.js';
+import { actingAccountHeaders } from '../../../server/protocol/velvet-protocol-catalog.js';
+
+const MEDIA_HEADERS = [
+  'accept-ranges',
+  'cache-control',
+  'content-length',
+  'content-range',
+  'content-type',
+  'etag',
+  'last-modified',
+];
+
+const optionalDimension = (value, maximum) => {
+  const parsed = Number.parseInt(String(value || ''), 10);
+  return parsed > 0 ? Math.min(parsed, maximum) : 0;
+};
+
+const positiveNumber = (value) => {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : 0;
+};
+
+// The bitrate Core is asked for. A protocol route seals its own (`sealed`); the request's query
+// may only lower it, never raise it. Without a sealed bitrate the query
+// chooses it, 80 Mbps by default. A whole number of bits a second, from 1000 (libx264 takes kbit/s,
+// so less does not encode; a smaller positive value is that minimum, never unlimited) to 200 Mbps.
+export function requestBitrate(sealed, requested) {
+  const ceiling = positiveNumber(sealed);
+  const asked = positiveNumber(requested);
+  const chosen = ceiling ? (asked ? Math.min(ceiling, asked) : ceiling) : asked || 80_000_000;
+  return Math.min(Math.max(Math.floor(chosen), 1000), 200_000_000);
+}
+
+// overrides lets a protocol route set the frame cap itself: DeoVR sends `viewport=`, never
+// `screenWidth`, so its HLS rungs name their height.
+// A projection the client renders itself can be named (`overrides.projection`, Core's exact
+// presentation projection such as fisheye_200), so Core passes it through instead of deriving 2D.
+export function immersiveCapabilities(req = {}, overrides = {}) {
+  const query = { ...(req.query || {}) };
+  if (overrides.maxWidth) query.screenWidth = overrides.maxWidth;
+  if (overrides.maxHeight) query.screenHeight = overrides.maxHeight;
+  const projections = ['rectilinear', 'equirectangular', 'fisheye'];
+  if (overrides.projection && !projections.includes(overrides.projection)) {
+    projections.push(overrides.projection);
+  }
+  return {
+    containers: ['mp4', 'mkv', 'webm'],
+    // A protocol route names its headset's codecs (DeoVR, deovr-devices.js); otherwise all four.
+    videoCodecs: overrides.videoCodecs || ['h264', 'hevc', 'vp9', 'av1'],
+    audioCodecs: ['aac', 'opus', 'ac3', 'eac3'],
+    subtitleFormats: ['webvtt', 'vtt'],
+    hdrFormats: ['sdr', 'hdr10', 'hlg'],
+    // A headset that names no frame limit sends 0 (unknown), so Core
+    // direct-plays 8K HEVC instead of converting it to fit 4096.
+    maxWidth: optionalDimension(query.screenWidth || query.width, 8192),
+    maxHeight: optionalDimension(query.screenHeight || query.height, 8192),
+    maxBitrate: requestBitrate(overrides.maxBitrate, query.maxBitrate),
+    maxFrameRate: positiveNumber(overrides.maxFrameRate),
+    maxH264Level: positiveNumber(overrides.maxH264Level),
+    projections,
+    stereoLayouts: ['mono', 'side_by_side', 'top_bottom'],
+    // A protocol route can ask for one view mode only (DeoVR's one-eye picture: derived_2d).
+    vrViewModes: overrides.vrViewModes || ['immersive', 'viewport_2d', 'derived_2d'],
+    preferredSourceIds: [],
+    allowRemux: true,
+    allowTranscode: true,
+    // A VR player (DeoVR) declares itself spatial VR, so Core can plan immersive playback.
+    ...(overrides.devicePresentationClass
+      ? { devicePresentationClass: overrides.devicePresentationClass }
+      : {}),
+  };
+}
+
+export function createImmersivePlaybackGateway({
+  baseUrl,
+  token,
+  protocolBase,
+  fetchImpl = globalThis.fetch,
+} = {}) {
+  const playback = createVelvetPlaybackClient({ baseUrl, token, fetchImpl });
+  if (!String(token || '').trim()) throw new Error('Immersive playback requires a credential');
+
+  // A session handle proves the session is the owner's. A protocol route also binds it to what
+  // its grant opens (`binding`: the scene and the sealed delivery), so a handle made for one
+  // rung, rendition or scene is refused with any other grant.
+  const sign = (sessionId, userId, binding = '') => {
+    const proof = crypto
+      .createHmac('sha256', token)
+      .update(`${String(userId)}\n${sessionId}${binding ? `\n${binding}` : ''}`)
+      .digest('base64url');
+    return `${sessionId}.${proof}`;
+  };
+  const verify = (value, userId, binding = '') => {
+    const suppliedValue = String(value || '');
+    const splitAt = suppliedValue.lastIndexOf('.');
+    if (splitAt < 1) return null;
+    const sessionId = suppliedValue.slice(0, splitAt);
+    const supplied = Buffer.from(suppliedValue.slice(splitAt + 1));
+    const expected = Buffer.from(sign(sessionId, userId, binding).slice(splitAt + 1));
+    return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected)
+      ? sessionId
+      : null;
+  };
+  // A DeoVR player's credential headers: Core runs the call as the credential's owner and
+  // revalidates it. A Hub request authenticated by a player credential carries them
+  // on req.user. Browser-session and Hub-token requests keep the protocol service identity and
+  // name the user's Core account under the acting-account contract, so Core counts
+  // the play as that user's scene open: the account the caller resolved for this request
+  // (actingAccount; the Hub passes it explicitly), else a DeoVR session's.
+  const ownerHeaders = (req, actingAccount = '') =>
+    req.deovrUser?.coreHeaders ||
+    req.user?.coreHeaders ||
+    actingAccountHeaders(actingAccount || req.deovrUser?.accountId);
+  const ownerId = (req) =>
+    req.deovrUser?.userId || req.session?.user?.id || req.user?.id || 'immersive-local';
+  const routeBase = (req) =>
+    typeof protocolBase === 'function' ? protocolBase(req) : String(protocolBase || '/deovr');
+
+  const proxy = async (upstream, req, res, handle) => {
+    res.status(upstream.status);
+    for (const name of MEDIA_HEADERS) {
+      const value = upstream.headers.get(name);
+      if (value) res.setHeader(name, value);
+    }
+    if (req.method === 'HEAD' || !upstream.body) return res.end();
+    const contentType = upstream.headers.get('content-type') || '';
+    if (contentType.includes('mpegurl')) {
+      const manifest = await upstream.text();
+      if (Buffer.byteLength(manifest) > 8 * 1024 * 1024) {
+        return res.status(502).json({ error: 'Playback manifest exceeded its supported size' });
+      }
+      res.removeHeader('content-length');
+      return res.send(rewritePlaybackManifest(manifest, routeBase(req), handle));
+    }
+    await new Promise((resolve, reject) => {
+      const stream = Readable.fromWeb(upstream.body);
+      stream.once('error', reject);
+      res.once('close', () => stream.destroy());
+      res.once('finish', resolve);
+      stream.pipe(res);
+    });
+  };
+
+  const createSession = async (req, sceneId, options = {}) => {
+    // A protocol route names the rendition itself (sealed in its grant); only a caller that
+    // does not (the Hub) takes it from the query.
+    const renditionId = Object.hasOwn(options, 'renditionId')
+      ? options.renditionId
+      : req.query?.renditionId;
+    const plan = await playback.createPlan(sceneId, {
+      renditionId: String(renditionId || ''),
+      capabilities: immersiveCapabilities(req, options),
+      headers: ownerHeaders(req, options.actingAccount),
+      xrMode: options.xrMode || '',
+      flatEyeMode: options.flatEyeMode || '',
+    });
+    return { plan, handle: sign(plan.sessionId, ownerId(req)) };
+  };
+
+  return {
+    createSession,
+    // Artwork and seek assets for a player, as its owner (the owner's image policy applies).
+    fetchArtwork: (req, path, { method = 'GET', headers = {} } = {}) =>
+      playback.fetchPath(path, { method, headers: { ...headers, ...ownerHeaders(req) } }),
+    // Owner-scoped Core JSON (the player's own favorites, history, playlists, settings), read
+    // with the player credential. Null without one: a browser session's user data is not here.
+    async fetchOwnerJson(req, path) {
+      if (!req.deovrUser?.coreHeaders && !req.user?.coreHeaders) return null;
+      const upstream = await playback.fetchPath(path, {
+        headers: { Accept: 'application/json', ...ownerHeaders(req) },
+      });
+      if (!upstream.ok) {
+        const error = new Error(`Velvet owner request failed (${upstream.status})`);
+        error.status = upstream.status;
+        throw error;
+      }
+      return upstream.json();
+    },
+    // Asks Core for a rendition's seek video as the player's owner, so Core's per-credential
+    // bounds apply. Resolves to the HTTP status (202 asked, 429 over a bound).
+    async requestSeekVideo(req, sceneId, renditionId) {
+      const upstream = await playback.fetchPath(
+        `/api/v1/scenes/${encodeURIComponent(sceneId)}/renditions/${encodeURIComponent(
+          renditionId
+        )}/seek-video`,
+        { method: 'POST', headers: { Accept: 'application/json', ...ownerHeaders(req) } }
+      );
+      return {
+        status: upstream.status,
+        retryAfter: Number(upstream.headers.get('retry-after')) || 0,
+      };
+    },
+    // The original file, inline with byte ranges, for players that decode it directly.
+    async streamOriginal(req, res, sceneId, renditionId) {
+      const headers = {};
+      for (const name of ['range', 'if-range', 'if-none-match', 'if-modified-since']) {
+        if (req.headers?.[name]) headers[name] = req.headers[name];
+      }
+      const upstream = await playback.fetchPath(
+        `/api/v1/scenes/${encodeURIComponent(sceneId)}/renditions/${encodeURIComponent(
+          renditionId
+        )}/media`,
+        {
+          method: req.method === 'HEAD' ? 'HEAD' : 'GET',
+          headers: { ...headers, ...ownerHeaders(req) },
+        }
+      );
+      await proxy(upstream, req, res, '');
+    },
+    async streamScene(req, res, sceneId, options = {}) {
+      const userId = ownerId(req);
+      const binding = String(options.binding || '');
+      let handle = String(req.query?.playSessionId || '');
+      let sessionId = verify(handle, userId, binding);
+      // A bound request presents its own session or none: another handle is refused.
+      if (!sessionId && handle && binding) {
+        return res.status(404).json({ error: 'Playback session not found' });
+      }
+      if (!sessionId) {
+        const { plan } = await createSession(req, sceneId, options);
+        sessionId = plan.sessionId;
+        handle = sign(sessionId, userId, binding);
+      }
+      const upstream = await playback.fetchMaster(sessionId, {
+        method: req.method === 'HEAD' ? 'HEAD' : 'GET',
+        headers: ownerHeaders(req, options.actingAccount),
+      });
+      await proxy(upstream, req, res, handle);
+    },
+    // options are the video's own plan options (projection, view mode), so a script session is
+    // planned like the video it goes with and never needs a conversion Core cannot make.
+    async streamTimedAction(req, res, sceneId, axis = 'stroke', options = {}) {
+      const { plan } = await createSession(req, sceneId, options);
+      const manifest = await playback.getSession(plan.sessionId, {
+        headers: ownerHeaders(req, options.actingAccount),
+      });
+      if (manifest.status !== 'ready') {
+        res.setHeader('retry-after', '2');
+        return res.status(425).json({ error: 'Timed action is not ready' });
+      }
+      // Core names the track's content `url` (PlaybackTimedActionResource). The DeoVR and Hub
+      // script routes both read it here.
+      const track = (manifest.timedActions || []).find((item) => item.axis === axis);
+      const resource = /\/resources\/([^/?]+)/.exec(String(track?.url || ''));
+      if (!resource) return res.status(404).json({ error: 'Timed action not found' });
+      const upstream = await playback.fetchResource(plan.sessionId, resource[1], {
+        method: 'GET',
+        headers: ownerHeaders(req, options.actingAccount),
+      });
+      await proxy(upstream, req, res, '');
+    },
+    async streamResource(req, res, sessionId, resourceId, { binding = '' } = {}) {
+      const handle = String(req.query?.playSessionId || '');
+      if (verify(handle, ownerId(req), String(binding || '')) !== sessionId) {
+        return res.status(404).json({ error: 'Playback resource not found' });
+      }
+      const headers = {};
+      for (const name of ['range', 'if-none-match', 'if-modified-since']) {
+        if (req.headers[name]) headers[name] = req.headers[name];
+      }
+      const upstream = await playback.fetchResource(sessionId, resourceId, {
+        method: req.method === 'HEAD' ? 'HEAD' : 'GET',
+        headers: { ...headers, ...ownerHeaders(req) },
+      });
+      await proxy(upstream, req, res, handle);
+    },
+  };
+}

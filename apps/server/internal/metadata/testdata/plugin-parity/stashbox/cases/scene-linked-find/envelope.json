@@ -1,0 +1,297 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "remote-scene",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "title",
+      "value": "Local scene"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "details",
+      "value": "Provider details"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "release_date",
+      "value": "2026-01-02"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "urls",
+      "value": [
+        {
+          "url": "https://example.test/scene"
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "studio",
+      "value": {
+        "id": "studio-1",
+        "name": "Studio"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "tags",
+      "value": [
+        {
+          "id": "tag-1",
+          "name": "Tag"
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "performers",
+      "value": [
+        {
+          "as": "",
+          "performer": {
+            "id": "performer-1",
+            "name": "Performer"
+          }
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "images",
+      "value": [
+        {
+          "height": 720,
+          "id": "cover-1",
+          "url": "https://images.stashdb.org/s/1.jpg",
+          "width": 1280
+        },
+        {
+          "height": 1,
+          "id": "",
+          "url": "https://images.stashdb.org/s/skip.jpg",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "fingerprints",
+      "value": [
+        {
+          "algorithm": "PHASH",
+          "duration": 60,
+          "hash": "abc"
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "director",
+      "value": "Director"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "code",
+      "value": "CODE"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "scene_image_set",
+      "value": {
+        "galleryExternalId": "remote-scene:images",
+        "images": [
+          {
+            "attribution": "StashDB",
+            "externalId": "cover-1",
+            "height": 720,
+            "rights": "provider terms apply",
+            "url": "https://images.stashdb.org/s/1.jpg",
+            "width": 1280
+          }
+        ],
+        "provider": "stashdb",
+        "sceneExternalId": "remote-scene",
+        "title": "Local scene — StashDB"
+      }
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "matched"
+}

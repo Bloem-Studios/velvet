@@ -1,0 +1,12 @@
+{
+  "claims": [],
+  "outcome": "matched",
+  "requests": [
+    {
+      "operationName": "FindScene",
+      "variables": {
+        "id": "remote-scene"
+      }
+    }
+  ]
+}

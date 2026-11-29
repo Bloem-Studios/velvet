@@ -1,0 +1,217 @@
+package backup_test
+
+import (
+	"archive/zip"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/Velvet-Project/velvet-server/internal/testsupport/storagetest"
+
+	"github.com/Velvet-Project/velvet-server/internal/backup"
+	"github.com/Velvet-Project/velvet-server/internal/extensions"
+	"github.com/Velvet-Project/velvet-server/internal/storage"
+)
+
+const libraryID = "00000000-0000-4000-8000-000000000001"
+
+func TestInstallationBackupOmitsSensitiveExtensionPackageAndOwnedData(t *testing.T) {
+	ctx := context.Background()
+	database, err := storage.Open(ctx, storage.Config{DSN: storagetest.DSN(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+	registry, err := extensions.NewRegistry(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	install := func(id string, sensitive bool) {
+		t.Helper()
+		manifest := extensions.Manifest{ID: id, Name: id, Version: "1.0.0", ContractRange: extensions.ContractVersion,
+			Executable: "extension.wasm", SensitiveData: sensitive,
+			Permissions: []extensions.Permission{extensions.PermissionUserData},
+			Limits: extensions.Limits{TimeoutSeconds: 5, MaxConcurrentTasks: 1, MaxEventRetries: 3,
+				MaxStorageBytes: 1 << 20, MaxResponseBytes: 1 << 20}}
+		digest := sha256.Sum256([]byte(id))
+		if _, err := registry.Install(ctx, manifest, []byte("wasm"), hex.EncodeToString(digest[:])); err != nil {
+			t.Fatalf("install %s: %v", id, err)
+		}
+	}
+	install("app.velvet.safe", false)
+	install("app.velvet.people-identification", true)
+	root := t.TempDir()
+	service, err := backup.New(database, backup.Config{Root: root, Extensions: registry})
+	if err != nil {
+		t.Fatal(err)
+	}
+	created, err := service.Create(ctx, libraryID, backup.CreateRequest{})
+	if err != nil {
+		t.Fatalf("create backup: %v", err)
+	}
+	archive, err := zip.OpenReader(filepath.Join(root, created.ArtifactName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer archive.Close()
+	var safeFound bool
+	for _, entry := range archive.File {
+		if strings.Contains(entry.Name, "people-identification") {
+			t.Fatalf("general backup included sensitive extension entry %q", entry.Name)
+		}
+		if strings.Contains(entry.Name, "app.velvet.safe") {
+			safeFound = true
+		}
+	}
+	if !safeFound {
+		t.Fatal("general backup unexpectedly omitted non-sensitive extension")
+	}
+}
+
+func TestEncryptedBackupDryRunAndRestoreManagedMedia(t *testing.T) {
+	ctx := context.Background()
+	database, err := storage.Open(ctx, storage.Config{DSN: storagetest.DSN(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+	backupRoot, mediaRoot := t.TempDir(), t.TempDir()
+	original := filepath.Join(mediaRoot, "images", "performers", "gallery", "source", "actor", "portrait.jpg")
+	if err := os.MkdirAll(filepath.Dir(original), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(original, []byte("owned-image"), 0o640); err != nil {
+		t.Fatal(err)
+	}
+	service, err := backup.New(database, backup.Config{Root: backupRoot, ManagedMediaRoot: mediaRoot, DatabaseDriver: "postgres", BuildVersion: "test", EncryptionKey: []byte("0123456789abcdef0123456789abcdef")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	created, err := service.Create(ctx, libraryID, backup.CreateRequest{Encrypted: true, IncludeManagedMedia: true})
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if !created.Encrypted || created.Status != "completed" || created.ArtifactSHA256 == "" {
+		t.Fatalf("unexpected backup: %#v", created)
+	}
+	if err := os.Remove(original); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := service.PlanRestore(ctx, libraryID, created.ID, backup.RestoreRequest{})
+	if err != nil {
+		t.Fatalf("plan: %v", err)
+	}
+	if len(plan.Conflicts) != 0 || len(plan.MissingManagedMedia) != 1 || plan.Confirmation == "" {
+		t.Fatalf("unexpected plan: %#v", plan)
+	}
+	if _, err = service.ApplyRestore(ctx, libraryID, plan.RestoreID, "APPLY_RESTORE:wrong"); !errors.Is(err, backup.ErrInvalid) {
+		t.Fatalf("expected confirmation rejection, got %v", err)
+	}
+	if _, err = service.ApplyRestore(ctx, libraryID, plan.RestoreID, plan.Confirmation); err != nil {
+		t.Fatalf("apply: %v", err)
+	}
+	contents, err := os.ReadFile(original)
+	if err != nil || string(contents) != "owned-image" {
+		t.Fatalf("restored bytes: %q %v", contents, err)
+	}
+	items, err := service.List(ctx, libraryID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) < 2 {
+		t.Fatalf("expected source and pre-restore recovery backups, got %d", len(items))
+	}
+}
+
+func TestRestoreRefusesManagedMediaOverwrite(t *testing.T) {
+	ctx := context.Background()
+	database, err := storage.Open(ctx, storage.Config{DSN: storagetest.DSN(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer database.Close()
+	backupRoot, mediaRoot := t.TempDir(), t.TempDir()
+	path := filepath.Join(mediaRoot, "clip.mp4")
+	_ = os.WriteFile(path, []byte("old"), 0o640)
+	service, _ := backup.New(database, backup.Config{Root: backupRoot, ManagedMediaRoot: mediaRoot})
+	created, err := service.Create(ctx, libraryID, backup.CreateRequest{IncludeManagedMedia: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = os.WriteFile(path, []byte("new"), 0o640)
+	plan, err := service.PlanRestore(ctx, libraryID, created.ID, backup.RestoreRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Conflicts) != 1 {
+		t.Fatalf("expected one conflict: %#v", plan)
+	}
+	if _, err = service.ApplyRestore(ctx, libraryID, plan.RestoreID, plan.Confirmation); !errors.Is(err, backup.ErrConflict) {
+		t.Fatalf("expected conflict, got %v", err)
+	}
+	run, err := database.GetRestoreRun(ctx, plan.RestoreID, libraryID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if run.Status != "failed" || run.ErrorCode != "conflict" {
+		t.Fatalf("restore failure was not durable: %#v", run)
+	}
+	contents, _ := os.ReadFile(path)
+	if string(contents) != "new" {
+		t.Fatalf("restore overwrote current media: %q", contents)
+	}
+}
+
+func TestFreshDatabaseDiscoversCopiedBackupByStableID(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	first, err := storage.Open(ctx, storage.Config{DSN: storagetest.DSN(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256([]byte("backup-audit-actor"))
+	createdAudit, err := first.RecordAuthorizationAuditEvent(ctx, storage.RecordAuthorizationAuditEventParams{ActorKind: "system", ActorSubjectDigest: hex.EncodeToString(digest[:]), ActorRole: "system", Action: "backup.fixture", Outcome: "completed", RequestID: "backup-test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	creator, _ := backup.New(first, backup.Config{Root: root})
+	created, err := creator.Create(ctx, libraryID, backup.CreateRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = first.Close()
+	second, err := storage.Open(ctx, storage.Config{DSN: storagetest.DSN(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer second.Close()
+	restorer, _ := backup.New(second, backup.Config{Root: root})
+	plan, err := restorer.PlanRestore(ctx, libraryID, created.ID, backup.RestoreRequest{})
+	if err != nil {
+		t.Fatalf("discover copied backup: %v", err)
+	}
+	if plan.BackupID != created.ID || plan.PlanDigest == "" {
+		t.Fatalf("unexpected plan: %#v", plan)
+	}
+	if _, err = restorer.ApplyRestore(ctx, libraryID, plan.RestoreID, plan.Confirmation); err != nil {
+		t.Fatalf("apply fresh restore: %v", err)
+	}
+	events, err := second.ListAuthorizationAuditEvents(ctx, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, event := range events {
+		if event.ID == createdAudit.ID {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("non-catalog Core state was not restored: %#v", events)
+	}
+}

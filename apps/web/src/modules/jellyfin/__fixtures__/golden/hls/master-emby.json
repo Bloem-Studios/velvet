@@ -1,0 +1,43 @@
+{
+  "id": "hls/master-emby",
+  "profile": "player",
+  "route": "GET /Videos/:itemId/stream",
+  "note": "Under /emby the manifest points its resources at /emby/Playback/….",
+  "intended": {
+    "reason": "The plugin computes Content-Length and ETag from the rewritten manifest, on GET and HEAD alike. Node keeps Core's ETag, which describes the manifest before the rewrite, and on HEAD also Core's Content-Length.",
+    "response": { "headers": { "etag": "\"<sha256:body>\"" } }
+  },
+  "dependsOn": ["playback/playback-info-direct"],
+  "bindings": [
+    {
+      "from": "playback/playback-info-direct",
+      "extract": { "jsonPointer": "/PlaySessionId" },
+      "into": "{{playSessionId}}",
+      "encode": "uriComponent"
+    }
+  ],
+  "request": {
+    "method": "GET",
+    "path": "/emby/Videos/22222222-2222-4222-8222-222222222222/stream?playSessionId={{playSessionId}}",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "private, no-cache",
+      "content-length": "238",
+      "content-type": "application/vnd.apple.mpegurl; charset=utf-8",
+      "etag": "\"ded0b39de48b3a85e2d10410956c78f4c427e89a131b5664ce581bf303856792\"",
+      "last-modified": "Fri, 02 Jan 2026 03:04:05 GMT"
+    },
+    "bodyText": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000000\n/emby/Playback/77777777-7777-4777-8777-777777777771/resources/88888888-8888-4888-8888-888888888888?playSessionId=77777777-7777-4777-8777-777777777771.<proof>\n"
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/playback-sessions/77777777-7777-4777-8777-777777777771/master.m3u8",
+      "credential": "protocol+owner"
+    }
+  ]
+}

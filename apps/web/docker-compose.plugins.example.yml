@@ -1,0 +1,135 @@
+# docker-compose.plugins.example.yml
+#
+# Minimal example demonstrating the "live mount" pattern for Velvet plugins.
+#
+# Philosophy:
+# - The main velvet image/container does **not** store or `npm install`
+#   any plugins at build or image layer time.
+# - Plugins (public or private) are provided to the running container at
+#   **startup** via volume mounts.
+# - The app discovers plugin locations from runtime config / environment
+#   (see VELVET_PLUGINS_DIR below).
+#
+# Two common patterns are shown:
+#   1. Local development: bind-mount your checkout of velvet-plugins/.
+#   2. Private packages (e.g. a published user-data plugin package): use a small
+#      one-shot "prep" service that does `npm install` into a named volume.
+#
+# See also the plugin's CONSUMING_APP_SETUP.md for full registry, token, and
+# consumption details (this compose focuses on the mount/startup pattern).
+#
+# Usage:
+#   # Local dev mount
+#   docker compose -f docker-compose.yml -f docker-compose.plugins.example.yml up
+#
+#   # Or for private package flow (prep the volume first)
+#   docker compose -f docker-compose.yml -f docker-compose.plugins.example.yml run --rm plugin-prep
+#   docker compose -f docker-compose.yml -f docker-compose.plugins.example.yml up velvet
+#
+# Plugin code is loaded server-side from the mounted path. The browser receives only
+# the sanitized module availability manifest from /api/plugins.
+
+services:
+  velvet:
+    # Inherits most config from the main docker-compose.yml
+    # We only add the plugin-related volumes + env here.
+    volumes:
+      # ---------------------------------------------------------
+      # Pattern 1: Local development mount (recommended for working on plugins)
+      # Mount your local velvet-plugins checkout directly.
+      # The path below assumes you have the repo layout:
+      #   /your-work/velvet-plugins/user-data-plugin
+      #   /your-work/velvet
+      # ---------------------------------------------------------
+      - ../velvet-plugins/user-data-plugin:/plugins/user-data-plugin:ro
+
+      # Optional persistent data for plugin-owned storage.
+      # - plugin-data:/app/data
+
+      # ---------------------------------------------------------
+      # Pattern 2: Private npm package via named volume (see plugin-prep below)
+      # Uncomment the next line and comment out the bind mount above when using private packages.
+      # - plugin-store:/plugins:ro
+      # ---------------------------------------------------------
+
+    environment:
+      # Tell the app where plugins live inside the container.
+      VELVET_PLUGINS_DIR: /plugins
+
+      # Master switch. You can also control this via your normal server-side config.
+      VELVET_ENABLE_PLUGINS: 'true'
+
+      # Declare one or more mounted plugin sources.
+      # VELVET_PLUGIN_SOURCES_JSON: '{"plugins":{"userData":{"kind":"path","path":"/plugins/user-data-plugin"}}}'
+
+      # Plugin-owned persistence should store data under VELVET_PLUGIN_DATA_DIR.
+      VELVET_PLUGIN_DATA_DIR: /app/data/plugins
+
+    # If you want the prep service to run automatically before the app:
+    # depends_on:
+    #   plugin-prep:
+    #     condition: service_completed_successfully
+
+  # ---------------------------------------------------------
+  # One-shot service to "live pull" a private scoped plugin via npm.
+  #
+  # This is useful when the plugin is published as a private package
+  # to GitHub Packages (see CONSUMING_APP_SETUP.md in the user-data-plugin
+  # repo for full details).
+  #
+  # Run it like this when you want to refresh the plugin:
+  #   docker compose -f docker-compose.yml -f docker-compose.plugins.example.yml run --rm plugin-prep
+  #
+  # It installs into a named volume that the main service can then mount read-only.
+  # This way the main velvet image never contains the private package
+  # or the registry credentials.
+  #
+  # .npmrc setup (required for private package installs):
+  #   @velvet-project:registry=https://npm.pkg.github.com
+  #   //npm.pkg.github.com/:_authToken=${GITHUB_PACKAGE_TOKEN}
+  #
+  # - Token needs `read:packages` access to the private package.
+  # - Mount a temporary .npmrc (with token) only into the prep step.
+  # ---------------------------------------------------------
+  plugin-prep:
+    image: node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+    container_name: velvet-plugin-prep
+    volumes:
+      - plugin-store:/plugins
+      # Mount a .npmrc containing the plugin registry + GITHUB_PACKAGE_TOKEN for private install.
+      # Example .npmrc (do not commit real tokens):
+      #   @velvet-project:registry=https://npm.pkg.github.com
+      #   //npm.pkg.github.com/:_authToken=ghp_xxxxxxxx
+      # - ./.npmrc-for-plugins:/root/.npmrc:ro
+    working_dir: /plugins
+    command: >
+      sh -c '
+        set -e
+        echo "📦 Preparing private Velvet plugins (live at container startup model)..."
+        mkdir -p user-data-plugin
+        cd user-data-plugin
+
+        # For GitHub Packages, the .npmrc (mounted above) should configure the plugin package scope.
+        # If using env, you can also do:
+        # npm config set @velvet-project:registry https://npm.pkg.github.com
+        # npm config set //npm.pkg.github.com/:_authToken ${GITHUB_PACKAGE_TOKEN}
+
+        npm install "$${USER_DATA_PLUGIN_PACKAGE:-@velvet-project/velvet-user-data}@latest" \
+          --prefer-offline \
+          --no-audit \
+          --no-fund
+
+        echo "✅ Plugin installed into volume at /plugins/user-data-plugin"
+        ls -la
+      '
+    restart: 'no'
+    profiles:
+      - plugins-prep # run explicitly with --profile or via `run`
+
+volumes:
+  # Named volume used by the private-package prep flow.
+  # Persists the installed plugin(s) across runs without polluting the main image.
+  plugin-store:
+    driver: local
+# Networks are usually inherited from the base compose.
+# If running this file standalone you may need to define the network.

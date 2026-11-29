@@ -1,0 +1,6 @@
+services:
+  velvet-server:
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128:rw
+    group_add:
+      - "${VELVET_RENDER_GID:?Set VELVET_RENDER_GID to the host render group GID}"

@@ -1,0 +1,72 @@
+{
+  "description": "A provider without studio search answers with GraphQL errors; the exact-name lookup resolves the studio.",
+  "provider": {
+    "key": "theporndb",
+    "name": "ThePornDB",
+    "allowedFields": [
+      "external_alias",
+      "name",
+      "aliases",
+      "urls",
+      "images",
+      "studio_image_set"
+    ]
+  },
+  "entity": {
+    "kind": "studio",
+    "name": "AZQ Girlfriends"
+  },
+  "holdForReview": true,
+  "responses": {
+    "SearchStudio": [
+      {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "searchStudio is unavailable"
+            }
+          ]
+        }
+      }
+    ],
+    "FindStudioByName": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findStudio": {
+              "id": "remote-studio",
+              "name": "AZQ Girlfriends",
+              "aliases": [
+                "AZQ"
+              ],
+              "urls": [],
+              "images": [],
+              "deleted": false
+            }
+          }
+        }
+      }
+    ],
+    "FindStudio": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "findStudio": {
+              "id": "remote-studio",
+              "name": "AZQ Girlfriends",
+              "aliases": [
+                "AZQ"
+              ],
+              "urls": [],
+              "images": [],
+              "deleted": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

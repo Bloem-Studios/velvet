@@ -1,0 +1,16 @@
+{
+  "id": "auth/user-grouping-options",
+  "profile": "player",
+  "route": "GET /Users/:userId/GroupingOptions",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Users/0123456789abcdef0123456789abcdef/GroupingOptions",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": []
+  },
+  "coreCalls": []
+}

@@ -1,0 +1,233 @@
+import { useQuery } from '@tanstack/react-query';
+import { requestSessionCheck } from '../../platform/auth/accountCheck';
+import {
+  readUserDataCapability,
+  readUserDataStatus,
+  userDataActivationQueryOptions,
+  userDataCapabilityQueryOptions,
+} from '../../platform/velvet/userDataCapability';
+import { VelvetSdkError } from '../../platform/velvet/sdkTransport';
+import { lastAccountDigest, resolveAccountBucket, resolveAccountDigest } from './accountBuckets';
+import { AccountChangedError, accountCurrent, type AccountToken } from './accountState';
+import { isUserDataUnavailableForPrincipal } from './userDataAvailability';
+
+/**
+ * Where this session's account collections (favorite performers, studios, and tags; settings;
+ * preferences; playlists; history) live:
+ *
+ * - 'core': signed in, with explicit server storage authority from the optional user-data
+ *   plugin. Every read and write goes through Core, which forwards it to the plugin; the
+ *   browser keeps at most a per-tab cache.
+ * - 'browser': signed out, an auth-disabled session, no user-data plugin, unknown server capability, or a plugin too old
+ *   for the account collections. The data is Browser-Stored Data in this account's own bucket
+ *   (see accountBuckets).
+ */
+export type UserDataHome = 'core' | 'browser';
+
+type Collection =
+  | 'favorites'
+  | 'history'
+  | 'playlists'
+  | 'preferences'
+  | 'recommendation_feedback'
+  | 'release_following'
+  | 'visual';
+
+// Storage permission comes from system info. An older or unavailable resource can fall back
+// independently, without changing another collection's last resolved home.
+const upgrades = new Set<Collection>();
+const collectionHomes = new Map<Collection, HomeAuthority>();
+let lastAuthority: HomeAuthority | undefined;
+
+const isUpgradeRequired = (error: unknown): boolean =>
+  error instanceof VelvetSdkError && error.code === 'user_data_upgrade_required';
+
+/** True when Core answered that it holds no account collections for this sign-in. */
+export const isUserDataHomeUnavailable = (error: unknown): boolean =>
+  isUpgradeRequired(error) || isUserDataUnavailableForPrincipal(error);
+
+interface HomeOptions {
+  /** A newer optional resource must not silently change account storage authority. */
+  fallback?: 'error';
+  /** Re-read activation and storage authority together before choosing a home. */
+  fresh?: boolean;
+  /** Aborts the home lookup, for example with the account the operation is for. */
+  signal?: AbortSignal;
+  /** For writes, the session observed when the change was made. */
+  account?: AccountToken;
+  collection?: Collection;
+}
+
+interface ActiveHomeOptions extends HomeOptions {
+  /** Inactive or unreadable activation skips background work, without changing its data. */
+  activeOnly: true;
+}
+
+interface HomeAuthority {
+  account: string | null;
+  home: UserDataHome;
+  active: boolean;
+}
+
+/** A captured account/home for an operation, including authority for deferred completion. */
+export interface UserDataScope {
+  account: string | null;
+  isCurrent: () => Promise<boolean>;
+}
+
+type HomeOperation<T> = (scope: UserDataScope) => T | Promise<T>;
+
+const changedHome = () =>
+  new VelvetSdkError('User data is unavailable.', 'user_data_context_changed', {
+    status: 503,
+    method: 'GET',
+  });
+
+const accountChanged = () => {
+  requestSessionCheck('account-change');
+  return new AccountChangedError();
+};
+
+const resolveAuthority = async (options: HomeOptions = {}): Promise<HomeAuthority> => {
+  const { fresh, collection, account: token } = options;
+  const signal = token?.signal ?? options.signal;
+  const bucket = token ? await resolveAccountBucket(token) : null;
+  const account = await resolveAccountDigest(signal);
+  if (bucket && account !== bucket.digest) throw accountChanged();
+  const status = fresh ? await readUserDataStatus(0) : null;
+  const needsUpgrade = collection !== undefined && upgrades.has(collection);
+  const available = fresh
+    ? status?.available === true && status.enabled !== false
+    : account && !needsUpgrade && (await readUserDataCapability());
+  // Identity can change while the capability is pending. Verify the session again before
+  // handing an operation its storage home.
+  if ((await resolveAccountDigest(signal)) !== account) {
+    if (token) throw accountChanged();
+    throw changedHome();
+  }
+  const home = account && !needsUpgrade && available ? 'core' : 'browser';
+  return { account, home, active: status?.enabled === true };
+};
+
+/** Resolves the session's account and its server storage authority. */
+export const resolveUserDataHome = async (): Promise<UserDataHome> => {
+  const authority = await resolveAuthority();
+  if (authority.account === lastAccountDigest()) {
+    if (lastAuthority?.account !== authority.account || lastAuthority.home !== authority.home)
+      collectionHomes.clear();
+    lastAuthority = authority;
+  }
+  return authority.home;
+};
+
+/** The last server storage authority, for synchronous readers. */
+export const lastUserDataHome = (): UserDataHome => lastAuthority?.home ?? 'browser';
+
+/** The collection's last resolved home, or the account's server storage authority at startup. */
+export const lastUserDataHomeFor = (
+  account: string | null,
+  collection: Collection
+): UserDataHome | undefined => {
+  const resolved = collectionHomes.get(collection);
+  if (resolved?.account === account) return resolved.home;
+  return lastAuthority?.account === account ? lastAuthority.home : undefined;
+};
+
+/**
+ * Runs at the account's home. Fresh operations capture one activation/storage decision;
+ * deferred work can verify it again before writing. Existing collection callers retain
+ * their cached capability behavior and unavailable-principal browser fallback.
+ */
+export function inUserDataHome<T>(
+  core: HomeOperation<T>,
+  browser: HomeOperation<T>,
+  options?: HomeOptions
+): Promise<T>;
+export function inUserDataHome(
+  core: HomeOperation<void>,
+  browser: HomeOperation<void>,
+  options: ActiveHomeOptions
+): Promise<void>;
+export async function inUserDataHome<T>(
+  core: HomeOperation<T>,
+  browser: HomeOperation<T>,
+  options: HomeOptions | ActiveHomeOptions = {}
+): Promise<T | undefined> {
+  const activeOnly = 'activeOnly' in options && options.activeOnly;
+  // Active operations always need current activation, even if their caller omitted fresh.
+  const fresh = options.fresh || activeOnly;
+  const { collection, account: token } = options;
+  const resolution = { ...options, fresh };
+  let authority: HomeAuthority;
+  try {
+    authority = await resolveAuthority(resolution);
+  } catch (error) {
+    if (activeOnly) return;
+    if (token && !accountCurrent(token)) throw new AccountChangedError();
+    throw error;
+  }
+  if (activeOnly && !authority.active) return;
+  const scope: UserDataScope = {
+    account: authority.account,
+    isCurrent: async () => {
+      try {
+        const current = await resolveAuthority(resolution);
+        return (
+          current.account === authority.account &&
+          current.home === authority.home &&
+          (!activeOnly || current.active)
+        );
+      } catch {
+        return false;
+      }
+    },
+  };
+  const remember = () => {
+    if (collection && authority.account === lastAccountDigest())
+      collectionHomes.set(collection, authority);
+  };
+  if (token && !accountCurrent(token)) throw new AccountChangedError();
+  if (authority.home === 'browser') {
+    remember();
+    return browser(scope);
+  }
+  try {
+    remember();
+    const result = await core(scope);
+    if (fresh && !(await scope.isCurrent())) throw changedHome();
+    return result;
+  } catch (error) {
+    if (options.fallback === 'error' || !isUserDataHomeUnavailable(error)) throw error;
+    // Recheck identity before fallback: an old response must stay in its own account.
+    const account = await resolveAccountDigest(token?.signal ?? options.signal);
+    if (token && !accountCurrent(token)) throw new AccountChangedError();
+    if (account !== authority.account) {
+      if (token) throw accountChanged();
+      throw changedHome();
+    }
+    if (collection && isUpgradeRequired(error)) upgrades.add(collection);
+    authority = { ...authority, home: 'browser' };
+    remember();
+    return browser(scope);
+  }
+}
+
+/** The application shares availability; cards do not own query observers. */
+export const useUserDataCollections = (recommendationsEnabled: boolean) => {
+  const capability = useQuery({ ...userDataCapabilityQueryOptions(), refetchInterval: 30_000 });
+  const activation = useQuery({ ...userDataActivationQueryOptions(), refetchInterval: 30_000 });
+  return {
+    available: activation.data === true || capability.data === true || recommendationsEnabled,
+    isLoading: capability.isPending,
+  };
+};
+
+/** The bucket digest of the account the latest resolution found (null when signed out). */
+export const userDataAccount = (): string | null => lastAccountDigest();
+
+/** Test seam: forget what this page learned about the user-data plugin. */
+export const resetUserDataHome = (): void => {
+  upgrades.clear();
+  collectionHomes.clear();
+  lastAuthority = undefined;
+};

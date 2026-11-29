@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createSearchUiState,
+  createSearchSuggestionSession,
+  getSearchSessionNavigationIntent,
+  getSearchSelectionIntent,
+  reduceSearchUiState,
+} from '../searchSession';
+import type { SearchSuggestionsResponse } from '../searchClient';
+
+const suggestions: SearchSuggestionsResponse = {
+  scenes: [
+    {
+      id: 'scene-1',
+      title: 'Aurora',
+      screenshot: '/scene.jpg',
+      studio_name: 'Night Studio',
+    },
+  ],
+  performers: [
+    { id: 'performer-1', name: 'Alex', image_path: '/alex.jpg' },
+    { id: 'performer-2', name: 'Blake' },
+  ],
+  studios: [{ id: 'studio-1', name: 'Night Studio' }],
+  tags: [{ id: 'tag-1', name: 'VR' }],
+};
+
+describe('searchSession', () => {
+  it('builds one keyboard navigation model for top result, suggestions, and search-all intent', () => {
+    const session = createSearchSuggestionSession({
+      query: 'space opera',
+      suggestions,
+      includeScenes: true,
+      includeTopResult: true,
+      includeSearchAll: true,
+    });
+
+    expect(session.topResult).toMatchObject({
+      type: 'performer',
+      id: 'performer-1',
+      name: 'Alex',
+    });
+    expect(session.items.map(({ type, id, index }) => ({ type, id, index }))).toEqual([
+      { type: 'topResult', id: 'top-performer-1', index: 0 },
+      { type: 'scene', id: 'scene-scene-1', index: 1 },
+      { type: 'performer', id: 'performer-performer-2', index: 2 },
+      { type: 'studio', id: 'studio-studio-1', index: 3 },
+      { type: 'tag', id: 'tag-tag-1', index: 4 },
+      { type: 'searchAll', id: 'search-all', index: 5 },
+    ]);
+    expect(session.hasResults).toBe(true);
+    expect(session.sectionIndexes).toEqual({
+      sceneBaseIndex: 1,
+      performerBaseIndex: 2,
+      studioBaseIndex: 3,
+    });
+
+    expect(getSearchSessionNavigationIntent(session.items[0])).toMatchObject({
+      to: '/performer/$id',
+      params: { id: 'performer-1' },
+    });
+    expect(getSearchSessionNavigationIntent(session.items[1])).toMatchObject({
+      to: '/scene/$id',
+      params: { id: 'scene-1' },
+    });
+    expect(getSearchSessionNavigationIntent(session.items[4])).toMatchObject({
+      to: '/scenes',
+      search: { tags: 'tag-1' },
+    });
+    expect(getSearchSessionNavigationIntent(session.items[5])).toMatchObject({
+      to: '/search',
+      search: { q: 'space opera' },
+    });
+  });
+
+  it('keeps compact autocomplete on the same keyboard and navigation rules without scenes', () => {
+    const session = createSearchSuggestionSession({
+      query: 'space opera',
+      suggestions,
+      includeScenes: false,
+      includeTopResult: false,
+      includeSearchAll: true,
+    });
+
+    expect(session.items.map(({ type, index }) => ({ type, index }))).toEqual([
+      { type: 'performer', index: 0 },
+      { type: 'performer', index: 1 },
+      { type: 'studio', index: 2 },
+      { type: 'tag', index: 3 },
+      { type: 'searchAll', index: 4 },
+    ]);
+    expect(getSearchSessionNavigationIntent(session.items[2])).toMatchObject({
+      to: '/studio/$id',
+      params: { id: 'studio-1' },
+    });
+  });
+
+  it('owns keyboard selection intents for all search surfaces', () => {
+    expect(getSearchSelectionIntent({ key: 'ArrowDown', selectedIndex: -1, itemCount: 3 })).toEqual(
+      {
+        type: 'select',
+        selectedIndex: 0,
+      }
+    );
+    expect(getSearchSelectionIntent({ key: 'ArrowUp', selectedIndex: 0, itemCount: 3 })).toEqual({
+      type: 'select',
+      selectedIndex: -1,
+    });
+    expect(getSearchSelectionIntent({ key: 'Enter', selectedIndex: 1, itemCount: 3 })).toEqual({
+      type: 'choose',
+      selectedIndex: 1,
+    });
+    expect(getSearchSelectionIntent({ key: 'Enter', selectedIndex: -1, itemCount: 3 })).toEqual({
+      type: 'search-all',
+    });
+    expect(getSearchSelectionIntent({ key: 'Escape', selectedIndex: 1, itemCount: 3 })).toEqual({
+      type: 'close',
+    });
+    expect(getSearchSelectionIntent({ key: 'Tab', selectedIndex: 1, itemCount: 3 })).toEqual({
+      type: 'none',
+    });
+  });
+
+  it('owns overlay open/close/query state transitions for search adapters', () => {
+    let state = createSearchUiState();
+    expect(state).toEqual({ query: '', isOpen: false, selectedIndex: -1 });
+
+    state = reduceSearchUiState(state, { type: 'open' });
+    expect(state.isOpen).toBe(true);
+
+    state = reduceSearchUiState(state, { type: 'set-query', query: 'aurora' });
+    expect(state).toMatchObject({ query: 'aurora', selectedIndex: -1 });
+
+    state = reduceSearchUiState(state, { type: 'set-selected-index', selectedIndex: 2 });
+    expect(state.selectedIndex).toBe(2);
+
+    state = reduceSearchUiState(state, { type: 'close' });
+    expect(state).toEqual({ query: '', isOpen: false, selectedIndex: -1 });
+  });
+});

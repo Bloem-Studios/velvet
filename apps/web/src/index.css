@@ -1,0 +1,650 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CINEMATIC NOIR - Design System Variables
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* The mobile tab bar's height above the bottom safe-area inset (MobileTabBar), in rem so it
+     follows the text size. Anything that sits on the tab bar (the editors' unsaved-changes bar)
+     reads this one value rather than a copy of it. */
+  --mobile-tab-bar-height: 4.125rem;
+
+  /* Primary backgrounds - OLED black with neutral graphite surfaces */
+  --noir-950: #050505;
+  --noir-900: #0a0a0b;
+  --noir-850: #121214;
+  --noir-800: #1b1b1f;
+  --noir-700: #2b2b31;
+  --noir-600: #3f3f46;
+  --noir-500: #5a5a63;
+
+  /* Accent - restrained velvet plum */
+  --crimson-600: #6f3f8f;
+  --crimson-500: #8754a8;
+  --crimson-400: #a06fc0;
+
+  /* Text - neutral pearls */
+  --pearl-50: #fbfbfa;
+  --pearl-100: #f2f0ec;
+  --pearl-200: #e7e3dc;
+  --pearl-400: #aaa49a;
+  --pearl-500: #8a857b;
+  --pearl-600: #6e6a61;
+
+  /* Semantic mappings */
+  --background: var(--noir-900);
+  --background-elevated: var(--noir-850);
+  --background-card: var(--noir-800);
+  --foreground: var(--pearl-100);
+  --foreground-muted: var(--pearl-400);
+  --accent: var(--crimson-600);
+  --border: var(--noir-700);
+}
+
+/* Mode-based accent colors */
+.mode-ghost {
+  --accent: #6b7280;
+}
+.mode-local {
+  --accent: #16a34a;
+}
+.mode-cloud {
+  --accent: var(--crimson-600);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE STYLES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  overscroll-behavior-y: none;
+  scroll-padding-top: 64px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+  overscroll-behavior-y: none;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--crimson-500);
+  outline-offset: 3px;
+}
+
+.admin-section-anchor {
+  scroll-margin-top: calc(var(--admin-sticky-header-height, 0px) + 4rem);
+}
+
+@media (min-width: 1024px) {
+  .admin-section-anchor {
+    scroll-margin-top: calc(var(--admin-sticky-header-height, 0px) + 1.5rem);
+  }
+}
+
+/* Display headings retain the platform's native proportions. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-display {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 500;
+}
+
+/* Monospace for technical content */
+code,
+pre,
+kbd,
+.font-mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+
+:where(button:not(:disabled), a[href], [role='button']:not([aria-disabled='true'])) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(button:not(:disabled), a[href], [role='button']:not([aria-disabled='true'])):active {
+  opacity: 0.78;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SCROLLBAR STYLING - Refined thin scrollbars
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--noir-600) var(--noir-900);
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--noir-900);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--noir-600);
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent);
+}
+
+/* Body scrollbar positioning */
+body::-webkit-scrollbar {
+  position: fixed;
+  inset-inline-end: 0;
+  top: 44px;
+  height: calc(100dvh - 44px);
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BLUR MODE - Privacy feature
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.blur-mode img,
+.blur-mode video,
+.blur-mode .scene-card-thumbnail {
+  filter: blur(20px);
+  transition: filter 0.3s ease;
+}
+
+.blur-mode img:hover,
+.blur-mode video:hover,
+.blur-mode .scene-card-thumbnail:hover {
+  filter: blur(0);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ACCENT UTILITIES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.hover-accent-border:hover {
+  border-color: var(--accent) !important;
+}
+
+.play-accent {
+  background-color: var(--accent) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SCENE CARD SIZE VARIANTS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.scene-card-small .scene-card-title {
+  font-size: 0.875rem;
+}
+.scene-card-small .scene-card-subtitle {
+  font-size: 0.75rem;
+}
+
+.scene-card-medium .scene-card-title {
+  font-size: 1rem;
+}
+.scene-card-medium .scene-card-subtitle {
+  font-size: 0.875rem;
+}
+
+.scene-card-large .scene-card-title {
+  font-size: 1.25rem;
+}
+.scene-card-large .scene-card-subtitle {
+  font-size: 1rem;
+}
+
+.scene-grid-tight {
+  gap: 0.5rem;
+}
+
+[data-viewport-mode='exact-905x479'] .scene-card-medium .scene-card-title,
+[data-viewport-mode='exact-905x479'] .scene-card-large .scene-card-title {
+  font-size: 0.875rem;
+}
+
+[data-viewport-mode='exact-905x479'] .scene-card-medium .scene-card-subtitle,
+[data-viewport-mode='exact-905x479'] .scene-card-large .scene-card-subtitle {
+  font-size: 0.75rem;
+}
+
+.scene-card-text-scroll {
+  display: block;
+  width: max-content;
+  min-width: max-content;
+  padding-inline-end: 1.5rem;
+  animation: scene-card-marquee 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.scene-card-text-scroll {
+  --scene-card-scroll-distance: 0px;
+}
+
+/* Vidstack uses the physical left edge for time and volume, including seek previews. */
+.vds-time-slider,
+.vds-time-group,
+.vds-volume-slider {
+  direction: ltr;
+}
+
+/* Vidstack's menu switch handle has no inline offset and moves with a positive translateX, so in
+   RTL it starts at the right edge and the checked state slides outside the track. Anchor it at the
+   inline start and mirror the travel, so the switch reads like an RTL switch. */
+.vds-menu-checkbox::after {
+  inset-inline-start: 0;
+}
+
+[dir='rtl'] .vds-menu-checkbox::after {
+  transform: translateX(calc(-1 * var(--checkbox-gap)));
+}
+
+[dir='rtl'] .vds-menu-checkbox[aria-checked='true']::after {
+  transform: translateX(
+    calc(-1 * (var(--checkbox-width) - var(--checkbox-diameter) - var(--checkbox-gap)))
+  );
+}
+
+/* Submenu chevrons point toward where the menu goes: mirrored in RTL. */
+[dir='rtl'] :is(.vds-menu-open-icon, .vds-menu-close-icon) {
+  transform: scaleX(-1);
+}
+
+/* Keep the native keyboard/touch range over the thumbnail's thin visual ribbon. */
+.scene-card-scrub-ribbon {
+  appearance: none;
+  background: transparent;
+  outline: none;
+}
+
+.scene-card-scrub-ribbon::-webkit-slider-runnable-track {
+  background: transparent;
+}
+
+.scene-card-scrub-ribbon::-webkit-slider-thumb {
+  appearance: none;
+  width: 0;
+  height: 0;
+}
+
+.scene-card-scrub-ribbon::-moz-range-track,
+.scene-card-scrub-ribbon::-moz-range-progress {
+  background: transparent;
+}
+
+.scene-card-scrub-ribbon::-moz-range-thumb {
+  width: 0;
+  height: 0;
+  border: 0;
+  background: transparent;
+}
+
+@keyframes scene-card-marquee {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+  88%,
+  100% {
+    transform: translateX(calc(var(--scene-card-scroll-distance) * -1));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CINEMATIC EFFECTS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Solid backdrop for overlays */
+.backdrop-noir {
+  background: rgba(10, 10, 15, 0.92);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COMPONENT LAYER UTILITIES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  @media (hover: hover) {
+    article[data-scene-id]:not(:hover, :focus-within) .scene-card-bookmark[aria-pressed='false'] {
+      opacity: 0;
+    }
+  }
+
+  .scene-card-performers:focus-within {
+    display: block;
+    max-height: 2rem;
+    overflow: auto;
+  }
+
+  .scene-card-reason-hint {
+    width: max-content;
+    max-width: min(18rem, calc(100vw - 2rem));
+  }
+
+  /* Card base styling */
+  .card-noir {
+    @apply bg-noir-800 border border-noir-700 rounded-xl;
+    @apply shadow-card transition-[border-color,box-shadow,opacity] duration-150 ease-smooth;
+  }
+
+  .card-noir:hover {
+    @apply shadow-card-hover border-noir-600;
+  }
+
+  /* Button base */
+  .btn-primary {
+    @apply bg-crimson-600 hover:bg-crimson-500 text-white;
+    @apply px-4 py-2 rounded-lg font-medium;
+    @apply transition-[background-color,color,box-shadow,opacity,transform] duration-200 ease-smooth;
+  }
+
+  /* Input base */
+  .input-noir {
+    @apply bg-noir-850 border border-noir-700 text-pearl-100;
+    @apply px-4 py-2 rounded-lg;
+    @apply focus:outline-none focus-visible:border-crimson-600 focus-visible:ring-1 focus-visible:ring-crimson-600/30;
+    @apply placeholder:text-pearl-500 transition-[background-color,border-color,box-shadow] duration-200;
+  }
+
+  /* Dropdown/menu base */
+  .dropdown-noir {
+    @apply bg-noir-800 border border-noir-700 rounded-xl;
+    @apply shadow-dropdown;
+  }
+
+  .stash-mini-player {
+    container: mini-player / inline-size;
+    --media-tooltip-bg-color: var(--noir-850);
+    --media-tooltip-color: var(--pearl-100);
+    --media-tooltip-border: 1px solid var(--noir-600);
+    --media-tooltip-border-radius: 6px;
+    --media-tooltip-font-size: 12px;
+    --media-tooltip-padding: 6px 8px;
+    --media-button-border-radius: 8px;
+  }
+
+  .mini-player-window-tooltip {
+    position: absolute;
+    top: calc(100% + 4px);
+    z-index: 90;
+    width: max-content;
+    max-width: 220px;
+    visibility: hidden;
+    pointer-events: none;
+    padding: var(--media-tooltip-padding);
+    border: var(--media-tooltip-border);
+    border-radius: var(--media-tooltip-border-radius);
+    background: var(--media-tooltip-bg-color);
+    color: var(--media-tooltip-color);
+    font-size: var(--media-tooltip-font-size);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .mini-player-window-action:hover .mini-player-window-tooltip,
+  .mini-player-window-action:focus-within .mini-player-window-tooltip {
+    visibility: visible;
+  }
+
+  /* The scene page player settling into its dock corner; none under reduced motion. */
+  @keyframes scene-player-dock-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .scene-player-dock-enter {
+    animation: scene-player-dock-in 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .stash-mini-player [data-media-player]:not([data-fullscreen]) .vds-time-group {
+    margin-right: auto;
+  }
+
+  [dir='rtl'] .stash-mini-player [data-media-player]:not([data-fullscreen]) .vds-time-group {
+    margin-right: 0;
+    margin-left: auto;
+  }
+
+  @container mini-player (max-width: 300px) {
+    .stash-mini-player [data-media-player]:not([data-fullscreen]) .vds-video-layout {
+      --video-sm-play-button-size: 36px;
+    }
+
+    .stash-mini-player
+      [data-media-player]:not([data-fullscreen])
+      .vds-video-layout[data-sm]
+      .vds-controls-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .stash-mini-player [data-media-player]:not([data-fullscreen]) .vds-time-slider {
+      --media-slider-height: 24px;
+    }
+  }
+
+  .stash-mini-player [data-media-player]:not([data-fullscreen]) .vds-chapter-title {
+    display: none;
+  }
+
+  .stash-mini-player .vds-chapters-menu {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-material {
+    background-color: var(--noir-900) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/*
+ * Tailwind utilities compile to literal colours, so changing the variables alone
+ * only reaches the few rules that read them. The utility overrides below lift
+ * the faint text tiers one step and strengthen default dividers.
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --noir-700: #52525b;
+    --pearl-400: #d4d0c9;
+    --pearl-500: #aaa49a;
+    --pearl-600: #8a857b;
+  }
+
+  .text-pearl-400 {
+    color: #d4d0c9;
+  }
+
+  .text-pearl-500,
+  .placeholder\:text-pearl-500::placeholder {
+    color: #aaa49a;
+  }
+
+  .text-pearl-600 {
+    color: #8a857b;
+  }
+
+  .border-noir-700 {
+    border-color: #52525b;
+  }
+
+  .app-material {
+    background-color: var(--noir-950) !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ACCESSIBILITY - Reduced Motion
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Animations still run, instantly and once, so a fill mode keeps its end state: the player's menus
+   and tooltips rest at opacity 0 and only show through a `forwards` enter animation, which
+   `animation: none` would cancel. */
+:root[data-motion='reduce'],
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after,
+:root[data-motion='reduce'] *::backdrop {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* Progress indicators are essential motion: they keep turning, slowly, so loading never looks
+   frozen. */
+:root[data-motion='reduce'] .animate-spin,
+:root[data-motion='reduce'] [data-buffering] :is(.vds-buffering-icon, .vds-buffering-spinner) {
+  animation-duration: 1.5s !important;
+  animation-iteration-count: infinite !important;
+}
+
+/* A marquee's single instant run would leave its text scrolled to the end: keep it at the start. */
+:root[data-motion='reduce'] .scene-card-text-scroll {
+  animation: none !important;
+}
+
+[data-presentation-contrast='high'] {
+  --noir-700: #52525b;
+  --pearl-400: #d4d0c9;
+  --pearl-500: #aaa49a;
+  --pearl-600: #8a857b;
+}
+
+:where([data-presentation-contrast='high']) .text-pearl-400 {
+  color: #d4d0c9;
+}
+
+:where([data-presentation-contrast='high']) .text-pearl-500,
+:where([data-presentation-contrast='high']) .placeholder\:text-pearl-500::placeholder {
+  color: #aaa49a;
+}
+
+:where([data-presentation-contrast='high']) .text-pearl-600 {
+  color: #8a857b;
+}
+
+:where([data-presentation-contrast='high']) .border-noir-700 {
+  border-color: #52525b;
+}
+
+[data-presentation-focus='always'] :focus-visible {
+  outline: 2px solid var(--pearl-100);
+  outline-offset: 3px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   VIEW TRANSITIONS
+   Subtle, fast cross-fade for route changes. Matches project rules:
+   - 100-200ms ease range
+   - No bouncy/transform-heavy motion
+   - Respects the Web motion policy
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@supports (view-transition-name: none) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.14s;
+    animation-timing-function: ease;
+  }
+}
+
+/* Also end an in-flight route fade if the motion policy changes. */
+:root[data-motion='reduce']::view-transition-group(*),
+:root[data-motion='reduce']::view-transition-old(*),
+:root[data-motion='reduce']::view-transition-new(*) {
+  animation: none !important;
+}
+
+@layer utilities {
+  /* Bottom padding that accounts for the mobile tab bar + iOS/Android safe area (home indicator / gesture bar) */
+  .pb-safe-nav {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6rem);
+  }
+  /* Horizontal safe-area padding — adds device insets to existing padding for landscape / notch / foldable devices */
+  .px-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LEGACY COMPATIBILITY
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Alphabet scroll bar section anchoring */
+[data-section-letter] {
+  scroll-margin-top: 5rem;
+}
+html[data-velvet-images-allowed='false'] img:not([data-policy-exempt='true']) {
+  visibility: hidden !important;
+}
+
+/* Natural photo rows retain album/keyboard order and leave the final row unstretched. */
+.catalog-photo-rows {
+  --photo-row-height: 7rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.catalog-album-photos {
+  --photo-row-height: 12rem;
+}
+.catalog-photo-rows > li {
+  flex: calc(var(--photo-ratio) * 10) 1 calc(var(--photo-row-height) * var(--photo-ratio));
+  max-width: 100%;
+}
+.catalog-photo-rows::after {
+  content: '';
+  flex-grow: 1000;
+}
+@media (min-width: 640px) {
+  .catalog-photo-rows {
+    --photo-row-height: 12rem;
+  }
+  .catalog-album-photos {
+    --photo-row-height: 16rem;
+  }
+}

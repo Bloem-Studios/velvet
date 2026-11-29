@@ -1,0 +1,16 @@
+{
+  "id": "images/performer",
+  "profile": "player",
+  "route": "GET /Items/:itemId/Images/:imageType",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/performer-33333333-3333-4333-8333-333333333333/Images/Primary",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 404,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "No canonical entity artwork is available" }
+  },
+  "coreCalls": []
+}

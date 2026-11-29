@@ -1,0 +1,981 @@
+{
+  "description": "Clear generations: the client rules every SDK and app follows. categories is the canonical order (JSON, header, SDK enums). operations maps each REST operation (with the kind, document, action or operation that decides it) to the category whose clearGeneration it sends; category null means it sends none (reads and clears). syncTargets maps AccountSyncMutation targets the same way. clears lists, in canonical order, the categories each clear bumps. parse: a Velvet-Clear-Generations value is an RFC 8941 Dictionary whose members must all be key=integer with no parameters: keys are lower case ([a-z*][a-z0-9_.*-]*), integers 0 to 999999999999999 (1 to 15 digits, leading zeros allowed); any other member, a negative value, more than 15 digits, or a syntax error invalidates the whole header (learn nothing from it); unknown keys are ignored; a missing known key teaches nothing about that category; a repeated key's last value wins; OWS (spaces and tabs) may surround the commas, and the whole value is trimmed; nothing may surround \"=\". serialize: Core writes every category in canonical order as key=value joined by \", \". adopt: from answers (reads, writes, clears, status reads, sync results) and from a 409 user_data_erased, adopt each category whose learned value is greater than the held one or not held yet; nothing is ever lowered automatically. changed lists, in canonical order, the held categories whose value changed. A refusal whose own category names a value lower than the held one is not adopted: lowerRefusals reports it (the namespace may have been reset or restored, or the refusal is late), the app confirms it with a fresh status read (GET /api/v1/user-data), and confirm lowers the category only while that refusal is still pending (the same generation, expectedHeld and epoch: settledMeanwhile, a fresh status read naming expectedHeld or more, settles it, and a newer refusal replaces it) and the journal still holds expectedHeld at expectedEpoch, the category's epoch when the confirming status read was sent (compare-and-set on both: it fails when the held value changed or the category's epoch is not exactly expectedEpoch, lower or higher, as after a newer clear, a newer lower refusal, or a forget and relearn even of the same value, and then changes nothing); generation must be a non-negative value lower than expectedHeld, otherwise the confirmation is invalid and changes nothing. A confirmed lowering drops the category as a change does. A fresh status read naming the generation a pending refusal came against, or more, settles it (settle). epochs (native helpers): each category has an epoch, 0 at first, that never goes down and is never removed; a lower refusal, a confirmed lowering and a forget each raise it by one, and an answer to a request whose recorded epoch of a category is not exactly the current one teaches nothing about that category and stores nothing of it (no read value, no conflict copy, no receipt). An app adopting an answer to its own request passes the epochs it read just before sending it (always: there is no unfenced adoption). forget: what forgetting a category's generation does (native helpers). effects: what a changed category drops. beforeWriting: a client sends a write only with its category's generation held (from GET /api/v1/user-data, any header, or the journal sidecar). Velvet Core checks operations, syncTargets, clears and serialize (internal/userdata); the SDK helpers check all of it.",
+  "version": 1,
+  "header": "Velvet-Clear-Generations",
+  "maximum": 999999999999999,
+  "categories": [
+    "resume",
+    "scene_favorites",
+    "entity_favorites.performers",
+    "entity_favorites.studios",
+    "entity_favorites.tags",
+    "playlists",
+    "history",
+    "settings",
+    "recommendation_feedback",
+    "release_following",
+    "saved_searches",
+    "clips"
+  ],
+  "operations": [
+    { "operationId": "putSceneResume", "category": "resume" },
+    { "operationId": "deleteSceneResume", "category": "resume" },
+    { "operationId": "putSceneFavorite", "category": "scene_favorites" },
+    { "operationId": "deleteSceneFavorite", "category": "scene_favorites" },
+    {
+      "operationId": "putEntityFavorite",
+      "kind": "performers",
+      "category": "entity_favorites.performers"
+    },
+    {
+      "operationId": "deleteEntityFavorite",
+      "kind": "performers",
+      "category": "entity_favorites.performers"
+    },
+    {
+      "operationId": "putEntityFavorite",
+      "kind": "studios",
+      "category": "entity_favorites.studios"
+    },
+    {
+      "operationId": "deleteEntityFavorite",
+      "kind": "studios",
+      "category": "entity_favorites.studios"
+    },
+    { "operationId": "putEntityFavorite", "kind": "tags", "category": "entity_favorites.tags" },
+    { "operationId": "deleteEntityFavorite", "kind": "tags", "category": "entity_favorites.tags" },
+    { "operationId": "putUserSettings", "document": "visual", "category": "settings" },
+    { "operationId": "deleteUserSettings", "document": "visual", "category": "settings" },
+    { "operationId": "putUserSettings", "document": "preferences", "category": "settings" },
+    { "operationId": "deleteUserSettings", "document": "preferences", "category": "settings" },
+    { "operationId": "putPlaylist", "category": "playlists" },
+    { "operationId": "deletePlaylist", "category": "playlists" },
+    { "operationId": "recordViewingHistory", "category": "history" },
+    { "operationId": "putSavedSearch", "category": "saved_searches" },
+    { "operationId": "deleteSavedSearch", "category": "saved_searches" },
+    { "operationId": "putClip", "category": "clips" },
+    { "operationId": "deleteClip", "category": "clips" },
+    {
+      "operationId": "putRecommendationFeedback",
+      "action": "dismiss",
+      "category": "recommendation_feedback"
+    },
+    {
+      "operationId": "putRecommendationFeedback",
+      "action": "more",
+      "category": "recommendation_feedback"
+    },
+    {
+      "operationId": "putRecommendationFeedback",
+      "action": "less",
+      "category": "recommendation_feedback"
+    },
+    {
+      "operationId": "putRecommendationFeedback",
+      "action": "remove",
+      "category": "recommendation_feedback"
+    },
+    { "operationId": "putRecommendationFeedback", "action": "reset", "category": null },
+    {
+      "operationId": "updateReleaseFollowing",
+      "operation": "follow",
+      "category": "release_following"
+    },
+    {
+      "operationId": "updateReleaseFollowing",
+      "operation": "unfollow",
+      "category": "release_following"
+    },
+    {
+      "operationId": "updateReleaseFollowing",
+      "operation": "state",
+      "category": "release_following"
+    },
+    { "operationId": "updateReleaseFollowing", "operation": "erase", "category": null },
+    { "operationId": "eraseUserData", "category": null },
+    { "operationId": "clearViewingHistory", "category": null },
+    { "operationId": "clearEntityFavorites", "category": null },
+    { "operationId": "getUserDataStatus", "category": null },
+    { "operationId": "getSceneResume", "category": null },
+    { "operationId": "listAccountContinue", "category": null },
+    { "operationId": "listAccountFavorites", "category": null },
+    { "operationId": "listEntityFavorites", "category": null },
+    { "operationId": "getUserSettings", "category": null },
+    { "operationId": "listPlaylists", "category": null },
+    { "operationId": "getPlaylist", "category": null },
+    { "operationId": "listViewingHistory", "category": null },
+    { "operationId": "getRecommendationFeedback", "category": null },
+    { "operationId": "getReleaseFollowing", "category": null },
+    { "operationId": "readAccountSyncResource", "category": null },
+    { "operationId": "listSavedSearches", "category": null },
+    { "operationId": "listClips", "category": null }
+  ],
+  "syncTargets": [
+    { "kind": "resume", "category": "resume" },
+    { "kind": "scene_favorite", "category": "scene_favorites" },
+    {
+      "kind": "entity_favorite",
+      "entityKind": "performers",
+      "category": "entity_favorites.performers"
+    },
+    { "kind": "entity_favorite", "entityKind": "studios", "category": "entity_favorites.studios" },
+    { "kind": "entity_favorite", "entityKind": "tags", "category": "entity_favorites.tags" },
+    { "kind": "playlist", "category": "playlists" },
+    { "kind": "history", "category": "history" },
+    { "kind": "setting", "category": "settings" }
+  ],
+  "clears": [
+    {
+      "operationId": "eraseUserData",
+      "bumps": [
+        "resume",
+        "scene_favorites",
+        "entity_favorites.performers",
+        "entity_favorites.studios",
+        "entity_favorites.tags",
+        "playlists",
+        "history",
+        "settings",
+        "recommendation_feedback",
+        "release_following",
+        "saved_searches",
+        "clips"
+      ]
+    },
+    {
+      "operationId": "eraseUserData",
+      "categories": ["history", "entity_favorites.tags"],
+      "bumps": ["entity_favorites.tags", "history"]
+    },
+    { "operationId": "clearViewingHistory", "bumps": ["history"] },
+    {
+      "operationId": "clearEntityFavorites",
+      "kind": "performers",
+      "bumps": ["entity_favorites.performers"]
+    },
+    {
+      "operationId": "clearEntityFavorites",
+      "kind": "studios",
+      "bumps": ["entity_favorites.studios"]
+    },
+    { "operationId": "clearEntityFavorites", "kind": "tags", "bumps": ["entity_favorites.tags"] },
+    {
+      "operationId": "putRecommendationFeedback",
+      "action": "reset",
+      "bumps": ["recommendation_feedback"]
+    },
+    {
+      "operationId": "updateReleaseFollowing",
+      "operation": "erase",
+      "bumps": ["release_following"]
+    }
+  ],
+  "parse": [
+    {
+      "name": "canonical header",
+      "header": "resume=0, scene_favorites=2, entity_favorites.performers=0, entity_favorites.studios=0, entity_favorites.tags=1, playlists=0, history=3, settings=0, recommendation_feedback=0, release_following=0",
+      "valid": true,
+      "generations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      }
+    },
+    {
+      "name": "no spaces after commas",
+      "header": "resume=0,history=3",
+      "valid": true,
+      "generations": { "resume": 0, "history": 3 }
+    },
+    {
+      "name": "spaces and tabs around commas",
+      "header": "resume=0 ,\thistory=3 ,  playlists=1",
+      "valid": true,
+      "generations": { "resume": 0, "history": 3, "playlists": 1 }
+    },
+    {
+      "name": "surrounding whitespace is trimmed",
+      "header": "  history=3\t",
+      "valid": true,
+      "generations": { "history": 3 }
+    },
+    {
+      "name": "unknown keys are ignored",
+      "header": "history=3, playback=4, future.category=9",
+      "valid": true,
+      "generations": { "history": 3 }
+    },
+    {
+      "name": "a missing known key is not learned",
+      "header": "history=3",
+      "valid": true,
+      "generations": { "history": 3 }
+    },
+    { "name": "an empty header learns nothing", "header": "", "valid": true, "generations": {} },
+    {
+      "name": "a repeated key: the last wins",
+      "header": "history=1, playlists=2, history=3",
+      "valid": true,
+      "generations": { "history": 3, "playlists": 2 }
+    },
+    {
+      "name": "a repeated key keeps the last value even when lower",
+      "header": "history=5, history=2",
+      "valid": true,
+      "generations": { "history": 2 }
+    },
+    {
+      "name": "leading zeros are an integer",
+      "header": "history=007",
+      "valid": true,
+      "generations": { "history": 7 }
+    },
+    {
+      "name": "15 digits is the largest",
+      "header": "history=999999999999999",
+      "valid": true,
+      "generations": { "history": 999999999999999 }
+    },
+    { "name": "zero", "header": "history=0", "valid": true, "generations": { "history": 0 } },
+    {
+      "name": "a negative value invalidates the header",
+      "header": "resume=0, history=-1",
+      "valid": false
+    },
+    { "name": "negative zero invalidates the header", "header": "history=-0", "valid": false },
+    {
+      "name": "16 digits invalidate the header",
+      "header": "resume=0, history=1000000000000000",
+      "valid": false
+    },
+    {
+      "name": "a decimal invalidates the header",
+      "header": "resume=0, history=1.0",
+      "valid": false
+    },
+    {
+      "name": "a string invalidates the header",
+      "header": "resume=0, history=\"1\"",
+      "valid": false
+    },
+    { "name": "a token invalidates the header", "header": "resume=0, history=one", "valid": false },
+    {
+      "name": "a bare key (boolean true) invalidates the header",
+      "header": "resume=0, history",
+      "valid": false
+    },
+    { "name": "a boolean invalidates the header", "header": "history=?1", "valid": false },
+    {
+      "name": "parameters invalidate the header",
+      "header": "history=1;source=core",
+      "valid": false
+    },
+    { "name": "an inner list invalidates the header", "header": "history=(1 2)", "valid": false },
+    { "name": "a plus sign invalidates the header", "header": "history=+1", "valid": false },
+    {
+      "name": "an unknown key with a non-integer invalidates the header",
+      "header": "history=1, future=?1",
+      "valid": false
+    },
+    {
+      "name": "an unknown negative key invalidates the header",
+      "header": "history=1, future=-1",
+      "valid": false
+    },
+    { "name": "spaces around = invalidate the header", "header": "history = 3", "valid": false },
+    { "name": "an upper-case key invalidates the header", "header": "History=3", "valid": false },
+    {
+      "name": "a key starting with a digit invalidates the header",
+      "header": "1history=3",
+      "valid": false
+    },
+    { "name": "a trailing comma invalidates the header", "header": "history=3,", "valid": false },
+    {
+      "name": "an empty member invalidates the header",
+      "header": "resume=0,,history=3",
+      "valid": false
+    },
+    { "name": "a leading comma invalidates the header", "header": ",history=3", "valid": false },
+    { "name": "a missing value invalidates the header", "header": "history=", "valid": false }
+  ],
+  "serialize": [
+    {
+      "generations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "header": "resume=0, scene_favorites=2, entity_favorites.performers=0, entity_favorites.studios=0, entity_favorites.tags=1, playlists=0, history=3, settings=0, recommendation_feedback=0, release_following=0"
+    },
+    {
+      "generations": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 0,
+        "history": 0,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "header": "resume=0, scene_favorites=0, entity_favorites.performers=0, entity_favorites.studios=0, entity_favorites.tags=0, playlists=0, history=0, settings=0, recommendation_feedback=0, release_following=0"
+    },
+    {
+      "generations": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 0,
+        "history": 0,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      },
+      "header": "resume=0, scene_favorites=0, entity_favorites.performers=0, entity_favorites.studios=0, entity_favorites.tags=0, playlists=0, history=0, settings=0, recommendation_feedback=0, release_following=999999999999999"
+    },
+    {
+      "generations": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0,
+        "saved_searches": 7
+      },
+      "header": "resume=0, scene_favorites=0, entity_favorites.performers=0, entity_favorites.studios=0, entity_favorites.tags=0, playlists=0, history=3, settings=0, recommendation_feedback=0, release_following=0, saved_searches=7"
+    },
+    {
+      "generations": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0,
+        "saved_searches": 7,
+        "clips": 2
+      },
+      "header": "resume=0, scene_favorites=0, entity_favorites.performers=0, entity_favorites.studios=0, entity_favorites.tags=0, playlists=0, history=3, settings=0, recommendation_feedback=0, release_following=0, saved_searches=7, clips=2"
+    }
+  ],
+  "adopt": [
+    {
+      "name": "an answer raises each greater category",
+      "held": { "history": 2, "playlists": 1, "settings": 4 },
+      "source": "answer",
+      "learned": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 1,
+        "history": 3,
+        "settings": 4,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "result": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 1,
+        "history": 3,
+        "settings": 4,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "changed": ["history"]
+    },
+    {
+      "name": "an answer never lowers a category",
+      "held": { "history": 2, "playlists": 1, "settings": 4 },
+      "source": "answer",
+      "learned": { "history": 1, "playlists": 1, "settings": 4 },
+      "result": { "history": 2, "playlists": 1, "settings": 4 },
+      "changed": []
+    },
+    {
+      "name": "an answer teaches a category not held yet, which is not a change",
+      "held": { "history": 2 },
+      "source": "answer",
+      "learned": { "history": 2, "resume": 5 },
+      "result": { "history": 2, "resume": 5 },
+      "changed": []
+    },
+    {
+      "name": "equal values change nothing",
+      "held": { "history": 2, "playlists": 1, "settings": 4 },
+      "source": "answer",
+      "learned": { "history": 2, "playlists": 1, "settings": 4 },
+      "result": { "history": 2, "playlists": 1, "settings": 4 },
+      "changed": []
+    },
+    {
+      "name": "a partial header adopts only what it names",
+      "held": { "history": 2, "playlists": 1, "settings": 4 },
+      "source": "answer",
+      "learned": { "playlists": 3 },
+      "result": { "history": 2, "playlists": 3, "settings": 4 },
+      "changed": ["playlists"]
+    },
+    {
+      "name": "several categories at once (a full erase)",
+      "held": { "history": 2, "playlists": 1, "settings": 4 },
+      "source": "answer",
+      "learned": { "history": 3, "playlists": 2, "settings": 5 },
+      "result": { "history": 3, "playlists": 2, "settings": 5 },
+      "changed": ["playlists", "history", "settings"]
+    },
+    {
+      "name": "a refusal naming a lower value of its category is reported, not adopted, until the app confirms it",
+      "held": { "history": 2, "playlists": 1, "settings": 4 },
+      "source": "refusal",
+      "category": "history",
+      "learned": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 1,
+        "history": 0,
+        "settings": 4,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "result": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 1,
+        "history": 2,
+        "settings": 4,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "changed": [],
+      "lowerRefusals": { "history": 0 },
+      "epochs": { "history": 1 },
+      "confirm": [
+        {
+          "name": "a confirmed lower value lowers the journal while it still holds the value the refusal came against at exactly the epoch read",
+          "expectedHeld": 2,
+          "expectedEpoch": 1,
+          "generation": 0,
+          "lowers": true,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 0,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": ["history"],
+          "epochs": { "history": 2 },
+          "pending": []
+        },
+        {
+          "name": "an inflated expectedEpoch (above the current epoch) is refused: nothing changes",
+          "expectedHeld": 2,
+          "expectedEpoch": 999,
+          "generation": 0,
+          "lowers": false,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 2,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": [],
+          "epochs": { "history": 1 },
+          "pending": [0]
+        },
+        {
+          "name": "an epoch already raised in the journal by a newer lower refusal makes the confirmation stale",
+          "meanwhileRefused": { "history": 1 },
+          "expectedHeld": 2,
+          "expectedEpoch": 1,
+          "generation": 0,
+          "lowers": false,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 2,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": [],
+          "epochs": { "history": 2 },
+          "pending": [1]
+        },
+        {
+          "name": "a newer clear learned meanwhile makes the confirmation stale: nothing changes",
+          "meanwhile": { "history": 3 },
+          "expectedHeld": 2,
+          "expectedEpoch": 1,
+          "generation": 0,
+          "lowers": false,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 3,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": [],
+          "epochs": { "history": 1 },
+          "pending": []
+        },
+        {
+          "name": "a forget and a relearn of the same value meanwhile make the confirmation stale (its epoch moved)",
+          "forgetMeanwhile": true,
+          "relearn": { "history": 2 },
+          "expectedHeld": 2,
+          "expectedEpoch": 1,
+          "generation": 0,
+          "lowers": false,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 2,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": [],
+          "epochs": { "history": 2 },
+          "pending": []
+        },
+        {
+          "name": "a fresh status read naming the held value settled the refusal meanwhile: a delayed confirmation of it changes nothing (nothing to do)",
+          "settledMeanwhile": { "history": 2 },
+          "expectedHeld": 2,
+          "expectedEpoch": 1,
+          "generation": 0,
+          "lowers": false,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 2,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": [],
+          "epochs": { "history": 1 },
+          "pending": []
+        },
+        {
+          "name": "a newer lower refusal replaced the one confirmed: confirming the old value at the current epoch changes nothing",
+          "meanwhileRefused": { "history": 1 },
+          "expectedHeld": 2,
+          "expectedEpoch": 2,
+          "generation": 0,
+          "lowers": false,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 2,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": [],
+          "epochs": { "history": 2 },
+          "pending": [1]
+        },
+        {
+          "name": "a value equal to expectedHeld is invalid",
+          "expectedHeld": 2,
+          "expectedEpoch": 1,
+          "generation": 2,
+          "invalid": true,
+          "lowers": false,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 2,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": [],
+          "epochs": { "history": 1 },
+          "pending": [0]
+        },
+        {
+          "name": "a value above expectedHeld is invalid",
+          "expectedHeld": 2,
+          "expectedEpoch": 1,
+          "generation": 3,
+          "invalid": true,
+          "lowers": false,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 2,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": [],
+          "epochs": { "history": 1 },
+          "pending": [0]
+        },
+        {
+          "name": "a negative value is invalid",
+          "expectedHeld": 2,
+          "expectedEpoch": 1,
+          "generation": -1,
+          "invalid": true,
+          "lowers": false,
+          "result": {
+            "resume": 0,
+            "scene_favorites": 0,
+            "entity_favorites.performers": 0,
+            "entity_favorites.studios": 0,
+            "entity_favorites.tags": 0,
+            "playlists": 1,
+            "history": 2,
+            "settings": 4,
+            "recommendation_feedback": 0,
+            "release_following": 0
+          },
+          "changed": [],
+          "epochs": { "history": 1 },
+          "pending": [0]
+        }
+      ]
+    },
+    {
+      "name": "a refusal adopts its category when greater",
+      "held": { "history": 2, "playlists": 1, "settings": 4 },
+      "source": "refusal",
+      "category": "history",
+      "learned": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 1,
+        "history": 3,
+        "settings": 4,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "result": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 1,
+        "history": 3,
+        "settings": 4,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "changed": ["history"]
+    },
+    {
+      "name": "a refusal adopts other categories only when greater",
+      "held": { "history": 2, "playlists": 1, "settings": 4 },
+      "source": "refusal",
+      "category": "history",
+      "learned": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 0,
+        "history": 3,
+        "settings": 6,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "result": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 1,
+        "history": 3,
+        "settings": 6,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "changed": ["history", "settings"]
+    },
+    {
+      "name": "a refusal naming the held value changes nothing, and its write is still dropped",
+      "held": { "history": 2, "playlists": 1, "settings": 4 },
+      "source": "refusal",
+      "category": "history",
+      "learned": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 1,
+        "history": 2,
+        "settings": 4,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "result": {
+        "resume": 0,
+        "scene_favorites": 0,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 0,
+        "playlists": 1,
+        "history": 2,
+        "settings": 4,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      },
+      "changed": []
+    }
+  ],
+  "effects": {
+    "description": "A changed category drops, for that category only: its queued edits in every state (pending, withheld, conflict, expired, sending), the server values its observations remember, and its cached server copies; counted viewing sessions are dropped only for history. Device-only collections are kept, and nothing of another category is touched.",
+    "cases": [
+      {
+        "changed": ["history"],
+        "dropsQueuedEditsOf": ["history"],
+        "dropsServerCopiesOf": ["history"],
+        "dropsCountedSessions": true,
+        "keepsDeviceOnly": true
+      },
+      {
+        "changed": ["entity_favorites.tags"],
+        "dropsQueuedEditsOf": ["entity_favorites.tags"],
+        "dropsServerCopiesOf": ["entity_favorites.tags"],
+        "dropsCountedSessions": false,
+        "keepsDeviceOnly": true
+      },
+      {
+        "changed": ["playlists", "settings"],
+        "dropsQueuedEditsOf": ["playlists", "settings"],
+        "dropsServerCopiesOf": ["playlists", "settings"],
+        "dropsCountedSessions": false,
+        "keepsDeviceOnly": true
+      },
+      {
+        "changed": [],
+        "dropsQueuedEditsOf": [],
+        "dropsServerCopiesOf": [],
+        "dropsCountedSessions": false,
+        "keepsDeviceOnly": true
+      }
+    ]
+  },
+  "forget": {
+    "description": "forgetClearGeneration(category), in the native helpers: the app learned that the category was cleared but not its new generation (a 409 without a generation map, a status read that failed). In one adoption it drops the category's queued edits in every state (a sending one's answer is ignored), its observations' server values and reads in flight and, for history, the counted sessions, and it removes the category's generation: afterForget is what the journal holds once any request in flight has answered. Until a generation is learned an edit of the category is refused (cleared) at every token, including refusedTokens. The next adoption naming it (learned) is a first learn at Core's value, lower or higher than before, that drops nothing; then an edit at enqueueAt is queued. The forget raises the category's epoch (epochs), which is never removed: an answer to a request made before the forget (inFlight send or read) never teaches the category, also when it arrives after the category was learned again (relearn, followed by an edit under the relearned generation that must survive); one made after it (readAfter) does, and keeps its value. Other categories keep their generations, edits and rules. Each case starts with held, a read of the category's target under held, then one edit of the category and one of playlists under held.",
+    "cases": [
+      {
+        "name": "an edit is refused until a lower generation is learned",
+        "held": { "history": 5, "playlists": 1 },
+        "category": "history",
+        "inFlight": null,
+        "afterForget": { "playlists": 1 },
+        "refusedTokens": [5, 2, 6],
+        "learned": { "history": 2 },
+        "result": { "history": 2, "playlists": 1 },
+        "enqueueAt": 2,
+        "epochs": { "history": 1 }
+      },
+      {
+        "name": "an edit being sent is dropped and its answer ignored",
+        "held": { "history": 5, "playlists": 1 },
+        "category": "history",
+        "inFlight": "send",
+        "answer": { "history": 5, "playlists": 1 },
+        "afterForget": { "playlists": 1 },
+        "refusedTokens": [5],
+        "learned": { "history": 7 },
+        "result": { "history": 7, "playlists": 1 },
+        "enqueueAt": 7,
+        "epochs": { "history": 1 }
+      },
+      {
+        "name": "a read in flight keeps nothing and teaches nothing",
+        "held": { "history": 5, "playlists": 1 },
+        "category": "history",
+        "inFlight": "read",
+        "answer": { "history": 5, "playlists": 1 },
+        "afterForget": { "playlists": 1 },
+        "refusedTokens": [5],
+        "learned": { "history": 0 },
+        "result": { "history": 0, "playlists": 1 },
+        "enqueueAt": 0,
+        "epochs": { "history": 1 }
+      },
+      {
+        "name": "a read made after the forget teaches the category, lower than before, and keeps its value",
+        "held": { "history": 5, "playlists": 1 },
+        "category": "history",
+        "inFlight": "readAfter",
+        "answer": { "history": 1, "playlists": 1 },
+        "afterForget": { "history": 1, "playlists": 1 },
+        "refusedTokens": [5],
+        "learned": {},
+        "result": { "history": 1, "playlists": 1 },
+        "enqueueAt": 1,
+        "epochs": { "history": 1 }
+      },
+      {
+        "name": "an edit sent before the forget stays fenced after the category is learned again",
+        "held": { "history": 5, "playlists": 1 },
+        "category": "history",
+        "inFlight": "send",
+        "relearn": { "history": 2 },
+        "answer": { "history": 5, "playlists": 1 },
+        "afterForget": { "history": 2, "playlists": 1 },
+        "refusedTokens": [5],
+        "learned": {},
+        "result": { "history": 2, "playlists": 1 },
+        "enqueueAt": 2,
+        "epochs": { "history": 1 }
+      },
+      {
+        "name": "a read made before the forget stays fenced after the category is learned again",
+        "held": { "history": 5, "playlists": 1 },
+        "category": "history",
+        "inFlight": "read",
+        "relearn": { "history": 2 },
+        "answer": { "history": 5, "playlists": 1 },
+        "afterForget": { "history": 2, "playlists": 1 },
+        "refusedTokens": [5],
+        "learned": {},
+        "result": { "history": 2, "playlists": 1 },
+        "enqueueAt": 2,
+        "epochs": { "history": 1 }
+      }
+    ]
+  },
+  "settle": {
+    "description": "settle (native helpers): with a lower refusal pending (held, then refused: recorded at epoch 1 against held), a status read is adopted as an answer, fenced by the epochs read before it was sent (statusSent: after the refusal, so its recorded epoch is the current one; before, so it is older and teaches nothing). A fresh status read naming the generation the refusal came against, or more, settles the refusal in the same write (result is what the journal holds after; pending the generations of the refusals still pending). An older status read and a lower value settle nothing.",
+    "cases": [
+      {
+        "name": "a fresh status read naming the held generation settles a pending lower refusal",
+        "held": { "history": 5 },
+        "refused": { "history": 2 },
+        "status": { "history": 5 },
+        "statusSent": "after",
+        "result": { "history": 5 },
+        "pending": []
+      },
+      {
+        "name": "a fresh status read naming more raises the category and settles the refusal",
+        "held": { "history": 5 },
+        "refused": { "history": 2 },
+        "status": { "history": 6 },
+        "statusSent": "after",
+        "result": { "history": 6 },
+        "pending": []
+      },
+      {
+        "name": "a status read sent before the refusal settles nothing",
+        "held": { "history": 5 },
+        "refused": { "history": 2 },
+        "status": { "history": 5 },
+        "statusSent": "before",
+        "result": { "history": 5 },
+        "pending": [2]
+      },
+      {
+        "name": "a fresh status read naming a lower value settles nothing (the app confirms it instead)",
+        "held": { "history": 5 },
+        "refused": { "history": 2 },
+        "status": { "history": 3 },
+        "statusSent": "after",
+        "result": { "history": 5 },
+        "pending": [2]
+      }
+    ]
+  },
+  "beforeWriting": [
+    { "held": { "history": 2 }, "category": "history", "canWrite": true, "sends": 2 },
+    { "held": { "history": 2 }, "category": "playlists", "canWrite": false },
+    { "held": {}, "category": "resume", "canWrite": false },
+    { "held": { "resume": 0 }, "category": "resume", "canWrite": true, "sends": 0 }
+  ]
+}

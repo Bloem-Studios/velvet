@@ -1,0 +1,3319 @@
+[
+  {
+    "name": "mutation answers only the contract",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "mutation ignores unknown fields",
+    "request": "delete_favorite",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "rails": {
+        "resume": []
+      },
+      "extra": 1,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "import acknowledgement",
+    "request": "import",
+    "contract": "home-rails.v1",
+    "payload": {
+      "contract": "home-rails.v1"
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": null
+    }
+  },
+  {
+    "name": "contract echo drift is unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v2",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "missing contract is unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {},
+    "expect": "unavailable"
+  },
+  {
+    "name": "empty payload is unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": null,
+    "expect": "unavailable"
+  },
+  {
+    "name": "non-object payload is unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": [],
+    "expect": "unavailable"
+  },
+  {
+    "name": "continue page from the plugin",
+    "request": "list_continue",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "libraryId": "library-a",
+          "sceneId": "scene-a",
+          "positionMs": 1000,
+          "durationMs": 60000,
+          "updatedAt": "2026-11-06T12:00:00.5+01:00"
+        }
+      ],
+      "hasMore": true,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": [
+        {
+          "libraryId": "library-a",
+          "sceneId": "scene-a",
+          "positionMs": 1000,
+          "durationMs": 60000,
+          "updatedAt": "2026-11-06T12:00:00.5+01:00"
+        }
+      ],
+      "Favorites": null,
+      "HasMore": true,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "continue page with empty items",
+    "request": "list_continue",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [],
+      "hasMore": false,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": [],
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "continue page with null items",
+    "request": "list_continue",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "continue page with omitted items and hasMore",
+    "request": "list_continue",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "continue item without updatedAt is unavailable",
+    "request": "list_continue",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "libraryId": "library-a",
+          "sceneId": "scene-a",
+          "positionMs": 1,
+          "durationMs": 2
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "continue item with an invalid scene id is unavailable",
+    "request": "list_continue",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "libraryId": "library-a",
+          "sceneId": "../scene",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "continue item with omitted positions",
+    "request": "list_continue",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "libraryId": "library-b",
+          "sceneId": "scene-b",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": [
+        {
+          "libraryId": "library-b",
+          "sceneId": "scene-b",
+          "positionMs": 0,
+          "durationMs": 0,
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "favorites page from the plugin",
+    "request": "list_favorites",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "libraryId": "library-a",
+          "sceneId": "scene-a",
+          "createdAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "hasMore": false,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": [
+        {
+          "libraryId": "library-a",
+          "sceneId": "scene-a",
+          "createdAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "favorite item without createdAt is unavailable",
+    "request": "list_favorites",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "libraryId": "library-a",
+          "sceneId": "scene-a"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "favorites page with null items",
+    "request": "list_favorites",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "resume read from the plugin",
+    "request": "get_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "libraryId": "library-a",
+        "sceneId": "scene-a",
+        "positionMs": 4242,
+        "durationMs": 60000,
+        "updatedAt": "2026-11-06T12:00:00Z"
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": {
+        "libraryId": "library-a",
+        "sceneId": "scene-a",
+        "positionMs": 4242,
+        "durationMs": 60000,
+        "updatedAt": "2026-11-06T12:00:00Z"
+      },
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "resume read null item is absent",
+    "request": "get_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "resume read omitted item is unavailable",
+    "request": "get_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "resume read for another scene is unavailable",
+    "request": "get_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "libraryId": "library-a",
+        "sceneId": "scene-b",
+        "updatedAt": "2026-11-06T12:00:00Z"
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "resume read with negative position is unavailable",
+    "request": "get_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "libraryId": "library-a",
+        "sceneId": "scene-a",
+        "positionMs": -1,
+        "updatedAt": "2026-11-06T12:00:00Z"
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "entity favorites from the plugin",
+    "request": "list_entity_favorites",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "id": "performer-1",
+          "name": "Performer",
+          "createdAt": "2026-11-06T12:00:00Z"
+        },
+        {
+          "id": "performer-2",
+          "name": "Other",
+          "imageUrl": "/image",
+          "createdAt": "2026-11-06T12:00:01Z"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": [
+        {
+          "id": "performer-1",
+          "name": "Performer",
+          "createdAt": "2026-11-06T12:00:00Z"
+        },
+        {
+          "id": "performer-2",
+          "name": "Other",
+          "imageUrl": "/image",
+          "createdAt": "2026-11-06T12:00:01Z"
+        }
+      ],
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "entity favorites empty",
+    "request": "list_entity_favorites",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": [],
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "entity favorites null items are unavailable",
+    "request": "list_entity_favorites",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "entity favorites omitted items are unavailable",
+    "request": "list_entity_favorites",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "entity favorite with a blank name is unavailable",
+    "request": "list_entity_favorites",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "id": "performer-1",
+          "name": " ",
+          "createdAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "entity favorite mutation",
+    "request": "put_entity_favorite",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "setting read from the plugin",
+    "request": "get_setting",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "value": {
+          "thumbnailSize": "small",
+          "nested": {
+            "a": [
+              1,
+              2
+            ]
+          }
+        },
+        "updatedAt": "2026-11-06T12:00:00Z"
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": {
+        "value": {
+          "thumbnailSize": "small",
+          "nested": {
+            "a": [
+              1,
+              2
+            ]
+          }
+        },
+        "updatedAt": "2026-11-06T12:00:00Z"
+      },
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "setting read null item is absent",
+    "request": "get_setting",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "setting read omitted item is unavailable",
+    "request": "get_setting",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "setting read with a non-object value is unavailable",
+    "request": "get_setting",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "value": [
+          1
+        ],
+        "updatedAt": "2026-11-06T12:00:00Z"
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "setting read without updatedAt is unavailable",
+    "request": "get_setting",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "value": {}
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "playlist summaries from the plugin",
+    "request": "list_playlists",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "id": "list-1",
+          "name": "List",
+          "description": null,
+          "itemCount": 0,
+          "firstSceneId": null,
+          "createdAt": "2026-11-06T12:00:00Z",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        },
+        {
+          "id": "list-2",
+          "name": "Two",
+          "description": "",
+          "itemCount": 2,
+          "firstSceneId": "scene-a",
+          "createdAt": "2026-11-06T12:00:00Z",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": [
+        {
+          "id": "list-1",
+          "name": "List",
+          "description": null,
+          "itemCount": 0,
+          "firstSceneId": null,
+          "createdAt": "2026-11-06T12:00:00Z",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        },
+        {
+          "id": "list-2",
+          "name": "Two",
+          "description": "",
+          "itemCount": 2,
+          "firstSceneId": "scene-a",
+          "createdAt": "2026-11-06T12:00:00Z",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "playlist summaries with omitted optional fields",
+    "request": "list_playlists",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "id": "list-1",
+          "name": "List",
+          "createdAt": "2026-11-06T12:00:00Z",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": [
+        {
+          "id": "list-1",
+          "name": "List",
+          "description": null,
+          "itemCount": 0,
+          "firstSceneId": null,
+          "createdAt": "2026-11-06T12:00:00Z",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "playlist summaries null items are unavailable",
+    "request": "list_playlists",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "playlist read from the plugin",
+    "request": "get_playlist",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "id": "list-1",
+        "name": "List",
+        "description": null,
+        "createdAt": "2026-11-06T12:00:00Z",
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "items": [
+          {
+            "id": "item-1",
+            "sceneId": "scene-a",
+            "addedAt": "2026-11-06T12:00:00Z"
+          }
+        ]
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": {
+        "id": "list-1",
+        "name": "List",
+        "description": null,
+        "createdAt": "2026-11-06T12:00:00Z",
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "items": [
+          {
+            "id": "item-1",
+            "sceneId": "scene-a",
+            "addedAt": "2026-11-06T12:00:00Z"
+          }
+        ]
+      },
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "playlist read with null items",
+    "request": "get_playlist",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "id": "list-1",
+        "name": "List",
+        "description": "Text",
+        "createdAt": "2026-11-06T12:00:00Z",
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "items": null
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": {
+        "id": "list-1",
+        "name": "List",
+        "description": "Text",
+        "createdAt": "2026-11-06T12:00:00Z",
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "items": null
+      },
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "playlist read null item is absent",
+    "request": "get_playlist",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "playlist read omitted item is unavailable",
+    "request": "get_playlist",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "playlist read for another playlist is unavailable",
+    "request": "get_playlist",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "id": "list-2",
+        "name": "List",
+        "createdAt": "2026-11-06T12:00:00Z",
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "items": []
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "playlist read whose plugin marks an entry unavailable is unavailable",
+    "request": "get_playlist",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "id": "list-1",
+        "name": "List",
+        "createdAt": "2026-11-06T12:00:00Z",
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "items": [
+          {
+            "id": "item-1",
+            "sceneId": "scene-a",
+            "addedAt": "2026-11-06T12:00:00Z",
+            "unavailable": true
+          }
+        ]
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "playlist write returns the stored playlist",
+    "request": "put_playlist",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": {
+        "id": "list-1",
+        "name": "Evening",
+        "description": null,
+        "createdAt": "2026-11-06T12:00:00Z",
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "items": [
+          {
+            "id": "item-1",
+            "sceneId": "scene-a",
+            "addedAt": "2026-11-06T12:00:00Z"
+          }
+        ]
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": {
+        "id": "list-1",
+        "name": "Evening",
+        "description": null,
+        "createdAt": "2026-11-06T12:00:00Z",
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "items": [
+          {
+            "id": "item-1",
+            "sceneId": "scene-a",
+            "addedAt": "2026-11-06T12:00:00Z"
+          }
+        ]
+      },
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "playlist write null item is unavailable",
+    "request": "put_playlist",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "item": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "history from the plugin",
+    "request": "list_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "sceneId": "scene-a",
+          "viewedAt": "2026-11-06T12:00:00Z",
+          "watchedSeconds": 10,
+          "playCount": 1
+        },
+        {
+          "activeWatchSeconds": 4.5,
+          "sceneId": "scene-b",
+          "viewedAt": "2026-11-06T11:00:00Z",
+          "title": "Title",
+          "studio": {
+            "id": "studio-1",
+            "name": "Studio"
+          },
+          "performers": [
+            {
+              "id": "performer-1",
+              "name": "P"
+            }
+          ],
+          "tags": [],
+          "thumbnailUrl": "/t",
+          "watchedSeconds": 1.25,
+          "durationSeconds": 30,
+          "playCount": 3
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": [
+        {
+          "sceneId": "scene-a",
+          "viewedAt": "2026-11-06T12:00:00Z",
+          "watchedSeconds": 10,
+          "playCount": 1
+        },
+        {
+          "activeWatchSeconds": 4.5,
+          "sceneId": "scene-b",
+          "viewedAt": "2026-11-06T11:00:00Z",
+          "title": "Title",
+          "studio": {
+            "id": "studio-1",
+            "name": "Studio"
+          },
+          "performers": [
+            {
+              "id": "performer-1",
+              "name": "P"
+            }
+          ],
+          "thumbnailUrl": "/t",
+          "watchedSeconds": 1.25,
+          "durationSeconds": 30,
+          "playCount": 3
+        }
+      ],
+      "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null, "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "history with a null studio",
+    "request": "list_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "sceneId": "scene-a",
+          "viewedAt": "2026-11-06T12:00:00Z",
+          "studio": null,
+          "performers": null,
+          "activeWatchSeconds": null,
+          "watchedSeconds": 0,
+          "playCount": 1
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": [
+        {
+          "sceneId": "scene-a",
+          "viewedAt": "2026-11-06T12:00:00Z",
+          "watchedSeconds": 0,
+          "playCount": 1
+        }
+      ],
+      "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null, "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "history null items are unavailable",
+    "request": "list_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "history entry with zero plays is unavailable",
+    "request": "list_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "sceneId": "scene-a",
+          "viewedAt": "2026-11-06T12:00:00Z",
+          "watchedSeconds": 0,
+          "playCount": 0
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "history write",
+    "request": "put_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "measured history write",
+    "request": "put_history_measured",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "erase acknowledgement",
+    "request": "erase_user_data",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "feedback from the plugin",
+    "request": "get_recommendation_feedback",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "action": "dismiss",
+          "kind": "scene",
+          "id": "scene-a",
+          "libraryId": "library-a",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        },
+        {
+          "action": "less",
+          "kind": "tag",
+          "id": "tag-1",
+          "libraryId": "library-a",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": [
+        {
+          "action": "dismiss",
+          "kind": "scene",
+          "id": "scene-a",
+          "libraryId": "library-a",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        },
+        {
+          "action": "less",
+          "kind": "tag",
+          "id": "tag-1",
+          "libraryId": "library-a",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "feedback empty",
+    "request": "put_recommendation_feedback_reset",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": [],
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "feedback null items are unavailable",
+    "request": "get_recommendation_feedback",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "feedback duplicate entries are unavailable",
+    "request": "get_recommendation_feedback",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "action": "dismiss",
+          "kind": "scene",
+          "id": "scene-a",
+          "libraryId": "library-a",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        },
+        {
+          "action": "dismiss",
+          "kind": "scene",
+          "id": "scene-a",
+          "libraryId": "library-a",
+          "updatedAt": "2026-11-06T12:00:01Z"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "feedback remove entries are unavailable",
+    "request": "put_recommendation_feedback",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": [
+        {
+          "action": "remove",
+          "kind": "scene",
+          "id": "scene-a",
+          "libraryId": "library-a",
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      ],
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "sync read from the plugin",
+    "request": "sync_get",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "read",
+      "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "value": {
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "durationMs": 10,
+        "positionMs": 5,
+        "sceneId": "scene-a",
+        "libraryId": "library-a",
+        "unknown": true
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": {
+        "status": "read",
+        "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "value": {
+          "libraryId": "library-a",
+          "sceneId": "scene-a",
+          "positionMs": 5,
+          "durationMs": 10,
+          "updatedAt": "2026-11-06T12:00:00Z"
+        }
+      },
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "sync read of an absent record",
+    "request": "sync_get_entity",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "read",
+      "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "value": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": {
+        "status": "read",
+        "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "value": null
+      },
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "sync read with an omitted value is unavailable",
+    "request": "sync_get",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "read",
+      "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "sync read with the wrong status is unavailable",
+    "request": "sync_get",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "applied",
+      "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "sync apply applied",
+    "request": "sync_apply",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "applied",
+      "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": {
+        "status": "applied",
+        "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "sync apply applied with a value is unavailable",
+    "request": "sync_apply",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "applied",
+      "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "value": null,
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "sync apply conflict",
+    "request": "sync_apply",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "conflict",
+      "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "value": {
+        "id": "list-1",
+        "name": "Evening",
+        "description": null,
+        "createdAt": "2026-11-06T12:00:00Z",
+        "updatedAt": "2026-11-06T12:00:00Z",
+        "items": []
+      },
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": {
+        "status": "conflict",
+        "revision": "v1:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "value": {
+          "id": "list-1",
+          "name": "Evening",
+          "description": null,
+          "createdAt": "2026-11-06T12:00:00Z",
+          "updatedAt": "2026-11-06T12:00:00Z",
+          "items": []
+        }
+      },
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "sync apply with a bad revision is unavailable",
+    "request": "sync_apply",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "applied",
+      "revision": "v2:x",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "v6 answer without clear generations is unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6"
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "v6 read without clear generations is unavailable",
+    "request": "list_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "items": []
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations missing a category are unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations with an unknown category are unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999,
+        "playback": 0
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations with a negative value are unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": -1,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations past 15 digits are unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 1000000000000000,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations with a fraction are unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 1.5,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations with an exponent are unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3e0,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations with a string value are unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": "3",
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations null is unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": null
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations not an object are unavailable",
+    "request": "put_resume",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": [
+        0
+      ]
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear generations at the bound",
+    "request": "put_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 999999999999999,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 999999999999999,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "refusal of a checked write",
+    "request": "put_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "history",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 4,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "cleared": "history",
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 4,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "refusal of a sync apply names its target's category",
+    "request": "sync_apply",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "playlists",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "cleared": "playlists",
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "refusal of an entity favorite names its kind",
+    "request": "put_entity_favorite",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "entity_favorites.studios",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "cleared": "entity_favorites.studios",
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "refusal naming another category is unavailable",
+    "request": "put_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "settings",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "refusal naming an unknown category is unavailable",
+    "request": "put_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "playback",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "refusal without a category is unavailable",
+    "request": "put_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "refusal without clear generations is unavailable",
+    "request": "put_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "history"
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "refusal of a read is unavailable",
+    "request": "list_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "history",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "refusal of a clear is unavailable",
+    "request": "clear_history",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "history",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "refusal of a feedback reset is unavailable",
+    "request": "put_recommendation_feedback_reset",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "recommendation_feedback",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "clear categories answer",
+    "request": "clear_categories",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 4,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 4,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "clear generations read",
+    "request": "get_clear_generations",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 999999999999999
+      }
+    }
+  },
+  {
+    "name": "clear generations read without the map is unavailable",
+    "request": "get_clear_generations",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6"
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "import refusal under v1 names a category the import named",
+    "request": "import",
+    "contract": "home-rails.v1",
+    "payload": {
+      "contract": "home-rails.v1",
+      "status": "erased",
+      "category": "scene_favorites",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 3,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      }
+    },
+    "expect": {
+      "cleared": "scene_favorites",
+      "ClearGenerations": {
+        "resume": 0,
+        "scene_favorites": 3,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      }
+    }
+  },
+  {
+    "name": "import refusal under v6",
+    "request": "import",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "status": "erased",
+      "category": "resume",
+      "clearGenerations": {
+        "resume": 1,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      }
+    },
+    "expect": {
+      "cleared": "resume",
+      "ClearGenerations": {
+        "resume": 1,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      }
+    }
+  },
+  {
+    "name": "import refusal naming a category the import did not name is unavailable",
+    "request": "import_partial",
+    "contract": "home-rails.v1",
+    "payload": {
+      "contract": "home-rails.v1",
+      "status": "erased",
+      "category": "history",
+      "clearGenerations": {
+        "resume": 0,
+        "scene_favorites": 2,
+        "entity_favorites.performers": 0,
+        "entity_favorites.studios": 0,
+        "entity_favorites.tags": 1,
+        "playlists": 0,
+        "history": 3,
+        "settings": 0,
+        "recommendation_feedback": 0,
+        "release_following": 0
+      }
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "import refusal without clear generations is unavailable",
+    "request": "import",
+    "contract": "home-rails.v1",
+    "payload": {
+      "contract": "home-rails.v1",
+      "status": "erased",
+      "category": "resume"
+    },
+    "expect": "unavailable"
+  },
+  {
+    "name": "import acknowledgement under v6 may omit clear generations",
+    "request": "import",
+    "contract": "home-rails.v6",
+    "payload": {
+      "contract": "home-rails.v6",
+      "imported": {
+        "resume": 1,
+        "favorites": 1
+      }
+    },
+    "expect": {
+      "Feedback": null,
+      "Sync": null,
+      "Resume": null,
+      "Favorites": null,
+      "HasMore": false,
+      "ResumeItem": null,
+      "EntityFavorites": null,
+      "Setting": null,
+      "Playlists": null,
+      "Playlist": null,
+      "History": null, "SavedSearches": null, "SavedSearch": null, "Clips": null, "Clip": null,
+      "ClearGenerations": null
+    }
+  }
+]

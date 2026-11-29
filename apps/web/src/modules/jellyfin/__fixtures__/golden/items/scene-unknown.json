@@ -1,0 +1,28 @@
+{
+  "id": "items/scene-unknown",
+  "profile": "player",
+  "route": "GET /Items/:itemId",
+  "note": "Core answers 404; Node answers 500.",
+  "intended": {
+    "reason": "The plugin answers 404 as the design says; Node is not changed. The body is an empty JSON object, the same as an unknown route (by design).",
+    "response": { "status": 404, "body": {} }
+  },
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 500,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Failed to fetch item" }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "credential": "catalog",
+      "actingAccount": true
+    }
+  ]
+}

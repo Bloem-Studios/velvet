@@ -1,0 +1,31 @@
+{
+  "description": "A primary lookup answering GraphQL errors is an invalid result.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "title"
+    ]
+  },
+  "entity": {
+    "kind": "scene",
+    "name": "Local scene"
+  },
+  "responses": {
+    "SearchScene": [
+      {
+        "status": 200,
+        "body": {
+          "data": null,
+          "errors": [
+            {
+              "message": "boom"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

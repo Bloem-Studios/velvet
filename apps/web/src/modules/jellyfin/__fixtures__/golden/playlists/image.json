@@ -1,0 +1,29 @@
+{
+  "id": "playlists/image",
+  "profile": "player",
+  "route": "GET /Items/playlist-:playlistId/Images/:imageType",
+  "knownBroken": {
+    "reason": "Reads the gateway userDataStore/playbackStore, which fall back to no-op stores since user data moved to Core (storage-boundary.js; design, Problem 2). The generic image route also matches first and asks Core to resolve \"playlist-…\" as a scene alias."
+  },
+  "intended": {
+    "reason": "The plugin serves this route (in Node the generic image route shadows it). The dataset has no playlists, so the playlist has no first scene, and the route answers 404 with {\"error\":\"No image available\"}. The recorded Core calls are the shadowing route's; the plugin asks the user-data broker for the playlist instead.",
+    "response": { "status": 404, "body": { "error": "No image available" } }
+  },
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/playlist-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/Images/Primary",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 500,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "error": "Failed to fetch image" }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/resolve?namespace=stash&externalId=playlist-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "credential": "catalog"
+    }
+  ]
+}

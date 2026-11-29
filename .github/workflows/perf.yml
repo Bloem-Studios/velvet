@@ -1,0 +1,149 @@
+name: Performance
+
+# Lab ratchets from docs/performance.md. Each job fails when its count gets worse than the
+# checked-in baseline. Wall-clock numbers are printed but never gate.
+#
+# Every step that builds or runs our code runs in a pinned Debian container; the
+# Ubuntu host only orchestrates.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  # A full run on demand: a manual run checks every area.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch, or to the same pull request, cancels the run it supersedes. Its
+# changes are not lost: the next run compares with the last successful run, not the previous push
+# (scripts/ci/changed-areas.mjs; docs/ci.md). A manual full run has a group of its own and is never
+# cancelled: a push to main must not cancel it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+# A job runs only when its inputs changed (docs/ci.md): the server's benchmarks when the server code
+# they build or their baseline changed, the Web's budgets when the Web or what it takes from the
+# server changed. `result` (Performance result) is the check a branch protection requires.
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    # The areas this run checks: the files changed since this workflow's last successful run on
+    # main, or since a pull request's base. Every doubt checks everything, and a workflow or a
+    # repository script that changed checks everything.
+    permissions:
+      contents: read
+      actions: read
+    container:
+      image: node:26-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    outputs:
+      server: ${{ steps.areas.outputs.server }}
+      web: ${{ steps.areas.outputs.web }}
+      native: ${{ steps.areas.outputs.native }}
+      perf_server: ${{ steps.areas.outputs.perf_server }}
+      perf_web: ${{ steps.areas.outputs.perf_web }}
+    steps:
+      - name: Install the job's Debian tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - name: Decide which areas this run checks
+        id: areas
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VELVET_CI_PULL_REQUEST_BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci/changed-areas.mjs perf.yml
+
+  server-allocations:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.perf_server == 'true'
+    # The benchmarks (HTTP routes, playback sessions, storage pages) run no FFmpeg, so Debian with
+    # the pinned Go toolchain (go.mod's toolchain line) is enough.
+    container:
+      image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    steps:
+      - name: Point temporary files and container networks at the job container
+        # runner and job contexts exist only once the job runs, so not in job-level env.
+        working-directory: /
+        run: |
+          # The test PostgreSQL joins the job's network and is reached by name.
+          echo "VELVET_TEST_POSTGRES_NETWORK=${{ job.container.network }}" >> "$GITHUB_ENV"
+      - name: Install the job's Debian tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git docker-cli
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: apps/server/go.mod
+          cache: true
+          cache-dependency-path: apps/server/go.sum
+      - name: Allocation ratchet
+        # The storage, playback and HTTP benchmarks open Core storage, which
+        # is Postgres only; the same throwaway server as `make test`, on
+        # the job's network.
+        run: apps/server/scripts/test-postgres.sh run sh scripts/perf/go-bench-check.sh
+
+  web-bundle-and-renders:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.perf_web == 'true'
+    container:
+      image: node:26-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+    defaults:
+      run:
+        # trixie-slim\'s sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-web-${{ hashFiles('apps/web/package-lock.json') }}
+      - run: npm ci
+      - run: npm run build
+      - name: Bundle budget
+        run: node scripts/perf/bundle-budget.mjs
+      - name: React component renders
+        # Independent of the bundle: it runs, and reports, whatever the budget step did.
+        if: ${{ !cancelled() }}
+        run: npm run perf:react
+
+  result:
+    name: Performance result
+    runs-on: ubuntu-latest
+    # The one check a branch protection requires; see ci.yml's result job.
+    if: always()
+    needs: [changes, server-allocations, web-bundle-and-renders]
+    container:
+      image: node:26-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Every job that had to run passed
+        env:
+          VELVET_CI_NEEDS: ${{ toJSON(needs) }}
+        run: >-
+          node scripts/ci/changed-areas.mjs --verify
+          server-allocations=perf_server web-bundle-and-renders=perf_web

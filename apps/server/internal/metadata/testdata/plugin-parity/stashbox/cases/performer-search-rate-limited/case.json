@@ -1,0 +1,28 @@
+{
+  "description": "A rate-limited lookup fails as rate limited.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name"
+    ]
+  },
+  "entity": {
+    "kind": "performer",
+    "name": "Local name"
+  },
+  "responses": {
+    "SearchPerformer": [
+      {
+        "status": 429,
+        "headers": {
+          "Retry-After": [
+            "120"
+          ]
+        }
+      }
+    ]
+  },
+  "holdForReview": false
+}

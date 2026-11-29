@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <!-- Background -->
+  <rect width="400" height="300" fill="#1a1a1a"/>
+
+  <!-- Play icon circle -->
+  <circle cx="200" cy="150" r="50" fill="#333333"/>
+
+  <!-- Play triangle -->
+  <path d="M 180 130 L 180 170 L 220 150 Z" fill="#666666"/>
+
+  <!-- Film strip decoration -->
+  <rect x="0" y="0" width="400" height="20" fill="#2a2a2a"/>
+  <rect x="0" y="280" width="400" height="20" fill="#2a2a2a"/>
+
+  <!-- Film holes -->
+  <circle cx="30" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="60" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="90" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="120" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="150" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="180" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="210" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="240" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="270" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="300" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="330" cy="10" r="4" fill="#1a1a1a"/>
+  <circle cx="360" cy="10" r="4" fill="#1a1a1a"/>
+
+  <circle cx="30" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="60" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="90" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="120" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="150" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="180" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="210" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="240" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="270" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="300" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="330" cy="290" r="4" fill="#1a1a1a"/>
+  <circle cx="360" cy="290" r="4" fill="#1a1a1a"/>
+
+  <!-- Text -->
+  <text x="200" y="230" font-family="Arial, sans-serif" font-size="14" fill="#666666" text-anchor="middle">Video Preview Unavailable</text>
+</svg>

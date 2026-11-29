@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-14T00:00:00Z",
+  "title": "Design System: Velvet for Stash",
+  "extensions": {
+    "colorMeta": {
+      "noir-950": {
+        "role": "neutral",
+        "displayName": "Noir Blackout",
+        "canonical": "#050505",
+        "tonalRamp": ["#050505", "#050505", "#0a0a0b"]
+      },
+      "noir-900": {
+        "role": "neutral",
+        "displayName": "Noir Canvas",
+        "canonical": "#0a0a0b",
+        "tonalRamp": ["#050505", "#0a0a0b", "#121214"]
+      },
+      "noir-850": {
+        "role": "neutral",
+        "displayName": "Noir Lift",
+        "canonical": "#121214",
+        "tonalRamp": ["#0a0a0b", "#121214", "#1b1b1f"]
+      },
+      "noir-800": {
+        "role": "neutral",
+        "displayName": "Noir Card",
+        "canonical": "#1b1b1f",
+        "tonalRamp": ["#121214", "#1b1b1f", "#2b2b31"]
+      },
+      "noir-700": {
+        "role": "neutral",
+        "displayName": "Noir Border",
+        "canonical": "#2b2b31",
+        "tonalRamp": ["#1b1b1f", "#2b2b31", "#3f3f46"]
+      },
+      "noir-600": {
+        "role": "neutral",
+        "displayName": "Noir Control",
+        "canonical": "#3f3f46",
+        "tonalRamp": ["#2b2b31", "#3f3f46", "#5a5a63"]
+      },
+      "noir-500": {
+        "role": "neutral",
+        "displayName": "Noir Disabled",
+        "canonical": "#5a5a63",
+        "tonalRamp": ["#3f3f46", "#5a5a63", "#5a5a63"]
+      },
+      "crimson-600": {
+        "role": "primary",
+        "displayName": "Velvet Signal",
+        "canonical": "#6f3f8f",
+        "tonalRamp": ["#572f72", "#6f3f8f", "#8754a8"]
+      },
+      "crimson-500": {
+        "role": "primary",
+        "displayName": "Velvet Hover",
+        "canonical": "#8754a8",
+        "tonalRamp": ["#6f3f8f", "#8754a8", "#a06fc0"]
+      },
+      "crimson-400": {
+        "role": "primary",
+        "displayName": "Velvet Soft Signal",
+        "canonical": "#a06fc0",
+        "tonalRamp": ["#8754a8", "#a06fc0", "#ba90da"]
+      },
+      "pearl-50": {
+        "role": "neutral",
+        "displayName": "Pearl Primary",
+        "canonical": "#fbfbfa",
+        "tonalRamp": ["#fbfbfa", "#fbfbfa", "#f2f0ec"]
+      },
+      "pearl-100": {
+        "role": "neutral",
+        "displayName": "Pearl Secondary",
+        "canonical": "#f2f0ec",
+        "tonalRamp": ["#fbfbfa", "#f2f0ec", "#e7e3dc"]
+      },
+      "pearl-200": {
+        "role": "neutral",
+        "displayName": "Pearl Low",
+        "canonical": "#e7e3dc",
+        "tonalRamp": ["#f2f0ec", "#e7e3dc", "#ccc6bb"]
+      },
+      "pearl-300": {
+        "role": "neutral",
+        "displayName": "Pearl Soft",
+        "canonical": "#ccc6bb",
+        "tonalRamp": ["#e7e3dc", "#ccc6bb", "#aaa49a"]
+      },
+      "pearl-400": {
+        "role": "neutral",
+        "displayName": "Pearl Muted",
+        "canonical": "#aaa49a",
+        "tonalRamp": ["#ccc6bb", "#aaa49a", "#8a857b"]
+      },
+      "pearl-500": {
+        "role": "neutral",
+        "displayName": "Pearl Faint",
+        "canonical": "#8a857b",
+        "tonalRamp": ["#aaa49a", "#8a857b", "#6e6a61"],
+        "purpose": "Faintest text tier; >= 4.5:1 on noir-800 and darker."
+      },
+      "pearl-600": {
+        "role": "neutral",
+        "displayName": "Pearl Mark",
+        "canonical": "#6e6a61",
+        "tonalRamp": ["#8a857b", "#6e6a61", "#6e6a61"],
+        "purpose": "Non-text marks only (icons, separators, borders, disabled); >= 3:1 on noir-800 and darker."
+      },
+      "local-accent": {
+        "role": "secondary",
+        "displayName": "Local Green",
+        "canonical": "#16a34a",
+        "tonalRamp": ["#14532d", "#16a34a", "#86efac"]
+      },
+      "ghost-accent": {
+        "role": "secondary",
+        "displayName": "Ghost Slate",
+        "canonical": "#6b7280",
+        "tonalRamp": ["#374151", "#6b7280", "#d1d5db"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles, major content headers, and immersive hub labels."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles, panel headings, and settings groups."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles, row titles, selected item labels, and compact hierarchy."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions, empty states, settings copy, and readable prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, chips, tabs, badges, utility navigation, and form labels."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Version strings, keyboard hints, diagnostics, and technical metadata."
+      },
+      "fontStacks": {
+        "display": "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif",
+        "body": "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif",
+        "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+      }
+    },
+    "elevation": {
+      "card": {
+        "boxShadow": "0 1px 3px rgba(0, 0, 0, 0.4)",
+        "purpose": "Default card and panel depth on dark backgrounds."
+      },
+      "card-hover": {
+        "boxShadow": "0 2px 6px rgba(0, 0, 0, 0.5)",
+        "purpose": "Hover and selected-adjacent lift for content cards."
+      },
+      "dropdown": {
+        "boxShadow": "0 4px 12px rgba(0, 0, 0, 0.6)",
+        "purpose": "Menus, search panels, filter popovers, and mobile sheets."
+      },
+      "xr-panel": {
+        "boxShadow": "0 18px 34px rgba(0, 0, 0, 0.28)",
+        "purpose": "Immersive docks, floating navigation, and spatial panels."
+      }
+    },
+    "motion": {
+      "duration": {
+        "micro": "150ms",
+        "standard": "200ms",
+        "large": "250ms"
+      },
+      "easing": {
+        "smooth": "cubic-bezier(0.25, 1, 0.5, 1)",
+        "out-expo": "cubic-bezier(0.19, 1, 0.22, 1)"
+      },
+      "rules": [
+        "Animate opacity and transform for state changes.",
+        "Do not animate layout properties.",
+        "Honor prefers-reduced-motion by collapsing animation and transition durations."
+      ]
+    },
+    "breakpoints": {
+      "xs": "375px",
+      "sm": "640px",
+      "md": "768px",
+      "lg": "1024px",
+      "xl": "1280px",
+      "2xl": "1536px"
+    },
+    "components": {
+      "card-noir": {
+        "className": "card-noir",
+        "css": "background: #1b1b1f; border: 1px solid #2b2b31; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: border-color, box-shadow, opacity 150ms cubic-bezier(0.25, 1, 0.5, 1);"
+      },
+      "button-primary": {
+        "className": "btn-primary",
+        "css": "background: #6f3f8f; color: #ffffff; padding: 8px 16px; border-radius: 12px; font-weight: 500; transition: 200ms cubic-bezier(0.25, 1, 0.5, 1); hover background: #8754a8;"
+      },
+      "input-noir": {
+        "className": "input-noir",
+        "css": "background: #121214; border: 1px solid #2b2b31; color: #f2f0ec; placeholder: #8a857b; padding: 8px 16px; border-radius: 12px; focus-visible border: #6f3f8f; transition: 200ms;"
+      },
+      "dropdown-noir": {
+        "className": "dropdown-noir",
+        "css": "background: #1b1b1f; border: 1px solid #2b2b31; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);"
+      },
+      "mobile-filter-sheet": {
+        "className": "MobileFilterSheet",
+        "css": "fixed bottom sheet with #1b1b1f background, #2b2b31 border, 12px top radius, dropdown shadow, safe-area-aware bottom offset, and 44px close target."
+      },
+      "search-overlay": {
+        "className": "SearchOverlay",
+        "css": "desktop compact combobox with #1b1b1f field and dropdown panel; mobile full-screen #0a0a0b overlay with clear cancel action."
+      }
+    },
+    "rules": {
+      "do": [
+        "Use noir, pearl, and velvet plum tokens before adding any new color.",
+        "Keep velvet plum as a scarce signal for action, focus, selection, danger, loading, and mode-cloud.",
+        "Use 44px minimum touch targets for mobile controls.",
+        "Prioritize thumbnail-led scanning in browse, big-screen, and XR surfaces.",
+        "Use borders and tonal layering before large shadows.",
+        "Use pearl-500 or brighter for all text; keep pearl-600 for icons, separators, borders, and disabled states."
+      ],
+      "dont": [
+        "Do not make XR feel like a web demo, abstract 3D experiment, or style-led purple that hides content.",
+        "Do not use decorative hero blocks, fake KPI cards, glassmorphism, flashy gradients, or ornamental labels.",
+        "Do not use colored side-stripe borders greater than 1px.",
+        "Do not use gradient text.",
+        "Do not hide core functionality on mobile."
+      ]
+    }
+  }
+}

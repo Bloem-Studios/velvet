@@ -1,0 +1,63 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "remote-scene",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "title",
+      "value": "Local scene"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": false,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "details",
+      "value": "Provider details"
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "matched"
+}

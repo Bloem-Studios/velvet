@@ -1,0 +1,5 @@
+# API contract license
+
+Unless a file carries a more specific notice, the API schemas and fixtures in this directory are
+licensed under the Apache License 2.0 (`Apache-2.0`). The complete text is available at
+`../LICENSES/Apache-2.0.txt`.

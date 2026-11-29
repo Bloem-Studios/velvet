@@ -1,0 +1,202 @@
+{
+  "description": "Stash fingerprint goldens for the synthetic, rights-cleared parity fixtures. Every value was produced by the pinned Stash container, never by Velvet.",
+  "stashRelease": "v0.32.0",
+  "velvetStoredVersions": {
+    "md5": "rfc1321-v1",
+    "oshash": "opensubtitles-v1",
+    "phash": "stash-v0.32.0-exact-v1"
+  },
+  "stashRuns": [
+    {
+      "release": "v0.32.0",
+      "commit": "9e9ad972",
+      "buildTime": "2026-11-02 16:44:06",
+      "imageIndex": "stashapp/stash@sha256:1099ffd7cc53f165916a07644874448011308a46eadbcd4edd328786e59b5eb9",
+      "platform": "linux/amd64",
+      "platformDigest": "sha256:989f4aaf71b91a45cae75c502e52104739cd9a503db17b185d6cdeff30cc321a",
+      "dockerHost": "linux/arm64",
+      "ffmpegVersion": "ffmpeg version 8.1.3 Copyright (c) 2000-2026 the FFmpeg developers",
+      "decoder": "software: container started without devices, so Stash InitHWSupport finds no hardware codecs",
+      "network": "none",
+      "scanMutation": "mutation { metadataScan(input: {scanGenerateCovers: false, scanGeneratePreviews: false, scanGenerateImagePreviews: false, scanGenerateSprites: false, scanGeneratePhashes: true, scanGenerateThumbnails: false, scanGenerateClipPreviews: false}) }"
+    },
+    {
+      "release": "v0.32.0",
+      "commit": "9e9ad972",
+      "buildTime": "2026-11-02 16:44:19",
+      "imageIndex": "stashapp/stash@sha256:1099ffd7cc53f165916a07644874448011308a46eadbcd4edd328786e59b5eb9",
+      "platform": "linux/arm64",
+      "platformDigest": "sha256:5e1cfea3ba98a47c6a331bbf33e8975fe57af1d0687c4177ca365c91a8e286f9",
+      "dockerHost": "linux/arm64",
+      "ffmpegVersion": "ffmpeg version 8.1.3 Copyright (c) 2000-2026 the FFmpeg developers",
+      "decoder": "software: container started without devices, so Stash InitHWSupport finds no hardware codecs",
+      "network": "none",
+      "scanMutation": "mutation { metadataScan(input: {scanGenerateCovers: false, scanGeneratePreviews: false, scanGenerateImagePreviews: false, scanGenerateSprites: false, scanGeneratePhashes: true, scanGenerateThumbnails: false, scanGenerateClipPreviews: false}) }"
+    }
+  ],
+  "platformNote": "Stash's own pHash differs between its linux/amd64 and linux/arm64 images for some fixtures: FFmpeg's frame scaling and pixel conversion are not bit-exact across CPU architectures, so the decoded 160 px frames differ before hashing. Byte hashes must agree on every platform; pHash goldens are recorded per platform and Velvet is held to Stash on its own architecture.",
+  "fixtureGenerator": "scripts/stash-parity/generate-fixtures.sh internal/stashparity/testdata/fixtures",
+  "goldenCommand": "go run ./cmd/velvet-stash-parity goldens -fixtures internal/stashparity/testdata/fixtures -manifest internal/stashparity/testdata/manifest.json",
+  "fixtures": [
+    {
+      "file": "eight-bytes.mp4",
+      "size": 8,
+      "sha256": "ed46ed34998e86953da997ec37037acd4c09f4541d5b5705418e289d7247403a",
+      "video": false,
+      "stashError": "calculating fingerprint for file \"/data/eight-bytes.mp4\": calculating oshash: cannot calculate oshash where size \u003c 8 (8)"
+    },
+    {
+      "file": "frame-boundary-h264.mp4",
+      "size": 26148,
+      "sha256": "7a76e659b58343cf209bd94683ba3e7a7a3d2c4e30930cbd568f11929822e2b7",
+      "video": true,
+      "stashDurationSeconds": 9.98,
+      "oshash": "b9f68ebfa7c6b938",
+      "md5": "3429b55671454fb2b7dd9f195bcf7bb6",
+      "phash": {
+        "linux/amd64": "98b2a7a7b2a2cd58",
+        "linux/arm64": "9832a7a732e6cd58"
+      },
+      "stashPhash": {
+        "linux/amd64": "98b2a7a7b2a2cd58",
+        "linux/arm64": "9832a7a732e6cd58"
+      }
+    },
+    {
+      "file": "hdr10-hevc-main10.mp4",
+      "size": 111554,
+      "sha256": "0d9e2511b5b8e3d18be14c6cb32b1034c6217b96caafc0fc4435330b8b6deaec",
+      "video": true,
+      "stashDurationSeconds": 8,
+      "oshash": "f60a662f670b7539",
+      "md5": "88e7e6f915796d40e4a7fb1c432ba8ab",
+      "phash": {
+        "linux/amd64": "aa75c20afd6ab328",
+        "linux/arm64": "aa75c20a7d6ab32a"
+      },
+      "stashPhash": {
+        "linux/amd64": "aa75c20afd6ab328",
+        "linux/arm64": "aa75c20a7d6ab32a"
+      }
+    },
+    {
+      "file": "long-gop-h264.mp4",
+      "size": 547035,
+      "sha256": "495abbd9ce0e2e0e50ee8a84a1cb3193f9bdd7efc117e4ae05a74e1b4a84ae1f",
+      "video": true,
+      "stashDurationSeconds": 24,
+      "oshash": "f1df9bbf04a08486",
+      "md5": "6d0deca47b776a55150be8b2de4cb5af",
+      "phash": {
+        "linux/amd64": "a26ecc6f356a2076",
+        "linux/arm64": "a26ecc6f356a2076"
+      },
+      "stashPhash": {
+        "linux/amd64": "a26ecc6f356a2076",
+        "linux/arm64": "a26ecc6f356a2076"
+      }
+    },
+    {
+      "file": "odd-dimensions-ffv1.mkv",
+      "size": 639125,
+      "sha256": "2d32f24042da34cb4581a1d2faeaa1cfea3d4a050346f49a7c6709d64d2b377c",
+      "video": true,
+      "stashDurationSeconds": 4,
+      "oshash": "b7a1adb0d7ba03fa",
+      "md5": "b389b33370a4efddd239a7a58b7f45e1",
+      "phash": {
+        "linux/amd64": "aa15e208bf0aff4a",
+        "linux/arm64": "aa15e208bf0aff4a"
+      },
+      "stashPhash": {
+        "linux/amd64": "aa15e208bf0aff4a",
+        "linux/arm64": "aa15e208bf0aff4a"
+      }
+    },
+    {
+      "file": "odd-height-checker-ffv1.mkv",
+      "size": 79773,
+      "sha256": "19953ca5f7f4e8aeac0d4b225fba378b305e160e646ce18369a92ad5ecad5b88",
+      "video": true,
+      "stashDurationSeconds": 4,
+      "oshash": "92fb2ee36ddd9299",
+      "md5": "a9fd9c20bcccab7826ee7649eb54c11b",
+      "phash": {
+        "linux/amd64": "d5d561d512d542d5",
+        "linux/arm64": "d5d561d512d542d5"
+      },
+      "stashPhash": {
+        "linux/amd64": "d5d561d512d542d5",
+        "linux/arm64": "d5d561d512d542d5"
+      }
+    },
+    {
+      "file": "rotation-90-h264.mp4",
+      "size": 139630,
+      "sha256": "de46ac0198a02060070d53560447326748a0c11fde1f3f26939a20cbbd254dfb",
+      "video": true,
+      "stashDurationSeconds": 8,
+      "oshash": "892602f1cd77505b",
+      "md5": "a8175e67c642da9946a92c9a6e999b77",
+      "phash": {
+        "linux/amd64": "a0af55d521c562f5",
+        "linux/arm64": "a0af55d520d562f5"
+      },
+      "stashPhash": {
+        "linux/amd64": "a0af55d521c562f5",
+        "linux/arm64": "a0af55d520d562f5"
+      }
+    },
+    {
+      "file": "tiny-below-chunk-h264.mp4",
+      "size": 2973,
+      "sha256": "9921402a3da4ed3d66312ab6497e010e4e732b20d31147fd7d755cd20f27428d",
+      "video": true,
+      "stashDurationSeconds": 1,
+      "oshash": "e82566251a562d9d",
+      "md5": "e33ef89d4303a93f1dd450c7f13448ae",
+      "phash": {
+        "linux/amd64": "ab55c07e515eaa54",
+        "linux/arm64": "ab55c07e515eaa54"
+      },
+      "stashPhash": {
+        "linux/amd64": "ab55c07e515eaa54",
+        "linux/arm64": "ab55c07e515eaa54"
+      }
+    },
+    {
+      "file": "very-short-h264.mp4",
+      "size": 7829,
+      "sha256": "72367339d480ea33cff4cb1259a97b2180ece45b6ec782649affbad2ef8baea3",
+      "video": true,
+      "stashDurationSeconds": 0.4,
+      "oshash": "2b19201a78df5a3e",
+      "md5": "1bdd7bf11b5d3f2894c4b66b27776a6d",
+      "phash": {
+        "linux/amd64": "a22a6f2a6e2a3f2a",
+        "linux/arm64": "a22a6f2a6e2a3f2a"
+      },
+      "stashPhash": {
+        "linux/amd64": "a22a6f2a6e2a3f2a",
+        "linux/arm64": "a22a6f2a6e2a3f2a"
+      }
+    },
+    {
+      "file": "vfr-h264.mkv",
+      "size": 181457,
+      "sha256": "41216d739ef96f538e9e22d2244f8a94fe526d243bf1e17b1ae2e3774f66f77d",
+      "video": true,
+      "stashDurationSeconds": 12,
+      "oshash": "82b908be1e849e5e",
+      "md5": "966df5113cde12bef5299b7a692d5f6a",
+      "phash": {
+        "linux/amd64": "aa62fd40ea3eea60",
+        "linux/arm64": "aa62fd40ea3eea60"
+      },
+      "stashPhash": {
+        "linux/amd64": "aa62fd40ea3eea60",
+        "linux/arm64": "aa62fd40ea3eea60"
+      }
+    }
+  ]
+}

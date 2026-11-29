@@ -1,0 +1,76 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "remote-studio",
+        "namespace": "theporndb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "name",
+      "value": "AZQ Girlfriends"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "aliases",
+      "value": [
+        "AZQ"
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "urls",
+      "value": []
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-studio",
+        "matchedByProviderId": true
+      },
+      "field": "images",
+      "value": []
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "matched"
+}

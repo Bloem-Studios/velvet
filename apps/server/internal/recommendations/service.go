@@ -1,0 +1,322 @@
+// Package recommendations builds bounded, explainable catalog recommendations.
+// Histories are absent; optional favorite catalog IDs live only for one request.
+// The service persists no personal state.
+package recommendations
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+	"sync/atomic"
+	"time"
+
+	"github.com/Velvet-Project/velvet-server/internal/contentcategory"
+	"github.com/Velvet-Project/velvet-server/internal/storage"
+)
+
+const Version = "catalog-v1"
+
+var ErrInvalid = errors.New("invalid recommendation request")
+var ErrChanged = errors.New("recommendation candidates changed")
+
+type Store interface {
+	RecommendationCandidates(context.Context, storage.RecommendationQuery) (storage.RecommendationSnapshot, error)
+}
+
+// Request is one candidate page. SceneID or PerformerID (at most one) names
+// the context; neither means library-wide recent and exploration candidates.
+type Request struct {
+	EntityIDs   []string
+	LibraryID   string
+	SceneID     string
+	PerformerID string
+	Seed        string
+	Video       string
+	Cursor      string
+	Limit       int
+	// Category drops candidates the content category hides. Related
+	// scenes (a SceneID context) are never filtered, so it must be All there.
+	Category contentcategory.Category
+}
+
+// query binds a cursor to everything that selects candidates. The performer
+// and category terms are appended only when present so existing cursors stay
+// valid; a cursor from one category is invalid under another.
+func (r Request) query() string {
+	key := r.LibraryID + "|" + r.SceneID + "|" + r.Seed + "|" + r.Video + "|" + strings.Join(r.EntityIDs, ",")
+	if r.PerformerID != "" {
+		key += "|performer:" + r.PerformerID
+	}
+	if r.Category != contentcategory.All {
+		key += "|category:" + string(r.Category)
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(key)))
+}
+
+type Reason struct {
+	Code     string                       `json:"code"`
+	Entities []storage.SceneEntitySummary `json:"entities"`
+}
+type Item struct {
+	Scene   storage.Scene
+	Score   float64
+	Reasons []Reason
+	Sources []string
+}
+type Page struct {
+	Items       []Item
+	NextCursor  *string
+	Revision    string
+	Diagnostics Diagnostics
+}
+type Diagnostics struct {
+	SourceFailures     int            `json:"sourceFailures"`
+	Candidates         int            `json:"candidates"`
+	SourceCounts       map[string]int `json:"sourceCounts"`
+	Selected           int            `json:"selected"`
+	DistinctStudios    int            `json:"distinctStudios"`
+	DistinctPerformers int            `json:"distinctPerformers"`
+	Fallback           bool           `json:"fallback"`
+	DurationMS         int64          `json:"durationMs"`
+}
+type Totals struct {
+	Requests        uint64 `json:"requests"`
+	Failures        uint64 `json:"failures"`
+	Candidates      uint64 `json:"candidates"`
+	Returned        uint64 `json:"returned"`
+	Fallbacks       uint64 `json:"fallbacks"`
+	TotalDurationMS uint64 `json:"totalDurationMs"`
+}
+type Service struct {
+	store                                                         Store
+	requests, failures, candidates, returned, fallbacks, duration atomic.Uint64
+}
+
+func New(store Store) *Service { return &Service{store: store} }
+func (s *Service) Diagnostics() Totals {
+	return Totals{s.requests.Load(), s.failures.Load(), s.candidates.Load(), s.returned.Load(), s.fallbacks.Load(), s.duration.Load()}
+}
+
+type cursor struct {
+	Version, Query, Revision string
+	Offset                   int
+}
+
+func (s *Service) List(ctx context.Context, r Request) (page Page, err error) {
+	start := time.Now()
+	s.requests.Add(1)
+	defer func() {
+		s.duration.Add(uint64(time.Since(start).Milliseconds()))
+		if err != nil {
+			s.failures.Add(1)
+		}
+	}()
+	if len(r.EntityIDs) > 24 || len(r.LibraryID) > 64 || len(r.SceneID) > 64 || len(r.PerformerID) > 64 || (r.SceneID != "" && r.PerformerID != "") || r.Limit < 1 || r.Limit > 100 || len(r.Seed) > 64 || len(r.Cursor) > 2048 || (r.Video != "" && r.Video != "vr" && r.Video != "flat") || strings.TrimSpace(r.LibraryID) == "" {
+		return page, ErrInvalid
+	}
+	if _, ok := contentcategory.Parse(string(r.Category)); !ok || (r.SceneID != "" && r.Category != contentcategory.All) {
+		return page, ErrInvalid
+	}
+	if r.Seed == "" {
+		r.Seed = "catalog"
+	}
+	query := r.query()
+	c := cursor{}
+	if r.Cursor != "" {
+		raw, e := base64.RawURLEncoding.DecodeString(r.Cursor)
+		if e != nil || json.Unmarshal(raw, &c) != nil || c.Version != Version || c.Query != query || c.Offset < 1 || c.Offset > 544 {
+			return page, ErrInvalid
+		}
+	}
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	snapshot, e := s.store.RecommendationCandidates(ctx, storage.RecommendationQuery{LibraryID: r.LibraryID, SceneID: r.SceneID, PerformerID: r.PerformerID, Seed: r.Seed, Video: r.Video, EntityIDs: r.EntityIDs, Category: r.Category})
+	if e != nil {
+		return page, e
+	}
+	encoded, _ := json.Marshal(snapshot)
+	page.Revision = fmt.Sprintf("%x", sha256.Sum256(encoded))
+	if r.Cursor != "" && c.Revision != page.Revision {
+		return page, ErrChanged
+	}
+	ranked := Rank(snapshot, r.Seed, r.EntityIDs...)
+	if c.Offset > len(ranked) {
+		return page, ErrInvalid
+	}
+	end := min(c.Offset+r.Limit, len(ranked))
+	page.Items = ranked[c.Offset:end]
+	if end < len(ranked) {
+		encoded, _ := json.Marshal(cursor{Version, query, page.Revision, end})
+		next := base64.RawURLEncoding.EncodeToString(encoded)
+		page.NextCursor = &next
+	}
+	page.Diagnostics = Diagnostics{SourceFailures: snapshot.SourceFailures, Candidates: len(snapshot.Scenes), SourceCounts: map[string]int{}, Selected: len(page.Items), Fallback: snapshot.SourceFailures > 0, DurationMS: time.Since(start).Milliseconds()}
+	studios, performers := map[string]bool{}, map[string]bool{}
+	for _, item := range ranked {
+		for _, source := range item.Sources {
+			page.Diagnostics.SourceCounts[source]++
+		}
+	}
+	for _, item := range page.Items {
+		for _, v := range item.Scene.Studios {
+			studios[v.ID] = true
+		}
+		for _, v := range item.Scene.Performers {
+			performers[v.ID] = true
+		}
+	}
+	page.Diagnostics.DistinctStudios = len(studios)
+	page.Diagnostics.DistinctPerformers = len(performers)
+	// A performer context has no fallback sources, so only a failed source
+	// counts as fallback there.
+	if snapshot.Context != nil && r.PerformerID == "" {
+		page.Diagnostics.Fallback = true
+		for _, item := range ranked {
+			if len(item.Reasons) > 0 && strings.HasPrefix(item.Reasons[0].Code, "shared_") {
+				page.Diagnostics.Fallback = snapshot.SourceFailures > 0
+				break
+			}
+		}
+	}
+	s.candidates.Add(uint64(len(snapshot.Scenes)))
+	s.returned.Add(uint64(len(page.Items)))
+	if page.Diagnostics.Fallback {
+		s.fallbacks.Add(1)
+	}
+	return page, nil
+}
+
+// Rank is shared by serving and the executable fixture evaluation. Scores are
+// deterministic heuristics, not probabilities or a trained model.
+func Rank(snapshot storage.RecommendationSnapshot, seed string, favoriteIDs ...string) []Item {
+	items := make([]Item, 0, len(snapshot.Scenes))
+	for _, scene := range snapshot.Scenes {
+		item := Item{Scene: scene, Reasons: []Reason{}, Sources: snapshot.Sources[scene.ID]}
+		if snapshot.Context != nil {
+			pairs := []struct {
+				code                 string
+				candidate, reference []storage.SceneEntitySummary
+				weight               float64
+			}{{"shared_performers", scene.Performers, snapshot.Context.Performers, 0.45}, {"shared_studios", scene.Studios, snapshot.Context.Studios, 0.15}, {"shared_tags", scene.Tags, snapshot.Context.Tags, 0.4}}
+			for _, pair := range pairs {
+				entities := []storage.SceneEntitySummary{}
+				for _, v := range pair.candidate {
+					for _, ref := range pair.reference {
+						if v.ID == ref.ID {
+							entities = append(entities, v)
+							weight := pair.weight
+							if pair.code == "shared_tags" {
+								weight /= math.Log2(float64(max(2, snapshot.TagFrequency[v.ID]+1)))
+							}
+							item.Score += weight
+						}
+					}
+				}
+				if len(entities) > 0 {
+					item.Reasons = append(item.Reasons, Reason{pair.code, entities})
+				}
+			}
+		}
+		if len(item.Reasons) == 0 {
+			code := "discovery"
+			if slices.Contains(item.Sources, "recent") {
+				code = "recently_added"
+			}
+			item.Reasons = append(item.Reasons, Reason{code, []storage.SceneEntitySummary{}})
+		}
+		hash := sha256.Sum256([]byte(seed + scene.ID))
+		item.Score += float64(hash[0]) / 255 * 0.02
+		if slices.Contains(item.Sources, "favorites") {
+			item.Score += 0.15
+			matched := []storage.SceneEntitySummary{}
+			for _, entity := range append(append(append([]storage.SceneEntitySummary{}, scene.Performers...), scene.Studios...), scene.Tags...) {
+				if slices.Contains(favoriteIDs, entity.ID) {
+					matched = append(matched, entity)
+				}
+			}
+			if len(matched) > 0 {
+				item.Reasons = append([]Reason{{"favorite_entities", matched}}, item.Reasons...)
+			}
+		}
+		if slices.Contains(item.Sources, "recent") {
+			item.Score += 0.03
+		}
+		items = append(items, item)
+	}
+	slices.SortFunc(items, func(a, b Item) int {
+		if a.Score > b.Score {
+			return -1
+		}
+		if a.Score < b.Score {
+			return 1
+		}
+		return strings.Compare(a.Scene.ID, b.Scene.ID)
+	})
+	if snapshot.Context == nil {
+		recent, exploration := []Item{}, []Item{}
+		for _, item := range items {
+			if slices.Contains(item.Sources, "recent") {
+				recent = append(recent, item)
+			} else {
+				exploration = append(exploration, item)
+			}
+		}
+		items = []Item{}
+		for len(recent) > 0 || len(exploration) > 0 {
+			for range 3 {
+				if len(recent) > 0 {
+					items = append(items, recent[0])
+					recent = recent[1:]
+				}
+			}
+			if len(exploration) > 0 {
+				items = append(items, exploration[0])
+				exploration = exploration[1:]
+			} else if len(recent) > 0 {
+				items = append(items, recent[0])
+				recent = recent[1:]
+			}
+		}
+	}
+	// Diversity selection: repeatedly take the first remaining item sharing no
+	// studio or performer with the previous pick, else the first remaining
+	// item. A taken bitmap replaces per-pick slice deletion, which copied the
+	// remaining Items on every pick.
+	result := make([]Item, 0, len(items))
+	taken := make([]bool, len(items))
+	first := 0
+	for len(result) < len(items) {
+		for taken[first] {
+			first++
+		}
+		pick := first
+		if len(result) > 0 {
+			last := result[len(result)-1].Scene
+			for i := first; i < len(items); i++ {
+				if !taken[i] && !overlap(last.Studios, items[i].Scene.Studios) && !overlap(last.Performers, items[i].Scene.Performers) {
+					pick = i
+					break
+				}
+			}
+		}
+		taken[pick] = true
+		result = append(result, items[pick])
+	}
+	return result
+}
+func overlap(a, b []storage.SceneEntitySummary) bool {
+	for _, x := range a {
+		for _, y := range b {
+			if x.ID == y.ID {
+				return true
+			}
+		}
+	}
+	return false
+}

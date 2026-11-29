@@ -1,0 +1,67 @@
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useClientPolicy } from '../../../app/context/ClientPolicyProvider';
+import PolicyImage from '../../../components/PolicyImage';
+import { canonicalSceneQueryOptions } from '../../../platform/velvet/canonicalSceneQueries';
+import { getCatalogEntityById } from '../../../platform/admin/catalogEntitiesApi';
+import { queryKeys } from '../../../platform/query/keys';
+
+/** Discovery hits carry identity only. Resolve artwork through the same detail cache as navigation,
+ * without delaying search results or creating an original-media fallback. */
+export default function SearchResultArtwork({
+  id,
+  kind,
+  src,
+  className,
+}: {
+  id: string;
+  kind: 'scene' | 'performer' | 'studio';
+  src?: string | null;
+  className: string;
+}) {
+  const { imagesAllowed } = useClientPolicy();
+  const enabled = imagesAllowed && !src && Boolean(id);
+  const scene = useQuery({
+    ...canonicalSceneQueryOptions(id),
+    enabled: enabled && kind === 'scene',
+    staleTime: 60_000,
+    retry: false,
+  });
+  const entity = useQuery({
+    queryKey: queryKeys.catalogEntityById(id),
+    queryFn: ({ signal }) => getCatalogEntityById(id, signal),
+    enabled: enabled && kind !== 'scene',
+    staleTime: 60_000,
+    retry: false,
+  });
+  const artwork = kind === 'scene' ? scene.data : entity.data?.entity;
+  const url = imagesAllowed
+    ? src || (artwork?.artworkState === 'ready' ? artwork.artworkUrl : '')
+    : '';
+  // Load state belongs to one URL, so a replaced row starts over and a failed URL never retries.
+  const [loadState, setLoadState] = useState<{ url: string; status: 'loaded' | 'error' } | null>(
+    null
+  );
+  const status = loadState?.url === url ? loadState.status : 'loading';
+  // The frame keeps the row's size and shape; only fit and corner classes carry to the image.
+  const imageClasses = className
+    .split(/\s+/)
+    .filter((name) => name.startsWith('object-') || name.startsWith('rounded'))
+    .join(' ');
+  return (
+    <div aria-hidden="true" className={`relative overflow-hidden ${className}`}>
+      {url && status !== 'error' ? (
+        <PolicyImage
+          src={url}
+          alt=""
+          loading="lazy"
+          onLoad={() => setLoadState({ url, status: 'loaded' })}
+          onError={() => setLoadState({ url, status: 'error' })}
+          className={`absolute inset-0 h-full w-full ${imageClasses} motion-allowed:transition-opacity motion-allowed:duration-200 ${
+            status === 'loaded' ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ) : null}
+    </div>
+  );
+}

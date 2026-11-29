@@ -1,0 +1,15 @@
+# Exceptions to the server image's critical-vulnerability gate (ci.yml, "Reject critical container
+# vulnerabilities") and to the release gate on fixable HIGH and CRITICAL findings in the image and
+# the server's lockfiles (make scan-images, scripts/deps/scan-images.sh). Each entry names one
+# vulnerability, says why it cannot be fixed yet and why it does not reach Velvet, and expires;
+# once it expires Trivy reports it again, and the release gate fails on the expired entry itself
+# (scripts/deps/check-trivy-ignores.sh). TestTrivyExceptionsAreNarrowAndExpire checks that every
+# entry has all three.
+vulnerabilities:
+  - id: CVE-2026-6653
+    expired_at: 2026-12-18
+    statement: >-
+      libxml2 denial of service. Debian trixie has no fixed libxml2 yet (status: affected). The
+      package is in the image only as a dependency of libllvm19, which mesa-va-drivers needs for
+      AMD VAAPI; Mesa uses LLVM to compile GPU shaders and never parses XML with it, and Velvet
+      passes no XML to it. Remove this entry once Debian ships a fixed libxml2.

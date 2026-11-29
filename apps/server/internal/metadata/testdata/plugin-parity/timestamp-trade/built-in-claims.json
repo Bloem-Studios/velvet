@@ -1,0 +1,116 @@
+[
+  {
+    "field": "marker_set",
+    "value": {
+      "complete": true,
+      "cursor": "",
+      "funscripts": [
+        {
+          "md5": "abcdefabcdefabcdefabcdefabcdefab"
+        }
+      ],
+      "galleries": [
+        {
+          "md5s": [
+            "0123456789abcdef0123456789abcdef",
+            "fedcba9876543210fedcba9876543210"
+          ]
+        }
+      ],
+      "markers": [
+        {
+          "endMs": 12500,
+          "externalId": "m-1",
+          "startMs": 12500,
+          "title": "Opening"
+        },
+        {
+          "endMs": 90001,
+          "externalId": "m-2",
+          "startMs": 64000,
+          "title": "Tagged Chapter"
+        },
+        {
+          "endMs": 151000,
+          "externalId": "42fc95e03fde20c42664b7aa",
+          "startMs": 150000,
+          "title": "Digest id"
+        }
+      ],
+      "movies": [
+        {
+          "description": "A film",
+          "externalId": "movie-1",
+          "releaseDate": "2020-01-02",
+          "sceneIndex": 3,
+          "title": "Feature",
+          "urls": [
+            "https://example.invalid/movie",
+            "https://timestamp.trade/movie/movie-1"
+          ]
+        },
+        {
+          "description": "",
+          "externalId": "movie-2",
+          "title": "Undated",
+          "urls": [
+            "https://timestamp.trade/movie/movie-2"
+          ]
+        }
+      ],
+      "namespace": "timestamp_trade",
+      "policy": "review",
+      "sceneExternalId": "tt-scene-1",
+      "urls": [
+        "https://timestamp.trade/scene/tt-scene-1",
+        "https://example.invalid/scene",
+        "http://studio.invalid/watch/1"
+      ]
+    },
+    "evidence": {
+      "adapter": "timestamp_trade",
+      "markerCount": 3,
+      "pullOnly": true,
+      "submittedLocalData": false
+    },
+    "confidence": 1,
+    "authority": 50
+  },
+  {
+    "field": "external_alias",
+    "value": {
+      "externalId": "tt-scene-1",
+      "namespace": "timestamp_trade"
+    },
+    "evidence": {
+      "adapter": "timestamp_trade",
+      "markerCount": 3,
+      "pullOnly": true,
+      "submittedLocalData": false
+    },
+    "confidence": 1,
+    "authority": 50
+  },
+  {
+    "field": "urls",
+    "value": [
+      {
+        "url": "https://timestamp.trade/scene/tt-scene-1"
+      },
+      {
+        "url": "https://example.invalid/scene"
+      },
+      {
+        "url": "http://studio.invalid/watch/1"
+      }
+    ],
+    "evidence": {
+      "adapter": "timestamp_trade",
+      "markerCount": 3,
+      "pullOnly": true,
+      "submittedLocalData": false
+    },
+    "confidence": 1,
+    "authority": 50
+  }
+]

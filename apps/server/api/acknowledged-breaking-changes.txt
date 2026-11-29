@@ -1,0 +1,165 @@
+# Breaking changes against the API baseline tag that were accepted on purpose.
+# scripts/check-api-compatibility.sh passes this file to oasdiff as --err-ignore: each line is
+# "METHOD /path" and the oasdiff message, and silences exactly that error. Anything not listed still
+# fails. Remove the lines when a new baseline tag that includes them is cut.
+#
+# API 0.4.0: clear generations. Writes without a clear generation are refused from
+# the start, so the parameter and the sync field are required. See docs/sdk.md, "API 0.4.0".
+POST /api/v1/account-sync/apply added the new required request property `clearGeneration`
+PUT /api/v1/libraries/{libraryId}/scenes/{sceneId}/resume added the new required `query` request parameter `clearGeneration`
+DELETE /api/v1/libraries/{libraryId}/scenes/{sceneId}/resume added the new required `query` request parameter `clearGeneration`
+PUT /api/v1/libraries/{libraryId}/scenes/{sceneId}/favorite added the new required `query` request parameter `clearGeneration`
+DELETE /api/v1/libraries/{libraryId}/scenes/{sceneId}/favorite added the new required `query` request parameter `clearGeneration`
+PUT /api/v1/favorites/{kind}/{entityId} added the new required `query` request parameter `clearGeneration`
+DELETE /api/v1/favorites/{kind}/{entityId} added the new required `query` request parameter `clearGeneration`
+PUT /api/v1/user-settings/{document} added the new required `query` request parameter `clearGeneration`
+DELETE /api/v1/user-settings/{document} added the new required `query` request parameter `clearGeneration`
+PUT /api/v1/playlists/{playlistId} added the new required `query` request parameter `clearGeneration`
+DELETE /api/v1/playlists/{playlistId} added the new required `query` request parameter `clearGeneration`
+PUT /api/v1/history/{sceneId} added the new required `query` request parameter `clearGeneration`
+
+# VR reclassification runs as operational jobs: the
+# OperationalJobType enum gains vr_reclassification, so every response that carries an
+# OperationalJob may now name it. See docs/sdk.md, "VR detection".
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/assisted/previews/{previewId}/apply added the new `vr_reclassification` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/assisted/previews/{previewId}/apply added the new `vr_reclassification` enum value to the `type` response property for the response status `202`
+GET /api/v1/libraries/{libraryId}/fingerprints added the new `vr_reclassification` enum value to the `queueMissing/oneOf[#/components/schemas/OperationalJob]/type` response property for the response status `200` (shared schema: `OperationalJob`, also at `retryFailed/oneOf[#/components/schemas/OperationalJob]/type`)
+POST /api/v1/libraries/{libraryId}/fingerprints/queue-missing added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/fingerprints/queue-missing added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/fingerprints/retry-failed added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/fingerprints/retry-failed added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/clips added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/clips added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/seek added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/seek added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/thumbnails added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/thumbnails added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/{assetId}/regenerate added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/{assetId}/regenerate added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+GET /api/v1/libraries/{libraryId}/jobs added the new `vr_reclassification` enum value to the `items/items/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/jobs/synthetic-media added the new `vr_reclassification` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/jobs/synthetic-media added the new `vr_reclassification` enum value to the `type` response property for the response status `202`
+DELETE /api/v1/libraries/{libraryId}/jobs/{jobId} added the new `vr_reclassification` enum value to the `type` response property for the response status `202`
+GET /api/v1/libraries/{libraryId}/jobs/{jobId} added the new `vr_reclassification` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/jobs/{jobId}/retry added the new `vr_reclassification` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/jobs/{jobId}/retry added the new `vr_reclassification` enum value to the `type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/runs added the new `vr_reclassification` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/runs added the new `vr_reclassification` enum value to the `type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/fingerprint added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/fingerprint added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/renditions/{renditionId}/transcodes added the new `vr_reclassification` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/renditions/{renditionId}/transcodes added the new `vr_reclassification` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/scenes/{sceneId}/rescan added the new `vr_reclassification` enum value to the `jobs/items/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/scenes/{sceneId}/rescan added the new `vr_reclassification` enum value to the `jobs/items/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/webhooks/whisparr added the new `vr_reclassification` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/webhooks/whisparr added the new `vr_reclassification` enum value to the `type` response property for the response status `202`
+GET /api/v1/processing added the new `vr_reclassification` enum value to the `activeJobs/items/type` response property for the response status `200`
+PUT /api/v1/processing added the new `vr_reclassification` enum value to the `activeJobs/items/type` response property for the response status `200`
+
+# API 0.4.0: stereo previews (accepted 2026-11-13). Generated asset responses can carry
+# type preview_stereo; without it in the enum the generated Swift and Kotlin GeneratedAsset decoders fail the
+# whole admin list, the single read and regenerate on one stereo row. See docs/sdk.md, "API 0.4.0".
+GET /api/v1/libraries/{libraryId}/generated-assets added the new `preview_stereo` enum value to the `items/items/type` response property for the response status `200`
+GET /api/v1/libraries/{libraryId}/generated-assets/{assetId} added the new `preview_stereo` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `preview_stereo` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `preview_stereo` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `preview_stereo` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `preview_stereo` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/clips added the new `preview_stereo` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/clips added the new `preview_stereo` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/seek added the new `preview_stereo` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/seek added the new `preview_stereo` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/thumbnails added the new `preview_stereo` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/thumbnails added the new `preview_stereo` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/{assetId}/regenerate added the new `preview_stereo` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/{assetId}/regenerate added the new `preview_stereo` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/fingerprint added the new `preview_stereo` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/fingerprint added the new `preview_stereo` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/renditions/{renditionId}/transcodes added the new `preview_stereo` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/renditions/{renditionId}/transcodes added the new `preview_stereo` enum value to the `asset/type` response property for the response status `202`
+# The seek_video generated asset, the DeoVR scrub preview video. We accepted
+# the GeneratedAsset.type and SeekAssetType enum additions and the sixth rendition seekAssets slot as a break.
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `seek_video` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `seek_video` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `seek_video` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `seek_video` enum value to the `asset/type` response property for the response status `202`
+GET /api/v1/libraries/{libraryId}/generated-assets added the new `seek_video` enum value to the `items/items/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/clips added the new `seek_video` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/clips added the new `seek_video` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/seek added the new `seek_video` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/seek added the new `seek_video` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/thumbnails added the new `seek_video` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/thumbnails added the new `seek_video` enum value to the `asset/type` response property for the response status `202`
+GET /api/v1/libraries/{libraryId}/generated-assets/{assetId} added the new `seek_video` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/{assetId}/regenerate added the new `seek_video` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/{assetId}/regenerate added the new `seek_video` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/fingerprint added the new `seek_video` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/fingerprint added the new `seek_video` enum value to the `asset/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/renditions/{renditionId}/transcodes added the new `seek_video` enum value to the `asset/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/renditions/{renditionId}/transcodes added the new `seek_video` enum value to the `asset/type` response property for the response status `202`
+GET /api/v1/scenes/{sceneId} added the new `seek_video` enum value to the `editions/items/presentations/items/renditions/items/seekAssets/items/type` response property for the response status `200`
+GET /api/v1/scenes/{sceneId} the `editions/items/presentations/items/renditions/items/seekAssets` response property's maxItems was increased from `5` to `6` for the response status `200`
+PATCH /api/v1/scenes/{sceneId} added the new `seek_video` enum value to the `editions/items/presentations/items/renditions/items/seekAssets/items/type` response property for the response status `200`
+PATCH /api/v1/scenes/{sceneId} the `editions/items/presentations/items/renditions/items/seekAssets` response property's maxItems was increased from `5` to `6` for the response status `200`
+# A studio's square mark is artwork in a new role, mark, next to logo. The mark role
+# is deliberate; a response carries role mark only for a request of that role, so a client that
+# never asks for a mark never sees it.
+GET /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `mark` enum value to the `role` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `mark` enum value to the `artwork/role` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `mark` enum value to the `artwork/role` response property for the response status `202`
+PUT /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `mark` enum value to the `role` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `mark` enum value to the `artwork/role` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `mark` enum value to the `artwork/role` response property for the response status `202`
+
+# The performer identity backfill runs as operational jobs: the OperationalJobType enum
+# gains performer_identity_backfill, so every response that carries an OperationalJob may now name
+# it, as vr_reclassification did. See docs/sdk.md.
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/assisted/previews/{previewId}/apply added the new `performer_identity_backfill` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/assisted/previews/{previewId}/apply added the new `performer_identity_backfill` enum value to the `type` response property for the response status `202`
+GET /api/v1/libraries/{libraryId}/fingerprints added the new `performer_identity_backfill` enum value to the `queueMissing/oneOf[#/components/schemas/OperationalJob]/type` response property for the response status `200` (shared schema: `OperationalJob`, also at `retryFailed/oneOf[#/components/schemas/OperationalJob]/type`)
+POST /api/v1/libraries/{libraryId}/fingerprints/queue-missing added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/fingerprints/queue-missing added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/fingerprints/retry-failed added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/fingerprints/retry-failed added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/clips added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/clips added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/seek added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/seek added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/thumbnails added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/thumbnails added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/generated-assets/{assetId}/regenerate added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/generated-assets/{assetId}/regenerate added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+GET /api/v1/libraries/{libraryId}/jobs added the new `performer_identity_backfill` enum value to the `items/items/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/jobs/synthetic-media added the new `performer_identity_backfill` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/jobs/synthetic-media added the new `performer_identity_backfill` enum value to the `type` response property for the response status `202`
+DELETE /api/v1/libraries/{libraryId}/jobs/{jobId} added the new `performer_identity_backfill` enum value to the `type` response property for the response status `202`
+GET /api/v1/libraries/{libraryId}/jobs/{jobId} added the new `performer_identity_backfill` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/jobs/{jobId}/retry added the new `performer_identity_backfill` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/jobs/{jobId}/retry added the new `performer_identity_backfill` enum value to the `type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/runs added the new `performer_identity_backfill` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/metadata/providers/{providerId}/runs added the new `performer_identity_backfill` enum value to the `type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/fingerprint added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/metadata/scenes/{sceneId}/fingerprint added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/renditions/{renditionId}/transcodes added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/renditions/{renditionId}/transcodes added the new `performer_identity_backfill` enum value to the `job/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/scenes/{sceneId}/rescan added the new `performer_identity_backfill` enum value to the `jobs/items/type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/scenes/{sceneId}/rescan added the new `performer_identity_backfill` enum value to the `jobs/items/type` response property for the response status `202`
+POST /api/v1/libraries/{libraryId}/webhooks/whisparr added the new `performer_identity_backfill` enum value to the `type` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/webhooks/whisparr added the new `performer_identity_backfill` enum value to the `type` response property for the response status `202`
+GET /api/v1/processing added the new `performer_identity_backfill` enum value to the `activeJobs/items/type` response property for the response status `200`
+PUT /api/v1/processing added the new `performer_identity_backfill` enum value to the `activeJobs/items/type` response property for the response status `200`
+
+# Portable catalog manifests use version 2 for relationship authority and
+# version 3 for performer scene fold evidence. Import still reads version 1.
+GET /api/v1/libraries/{libraryId}/catalog-export added the new `2.00` enum value to the `manifest/version` response property for the response status `200`
+GET /api/v1/libraries/{libraryId}/catalog-export added the new `3.00` enum value to the `manifest/version` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/stash-imports/plan added the new `2.00` enum value to the `snapshot/manifest/version` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/stash-imports/plan added the new `3.00` enum value to the `snapshot/manifest/version` response property for the response status `200`

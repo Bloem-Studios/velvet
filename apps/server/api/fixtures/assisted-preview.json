@@ -1,0 +1,46 @@
+{
+  "id": "00000000-0000-4000-8000-000000000700",
+  "libraryId": "00000000-0000-4000-8000-000000000100",
+  "type": "filename",
+  "parser": "velvet-delimited",
+  "parserVersion": "1.0.0",
+  "scope": {
+    "sceneIds": ["00000000-0000-4000-8000-000000000200"]
+  },
+  "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "counts": {
+    "scenes": 1,
+    "proposals": 1,
+    "conflicts": 0,
+    "fields": 1,
+    "relations": 0
+  },
+  "proposals": [
+    {
+      "id": "00000000-0000-4000-8000-000000000701",
+      "sceneId": "00000000-0000-4000-8000-000000000200",
+      "kind": "field",
+      "field": "title",
+      "targetEntityId": "",
+      "targetKind": "",
+      "targetName": "",
+      "value": "Moonlight",
+      "confidence": 0.95,
+      "conflict": false,
+      "conflictReason": "",
+      "evidence": {
+        "origin": "filename",
+        "version": "1.0.0",
+        "inputDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "filename": "Acme - 2026-08-10 - Alice - Moonlight.mp4",
+        "matchedValue": ""
+      }
+    }
+  ],
+  "createdAt": "2026-08-11T12:00:00Z",
+  "consequences": {
+    "metadataChanges": 1,
+    "physicalChanges": 0,
+    "outboundSubmissions": 0
+  }
+}

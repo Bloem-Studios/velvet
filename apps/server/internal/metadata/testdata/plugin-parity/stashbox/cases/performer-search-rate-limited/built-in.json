@@ -1,0 +1,12 @@
+{
+  "failure": "rate_limited",
+  "outcome": "failed",
+  "requests": [
+    {
+      "operationName": "SearchPerformer",
+      "variables": {
+        "term": "Local name"
+      }
+    }
+  ]
+}

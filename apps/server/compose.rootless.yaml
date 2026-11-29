@@ -1,0 +1,22 @@
+# Rootless Docker maps container UID 0 to the unprivileged host daemon owner.
+# Pre-create ./data and the configured media directory as that host user.
+services:
+  postgres:
+    # JIT off for every client of this PostgreSQL, not only Velvet's sessions (which already send
+    # jit=off): JIT compilation only slows the short indexed queries Velvet and its tools run. Set on
+    # the command line, not with ALTER SYSTEM, so it lives in this file rather than in the data directory.
+    command: ["postgres", "-c", "jit=off"]
+
+  data-init:
+    user: "0:0"
+    cap_add: !reset []
+    command:
+      - sh
+      - -c
+      - |
+        umask 027
+        mkdir -p /data/generated /data/backups /data/exports /data/extensions /data/instance /data/velvet
+        chmod 0750 /data /data/generated /data/backups /data/exports /data/extensions /data/instance /data/velvet
+
+  velvet-server:
+    user: "0:0"

@@ -1,0 +1,226 @@
+package storage_test
+
+import (
+	"context"
+	"database/sql"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/Velvet-Project/velvet-server/internal/testsupport/storagetest"
+
+	"github.com/Velvet-Project/velvet-server/internal/storage"
+)
+
+func TestScanReconciliationBindsMultiAxisSidecarsToConcreteRendition(t *testing.T) {
+	for _, test := range []struct {
+		name             string
+		authorityAtWrite bool
+	}{
+		{name: "manual before reconciliation"},
+		{name: "manual after authority read", authorityAtWrite: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			testTimedActionReconciliation(t, test.authorityAtWrite)
+		})
+	}
+}
+
+func testTimedActionReconciliation(t *testing.T, authorityAtWrite bool) {
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	dsn := storagetest.DSN(t)
+	database, err := storage.Open(ctx, storage.Config{DSN: dsn})
+	if err != nil {
+		t.Fatalf("open database: %v", err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+	library, err := database.CreateLibrary(ctx, storage.CreateLibraryParams{Name: "Interactive"})
+	if err != nil {
+		t.Fatalf("create library: %v", err)
+	}
+	source, err := database.CreateLibrarySource(ctx, storage.CreateLibrarySourceParams{LibraryID: library.ID,
+		Name: "Media", Kind: storage.LibrarySourceKindFilesystem, Locator: t.TempDir(), Enabled: true})
+	if err != nil {
+		t.Fatalf("create source: %v", err)
+	}
+	job, created, err := database.StartScanJob(ctx, library.ID)
+	if err != nil || !created {
+		t.Fatalf("start scan: %#v %v", job, err)
+	}
+	if err := database.MarkScanJobRunning(ctx, job.ID); err != nil {
+		t.Fatalf("start scan work: %v", err)
+	}
+	now := time.Now().UTC()
+	observed := []storage.ObservedFile{
+		{ScanID: job.ID, LibraryID: library.ID, SourceID: source.ID, RelativePath: "set/scene.funscript",
+			SHA256: strings.Repeat("a", 64), Size: 48, ModifiedAt: now, ObservedAt: now,
+			TimedAction: &storage.ObservedTimedAction{Axis: "stroke", DetectedVersion: "1.0",
+				ParseStatus: "playable", ParserVersion: "funscript-v1", ActionCount: 2,
+				FirstAtMS: 100, LastAtMS: 1500, PositionMin: 0, PositionMax: 100,
+				NormalizedActionsJSON: `[{"at":100,"pos":0},{"at":1500,"pos":100}]`,
+				SummaryVersion:        "funscript-summary-v1", HeatmapJSON: `[0,100]`, AverageSpeed: 71.43,
+				PeakSpeed: 71.43, ActiveDurationMS: 1400}},
+		{ScanID: job.ID, LibraryID: library.ID, SourceID: source.ID, RelativePath: "set/scene.twist.funscript",
+			SHA256: strings.Repeat("b", 64), Size: 50, ModifiedAt: now, ObservedAt: now,
+			TimedAction: &storage.ObservedTimedAction{Axis: "twist", DetectedVersion: "1.0",
+				ParseStatus: "playable", ParserVersion: "funscript-v1", ActionCount: 2,
+				FirstAtMS: 100, LastAtMS: 500, PositionMin: 20, PositionMax: 80,
+				NormalizedActionsJSON: `[{"at":100,"pos":20},{"at":500,"pos":80}]`}},
+		{ScanID: job.ID, LibraryID: library.ID, SourceID: source.ID, RelativePath: "set/scene.mp4",
+			SHA256: strings.Repeat("c", 64), Size: 1024, ModifiedAt: now, ObservedAt: now},
+	}
+	if err := database.CommitObservedFiles(ctx, observed); err != nil {
+		t.Fatalf("commit scan observations: %v", err)
+	}
+	if _, err := database.CompleteScanJob(ctx, job.ID, library.ID, []string{source.ID},
+		storage.ScanCounters{ObservedFiles: 3, HashedFiles: 3}); err != nil {
+		t.Fatalf("complete scan: %v", err)
+	}
+	work, err := database.ClaimPendingInspection(ctx)
+	if err != nil {
+		t.Fatalf("claim media inspection: %v", err)
+	}
+	if err := database.CompleteInspection(ctx, storage.InspectionResult{BlobID: work.BlobID, Container: "mp4",
+		DurationMS: 1000, VideoCodec: "h264", Width: 1920, Height: 1080}); err != nil {
+		t.Fatalf("complete media inspection: %v", err)
+	}
+	scenes, err := database.ListScenes(ctx, library.ID)
+	if err != nil || len(scenes) != 1 {
+		t.Fatalf("list scene: %#v %v", scenes, err)
+	}
+	graph, err := database.GetCanonicalSceneGraph(ctx, scenes[0].ID)
+	if err != nil {
+		t.Fatalf("get scene: %v", err)
+	}
+	renditionID := graph.Editions[0].Presentations[0].Renditions[0].Rendition.ID
+	tracks, err := database.ListRenditionTimedActions(ctx, library.ID, renditionID)
+	if err != nil {
+		t.Fatalf("list timed actions: %v", err)
+	}
+	if len(tracks) != 2 || tracks[0].Axis != "stroke" || tracks[1].Axis != "twist" ||
+		tracks[0].RenditionID != renditionID || tracks[1].RenditionID != renditionID {
+		t.Fatalf("sidecars were not bound to the selected rendition: %#v", tracks)
+	}
+	if tracks[0].DiagnosticCode != "timeline_out_of_range" || tracks[1].DiagnosticCode != "" {
+		t.Fatalf("rendition timeline diagnostics were not retained: %#v", tracks)
+	}
+	if tracks[0].SummaryVersion != "funscript-summary-v1" || len(tracks[0].Heatmap) != 2 ||
+		tracks[0].Heatmap[1] != 100 || tracks[0].ActiveDurationMS != 1400 {
+		t.Fatalf("precomputed timed-action summary did not round-trip: %#v", tracks[0])
+	}
+	replacement := storage.ObservedFile{ScanID: job.ID, LibraryID: library.ID, SourceID: source.ID,
+		RelativePath: "set/scene.funscript", SHA256: strings.Repeat("d", 64), Size: 49,
+		ModifiedAt: now.Add(time.Second), ObservedAt: now.Add(time.Second),
+		TimedAction: &storage.ObservedTimedAction{Axis: "stroke", DetectedVersion: "1.0",
+			ParseStatus: "playable", ParserVersion: "funscript-v1", ActionCount: 2,
+			FirstAtMS: 150, LastAtMS: 550, PositionMin: 5, PositionMax: 95,
+			NormalizedActionsJSON: `[{"at":150,"pos":5},{"at":550,"pos":95}]`}}
+	if err := database.CommitObservedFiles(ctx, []storage.ObservedFile{replacement}); err != nil {
+		t.Fatalf("refresh ordinary automatic binding: %v", err)
+	}
+	initialAssetID := tracks[0].AssetID
+	tracks, err = database.ListRenditionTimedActions(ctx, library.ID, renditionID)
+	if err != nil || len(tracks) != 2 || tracks[0].AssetID == initialAssetID ||
+		tracks[0].ChecksumSHA256 != replacement.SHA256 || tracks[0].AssociationMethod != "sidecar" ||
+		!tracks[0].Enabled || tracks[0].BindingOffsetMS != 0 {
+		t.Fatalf("automatic binding did not refresh: %#v %v", tracks, err)
+	}
+	automaticAssetID, manualAssetID := tracks[0].AssetID, tracks[1].AssetID
+	replacement.SHA256 = strings.Repeat("e", 64)
+	replacement.ModifiedAt = now.Add(2 * time.Second)
+	replacement.ObservedAt = replacement.ModifiedAt
+	if authorityAtWrite {
+		// Authority changes after the scanner read it and before its write:
+		// another transaction holds the stroke binding while the scan runs,
+		// and makes it manual once the scan's upsert waits for that row. The
+		// upsert must then leave the manual binding as it is.
+		raw, err := sql.Open("pgx", dsn)
+		if err != nil {
+			t.Fatalf("open authority fixture: %v", err)
+		}
+		t.Cleanup(func() { _ = raw.Close() })
+		holder, err := raw.BeginTx(ctx, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = holder.Rollback() }()
+		if _, err := holder.ExecContext(ctx, `SELECT 1 FROM media_timed_action_bindings
+			WHERE rendition_id = $1 AND axis = 'stroke' FOR UPDATE`, renditionID); err != nil {
+			t.Fatalf("hold the stroke binding: %v", err)
+		}
+		scanned := make(chan error, 1)
+		go func() { scanned <- database.CommitObservedFiles(ctx, []storage.ObservedFile{replacement}) }()
+		for deadline := time.Now().Add(10 * time.Second); ; {
+			var waiting int
+			if err := raw.QueryRowContext(ctx, `SELECT COUNT(*) FROM pg_stat_activity
+				WHERE datname = current_database() AND wait_event_type = 'Lock'
+				AND query LIKE '%INSERT INTO media_timed_action_bindings%'`).Scan(&waiting); err != nil {
+				t.Fatal(err)
+			}
+			if waiting > 0 {
+				break
+			}
+			select {
+			case err := <-scanned:
+				t.Fatalf("the scan wrote without waiting for the held binding: %v", err)
+			default:
+			}
+			if time.Now().After(deadline) {
+				t.Fatal("the scan never waited for the held binding")
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		if _, err := holder.ExecContext(ctx, `UPDATE media_timed_action_bindings
+			SET asset_id = (SELECT asset_id FROM media_timed_action_bindings
+				WHERE rendition_id = $1 AND axis = 'twist'),
+				association_method = 'manual', enabled = FALSE, binding_offset_ms = 42
+			WHERE rendition_id = $1 AND axis = 'stroke'`, renditionID); err != nil {
+			t.Fatalf("make the stroke binding manual: %v", err)
+		}
+		if err := holder.Commit(); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-scanned; err != nil {
+			t.Fatalf("refresh automatic sidecar: %v", err)
+		}
+	} else {
+		manual, err := database.SetTimedActionBinding(ctx, library.ID, renditionID, storage.SetTimedActionBindingParams{
+			AssetID: manualAssetID, Axis: "stroke", BindingOffsetMS: 42, Enabled: false})
+		if err != nil || manual.AssociationMethod != "manual" || manual.Enabled {
+			t.Fatalf("set manual authority: %#v %v", manual, err)
+		}
+		if err := database.CommitObservedFiles(ctx, []storage.ObservedFile{replacement}); err != nil {
+			t.Fatalf("refresh automatic sidecar: %v", err)
+		}
+	}
+	tracks, err = database.ListRenditionTimedActions(ctx, library.ID, renditionID)
+	if err != nil || len(tracks) != 2 || tracks[0].AssetID != manualAssetID || tracks[0].AssociationMethod != "manual" ||
+		tracks[0].BindingOffsetMS != 42 || tracks[0].Enabled {
+		t.Fatalf("automatic reconciliation replaced manual authority: %#v %v", tracks, err)
+	}
+	locations, err := database.FindTimedActionLocations(ctx, library.ID, []storage.FileLocationLookup{
+		{SourceID: source.ID, RelativePath: replacement.RelativePath},
+	})
+	if err != nil || len(locations) != 1 || !locations[0].Available ||
+		locations[0].AssetID == automaticAssetID || locations[0].AssetID == manualAssetID ||
+		!locations[0].ObservedAt.Equal(replacement.ObservedAt) {
+		t.Fatalf("skipped binding update did not commit the sidecar observation: %#v %v", locations, err)
+	}
+	manual, err := database.SetTimedActionBinding(ctx, library.ID, renditionID, storage.SetTimedActionBindingParams{
+		AssetID: locations[0].AssetID, Axis: "stroke", BindingOffsetMS: -12, Enabled: true})
+	if err != nil || manual.AssetID != locations[0].AssetID || manual.AssociationMethod != "manual" ||
+		!manual.Enabled || manual.BindingOffsetMS != -12 {
+		t.Fatalf("edit existing manual authority: %#v %v", manual, err)
+	}
+	corrected, err := database.SetTimedActionBinding(ctx, library.ID, renditionID,
+		storage.SetTimedActionBindingParams{AssetID: tracks[1].AssetID, PreviousAxis: "twist", Axis: "roll",
+			BindingOffsetMS: tracks[1].BindingOffsetMS, Enabled: true})
+	if err != nil || corrected.Axis != "roll" {
+		t.Fatalf("correct timed-action axis atomically: %#v %v", corrected, err)
+	}
+	tracks, err = database.ListRenditionTimedActions(ctx, library.ID, renditionID)
+	if err != nil || len(tracks) != 2 || tracks[0].Axis != "roll" || tracks[1].Axis != "stroke" {
+		t.Fatalf("axis correction retained an obsolete binding: %#v %v", tracks, err)
+	}
+}

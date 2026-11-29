@@ -1,0 +1,4 @@
+# actionlint (scripts/ci/workflow-lint.sh): the self-hosted hardware runner's custom label.
+self-hosted-runner:
+  labels:
+    - velvet-hardware

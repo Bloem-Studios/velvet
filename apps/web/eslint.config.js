@@ -1,0 +1,83 @@
+import js from '@eslint/js';
+import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import tseslint from 'typescript-eslint';
+import { globalIgnores } from 'eslint/config';
+
+export default tseslint.config([
+  globalIgnores(['dist', '.worktrees/**', 'src/locales/**/*.js']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactRefresh.configs.vite,
+    ],
+    // The classic Rules of Hooks. eslint-plugin-react-hooks 7's recommended set also adds the
+    // React Compiler rules (refs, set-state-in-effect, purity, ...), which this code base does
+    // not satisfy yet.
+    plugins: { 'react-hooks': reactHooks },
+    languageOptions: {
+      ecmaVersion: 2020,
+      globals: globals.browser,
+    },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-vars': 'warn',
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+    },
+  },
+  {
+    // Query keys come from platform/query/keys.ts so one piece of data has one cache entry
+    // and invalidations can find it.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/platform/query/keys.ts', 'src/**/__tests__/**', 'src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "Property[key.name='queryKey'] > ArrayExpression, Property[key.name='queryKey'] > TSAsExpression > ArrayExpression",
+          message: 'Build query keys with a queryKeys factory from src/platform/query/keys.ts.',
+        },
+      ],
+    },
+  },
+  {
+    // Node gateway, server-side protocol adapters, bundled plugins and build scripts.
+    files: [
+      'src/server/**/*.js',
+      'src/modules/**/server/**/*.js',
+      'src/plugins/**/*.js',
+      'scripts/*.{js,mjs}',
+    ],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      globals: { ...globals.node, ...globals.es2024 },
+    },
+    rules: {
+      // Bug-class rules stay errors; style-only findings are warnings.
+      'no-undef': 'error',
+      'no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' },
+      ],
+      'no-empty': ['error', { allowEmptyCatch: true }],
+    },
+  },
+  {
+    // Gateway tests run under Vitest with globals enabled.
+    files: [
+      'src/server/**/*.test.js',
+      'src/modules/**/server/**/*.test.js',
+      'scripts/*.test.{js,mjs}',
+    ],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.vitest },
+    },
+  },
+]);

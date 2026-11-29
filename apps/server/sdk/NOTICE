@@ -1,0 +1,10 @@
+Velvet Server SDK
+Copyright 2026 Velvet Project contributors.
+
+The generated client code and supporting code originating in the Velvet Server
+sdk/ directory are licensed under Apache-2.0, unless a file has a more specific
+notice. The API schema is separately supplied under Apache-2.0. See LICENSE for
+the full license and SDK_SOURCE for generation provenance where supplied.
+
+This notice does not change the license of the surrounding native application,
+generator tools, or third-party dependencies. Preserve their separate notices.

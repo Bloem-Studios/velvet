@@ -1,0 +1,17 @@
+{
+  "id": "preferences/display-update",
+  "profile": "player",
+  "route": "POST /DisplayPreferences/:displayPrefsId",
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/DisplayPreferences/usersettings",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" },
+    "body": {
+      "SortBy": "SortName",
+      "SortOrder": "Ascending",
+      "CustomPrefs": { "homesection0": "resume" }
+    }
+  },
+  "response": { "status": 204, "headers": {} },
+  "coreCalls": []
+}

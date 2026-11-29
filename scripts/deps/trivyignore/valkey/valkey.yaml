@@ -1,0 +1,6 @@
+# Exceptions to the release vulnerability gate for the Valkey images in
+# scripts/deps/third-party-images.txt, and for no other image (scripts/deps/trivy-scan.sh scans each
+# listed image with only its own scripts/deps/trivyignore/<repository>.yaml). None: a finding here
+# is fixed by moving to the newest patch release of the same major version. An entry follows the
+# rules in scripts/deps/trivyignore/postgres.yaml's header.
+vulnerabilities: []

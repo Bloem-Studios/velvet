@@ -1,0 +1,308 @@
+import React from 'react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import Homepage from '../Homepage';
+import type { ContentFilter, VRFilter } from '../../../types/filters';
+import {
+  DEFAULT_EXCLUDED_ENTITIES,
+  type ExcludedEntities,
+} from '../../../platform/settings/entityExclusions';
+import type { ViewingHistory } from '../../../utils/recommendations';
+
+let feedState: Record<string, unknown> = {};
+let recommendationMode = 'smart';
+let lastHasMore: boolean | null = null;
+let contentCategory: ContentFilter = 'all';
+let vrFilter: VRFilter = 'all';
+const useEmptyHistory = (): { history: ViewingHistory[] } => ({ history: [] });
+let useHistory = useEmptyHistory;
+let excludedEntities: ExcludedEntities;
+
+const baseFeedState = () => ({
+  performersData: undefined,
+  newContentPool: [],
+  recentContentPool: [],
+  continueWatchingScenes: [],
+  continueWatchingPending: false,
+  userDataUnavailable: false,
+  isAdmin: false,
+  isLoading: false,
+  librariesError: false,
+  noLibraries: false,
+  retryLibraries: vi.fn(),
+  sessionMode: 'local',
+  loadingMore: false,
+  serverExhausted: false,
+  fetchMoreFromServer: vi.fn(),
+});
+
+vi.mock('../../../modules/recommendations/useRecommendationFeedback', () => ({
+  useRecommendationFeedback: () => ({
+    items: [],
+    enabled: false,
+    error: false,
+    undo: null,
+    update: vi.fn(),
+  }),
+}));
+vi.mock('../../../modules/recommendations/useRecommendationExposure', () => ({
+  useRecommendationExposure: () => ({ ref: { current: null }, seen: {} }),
+}));
+vi.mock('../../../hooks/useSessionHistory', () => ({
+  useSessionHistory: () => useHistory(),
+}));
+vi.mock('../../context/SettingsProvider', () => ({
+  useSettings: () => ({
+    contentCategory,
+    vrFilter,
+    recommendationMode,
+    excludedEntities,
+    thumbnailSize: 'medium',
+  }),
+}));
+vi.mock('../../../hooks/useFavorites', () => ({
+  useFavorites: () => ({ favoritePerformers: [] }),
+}));
+vi.mock('../../../utils/recommendations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../utils/recommendations')>()),
+  buildHomepageFeed: () =>
+    Array.from({ length: 8 }, (_, index) => ({ id: `scene-${index}`, title: `Old ${index}` })),
+}));
+vi.mock('../../../modules/homepage/hooks/useHomepageFeed', () => ({
+  useHomepageFeed: () => feedState,
+}));
+vi.mock('../../../modules/homepage/hooks/useHomepageFeaturedPerformer', () => ({
+  useHomepageFeaturedPerformer: () => ({
+    featuredPerformer: null,
+    featuredPerformerHeading: '',
+    performerRailScenes: [],
+    performerRailIds: new Set<string>(),
+  }),
+}));
+vi.mock('../../../hooks/useInfiniteScroll', () => ({
+  useInfiniteScroll: ({ hasMore }: { hasMore: boolean }) => {
+    lastHasMore = hasMore;
+    return { sentinelRef: vi.fn() };
+  },
+}));
+vi.mock('../../../modules/homepage/components/HomepageRecommendationRail', () => ({
+  default: () => null,
+}));
+vi.mock('../../../components/SceneCard', () => ({
+  default: ({ scene }: { scene: { id: string; title: string } }) => (
+    <a href={`/scene/${scene.id}`}>{scene.title}</a>
+  ),
+}));
+vi.mock('../../../components/HeroContinueWatching', () => ({
+  default: () => <div data-testid="hero-continue-watching" />,
+}));
+
+const continueSkeleton = () => screen.queryByTestId('continue-watching-skeleton');
+
+describe('Homepage loading states', () => {
+  beforeEach(() => {
+    feedState = baseFeedState();
+    recommendationMode = 'smart';
+    lastHasMore = null;
+    contentCategory = 'all';
+    vrFilter = 'all';
+    useHistory = useEmptyHistory;
+    excludedEntities = DEFAULT_EXCLUDED_ENTITIES;
+    sessionStorage.clear();
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps loading local to the feed instead of covering the page', async () => {
+    feedState = { ...baseFeedState(), isLoading: true };
+    const { container } = render(<Homepage />);
+
+    expect(container.querySelector('.fixed')).toBeNull();
+    expect(screen.queryByText('Updating content...')).toBeNull();
+    expect(screen.getByTestId('homepage-feed-skeleton')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Old/ })).toBeNull();
+    expect(lastHasMore).toBe(false);
+    await act(async () => {});
+  });
+
+  it('shows the feed once the active result arrives', async () => {
+    render(<Homepage />);
+
+    expect(await screen.findByRole('link', { name: 'Old 0' })).toBeInTheDocument();
+    expect(screen.queryByTestId('homepage-feed-skeleton')).toBeNull();
+    expect(lastHasMore).toBe(true);
+  });
+
+  it('shows a library failure with a retry on the home feed', async () => {
+    const retryLibraries = vi.fn();
+    feedState = { ...baseFeedState(), librariesError: true, retryLibraries };
+    render(<Homepage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retryLibraries).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Nothing matches your current filters')).toBeNull();
+    await act(async () => {});
+  });
+
+  it('reserves the Continue Watching space while its data is still expected', async () => {
+    feedState = { ...baseFeedState(), continueWatchingPending: true };
+    render(<Homepage />);
+
+    expect(continueSkeleton()).toBeInTheDocument();
+    await act(async () => {});
+    expect(continueSkeleton()).toBeInTheDocument();
+  });
+
+  it.each([
+    ['Ghost mode', { sessionMode: 'ghost' }, 'smart'],
+    ['personalization off', {}, 'off'],
+    ['user data unavailable', { userDataUnavailable: true }, 'smart'],
+  ])('reserves no Continue Watching space in %s', async (_label, overrides, mode) => {
+    recommendationMode = mode;
+    feedState = { ...baseFeedState(), continueWatchingPending: true, ...overrides };
+    render(<Homepage />);
+
+    expect(continueSkeleton()).toBeNull();
+    await act(async () => {});
+    expect(continueSkeleton()).toBeNull();
+  });
+
+  it('collapses the reserved space when the rail turns out empty', async () => {
+    feedState = { ...baseFeedState(), continueWatchingPending: true };
+    const { rerender } = render(<Homepage />);
+    expect(continueSkeleton()).toBeInTheDocument();
+
+    feedState = { ...baseFeedState(), continueWatchingPending: false };
+    rerender(<Homepage />);
+    await act(async () => {});
+    expect(continueSkeleton()).toBeNull();
+    expect(screen.queryByTestId('hero-continue-watching')).toBeNull();
+  });
+
+  it('keeps the reserved space while the Continue Watching chunk loads', async () => {
+    feedState = {
+      ...baseFeedState(),
+      continueWatchingScenes: [{ id: 'scene-1', title: 'Resume me' }],
+    };
+    // A fresh module graph gives a fresh, not-yet-loaded lazy chunk.
+    vi.resetModules();
+    const { default: FreshHomepage } = await import('../Homepage');
+    render(<FreshHomepage />);
+
+    expect(continueSkeleton()).toBeInTheDocument();
+    expect(await screen.findByTestId('hero-continue-watching')).toBeInTheDocument();
+    expect(continueSkeleton()).toBeNull();
+  });
+
+  it.each([12, 52])(
+    'hydrates %i Core entries before filtering and limiting Watch again',
+    async (count) => {
+      const { TanStackRouterTestProvider } =
+        await import('../../../test/TanStackRouterTestProvider');
+      const { useSessionHistory } = await vi.importActual<
+        typeof import('../../../hooks/useSessionHistory')
+      >('../../../hooks/useSessionHistory');
+      const { observeOfflineAccount } = await import('../../../modules/user-data/accountState');
+      const { accountSubject } = await import('../../../platform/query/accountSubject');
+      const user = { id: `watch-again-${count}` };
+      const { forgetAccountDigest, resolveAccountDigest } =
+        await import('../../../modules/user-data/accountBuckets');
+      const { queryClient } = await import('../../../platform/query/client');
+      contentCategory = 'gay';
+      vrFilter = 'vr-only';
+      const gay = { id: 'gay', name: 'Gay' };
+      const straight = { id: 'straight', name: 'Straight' };
+      const blocked = { id: 'blocked', name: 'Blocked' };
+      const entries = Array.from({ length: count }, (_, index) => ({
+        sceneId: `scene-${index}`,
+        title: `Saved scene ${index}`,
+        viewedAt: new Date(1_700_000_000_000 + index * 1000).toISOString(),
+        watchedSeconds: index === 51 ? 95 : 100,
+        durationSeconds: 100,
+        tags: [straight],
+      }));
+      excludedEntities = {
+        scenes: [{ ...blocked, id: 'scene-50' }],
+        performers: [blocked],
+        studios: [blocked],
+        tags: [blocked],
+      };
+      feedState = {
+        ...baseFeedState(),
+        continueWatchingScenes: [{ id: 'scene-49', title: 'Resume banner' }],
+      };
+
+      const summaryBatches: string[][] = [];
+      vi.stubGlobal('fetch', async (request: Request | string) => {
+        if (request === '/auth/user') {
+          return Response.json({ authenticated: true, user });
+        }
+        const url = new URL((request as Request).url);
+        if (url.pathname === '/api/v1/system/info')
+          return Response.json({ userData: { available: true } });
+        if (url.pathname === '/api/v1/history') return Response.json({ items: entries });
+        expect(url.pathname).toBe('/api/v1/scenes/summaries');
+        const ids = url.searchParams.get('ids')?.split(',') ?? [];
+        summaryBatches.push(ids);
+        return Response.json({
+          items: entries
+            .filter(({ sceneId }) => ids.includes(sceneId))
+            .map(({ sceneId: id }) => ({
+              requestedId: id,
+              scene: {
+                id: id === 'scene-46' ? 'scene-49' : id,
+                title: `Current ${id}`,
+                tags: id === 'scene-44' ? [straight] : id === 'scene-45' ? [gay, blocked] : [gay],
+                isVr: id !== 'scene-43',
+                performers: id === 'scene-48' ? [blocked] : [],
+                studios: id === 'scene-47' ? [blocked] : [],
+              },
+            })),
+        });
+      });
+      observeOfflineAccount(accountSubject(user));
+      await resolveAccountDigest();
+      useHistory = useSessionHistory;
+      const client = new QueryClient();
+      const page = () => (
+        <QueryClientProvider client={client}>
+          <TanStackRouterTestProvider renderDirect>
+            <Homepage />
+          </TanStackRouterTestProvider>
+        </QueryClientProvider>
+      );
+      try {
+        const { rerender } = render(page());
+        const rail = await screen.findByRole('region', { name: 'Watch again' });
+        expect(
+          within(rail)
+            .getAllByRole('link', { name: /Current scene-/ })
+            .map((link) => link.textContent)
+        ).toEqual(
+          Array.from(
+            { length: Math.min(count, 20) },
+            (_, index) => `Current scene-${(count === 12 ? 11 : 42) - index}`
+          )
+        );
+        expect(summaryBatches.map((batch) => batch.length)).toEqual([Math.min(count, 50)]);
+        expect(summaryBatches.flat()).toEqual(
+          entries
+            .slice(0, 51)
+            .map(({ sceneId }) => sceneId)
+            .filter((id) => id !== 'scene-49')
+            .sort()
+        );
+
+        recommendationMode = 'off';
+        rerender(page());
+        expect(screen.queryByRole('region', { name: 'Watch again' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Continue watching' })).not.toBeInTheDocument();
+      } finally {
+        observeOfflineAccount(null);
+        forgetAccountDigest();
+        queryClient.clear();
+      }
+    }
+  );
+});

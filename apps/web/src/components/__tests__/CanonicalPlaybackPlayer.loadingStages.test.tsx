@@ -1,0 +1,169 @@
+import React from 'react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { queryClient } from '../../platform/query/client';
+import CanonicalPlaybackPlayer from '../CanonicalPlaybackPlayer';
+import { clearPlaybackSessions } from '../../platform/velvet/playbackSessions';
+import {
+  isCanonicalPlaybackReady,
+  resolveCanonicalPlayback,
+  revokeCanonicalPlayback,
+  type PlaybackPlan,
+} from '../../platform/velvet/canonicalScenesSdk';
+import { PlaybackPreparationError } from '../../platform/velvet/playbackPreparation';
+import { PLAYBACK_STAGE_RETRY_AFTER_MS } from '../../modules/playback/loadingStage';
+
+vi.mock('../../platform/velvet/canonicalScenesSdk', () => ({
+  resolveCanonicalPlayback: vi.fn(),
+  resolveCanonicalSceneAlias: vi.fn(),
+  isCanonicalPlaybackReady: vi.fn(),
+  revokeCanonicalPlayback: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock('../VidstackVideoPlayer', () => ({
+  default: ({ src }: { src: string }) => <video data-testid="player" src={src} />,
+}));
+
+const planFor = (sessionId: string, intent: PlaybackPlan['intent']) =>
+  ({
+    sessionId,
+    sceneId: '00000000-0000-4000-8000-000000000001',
+    editionId: 'edition',
+    intent,
+    presentation: { id: 'presentation' },
+    rendition: { id: 'rendition', durationMs: 8000 },
+    reasonCodes: [],
+    masterManifestUrl: `/api/v1/playback-sessions/${sessionId}/master.m3u8`,
+  }) as unknown as PlaybackPlan;
+
+const renderPlayer = () =>
+  render(
+    <CanonicalPlaybackPlayer
+      sceneId="00000000-0000-4000-8000-000000000001"
+      editionId="edition"
+      presentationId="presentation"
+      renditionId="rendition"
+      title="Fixture"
+      prominent
+    />
+  );
+
+// The server's open sessions: created by a plan request, closed by a revocation.
+const openSessions = () =>
+  vi.mocked(resolveCanonicalPlayback).mock.calls.length -
+  vi.mocked(revokeCanonicalPlayback).mock.calls.length;
+
+describe('CanonicalPlaybackPlayer loading stages', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.mocked(revokeCanonicalPlayback).mockResolvedValue(undefined);
+  });
+  afterEach(() => {
+    cleanup();
+    clearPlaybackSessions();
+    queryClient.clear();
+    vi.clearAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('shows preparing, then starting conversion while the server answers 425, then the player', async () => {
+    let answerPlan!: (plan: PlaybackPlan) => void;
+    vi.mocked(resolveCanonicalPlayback).mockReturnValue(
+      new Promise((resolve) => {
+        answerPlan = resolve;
+      })
+    );
+    let ready = false;
+    vi.mocked(isCanonicalPlaybackReady).mockImplementation(async () => ready);
+    renderPlayer();
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Preparing…');
+    await waitFor(() => expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(1));
+    await act(async () => answerPlan(planFor('transcode-1', 'transcode')));
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Starting conversion…')
+    );
+
+    ready = true;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(250);
+    });
+    expect(await screen.findByTestId('player')).toHaveAttribute(
+      'src',
+      '/api/v1/playback-sessions/transcode-1/master.m3u8'
+    );
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('never names conversion for a session the server is not transcoding', async () => {
+    vi.mocked(resolveCanonicalPlayback).mockResolvedValue(planFor('remux-1', 'remux'));
+    vi.mocked(isCanonicalPlaybackReady).mockResolvedValue(false);
+    renderPlayer();
+    await waitFor(() => expect(isCanonicalPlaybackReady).toHaveBeenCalled());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Preparing…');
+  });
+
+  it('offers Retry after the threshold and replaces the waiting session without a second one open', async () => {
+    let created = 0;
+    let maxOpen = 0;
+    vi.mocked(resolveCanonicalPlayback).mockImplementation(async () => {
+      // Counted as the server creates each session.
+      maxOpen = Math.max(maxOpen, openSessions());
+      return planFor(`transcode-${++created}`, 'transcode');
+    });
+    vi.mocked(isCanonicalPlaybackReady).mockResolvedValue(false);
+    renderPlayer();
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Starting conversion…')
+    );
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(PLAYBACK_STAGE_RETRY_AFTER_MS - 1_000);
+    });
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(resolveCanonicalPlayback).toHaveBeenCalledTimes(2));
+    expect(revokeCanonicalPlayback).toHaveBeenCalledWith('transcode-1');
+    // The first session was revoked before the second was requested.
+    expect(vi.mocked(revokeCanonicalPlayback).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(resolveCanonicalPlayback).mock.invocationCallOrder[1]
+    );
+    expect(maxOpen).toBe(1);
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Starting conversion…')
+    );
+    // The new stage waits the full threshold before offering Retry again.
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+  });
+
+  it('says the file could not be converted when the server ends its transcode', async () => {
+    vi.mocked(resolveCanonicalPlayback).mockResolvedValue(planFor('transcode-1', 'transcode'));
+    vi.mocked(isCanonicalPlaybackReady).mockRejectedValue(
+      new PlaybackPreparationError('session_failed')
+    );
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    renderPlayer();
+    expect(await screen.findByRole('alert')).toHaveTextContent("This file couldn't be converted.");
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
+  it('says the server did not respond when the plan request gets no answer', async () => {
+    vi.mocked(resolveCanonicalPlayback).mockRejectedValue(
+      new Error('Velvet Server could not be reached.', { cause: new TypeError('fetch failed') })
+    );
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    renderPlayer();
+    expect(await screen.findByRole('alert')).toHaveTextContent("The server didn't respond.");
+
+    vi.mocked(resolveCanonicalPlayback).mockResolvedValue(planFor('direct-1', 'direct'));
+    vi.mocked(isCanonicalPlaybackReady).mockResolvedValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByTestId('player')).toBeInTheDocument();
+  });
+});

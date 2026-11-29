@@ -1,0 +1,283 @@
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { BoltIcon } from '@heroicons/react/24/outline';
+import { t } from '@lingui/core/macro';
+
+import { formatChapterTime } from '../../utils/chapters';
+import type { SceneSpec, SceneSpecKey } from './sceneSpecs';
+import type { PositionGroup, ScenePosition } from './scenePositions';
+import { isLongSceneDescription } from './sceneDescription';
+
+// Viewer sections of the scene page in the studio-site layout: the Starring line,
+// the spec grid, feature badges and the clamped description.
+
+const specLabel = (key: SceneSpecKey): string => {
+  switch (key) {
+    case 'duration':
+      return t`Duration`;
+    case 'releaseDate':
+      return t`Release date`;
+    case 'resolution':
+      return t`Resolution`;
+    case 'fps':
+      return t`FPS`;
+    case 'degree':
+      return t`Degree`;
+    case 'format':
+      return t`Format`;
+  }
+};
+
+const positionLabel = (group: PositionGroup): string => {
+  switch (group) {
+    case 'riding':
+      return t`Cowgirl`;
+    case 'fromBehind':
+      return t`Doggystyle`;
+    case 'lying':
+      return t`Missionary`;
+    case 'standing':
+      return t`Standing`;
+  }
+};
+
+// Posture pictograms in the outline icon style the app uses (24px grid, 1.5 stroke).
+const POSITION_PATHS: Record<PositionGroup, string> = {
+  riding: 'M10 8v6h6v6M10 10.5l4 1.5M5 14h5',
+  fromBehind: 'M7 10h10M8 10v7M17 10l1.5 7M4 20h16',
+  lying: 'M8 13h12M3 17h18',
+  standing: 'M12 7v7M12 14l-3 6M12 14l3 6M8 11l4-2 4 2',
+};
+const POSITION_HEADS: Record<PositionGroup, [number, number]> = {
+  riding: [10, 5],
+  fromBehind: [5, 8.5],
+  lying: [5, 12],
+  standing: [12, 4],
+};
+
+export const PositionIcon: React.FC<{ group: PositionGroup; className?: string }> = ({
+  group,
+  className,
+}) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    data-position-icon={group}
+    className={className}
+  >
+    <circle cx={POSITION_HEADS[group][0]} cy={POSITION_HEADS[group][1]} r={2} />
+    <path d={POSITION_PATHS[group]} />
+  </svg>
+);
+
+// Memoized: the performers list keeps its identity between the scene page's re-renders.
+export const StarringLine: React.FC<{
+  performers: ReadonlyArray<{ id: string; name: string }>;
+}> = React.memo(({ performers }) => {
+  if (performers.length === 0) return null;
+  return (
+    <p className="mt-2 text-sm text-pearl-300">
+      <span className="text-pearl-500">{t`Starring`}</span>{' '}
+      {performers.map((performer, index) => (
+        <React.Fragment key={performer.id}>
+          {index > 0 && ', '}
+          <Link
+            to="/performer/$id"
+            params={{ id: performer.id }}
+            search={{}}
+            className="text-pearl-100 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
+          >
+            {performer.name}
+          </Link>
+        </React.Fragment>
+      ))}
+    </p>
+  );
+});
+StarringLine.displayName = 'StarringLine';
+
+/**
+ * Two columns with dotted leaders on wide layouts, one column on narrow ones. With
+ * onChooseVersion, the Resolution value is a button that opens the player's version picker.
+ */
+// Props equal by value: the scene page rebuilds the specs, positions and jump targets on every
+// render with the same content; callbacks are compared by identity.
+const samePropsByValue = <P extends object>(previous: P, next: P): boolean => {
+  const keys = new Set([...Object.keys(previous), ...Object.keys(next)]) as Set<keyof P>;
+  for (const key of keys) {
+    const a = previous[key];
+    const b = next[key];
+    if (a === b) continue;
+    if (typeof a === 'function' || typeof b === 'function') return false;
+    if (JSON.stringify(a) !== JSON.stringify(b)) return false;
+  }
+  return true;
+};
+
+export const SceneSpecGrid: React.FC<{
+  specs: ReadonlyArray<SceneSpec>;
+  onChooseVersion?: () => void;
+}> = React.memo(({ specs, onChooseVersion }) => {
+  if (specs.length === 0) return null;
+  return (
+    <dl
+      aria-label={t`Scene details`}
+      className="grid gap-x-10 gap-y-2 text-sm sm:grid-cols-2"
+      data-testid="scene-spec-grid"
+    >
+      {specs.map((spec) => (
+        <div key={spec.key} className="flex min-w-0 items-end gap-2" data-spec={spec.key}>
+          <dt className="shrink-0 text-pearl-400">{specLabel(spec.key)}</dt>
+          <span
+            aria-hidden="true"
+            className="mb-[5px] min-w-4 flex-1 border-b border-dotted border-noir-600"
+          />
+          <dd className="min-w-0 break-words text-end font-medium text-pearl-100">
+            {spec.key === 'resolution' && onChooseVersion ? (
+              <button
+                type="button"
+                onClick={onChooseVersion}
+                className="-my-2 inline-block rounded-sm py-2 text-end underline decoration-dotted underline-offset-4 hover:text-pearl-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
+              >
+                {spec.value}
+                <span className="sr-only">{t`, choose a version`}</span>
+              </button>
+            ) : (
+              spec.value
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}, samePropsByValue);
+SceneSpecGrid.displayName = 'SceneSpecGrid';
+
+/**
+ * The interactive-script badge and the position icons. Viewers never see the interactive
+ * binding controls, which stay in the admin edit area.
+ *
+ * A position with a section is a button that jumps the player there: jumpTargets
+ * holds the start, in seconds, the next press goes to. Its accessible name is the visible label
+ * followed by the destination ("Cowgirl, jump to 13:32"); the destination is screen-reader text
+ * after the label, never an aria-label replacing it (WCAG 2.5.3). It keeps the tag-name tooltip,
+ * has a 44 px target and a visible focus ring. A position without one is a plain badge, as is
+ * every position when the page passes no onJump (no playable rendition: nothing to seek).
+ */
+export const SceneFeatureBadges: React.FC<{
+  interactive: boolean;
+  positions: ReadonlyArray<ScenePosition>;
+  jumpTargets?: Partial<Record<PositionGroup, number>>;
+  onJump?: (group: PositionGroup) => void;
+}> = React.memo(({ interactive, positions, jumpTargets = {}, onJump }) => {
+  if (!interactive && positions.length === 0) return null;
+  // One minimum height per element: a badge's 32 px, or a button's 44 px alone, so the target
+  // never depends on which utility the stylesheet emits last.
+  const chipClass =
+    'inline-flex items-center gap-1.5 rounded-md border border-noir-600 px-2.5 text-xs font-medium text-pearl-200';
+  const badgeClass = `${chipClass} min-h-8`;
+  return (
+    <ul aria-label={t`Features`} className="flex flex-wrap gap-2">
+      {interactive && (
+        <li className={badgeClass} data-testid="interactive-script-badge">
+          <BoltIcon className="h-4 w-4 text-crimson-300" aria-hidden="true" />
+          {t`Interactive script`}
+        </li>
+      )}
+      {positions.map((position) => {
+        const target = jumpTargets[position.group];
+        const content = (
+          <>
+            <PositionIcon group={position.group} className="h-4 w-4 text-pearl-300" />
+            {positionLabel(position.group)}
+          </>
+        );
+        if (target === undefined || !onJump)
+          return (
+            <li
+              key={position.group}
+              className={badgeClass}
+              title={position.tags.join(', ')}
+              data-position-chip={position.group}
+            >
+              {content}
+            </li>
+          );
+        const time = formatChapterTime(target);
+        return (
+          <li key={position.group} className="flex">
+            <button
+              type="button"
+              onClick={() => onJump(position.group)}
+              title={position.tags.join(', ')}
+              data-position-chip={position.group}
+              className={`${chipClass} min-h-11 min-w-11 transition-colors hover:border-noir-500 hover:bg-noir-800 hover:text-pearl-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400`}
+            >
+              {content}
+              <span className="sr-only">{t`, jump to ${time}`}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}, samePropsByValue);
+SceneFeatureBadges.displayName = 'SceneFeatureBadges';
+
+/**
+ * The description clamped to four lines with a toggle. The toggle shows when the text is long
+ * by the shared rule or when the browser reports it overflowing the clamp at this width.
+ *
+ * Accessibility: the clamp is visual only (CSS line-clamp), so the whole description stays in
+ * the accessibility tree and a screen reader reads all of it whether or not it is expanded. The
+ * toggle is for sighted pointer and keyboard users. Its accessible name is its visible text and
+ * names what it acts on in both states ("Read full description" / "Show shorter description"),
+ * so voice control can say it and it is clear out of context; aria-expanded and aria-controls
+ * give its state and target. No aria-label overrides the visible label (WCAG 2.5.3).
+ */
+export const ClampedDescription: React.FC<{ text: string }> = ({ text }) => {
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const paragraphRef = useRef<HTMLParagraphElement>(null);
+  const id = useId();
+  useLayoutEffect(() => {
+    const paragraph = paragraphRef.current;
+    if (!paragraph || expanded) return;
+    const measure = () => setOverflowing(paragraph.scrollHeight > paragraph.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(paragraph);
+    return () => observer.disconnect();
+  }, [text, expanded]);
+  const canToggle = isLongSceneDescription(text) || overflowing;
+  return (
+    <div className="max-w-[70ch] text-base leading-7 text-pearl-300">
+      <p
+        id={id}
+        ref={paragraphRef}
+        data-clamped={!expanded}
+        className={`whitespace-pre-wrap break-words ${expanded ? '' : 'line-clamp-4'}`}
+      >
+        {/* Blank lines between paragraphs would spend the four clamped lines on nothing. */}
+        {expanded ? text : text.replace(/\n\s*\n+/g, '\n')}
+      </p>
+      {canToggle && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={id}
+          onClick={() => setExpanded((current) => !current)}
+          className="mt-2 min-h-9 text-sm text-crimson-400 transition-colors hover:text-crimson-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
+        >
+          {expanded ? t`Show shorter description` : t`Read full description`}
+        </button>
+      )}
+    </div>
+  );
+};

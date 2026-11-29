@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "description": "Go benchmark ratchet for apps/server; maintained by scripts/perf/go-bench-check.sh --update. allocs/op and B/op gate CI; ns/op is informational and not stored.",
+  "tolerance": {
+    "allocsPerOpPercent": 2,
+    "bytesPerOpPercent": 5
+  },
+  "benchmarks": {
+    "internal/httpapi.BenchmarkAuthorizationRouteClassification": {"allocsPerOp": 20, "bytesPerOp": 360},
+    "internal/playback.BenchmarkPlaybackSessionCreation": {"allocsPerOp": 815, "bytesPerOp": 86959},
+    "internal/storage.BenchmarkCanonicalSceneListPage": {"allocsPerOp": 3298, "bytesPerOp": 331241},
+    "internal/storage.BenchmarkCatalogEntityDirectory": {"allocsPerOp": 9483, "bytesPerOp": 1542968},
+    "internal/storage.BenchmarkResolveClientPolicy": {"allocsPerOp": 189, "bytesPerOp": 15329}
+  }
+}

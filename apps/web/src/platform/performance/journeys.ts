@@ -1,0 +1,171 @@
+// Client journey timing: marks a journey when the user acts and measures it when the result has
+// rendered, using User Timing (performance.mark/measure) so journeys also show up in DevTools.
+// Samples are numbers only: journey, platform, build and duration. Never ids, URLs or titles.
+
+export type JourneyName =
+  | 'app_ready'
+  | 'browse_page'
+  | 'search_results'
+  | 'scene_open'
+  | 'play_first_frame';
+
+export interface JourneySample {
+  journey: JourneyName;
+  platform: 'web';
+  build: string;
+  durationMs: number;
+  serverMs?: number;
+}
+
+type UserTiming = Pick<Performance, 'now'> &
+  Partial<Pick<Performance, 'mark' | 'measure' | 'clearMarks' | 'clearMeasures'>>;
+
+interface JourneyTrackerOptions {
+  performance: UserTiming;
+  build: string;
+  onSample: (sample: JourneySample) => void;
+}
+
+export interface JourneyTracker {
+  start: (journey: Exclude<JourneyName, 'app_ready'>) => void;
+  startIfIdle: (journey: Exclude<JourneyName, 'app_ready'>) => void;
+  complete: (journey: Exclude<JourneyName, 'app_ready'>) => void;
+  completeAppReady: () => void;
+  cancelAll: () => void;
+  markHidden: () => void;
+  observeFirstFrame: (video: HTMLVideoElement) => () => void;
+}
+
+const MAX_DURATION_MS = 600_000;
+const PREFIX = 'velvet:journey:';
+
+export const sanitizeBuildLabel = (value: string | undefined): string => {
+  const cleaned = (value ?? '').replace(/[^A-Za-z0-9._+-]+/g, '-').slice(0, 64);
+  return cleaned || 'unknown';
+};
+
+export const createJourneyTracker = ({
+  performance: perf,
+  build,
+  onSample,
+}: JourneyTrackerOptions): JourneyTracker => {
+  const pending = new Map<JourneyName, number>();
+  let appReadyDone = false;
+  let documentWasHidden = false;
+
+  const safely = (action: () => void) => {
+    try {
+      action();
+    } catch {
+      // User Timing is diagnostic; a failing mark must never affect the app.
+    }
+  };
+
+  const measure = (journey: JourneyName, startTime: number, startMark?: string): number => {
+    const endTime = perf.now();
+    const name = `${PREFIX}${journey}`;
+    let duration = endTime - startTime;
+    if (perf.mark && perf.measure) {
+      safely(() => {
+        perf.mark!(`${name}:end`);
+        const entry = startMark
+          ? perf.measure!(name, startMark, `${name}:end`)
+          : perf.measure!(name, undefined, `${name}:end`);
+        if (entry && Number.isFinite(entry.duration)) duration = entry.duration;
+      });
+      safely(() => {
+        if (startMark) perf.clearMarks?.(startMark);
+        perf.clearMarks?.(`${name}:end`);
+        perf.clearMeasures?.(name);
+      });
+    }
+    return duration;
+  };
+
+  const emit = (journey: JourneyName, durationMs: number) => {
+    if (!Number.isFinite(durationMs) || durationMs < 0 || durationMs > MAX_DURATION_MS) return;
+    onSample({ journey, platform: 'web', build, durationMs: Math.round(durationMs) });
+  };
+
+  const start: JourneyTracker['start'] = (journey) => {
+    pending.set(journey, perf.now());
+    if (perf.mark) safely(() => perf.mark!(`${PREFIX}${journey}:start`));
+  };
+
+  const complete: JourneyTracker['complete'] = (journey) => {
+    const startTime = pending.get(journey);
+    if (startTime === undefined) return;
+    pending.delete(journey);
+    emit(journey, measure(journey, startTime, `${PREFIX}${journey}:start`));
+  };
+
+  return {
+    start,
+    startIfIdle: (journey) => {
+      if (!pending.has(journey)) start(journey);
+    },
+    complete,
+    completeAppReady: () => {
+      if (appReadyDone) return;
+      appReadyDone = true;
+      // A load that spent time in a background tab does not describe app startup.
+      if (documentWasHidden) return;
+      emit('app_ready', measure('app_ready', 0));
+    },
+    cancelAll: () => pending.clear(),
+    markHidden: () => {
+      documentWasHidden = true;
+      pending.clear();
+    },
+    observeFirstFrame: (video) => {
+      const onFirstFrame = () => {
+        complete('play_first_frame');
+        stop();
+      };
+      const stop = () => {
+        video.removeEventListener('loadeddata', onFirstFrame);
+        video.removeEventListener('playing', onFirstFrame);
+      };
+      // HAVE_CURRENT_DATA: the first frame is already decoded, so loadeddata will not fire again.
+      if (video.readyState >= 2) {
+        complete('play_first_frame');
+        return () => undefined;
+      }
+      video.addEventListener('loadeddata', onFirstFrame);
+      video.addEventListener('playing', onFirstFrame);
+      return stop;
+    },
+  };
+};
+
+// ---------------------------------------------------------------------------------------------
+// App-wide tracker. Samples go to whatever reporter is attached (see journeyReporting.ts); until
+// one is attached they are discarded, which keeps tests and non-browser contexts inert.
+
+let sampleSink: ((sample: JourneySample) => void) | null = null;
+// Route content can commit (and finish app_ready) before the reporter attaches in App's effect.
+const EARLY_SAMPLE_LIMIT = 50;
+const earlySamples: JourneySample[] = [];
+
+const appTracker = createJourneyTracker({
+  performance:
+    typeof performance !== 'undefined' ? performance : { now: () => Date.now() },
+  build: sanitizeBuildLabel(import.meta.env.VITE_APP_VERSION),
+  onSample: (sample) => {
+    if (sampleSink) sampleSink(sample);
+    else if (earlySamples.length < EARLY_SAMPLE_LIMIT) earlySamples.push(sample);
+  },
+});
+
+export const setJourneySampleSink = (sink: ((sample: JourneySample) => void) | null): void => {
+  sampleSink = sink;
+  if (sink) earlySamples.splice(0).forEach(sink);
+};
+
+export const startJourney = appTracker.start;
+export const startJourneyIfIdle = appTracker.startIfIdle;
+export const completeJourney = appTracker.complete;
+export const completeAppReady = appTracker.completeAppReady;
+export const cancelPendingJourneys = appTracker.cancelAll;
+export const markDocumentHidden = appTracker.markHidden;
+export const observeFirstFrame = appTracker.observeFirstFrame;

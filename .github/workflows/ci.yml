@@ -1,0 +1,629 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  # A full run on demand: a manual run checks every area.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch, or to the same pull request, cancels the run it supersedes. Its
+# changes are not lost: the next run compares with the last successful run, not the previous push
+# (scripts/ci/changed-areas.mjs; docs/ci.md). A manual full run has a group of its own and is never
+# cancelled: a push to main must not cancel it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+# Every step that builds, lints, tests or runs our code runs in a pinned
+# Debian container: GitHub's Ubuntu host only checks out, caches,
+# uploads artifacts and runs the Docker daemon, which job containers reach
+# through its socket.
+#
+# A job runs only when its inputs changed (docs/ci.md): `changes` decides the areas, every other job
+# but `workflows` and `monorepo` runs only for its area, and `result` (CI result), the one check a
+# branch protection requires, fails unless every job that had to run passed and every other job was
+# skipped.
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    # The areas this run checks: the files changed since this workflow's last successful run on
+    # main, or since a pull request's base. Every doubt checks everything, and a workflow or a
+    # repository script that changed checks everything.
+    permissions:
+      contents: read
+      actions: read
+    container:
+      image: node:26-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    outputs:
+      server: ${{ steps.areas.outputs.server }}
+      web: ${{ steps.areas.outputs.web }}
+      native: ${{ steps.areas.outputs.native }}
+      perf_server: ${{ steps.areas.outputs.perf_server }}
+      perf_web: ${{ steps.areas.outputs.perf_web }}
+    steps:
+      - name: Install the job's Debian tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - name: Decide which areas this run checks
+        id: areas
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VELVET_CI_PULL_REQUEST_BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci/changed-areas.mjs ci.yml
+
+  server-image:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    # Builds the production image and runtime-base once per run, cached in one GitHub cache scope
+    # with every stage (mode=max), so FFmpeg compiles only when its stage changes, and hands both to
+    # the server jobs as one artifact. Orchestrates only: the builds run in BuildKit.
+    container:
+      image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+        working-directory: apps/server
+    steps:
+      - name: Point temporary files and container networks at the job container
+        # runner and job contexts exist only once the job runs, so not in job-level env.
+        working-directory: /
+        run: |
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Install the job's Debian tools
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git docker-cli docker-buildx
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          # Pinned: GitHub's cache service v2 needs a newer buildx than Debian packages (0.13.1).
+          version: v0.38.2
+          driver-opts: image=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+      - name: Build container image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/server
+          build-args: BUNDLED_PLUGINS=optional
+          tags: velvet-server:test
+          load: true
+          # One cache scope with every stage (mode=max: FFmpeg's build stage is not in the final
+          # image, and runtime-base's COPY of its output keys on that output); runtime-base is a
+          # stage of this build, so it needs no scope of its own (GitHub's cache holds 10 GB).
+          cache-from: type=gha,scope=velvet-server
+          cache-to: type=gha,scope=velvet-server,mode=max
+      - name: Build the runtime image for the tests
+        # The image's runtime-base stage: the distroless root filesystem, FFmpeg and libraries
+        # production ships. From the build above, so it only exports.
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/server
+          target: runtime-base
+          build-args: BUNDLED_PLUGINS=optional
+          tags: velvet-runtime-base:test
+          load: true
+          cache-from: type=gha,scope=velvet-server
+      - name: Save both images for the server jobs
+        run: docker save velvet-server:test velvet-runtime-base:test --output "$RUNNER_TEMP/server-images.tar"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: server-images
+          path: ${{ runner.temp }}/server-images.tar
+          retention-days: 1
+          compression-level: 1
+
+  server-static:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    # The checks that need no image, in parallel with its build.
+    container:
+      image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+        working-directory: apps/server
+    steps:
+      - name: Install the job's Debian tools
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates libatomic1 git make
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: apps/server/go.mod
+          cache: true
+          cache-dependency-path: apps/server/go.sum
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/server/sdk/typescript/package-lock.json
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)"
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build ./...
+      - name: Reject breaking API changes
+        run: make api-compatibility
+      - name: Install SDK dependencies
+        run: npm --prefix sdk/typescript ci
+      - name: Verify the generated TypeScript SDK is committed
+        # The native SDKs are checked in the native-sdk job.
+        run: |
+          npm --prefix sdk/typescript run generate
+          git diff --exit-code -- sdk/typescript/src/generated
+
+  server-tests:
+    runs-on: ubuntu-latest
+    needs: [changes, server-image]
+    if: needs.changes.outputs.server == 'true'
+    # Every test that needs FFmpeg runs inside runtime-base, the distroless image with the FFmpeg and
+    # libraries production ships: its test binary is built here and run there as the image's
+    # entrypoint (scripts/test-in-runtime-image.sh), with log capture on this side, so the runtime
+    # image needs no shell or package of its own. The tests' #!/bin/sh stand-ins get this job's
+    # static busybox, mounted for the tests alone.
+    container:
+      image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    env:
+      IN_IMAGE: ./scripts/test-in-runtime-image.sh velvet-runtime-base:test
+      VELVET_TEST_IMAGE_BUSYBOX: /usr/bin/busybox
+      # A 4-vCPU runner compiles extension WASM cold while other packages run: stretch
+      # success-path test deadlines (internal/extensions/deadline_scale_test.go).
+      VELVET_TEST_DEADLINE_SCALE: "4"
+      VELVET_TEST_IMAGE_ENV: VELVET_TEST_DEADLINE_SCALE
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+        working-directory: apps/server
+    steps:
+      - name: Point temporary files and container networks at the job container
+        # runner and job contexts exist only once the job runs, so not in job-level env.
+        working-directory: /
+        run: |
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "VELVET_TEST_POSTGRES_NETWORK=${{ job.container.network }}" >> "$GITHUB_ENV"
+          echo "VELVET_TEST_IMAGE_NETWORK=${{ job.container.network }}" >> "$GITHUB_ENV"
+      - name: Install the job's Debian tools
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates libatomic1 git docker-cli docker-compose busybox-static
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: apps/server/go.mod
+          cache: true
+          cache-dependency-path: apps/server/go.sum
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/server/sdk/typescript/package-lock.json
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: server-images
+          path: ${{ runner.temp }}/server-images
+      - name: Load the server images
+        run: docker load --input "$RUNNER_TEMP/server-images/server-images.tar"
+      - name: Start the test PostgreSQL
+        # Core is Postgres only. The same throwaway PostgreSQL 18 as `make test`, with
+        # headroom for every package's databases, on the job's network.
+        run: ./scripts/test-postgres.sh start velvet-ci-postgres >> "$GITHUB_ENV"
+      - name: Test
+        # Every package in the runtime image but internal/deployment, whose tests drive Docker,
+        # a shell and Node and use no FFmpeg; it runs here, in the job's Debian container.
+        run: |
+          $IN_IMAGE $(go list ./... | grep -v '/internal/deployment$')
+          go test ./internal/deployment
+      - name: Stop the test PostgreSQL
+        if: always()
+        run: ./scripts/test-postgres.sh stop velvet-ci-postgres
+
+  server-parity:
+    runs-on: ubuntu-latest
+    needs: [changes, server-image]
+    if: needs.changes.outputs.server == 'true'
+    # Stash parity and the conformance evidence, in the shipped runtime image.
+    container:
+      image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    env:
+      IN_IMAGE: ./scripts/test-in-runtime-image.sh velvet-runtime-base:test
+      VELVET_TEST_IMAGE_BUSYBOX: /usr/bin/busybox
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+        working-directory: apps/server
+    steps:
+      - name: Point temporary files and container networks at the job container
+        # runner and job contexts exist only once the job runs, so not in job-level env.
+        working-directory: /
+        run: |
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "VELVET_TEST_POSTGRES_NETWORK=${{ job.container.network }}" >> "$GITHUB_ENV"
+          echo "VELVET_TEST_IMAGE_NETWORK=${{ job.container.network }}" >> "$GITHUB_ENV"
+      - name: Install the job's Debian tools
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates libatomic1 git docker-cli busybox-static
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: apps/server/go.mod
+          cache: true
+          cache-dependency-path: apps/server/go.sum
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/server/sdk/typescript/package-lock.json
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: server-images
+          path: ${{ runner.temp }}/server-images
+      - name: Load the server images
+        run: docker load --input "$RUNNER_TEMP/server-images/server-images.tar"
+      - name: Start the test PostgreSQL
+        # Core is Postgres only. The same throwaway PostgreSQL 18 as `make test`, with
+        # headroom for every package's databases, on the job's network.
+        run: ./scripts/test-postgres.sh start velvet-ci-postgres >> "$GITHUB_ENV"
+      - name: Stash parity goldens inside the shipped runtime image
+        # pHash, OSHash and MD5 against Stash, on the FFmpeg and libraries production ships; see
+        # docs/media-fingerprints.md. The guard, here outside the image, requires every golden and
+        # each manifest fixture beneath it to pass, with no skip anywhere under them.
+        run: |
+          set -o pipefail
+          docker run --rm --entrypoint /opt/velvet-media/bin/ffmpeg velvet-runtime-base:test -hide_banner -version | sed -n 1p
+          $IN_IMAGE -count=1 -v ./internal/stashparity ./internal/fingerprint | tee "$RUNNER_TEMP/parity-goldens.log"
+          $IN_IMAGE -count=1 -run '^TestStashPHashCompatibilityFixture$' -v ./internal/generatedassets | tee -a "$RUNNER_TEMP/parity-goldens.log"
+          node scripts/check-parity-goldens.mjs "$RUNNER_TEMP/parity-goldens.log" internal/stashparity/testdata/manifest.json
+      - name: Scan baseline harness smoke
+        env:
+          VELVET_SCAN_BASELINE_SMOKE: 1
+          VELVET_TEST_IMAGE_ENV: VELVET_SCAN_BASELINE_SMOKE
+        run: |
+          set -o pipefail
+          $IN_IMAGE -count=1 -run '^TestHarnessSmoke$' -v ./cmd/velvet-scan-baseline | tee "$RUNNER_TEMP/scan-baseline-smoke.log"
+          # A renamed test or a skip must not pass this step.
+          grep -q '^--- PASS: TestHarnessSmoke ' "$RUNNER_TEMP/scan-baseline-smoke.log"
+      - name: Verify retained workflows with Stash disabled
+        run: GO_TEST="$IN_IMAGE" sh ./scripts/run-stash-disabled-conformance.sh
+      - name: Publish CPU transcode conformance evidence
+        run: GO_TEST="$IN_IMAGE" ./scripts/run-transcode-conformance.sh transcode-conformance-cpu.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: transcode-conformance-cpu
+          path: apps/server/transcode-conformance-cpu.json
+      - name: Stop the test PostgreSQL
+        if: always()
+        run: ./scripts/test-postgres.sh stop velvet-ci-postgres
+
+  server-checks:
+    runs-on: ubuntu-latest
+    needs: [changes, server-image]
+    if: needs.changes.outputs.server == 'true'
+    # The checks on the built images: the TypeScript SDK end to end (with the runtime image's FFmpeg),
+    # critical vulnerabilities, and the production image's health.
+    container:
+      image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+        working-directory: apps/server
+    steps:
+      - name: Point temporary files and container networks at the job container
+        # runner and job contexts exist only once the job runs, so not in job-level env.
+        working-directory: /
+        run: |
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "VELVET_TEST_POSTGRES_NETWORK=${{ job.container.network }}" >> "$GITHUB_ENV"
+          echo "VELVET_TEST_IMAGE_NETWORK=${{ job.container.network }}" >> "$GITHUB_ENV"
+      - name: Install the job's Debian tools
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates libatomic1 curl git docker-cli
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: apps/server/go.mod
+          cache: true
+          cache-dependency-path: apps/server/go.sum
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/server/sdk/typescript/package-lock.json
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: server-images
+          path: ${{ runner.temp }}/server-images
+      - name: Load the server images
+        run: docker load --input "$RUNNER_TEMP/server-images/server-images.tar"
+      - name: Start the test PostgreSQL
+        # Core is Postgres only. The same throwaway PostgreSQL 18 as `make test`, with
+        # headroom for every package's databases, on the job's network.
+        run: ./scripts/test-postgres.sh start velvet-ci-postgres >> "$GITHUB_ENV"
+      - name: Install SDK dependencies
+        run: npm --prefix sdk/typescript ci
+      - name: Check generated TypeScript SDK
+        # Its end-to-end run builds media and starts a server that probes it; both use the runtime
+        # image's FFmpeg through scripts/runtime-image-media-tools.sh.
+        run: |
+          ./scripts/runtime-image-media-tools.sh start velvet-runtime-base:test "$RUNNER_TEMP/media-tools"
+          trap './scripts/runtime-image-media-tools.sh stop "$RUNNER_TEMP/media-tools"' EXIT
+          VELVET_FFMPEG_PATH="$RUNNER_TEMP/media-tools/ffmpeg" VELVET_FFPROBE_PATH="$RUNNER_TEMP/media-tools/ffprobe" \
+            npm --prefix sdk/typescript run check
+      - name: Reject critical container vulnerabilities
+        # The pinned Trivy release binary, checksum-verified, in this Debian job container.
+        # .trivyignore.yaml lists the few unfixable findings, each with a reason and an expiry.
+        run: sh ../../scripts/trivy.sh image --exit-code 1 --severity CRITICAL --ignorefile .trivyignore.yaml velvet-server:test
+      - name: Smoke-test container health and readiness
+        run: |
+          docker network create velvet-smoke
+          docker run --detach --name velvet-smoke-postgres --network velvet-smoke --network-alias postgres \
+            --env POSTGRES_USER=velvet --env POSTGRES_DB=velvet --env POSTGRES_HOST_AUTH_METHOD=trust \
+            postgres:18.7-trixie@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+          trap 'docker rm --force velvet-server-smoke velvet-smoke-postgres >/dev/null 2>&1; docker network rm velvet-smoke >/dev/null 2>&1' EXIT
+          until docker exec velvet-smoke-postgres pg_isready --quiet --host 127.0.0.1 --username velvet; do sleep 1; done
+          # The image's default DSN names the "postgres" host.
+          docker run --detach --name velvet-server-smoke --network velvet-smoke velvet-server:test
+          for attempt in $(seq 1 30); do
+            status=$(docker inspect --format='{{.State.Health.Status}}' velvet-server-smoke)
+            if [ "$status" = "healthy" ]; then break; fi
+            sleep 1
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' velvet-server-smoke)" = "healthy"
+          test "$(docker inspect --format='{{.Config.User}}' velvet-server-smoke)" = "65532:65532"
+      - name: Stop the test PostgreSQL
+        if: always()
+        run: ./scripts/test-postgres.sh stop velvet-ci-postgres
+
+  native-sdk:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    # Swift's official Debian trixie image; the Kotlin fixtures use Debian's
+    # JDK and the generator runs in its own container through the socket.
+    container:
+      image: swift:6.4.1-trixie@sha256:060d080a78139ef8f114a03ef0d0c036f6ed7930274a576efa0e14ec7d959c9d
+    defaults:
+      run:
+        # trixie-slim\'s sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+        working-directory: apps/server
+    steps:
+      - name: Point temporary files and container networks at the job container
+        # runner and job contexts exist only once the job runs, so not in job-level env.
+        working-directory: /
+        run: |
+          # The generator's bind mounts name host paths (scripts/docker-host-path.sh).
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Install the job's Debian tools
+        working-directory: /
+        run: |
+          apt-get update
+          # docker-buildx: docker-cli only recommends it, and the generator image needs BuildKit.
+          apt-get install -y --no-install-recommends ca-certificates git docker-cli docker-buildx nodejs openjdk-21-jdk-headless
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # Gradle's wrapper and dependencies, and SwiftPM's, which the generated builds fetch.
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches
+            ~/.cache/org.swift.swiftpm
+          key: native-sdk-${{ hashFiles('apps/server/scripts/generate-native-sdks.sh', 'apps/server/sdk/generators/*.yaml') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # The generator image (Debian's JRE and the pinned jar), built from the script's text.
+          path: ${{ runner.temp }}/openapi-generator-image.tar
+          key: openapi-generator-${{ hashFiles('apps/server/scripts/generate-native-sdks.sh') }}
+      - name: Load the cached generator image
+        working-directory: /
+        run: |
+          if [ -f "$RUNNER_TEMP/openapi-generator-image.tar" ]; then
+            docker load --input "$RUNNER_TEMP/openapi-generator-image.tar"
+          fi
+      - name: Generate twice, diff, and test the Swift and Kotlin SDKs
+        run: ./scripts/check-native-sdk-generation.sh
+      - name: Keep the generator image for the cache
+        working-directory: /
+        run: |
+          [ -f "$RUNNER_TEMP/openapi-generator-image.tar" ] ||
+            docker save --output "$RUNNER_TEMP/openapi-generator-image.tar" \
+              "$(docker images --format '{{.Repository}}:{{.Tag}}' velvet-openapi-generator | head -n 1)"
+
+  web:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    container:
+      image: node:26-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+    defaults:
+      run:
+        # trixie-slim\'s sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+        working-directory: apps/web
+    steps:
+      - name: Install the job's Debian tools
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-web-${{ hashFiles('apps/web/package-lock.json') }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Verify generated Server SDK consumer
+        # Every Web check runs and reports, whatever an earlier one did.
+        if: ${{ !cancelled() }}
+        run: npm run velvet-sdk:sync && git diff --exit-code -- src/platform/velvet
+      - name: Test
+        # Every Web check runs and reports, whatever an earlier one did.
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: Build
+        # Every Web check runs and reports, whatever an earlier one did.
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: Lint
+        # Every Web check runs and reports, whatever an earlier one did.
+        if: ${{ !cancelled() }}
+        run: npm run lint
+
+  workflows:
+    runs-on: ubuntu-latest
+    # actionlint, pinned, in the server build stage's Debian Go image: a workflow that uses a context
+    # where GitHub does not provide it is rejected before any job runs.
+    container:
+      image: golang:1.27.3-trixie@sha256:af1bfc2614ebb1dbd31af514b78740fd678850e76498762b425ecee4c5c6ea80
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Lint every workflow
+        env:
+          VELVET_WORKFLOW_LINT_DIRECT: 1
+        run: sh scripts/workflow-lint.sh
+
+  monorepo:
+    runs-on: ubuntu-latest
+    container:
+      image: node:26-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    steps:
+      - name: Install the job's Debian tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - name: Verify combined histories and release layout
+        run: node scripts/verify-monorepo.mjs
+      - name: Test the path filter
+        # Which jobs each kind of change runs, and that every doubt runs everything
+        # (scripts/ci/changed-areas.mjs). Every push, as this job; under a second.
+        if: ${{ !cancelled() }}
+        run: node --test scripts/ci/
+      - name: Test the dependency report
+        # The deps-report formatter, and that its Renovate run stays local, lookup-only and
+        # token-free (scripts/deps/). Under a second.
+        if: ${{ !cancelled() }}
+        run: node --test scripts/deps/
+
+  web-container-security:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    container:
+      image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    steps:
+      - name: Install the job's Debian tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git docker-cli docker-buildx
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          # Pinned: GitHub's cache service v2 needs a newer buildx than Debian packages (0.13.1).
+          version: v0.38.2
+          driver-opts: image=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+      - name: Build Web image
+        # The Web image as the release ships it, through buildx with GitHub's cache.
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/web
+          tags: velvet-web:ci
+          load: true
+          cache-from: type=gha,scope=velvet-web
+          cache-to: type=gha,scope=velvet-web,mode=max
+      - name: Write Trivy JSON report
+        # The pinned Trivy release binary, checksum-verified, in this Debian job container; the
+        # report goes to stdout.
+        run: sh scripts/trivy.sh image --format json velvet-web:ci > trivy-results.json
+      - name: Reject critical container vulnerabilities
+        run: sh scripts/trivy.sh image --exit-code 1 --severity CRITICAL velvet-web:ci
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: velvet-web-trivy
+          path: trivy-results.json
+          if-no-files-found: error
+
+  result:
+    name: CI result
+    runs-on: ubuntu-latest
+    # The one check a branch protection requires. It runs whatever the other jobs did and fails
+    # unless the areas were decided, every job whose area changed (and workflows and monorepo)
+    # passed, and every other job was skipped: a failure, a cancellation or a misrouted condition
+    # never passes as a skip.
+    if: always()
+    needs: [changes, server-image, server-static, server-tests, server-parity, server-checks, native-sdk, web,
+      web-container-security, workflows, monorepo]
+    container:
+      image: node:26-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+    defaults:
+      run:
+        # trixie-slim's sh is dash; a container job without a shell runs `sh -e`.
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Every job that had to run passed
+        env:
+          VELVET_CI_NEEDS: ${{ toJSON(needs) }}
+        run: >-
+          node scripts/ci/changed-areas.mjs --verify
+          server-image=server server-static=server server-tests=server server-parity=server server-checks=server
+          native-sdk=native web=web web-container-security=web workflows=always monorepo=always

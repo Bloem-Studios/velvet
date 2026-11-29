@@ -1,0 +1,311 @@
+package storage
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/Velvet-Project/velvet-server/internal/contentcategory"
+)
+
+// RecommendationSnapshot holds transient catalog facts and source provenance.
+// Optional account retrieval never persists this snapshot or its source choices.
+type RecommendationSnapshot struct {
+	SourceFailures int
+	Scenes         []Scene
+	Context        *Scene
+	Sources        map[string][]string
+	TagFrequency   map[string]int
+}
+
+// RecommendationQuery selects one bounded candidate retrieval. At most one of
+// SceneID and PerformerID names the context. EntityIDs are transient favorite
+// seeds that live only for one request.
+type RecommendationQuery struct {
+	LibraryID   string
+	SceneID     string
+	PerformerID string
+	Seed        string
+	Video       string
+	EntityIDs   []string
+	// Category drops candidates the content category hides. It does not
+	// change a performer context, which is read from all of the performer's
+	// eligible scenes.
+	Category contentcategory.Category
+}
+
+// Performer context bounds: how many of the performer's newest eligible scenes
+// are aggregated, how many of the most frequent co-performers, studios and tags
+// drive retrieval, and how many of each one's newest scenes it contributes.
+const (
+	performerSeedScenes        = 40
+	performerContextPerformers = 3
+	performerContextStudios    = 2
+	performerContextTags       = 3
+	performerRelatedPerEntity  = 24
+)
+
+// RecommendationCandidates queries independent bounded sources across the library.
+// UUID pivot sampling avoids ORDER BY RANDOM() and makes exploration reproducible.
+// A performer context retrieves related candidates only (no recent or
+// exploration padding) and never returns a scene that features the performer.
+func (database *Database) RecommendationCandidates(ctx context.Context, query RecommendationQuery) (RecommendationSnapshot, error) {
+	libraryID, sceneID, video := query.LibraryID, query.SceneID, query.Video
+	result := RecommendationSnapshot{Sources: map[string][]string{}, TagFrequency: map[string]int{}}
+	if _, err := database.GetLibrary(ctx, libraryID); err != nil {
+		return result, err
+	}
+	if sceneID != "" {
+		scenes, err := database.ListSceneSummaries(ctx, []string{sceneID})
+		if err != nil {
+			return result, err
+		}
+		if len(scenes) != 1 || scenes[0].LibraryID != libraryID {
+			return result, ErrSceneNotFound
+		}
+		result.Context = &scenes[0]
+	}
+	eligibility := ` FROM scenes s WHERE s.library_id=? AND NOT EXISTS (SELECT 1 FROM scene_identity_merges m WHERE m.source_scene_id=s.id)
+ AND EXISTS (SELECT 1 FROM editions e JOIN presentations p ON p.edition_id=e.id JOIN renditions r ON r.presentation_id=p.id
+ JOIN file_locations f ON f.blob_id=r.blob_id AND f.library_id=s.library_id AND f.available=TRUE
+ JOIN library_sources source ON source.id=f.source_id AND source.enabled=TRUE WHERE e.scene_id=s.id`
+	if video == "vr" {
+		eligibility += ` AND ` + strings.ReplaceAll(presentationIsVRSQL, "video_presentation.", "p.")
+	} else if video == "flat" {
+		eligibility += ` AND NOT (` + strings.ReplaceAll(presentationIsVRSQL, "video_presentation.", "p.") + `)`
+	}
+	eligibility += `)`
+	if _, ok := contentcategory.Parse(string(query.Category)); !ok {
+		return result, fmt.Errorf("recommendation category %q is not valid", query.Category)
+	}
+	// Every candidate source applies the category before its LIMIT, so a
+	// filtered source still returns its full bound.
+	category := sceneContentCategorySQL(query.Category, "s")
+	ids := []string{}
+	var sourceError error
+	collect := func(source, condition, order string, args ...any) error {
+		values := append([]any{libraryID}, args...)
+		sourceCtx, cancel := context.WithTimeout(ctx, 750*time.Millisecond)
+		defer cancel()
+		rows, err := database.sql.QueryContext(sourceCtx, database.bind(`SELECT s.id`+eligibility+category+condition+` ORDER BY `+order), values...)
+		if err != nil {
+			return fmt.Errorf("retrieve recommendation source: %w", err)
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var id string
+			if err := rows.Scan(&id); err != nil {
+				return err
+			}
+			if id == sceneID {
+				continue
+			}
+			if _, ok := result.Sources[id]; !ok {
+				ids = append(ids, id)
+			}
+			if !slices.Contains(result.Sources[id], source) {
+				result.Sources[id] = append(result.Sources[id], source)
+			}
+		}
+		return rows.Err()
+	}
+	if query.PerformerID != "" {
+		performerContext, err := database.performerRecommendationContext(ctx, eligibility, query)
+		if err != nil {
+			return result, err
+		}
+		result.Context = &performerContext
+		// One bounded query per connection, as each one reads that
+		// connection's newest scenes; the performer's own scenes never qualify.
+		for _, entity := range slices.Concat(performerContext.Performers, performerContext.Studios, performerContext.Tags) {
+			if err := collect("related", ` AND s.id IN (SELECT r.scene_id FROM scene_entity_relationships r WHERE r.entity_id=?)
+ AND NOT EXISTS (SELECT 1 FROM scene_entity_relationships own WHERE own.scene_id=s.id AND own.entity_id=?)`,
+				fmt.Sprintf(`s.created_at DESC,s.id DESC LIMIT %d`, performerRelatedPerEntity), entity.ID, query.PerformerID); err != nil {
+				result.SourceFailures++
+				sourceError = err
+			}
+		}
+		if len(ids) == 0 && sourceError != nil {
+			return result, sourceError
+		}
+		if err := database.hydrateRecommendationScenes(ctx, libraryID, ids, &result); err != nil {
+			return result, err
+		}
+		if err := database.countRecommendationTags(ctx, performerContext.Tags, result.TagFrequency); err != nil {
+			return result, err
+		}
+		sortRecommendationScenes(result.Scenes)
+		return result, nil
+	}
+	if entityIDs := query.EntityIDs; len(entityIDs) > 0 {
+		placeholders := strings.TrimSuffix(strings.Repeat("?,", len(entityIDs)), ",")
+		values := make([]any, len(entityIDs))
+		for i, id := range entityIDs {
+			values[i] = id
+		}
+		if err := collect("favorites", ` AND EXISTS (SELECT 1 FROM scene_entity_relationships rel WHERE rel.scene_id=s.id AND rel.entity_id IN (`+placeholders+`))`, `s.created_at DESC,s.id DESC LIMIT 96`, values...); err != nil {
+			result.SourceFailures++
+			sourceError = err
+		}
+	}
+	if sceneID != "" {
+		if err := collect("related", ` AND EXISTS (SELECT 1 FROM scene_entity_relationships r JOIN scene_entity_relationships seed ON seed.entity_id=r.entity_id
+   WHERE r.scene_id=s.id AND seed.scene_id=?)`, `s.created_at DESC,s.id DESC LIMIT 192`, sceneID); err != nil {
+			result.SourceFailures++
+			sourceError = err
+		}
+	}
+	if err := collect("recent", "", `s.created_at DESC,s.id DESC LIMIT 128`); err != nil {
+		result.SourceFailures++
+		sourceError = err
+	}
+	sum := sha256.Sum256([]byte(query.Seed))
+	pivot := fmt.Sprintf("%x-%x-%x-%x-%x", sum[:4], sum[4:6], sum[6:8], sum[8:10], sum[10:16])
+	if err := collect("exploration", ` AND s.id>=?`, `s.id ASC LIMIT 64`, pivot); err != nil {
+		result.SourceFailures++
+		sourceError = err
+	}
+	if err := collect("exploration", ` AND s.id<?`, `s.id DESC LIMIT 64`, pivot); err != nil {
+		result.SourceFailures++
+		sourceError = err
+	}
+	if len(ids) == 0 && sourceError != nil {
+		return result, sourceError
+	}
+	if err := database.hydrateRecommendationScenes(ctx, libraryID, ids, &result); err != nil {
+		return result, err
+	}
+	if result.Context != nil {
+		// Relationships are unique per scene/entity and both identities belong to
+		// the same library (enforced when they are written). Count through the
+		// covering entity index instead of joining every matching scene and
+		// sorting those rows for COUNT(DISTINCT).
+		rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT ent.id,
+   (SELECT COUNT(*) FROM scene_entity_relationships r WHERE r.entity_id=ent.id)
+   FROM scene_entity_relationships seed JOIN catalog_entities ent ON ent.id=seed.entity_id
+   WHERE seed.scene_id=? AND ent.library_id=? AND ent.kind='tag'`), sceneID, libraryID)
+		if err != nil {
+			return result, err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var id string
+			var count int
+			if err := rows.Scan(&id, &count); err != nil {
+				return result, err
+			}
+			result.TagFrequency[id] = count
+		}
+		if err := rows.Err(); err != nil {
+			return result, err
+		}
+	}
+	sortRecommendationScenes(result.Scenes)
+	return result, nil
+}
+
+// performerRecommendationContext stands in for a context scene: the most
+// frequent co-performers, studios and tags across the performer's newest
+// eligible scenes, counted in SQL over that bounded seed set (ties go to the
+// lower ID). Any entity that is not a performer of this library is not found.
+func (database *Database) performerRecommendationContext(ctx context.Context, eligibility string, query RecommendationQuery) (Scene, error) {
+	performer := Scene{ID: query.PerformerID, LibraryID: query.LibraryID,
+		Performers: []SceneEntitySummary{}, Studios: []SceneEntitySummary{}, Tags: []SceneEntitySummary{}}
+	err := database.sql.QueryRowContext(ctx, database.bind(`SELECT name FROM catalog_entities WHERE id=? AND library_id=? AND kind=?`),
+		query.PerformerID, query.LibraryID, string(CatalogEntityPerformer)).Scan(&performer.Title)
+	if errors.Is(err, sql.ErrNoRows) {
+		return performer, ErrCatalogEntityNotFound
+	}
+	if err != nil {
+		return performer, fmt.Errorf("read recommendation performer: %w", err)
+	}
+	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT ent.kind, ent.id, ent.name
+ FROM (SELECT s.id`+eligibility+` AND s.id IN (SELECT own.scene_id FROM scene_entity_relationships own WHERE own.entity_id=?)
+   ORDER BY s.created_at DESC,s.id DESC LIMIT `+fmt.Sprint(performerSeedScenes)+`) seeds
+ JOIN scene_entity_relationships rel ON rel.scene_id=seeds.id
+ JOIN catalog_entities ent ON ent.id=rel.entity_id
+ WHERE ent.library_id=? AND ent.id<>? AND ent.kind IN (?,?,?)
+ GROUP BY ent.kind, ent.id, ent.name
+ ORDER BY ent.kind, COUNT(*) DESC, ent.id`),
+		query.LibraryID, query.PerformerID, query.LibraryID, query.PerformerID,
+		string(CatalogEntityPerformer), string(CatalogEntityStudio), string(CatalogEntityTag))
+	if err != nil {
+		return performer, fmt.Errorf("aggregate recommendation performer scenes: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var kind string
+		var entity SceneEntitySummary
+		if err := rows.Scan(&kind, &entity.ID, &entity.Name); err != nil {
+			return performer, err
+		}
+		switch CatalogEntityKind(kind) {
+		case CatalogEntityPerformer:
+			if len(performer.Performers) < performerContextPerformers {
+				performer.Performers = append(performer.Performers, entity)
+			}
+		case CatalogEntityStudio:
+			if len(performer.Studios) < performerContextStudios {
+				performer.Studios = append(performer.Studios, entity)
+			}
+		case CatalogEntityTag:
+			if len(performer.Tags) < performerContextTags {
+				performer.Tags = append(performer.Tags, entity)
+			}
+		}
+	}
+	return performer, rows.Err()
+}
+
+// countRecommendationTags records each tag's library-wide scene count, which
+// discounts common tags in ranking.
+func (database *Database) countRecommendationTags(ctx context.Context, tags []SceneEntitySummary, frequency map[string]int) error {
+	if len(tags) == 0 {
+		return nil
+	}
+	values := make([]any, len(tags))
+	for i, tag := range tags {
+		values[i] = tag.ID
+	}
+	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT entity_id, COUNT(*) FROM scene_entity_relationships
+ WHERE entity_id IN (`+strings.TrimSuffix(strings.Repeat("?,", len(tags)), ",")+`) GROUP BY entity_id`), values...)
+	if err != nil {
+		return fmt.Errorf("count recommendation tags: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id string
+		var count int
+		if err := rows.Scan(&id, &count); err != nil {
+			return err
+		}
+		frequency[id] = count
+	}
+	return rows.Err()
+}
+
+// hydrateRecommendationScenes loads summaries in batches of at most 200 and
+// keeps only scenes of the requested library.
+func (database *Database) hydrateRecommendationScenes(ctx context.Context, libraryID string, ids []string, result *RecommendationSnapshot) error {
+	for start := 0; start < len(ids); start += 200 {
+		scenes, err := database.ListSceneSummaries(ctx, ids[start:min(start+200, len(ids))])
+		if err != nil {
+			return err
+		}
+		for _, scene := range scenes {
+			if scene.LibraryID == libraryID {
+				result.Scenes = append(result.Scenes, scene)
+			}
+		}
+	}
+	return nil
+}
+
+func sortRecommendationScenes(scenes []Scene) {
+	slices.SortFunc(scenes, func(a, b Scene) int { return strings.Compare(a.ID, b.ID) })
+}

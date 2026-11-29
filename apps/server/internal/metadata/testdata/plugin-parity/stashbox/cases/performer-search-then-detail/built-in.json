@@ -1,0 +1,52 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-42",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "remote-42",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-42",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "name",
+      "value": "Local name"
+    }
+  ],
+  "outcome": "matched",
+  "requests": [
+    {
+      "operationName": "SearchPerformer",
+      "variables": {
+        "term": "Local name"
+      }
+    },
+    {
+      "operationName": "FindPerformer",
+      "variables": {
+        "id": "remote-42"
+      }
+    }
+  ]
+}

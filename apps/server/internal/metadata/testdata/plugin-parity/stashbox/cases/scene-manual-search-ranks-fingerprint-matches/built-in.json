@@ -1,0 +1,183 @@
+{
+  "candidates": [
+    {
+      "displayName": "Unrelated",
+      "evidence": {
+        "bestPhashDistance": 1,
+        "deleted": false,
+        "durationDeltaMs": 50000,
+        "durationMatches": 2,
+        "fingerprintCount": 2,
+        "fingerprints": [
+          {
+            "hash": "abcdef0123456789",
+            "algorithm": "OSHASH",
+            "duration": 60
+          },
+          {
+            "hash": "0123456789abcdee",
+            "algorithm": "PHASH",
+            "duration": 60
+          }
+        ],
+        "images": null,
+        "localDurationMs": 60000,
+        "matchBasis": "oshash",
+        "minDurationDiffSeconds": 0,
+        "oshashMatches": 1,
+        "performers": [
+          "Bea"
+        ],
+        "phashMatches": 1,
+        "providerDurationMs": 10000,
+        "providerId": "hash-scene",
+        "providerIdExact": false,
+        "releaseDate": "2024-04-02",
+        "studio": null,
+        "studioHintExact": false,
+        "titleExact": false,
+        "titleSimilarity": 0,
+        "urls": null
+      },
+      "externalId": "hash-scene",
+      "unavailable": false
+    },
+    {
+      "displayName": "Pool Scene alternate",
+      "evidence": {
+        "bestPhashDistance": -1,
+        "deleted": false,
+        "durationDeltaMs": 0,
+        "durationMatches": 1,
+        "fingerprintCount": 1,
+        "fingerprints": [
+          {
+            "hash": "abcdef0123456789",
+            "algorithm": "OSHASH",
+            "duration": 60
+          }
+        ],
+        "images": null,
+        "localDurationMs": 60000,
+        "matchBasis": "oshash",
+        "minDurationDiffSeconds": 0,
+        "oshashMatches": 1,
+        "performers": [],
+        "phashMatches": 0,
+        "providerDurationMs": 60000,
+        "providerId": "fingerprint-only-scene",
+        "providerIdExact": false,
+        "releaseDate": "",
+        "studio": null,
+        "studioHintExact": false,
+        "titleExact": false,
+        "titleSimilarity": 0.8,
+        "urls": null
+      },
+      "externalId": "fingerprint-only-scene",
+      "unavailable": false
+    },
+    {
+      "displayName": "Other",
+      "evidence": {
+        "bestPhashDistance": 0,
+        "deleted": false,
+        "durationDeltaMs": 0,
+        "durationMatches": 1,
+        "fingerprintCount": 1,
+        "fingerprints": [
+          {
+            "hash": "0123456789abcdef",
+            "algorithm": "PHASH",
+            "duration": 60
+          }
+        ],
+        "images": null,
+        "localDurationMs": 60000,
+        "matchBasis": "phash",
+        "minDurationDiffSeconds": 0,
+        "oshashMatches": 0,
+        "performers": [],
+        "phashMatches": 1,
+        "providerDurationMs": 60000,
+        "providerId": "phash-scene",
+        "providerIdExact": false,
+        "releaseDate": "2024-05-03",
+        "studio": null,
+        "studioHintExact": false,
+        "titleExact": false,
+        "titleSimilarity": 0,
+        "urls": null
+      },
+      "externalId": "phash-scene",
+      "unavailable": false
+    },
+    {
+      "displayName": "Pool Scene",
+      "evidence": {
+        "bestPhashDistance": -1,
+        "deleted": false,
+        "durationDeltaMs": 0,
+        "durationMatches": 0,
+        "fingerprintCount": 0,
+        "fingerprints": [],
+        "images": [
+          {
+            "id": "image-1",
+            "url": "https://images.stashdb.org/scene.jpg",
+            "width": 640,
+            "height": 360
+          }
+        ],
+        "localDurationMs": 60000,
+        "matchBasis": "title",
+        "minDurationDiffSeconds": 0,
+        "oshashMatches": 0,
+        "performers": [
+          "Ada"
+        ],
+        "phashMatches": 0,
+        "providerDurationMs": 60000,
+        "providerId": "title-scene",
+        "providerIdExact": false,
+        "releaseDate": "2024-03-01",
+        "studio": {
+          "id": "studio-1",
+          "name": "Studio"
+        },
+        "studioHintExact": false,
+        "titleExact": true,
+        "titleSimilarity": 1,
+        "urls": null
+      },
+      "externalId": "title-scene",
+      "unavailable": false
+    }
+  ],
+  "outcome": "candidates",
+  "requests": [
+    {
+      "operationName": "FindScenesBySceneFingerprints",
+      "variables": {
+        "fingerprints": [
+          [
+            {
+              "algorithm": "OSHASH",
+              "hash": "abcdef0123456789"
+            },
+            {
+              "algorithm": "PHASH",
+              "hash": "123456789abcdef"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "operationName": "SearchScene",
+      "variables": {
+        "term": "Pool Scene"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "get": {"surface": "release-following", "role": "user", "command": {"operation": "get", "at": "2026-11-06T12:00:00Z"}},
+  "get_admin": {"surface": "release-following", "role": "admin", "command": {"operation": "get", "at": "2026-11-06T12:00:00Z"}},
+  "get_other_role": {"surface": "release-following", "role": "system", "command": {"operation": "get", "at": "2026-11-06T12:00:00Z"}},
+  "follow": {"surface": "release-following", "role": "user", "command": {"operation": "follow", "at": "2026-11-06T12:00:00Z",
+    "follow": {"id": "performer-1", "libraryId": "library-a", "performerId": "performer-1", "name": "Alice é", "sourceActorId": "ActorA"}, "clearGeneration": 0}},
+  "unfollow": {"surface": "release-following", "role": "user", "command": {"operation": "unfollow", "at": "2026-11-06T12:00:00Z", "followId": "performer-1", "clearGeneration": 12}},
+  "state": {"surface": "release-following", "role": "user", "command": {"operation": "state", "at": "2026-11-06T12:00:00Z", "externalId": "Video1", "state": "wanted", "clearGeneration": 999999999999999}},
+  "erase": {"surface": "release-following", "role": "user", "command": {"operation": "erase", "at": "2026-11-06T12:00:00Z"}},
+  "due": {"surface": "release-schedule", "command": {"operation": "due", "at": "2026-11-06T12:00:00Z"}},
+  "complete_ok": {"surface": "release-schedule", "command": {"operation": "complete", "at": "2026-11-06T12:00:00Z",
+    "job": {"actorId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "followId": "performer-1", "sourceActorId": "ActorA", "lease": "lease-1"},
+    "result": {"outcome": "ok", "items": [{"externalId": "Video1", "code": "ABC-001", "title": "Release <one> & é", "date": "2026-10-06"}]}}},
+  "complete_failed": {"surface": "release-schedule", "command": {"operation": "complete", "at": "2026-11-06T12:00:00Z",
+    "job": {"actorId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "followId": "performer-1", "sourceActorId": "ActorA", "lease": "lease-1"},
+    "result": {"outcome": "failed", "items": [], "failure": {"code": "rate_limited", "retryAfterSeconds": 31536000}}}},
+  "fetch": {"surface": "performer-releases", "actorId": "ActorA"}
+}

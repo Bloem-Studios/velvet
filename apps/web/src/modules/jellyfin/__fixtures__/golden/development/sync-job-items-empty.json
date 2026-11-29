@@ -1,0 +1,16 @@
+{
+  "id": "development/sync-job-items-empty",
+  "profile": "development",
+  "route": "GET /Sync/JobItems",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Sync/JobItems",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "development:local-device" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": { "Items": [], "TotalRecordCount": 0, "StartIndex": 0 }
+  },
+  "coreCalls": []
+}

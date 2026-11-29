@@ -1,0 +1,18 @@
+/deploy/rc/.env
+/deploy/rc/release.env
+# An operator's own Compose override (auto-loaded): their networks and settings, never tracked.
+/deploy/rc/compose.override.yaml
+/.scratch/
+/.tmp/
+/demo-corpus/
+# Locally built server binary and stray root-level tool caches
+/apps/server/velvet-server
+# Plugins built into the server image by apps/server/scripts/bundle-plugins.mjs
+/apps/server/bundled-plugins/*
+!/apps/server/bundled-plugins/.gitkeep
+/node_modules/
+# Tool crash logs and local notes: never tracked.
+openapi-ts-error-*.log
+npm-debug.log*
+/refs/
+progress.txt

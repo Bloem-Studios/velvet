@@ -1,0 +1,138 @@
+{
+  "id": "playback/playback-info-remux",
+  "profile": "player",
+  "route": "POST /Items/:itemId/PlaybackInfo",
+  "request": {
+    "method": "POST",
+    "path": "/jellyfin/Items/22222222-2222-4222-8222-222222222222/PlaybackInfo",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" },
+    "body": {
+      "DeviceProfile": {
+        "DirectPlayProfiles": [{ "Container": "mkv", "VideoCodec": "h264", "AudioCodec": "aac" }],
+        "TranscodingProfiles": [
+          { "Container": "mp4", "VideoCodec": "h264", "AudioCodec": "aac", "Protocol": "hls" }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "MediaSources": [
+        {
+          "Id": "66666666-6666-4666-8666-666666666666",
+          "Name": "Canonical scene",
+          "Path": "/jellyfin/Videos/22222222-2222-4222-8222-222222222222/stream.m3u8?playSessionId=77777777-7777-4777-8777-777777777772.<proof>",
+          "Protocol": "Http",
+          "Type": "Default",
+          "Container": "hls",
+          "Size": 1234,
+          "RunTimeTicks": 900000000,
+          "SupportsDirectPlay": false,
+          "SupportsDirectStream": true,
+          "SupportsTranscoding": false,
+          "VideoType": "VideoFile",
+          "MediaStreams": [
+            {
+              "Index": 0,
+              "Type": "Video",
+              "Codec": "h264",
+              "Width": 1920,
+              "Height": 1080,
+              "AspectRatio": "1920:1080",
+              "BitRate": 8000000,
+              "FrameRate": null,
+              "IsDefault": true,
+              "IsForced": false,
+              "IsInterlaced": false,
+              "IsExternal": false
+            },
+            {
+              "Index": 1,
+              "Type": "Audio",
+              "Codec": "aac",
+              "Channels": 2,
+              "SampleRate": 48000,
+              "IsDefault": true,
+              "IsForced": false,
+              "IsExternal": false
+            }
+          ],
+          "DirectStreamUrl": "/jellyfin/Videos/22222222-2222-4222-8222-222222222222/stream.m3u8?playSessionId=77777777-7777-4777-8777-777777777772.<proof>",
+          "DirectPlayUrl": "/jellyfin/Videos/22222222-2222-4222-8222-222222222222/stream.m3u8?playSessionId=77777777-7777-4777-8777-777777777772.<proof>",
+          "TranscodingUrl": null,
+          "TranscodingSubProtocol": null,
+          "TranscodingContainer": null,
+          "IsRemote": false,
+          "ReadAtNativeFramerate": false,
+          "IgnoreDts": false,
+          "IgnoreIndex": false,
+          "GenPtsInput": false,
+          "SupportsProbing": true,
+          "IsInfiniteStream": false,
+          "RequiresOpening": false,
+          "RequiresClosing": false,
+          "RequiresLooping": false,
+          "DefaultAudioStreamIndex": 1,
+          "DefaultSubtitleStreamIndex": -1
+        }
+      ],
+      "PlaySessionId": "77777777-7777-4777-8777-777777777772.<proof>"
+    }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222",
+      "credential": "catalog",
+      "actingAccount": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/playback-plans",
+      "credential": "protocol+owner",
+      "body": {
+        "editionId": "",
+        "presentationId": "",
+        "renditionId": "66666666-6666-4666-8666-666666666666",
+        "capabilities": {
+          "containers": ["mkv"],
+          "videoCodecs": ["h264"],
+          "audioCodecs": ["aac"],
+          "subtitleFormats": ["webvtt", "vtt"],
+          "hdrFormats": ["sdr", "hdr10", "hlg", "dolby_vision"],
+          "maxWidth": 7680,
+          "maxHeight": 4320,
+          "maxBitrate": 40000000,
+          "projections": ["rectilinear", "equirectangular", "fisheye"],
+          "stereoLayouts": ["mono", "side_by_side", "top_bottom"],
+          "vrViewModes": ["immersive", "viewport_2d", "derived_2d"],
+          "preferredSourceIds": [],
+          "allowRemux": true,
+          "allowTranscode": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222222/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# The third-party images Velvet's releases ship or run beside our own: the release vulnerability
+# gate (scripts/deps/scan-images.sh; docs/ci.md) scans each one, with only its own exceptions in
+# trivyignore/<repository>.yaml. One name:tag@sha256:<index digest> a line, then its recorded major
+# version (`# major 17`): the gate refuses any other line (scripts/deps/third-party-list.sh).
+#
+# `node scripts/deps/third-party-images.mjs` (run by `node --test scripts/deps/`, so by make check
+# and CI's monorepo job) fails unless this list is exactly the images that the shipped Compose
+# files, their example env files, deploy/rc/build-local-images.sh,
+# apps/server/scripts/create-offline-bundle.sh, the scripts the release workflow runs and the
+# release workflow reference, and unless each tag's major version is the one recorded here. Bump a
+# pin in all of them and here together, to a newer patch of the same major version. A major
+# upgrade (a new recorded major) is a maintainer decision.
+
+# PostgreSQL, the database (apps/server/compose.yaml, deploy/rc, the demo, the offline bundle).
+postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73  # major 17
+# Valkey, the Web's sessions, device tokens and caches.
+valkey/valkey:8-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc  # major 8
+# Alpine, the one-shot data-init helper that prepares the data directories' ownership.
+alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf  # major 3
+# Valkey for the Web's development Compose file (apps/web/docker-compose.yml).
+valkey/valkey:7-alpine@sha256:3056ae42eccb4cf4ef5e5a403a68f6dbd8038774456086c152961bb79a467c6d  # major 7

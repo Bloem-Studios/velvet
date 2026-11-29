@@ -1,0 +1,20 @@
+{
+  "id": "app.velvet.example.catalog-counter",
+  "name": "Catalog Counter Example",
+  "version": "1.0.0",
+  "contractRange": "v1",
+  "executable": "catalog-counter.wasm",
+  "permissions": ["events:read", "tasks:run"],
+  "events": ["catalog.changed"],
+  "tasks": ["health"],
+  "routes": [],
+  "resources": [],
+  "migrations": [],
+  "limits": {
+    "timeoutSeconds": 5,
+    "maxConcurrentTasks": 1,
+    "maxEventRetries": 3,
+    "maxStorageBytes": 1048576,
+    "maxResponseBytes": 65536
+  }
+}

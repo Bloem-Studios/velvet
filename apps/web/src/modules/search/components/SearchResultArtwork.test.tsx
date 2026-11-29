@@ -1,0 +1,164 @@
+import React from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import TopResultCard from './TopResultCard';
+import SceneResultsList from './SceneResultsList';
+import SearchResultArtwork from './SearchResultArtwork';
+
+vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+const authority = vi.hoisted(() => ({ imagesAllowed: true }));
+vi.mock('../../../app/context/ClientPolicyProvider', () => ({ useClientPolicy: () => authority }));
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  authority.imagesAllowed = true;
+});
+
+it('loads canonical artwork for discovery hits without artwork fields and keeps missing hits usable', async () => {
+  const request = vi.fn(async (input: Request | string | URL) => {
+    const path = new URL(input instanceof Request ? input.url : String(input), 'http://localhost')
+      .pathname;
+    if (path === '/api/v1/entities/performer-1')
+      return Response.json({
+        entity: { artworkState: 'ready', artworkUrl: '/portrait' },
+        children: [],
+        relationships: [],
+      });
+    if (path === '/api/v1/scenes/scene-1')
+      return Response.json({ artworkState: 'ready', artworkUrl: '/scene-cover' });
+    return new Response(null, { status: 404 });
+  });
+  vi.stubGlobal('fetch', request);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <TopResultCard
+        item={{ id: 'performer-1', name: 'Performer', type: 'performer' }}
+        isSelected={false}
+        onMouseEnter={() => {}}
+      />
+      <SceneResultsList
+        scenes={[
+          { id: 'scene-1', title: 'Scene' },
+          { id: 'missing', title: 'Unavailable artwork' },
+        ]}
+        selectedIndex={null}
+        baseIndex={1}
+        onMouseEnter={() => {}}
+        onSelect={() => {}}
+      />
+    </QueryClientProvider>
+  );
+  await waitFor(() =>
+    expect(
+      screen.getByRole('heading', { name: 'Performer' }).closest('button')?.querySelector('img')
+    ).toHaveAttribute('src', '/portrait')
+  );
+  expect(screen.getByRole('option', { name: 'Scene' }).querySelector('img')).toHaveAttribute(
+    'src',
+    '/scene-cover'
+  );
+  expect(screen.getByRole('option', { name: 'Unavailable artwork' })).toBeEnabled();
+  client.clear();
+});
+
+it('does not fetch artwork metadata or images when image policy denies it', () => {
+  authority.imagesAllowed = false;
+  const request = vi.fn();
+  vi.stubGlobal('fetch', request);
+  const client = new QueryClient();
+  const { container } = render(
+    <QueryClientProvider client={client}>
+      <TopResultCard
+        item={{ id: 'performer-1', name: 'Performer', type: 'performer' }}
+        isSelected={false}
+        onMouseEnter={() => {}}
+      />
+    </QueryClientProvider>
+  );
+  expect(request).not.toHaveBeenCalled();
+  expect(container.querySelector('img')).toBeNull();
+  client.clear();
+});
+
+const renderArtwork = (props: Partial<React.ComponentProps<typeof SearchResultArtwork>> = {}) => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = (next: Partial<React.ComponentProps<typeof SearchResultArtwork>>) => (
+    <QueryClientProvider client={client}>
+      <SearchResultArtwork
+        id="scene-1"
+        kind="scene"
+        className="shrink-0 w-16 h-9 object-cover rounded bg-noir-700"
+        {...next}
+      />
+    </QueryClientProvider>
+  );
+  const result = render(view(props));
+  return { ...result, client, rerenderWith: (next: typeof props) => result.rerender(view(next)) };
+};
+
+it('reserves a fixed placeholder and reveals the image only after it loads', () => {
+  vi.stubGlobal('fetch', vi.fn());
+  const { container } = renderArtwork({ src: '/slow-cover' });
+  const frame = container.firstElementChild as HTMLElement;
+  const image = frame.querySelector('img')!;
+
+  expect(frame).toHaveClass('w-16', 'h-9');
+  expect(frame).toHaveAttribute('aria-hidden', 'true');
+  expect(image).toHaveClass('opacity-0');
+
+  fireEvent.load(image);
+  expect(image).toHaveClass('opacity-100');
+  expect(image).not.toHaveClass('opacity-0');
+});
+
+it('hides a failed image without retrying or falling back to other media', () => {
+  const request = vi.fn();
+  vi.stubGlobal('fetch', request);
+  const { container, rerenderWith } = renderArtwork({ src: '/broken-cover' });
+  const frame = container.firstElementChild as HTMLElement;
+
+  fireEvent.error(frame.querySelector('img')!);
+  expect(frame.querySelector('img')).toBeNull();
+  expect(frame).toHaveClass('w-16', 'h-9');
+
+  rerenderWith({ src: '/broken-cover' });
+  expect(frame.querySelector('img')).toBeNull();
+  expect(request).not.toHaveBeenCalled();
+});
+
+it('resets load state when the row is replaced with another hit', () => {
+  vi.stubGlobal('fetch', vi.fn());
+  const { container, rerenderWith } = renderArtwork({ src: '/broken-cover' });
+  const frame = () => container.firstElementChild as HTMLElement;
+  fireEvent.error(frame().querySelector('img')!);
+
+  rerenderWith({ id: 'scene-2', src: '/next-cover' });
+  const image = frame().querySelector('img');
+  expect(image).toHaveAttribute('src', '/next-cover');
+  expect(image).toHaveClass('opacity-0');
+});
+
+it.each([403, 404])('keeps the placeholder when artwork metadata answers %s', async (status) => {
+  const request = vi.fn(async () => new Response(null, { status }));
+  vi.stubGlobal('fetch', request);
+  const { container, client } = renderArtwork({ id: 'scene-x' });
+
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(container.querySelector('img')).toBeNull();
+  expect(container.firstElementChild).toHaveClass('w-16', 'h-9');
+  expect(request).toHaveBeenCalledTimes(1);
+  client.clear();
+});
+
+it('requests nothing for a hit without an id or artwork source', () => {
+  const request = vi.fn();
+  vi.stubGlobal('fetch', request);
+  const { container } = renderArtwork({ id: '' });
+
+  expect(request).not.toHaveBeenCalled();
+  expect(container.querySelector('img')).toBeNull();
+  expect(container.firstElementChild).toHaveClass('w-16', 'h-9');
+});

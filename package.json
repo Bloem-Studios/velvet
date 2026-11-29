@@ -1,0 +1,14 @@
+{
+  "name": "velvet-core",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "check": "make check",
+    "sdk:sync": "make sdk-sync",
+    "server:check": "make server-check",
+    "web:build": "npm --prefix apps/web run build",
+    "web:dev": "npm --prefix apps/web run dev",
+    "web:lint": "npm --prefix apps/web run lint",
+    "web:test": "npm --prefix apps/web test"
+  }
+}

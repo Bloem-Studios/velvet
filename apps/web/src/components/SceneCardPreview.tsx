@@ -1,0 +1,122 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSettings } from '../app/context/SettingsProvider';
+import { useClientPolicy } from '../app/context/ClientPolicyProvider';
+import { useReducedMotion } from '../platform/velvet/webMotionPolicy';
+import { useSharedMediaQuery } from '../hooks/useSharedMediaQuery';
+import ScenePreviewVideo from './ScenePreviewVideo';
+import SceneStreamPreview from './SceneStreamPreview';
+
+import { GENERATED_CONTENT_URL } from '../platform/velvet/generatedAssetContent';
+import type { PreviewEye } from './scenePreviewSelection';
+
+export const useSceneCardPreview = (
+  url: string | null | undefined,
+  allowed = true,
+  suspended = false,
+  /**
+   * Streaming from the scrubbed position. A stereo display (a VR device) plays the stream whole;
+   * a flat one shows the eye the server chose.
+   */
+  continuation?: {
+    sceneId: string;
+    timelineUrl: string;
+    positionMs: number;
+    display?: 'flat' | 'stereo';
+  },
+  /** Shows only this eye of a stereo-packed preview clip (see selectScenePreview). */
+  eye?: PreviewEye
+) => {
+  const { videoPreviewEnabled, blurImagesEnabled } = useSettings();
+  const { imagesAllowed } = useClientPolicy();
+  const reducedMotion = useReducedMotion();
+  const canHover = useSharedMediaQuery('(hover: hover) and (pointer: fine)');
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const pointerFocus = useRef(false);
+  const [readyUrl, setReadyUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const manualPreviewAllowed = allowed && imagesAllowed && !blurImagesEnabled;
+  const eligible =
+    manualPreviewAllowed &&
+    videoPreviewEnabled &&
+    !suspended &&
+    !reducedMotion &&
+    Boolean((url && GENERATED_CONTENT_URL.test(url)) || continuation);
+  const active = eligible && ((hovered && canHover) || focused) && !dismissed;
+  const onFailure = useCallback(() => setFailed(true), []);
+
+  useEffect(() => {
+    if (!eligible) return;
+    const onKeyboardIntent = () => {
+      pointerFocus.current = false;
+    };
+    // Touch-generated focus may arrive after pointerup and pointerleave.
+    document.addEventListener('keydown', onKeyboardIntent, true);
+    return () => document.removeEventListener('keydown', onKeyboardIntent, true);
+  }, [eligible]);
+
+  useEffect(() => {
+    setReadyUrl(null);
+    setFailed(false);
+    if (!active || document.hidden) return;
+    const timeout = window.setTimeout(
+      () => setReadyUrl(url || continuation?.timelineUrl || null),
+      500
+    );
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        setHovered(false);
+        setFocused(false);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearTimeout(timeout);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [active, url, continuation?.timelineUrl]);
+
+  return {
+    manualPreviewAllowed,
+    interactions: {
+      onPointerEnter: (event: React.PointerEvent<HTMLElement>) => {
+        if (event.pointerType === 'touch' || !canHover || document.hidden) return;
+        setHovered(true);
+        setDismissed(false);
+      },
+      onPointerLeave: () => {
+        setHovered(false);
+      },
+      onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+        pointerFocus.current = true;
+        if (event.pointerType === 'touch') {
+          setHovered(false);
+          setFocused(false);
+        }
+      },
+      onPointerCancel: () => {
+        setHovered(false);
+      },
+      onFocus: () => {
+        if (document.hidden || pointerFocus.current) return;
+        setFocused(true);
+        setDismissed(false);
+      },
+      onBlur: (event: React.FocusEvent<HTMLElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      },
+      onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+        if (event.key === 'Escape') setDismissed(true);
+      },
+    },
+    preview:
+      active && readyUrl && !failed ? (
+        continuation ? (
+          <SceneStreamPreview {...continuation} onFailure={onFailure} />
+        ) : url && readyUrl === url ? (
+          <ScenePreviewVideo key={url} url={url} onFailure={onFailure} eye={eye} />
+        ) : null
+      ) : null,
+  };
+};

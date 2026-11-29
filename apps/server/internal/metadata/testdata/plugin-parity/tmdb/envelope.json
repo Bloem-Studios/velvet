@@ -1,0 +1,111 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": 77
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "77",
+        "namespace": "tmdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": 77
+      },
+      "field": "name",
+      "value": "Ordinary Film"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": 77
+      },
+      "field": "overview",
+      "value": "A film."
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": 77
+      },
+      "field": "poster_path",
+      "value": "/poster.jpg"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": 77
+      },
+      "field": "release_date",
+      "value": "2024-01-02"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "externalId": 77,
+        "source": "movie_details_with_credits"
+      },
+      "field": "studio",
+      "value": {
+        "id": "501",
+        "name": "North Pictures",
+        "namespace": "tmdb:company"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "tmdb",
+        "attributionRequired": true,
+        "externalId": 77,
+        "source": "movie_details_with_credits"
+      },
+      "field": "performers",
+      "value": [
+        {
+          "as": "Lead",
+          "performer": {
+            "id": "701",
+            "name": "Jane Doe",
+            "namespace": "tmdb:person"
+          }
+        }
+      ]
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "matched"
+}

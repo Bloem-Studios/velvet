@@ -1,0 +1,79 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": true,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "remote-scene",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": true,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "title",
+      "value": "Amazing Scene"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "exactMatchCount": 1,
+        "externalId": "remote-scene",
+        "localDurationMs": 0,
+        "matchedByFingerprint": false,
+        "matchedByProviderId": true,
+        "matchedStudioHint": true,
+        "providerDurationMs": 60000,
+        "titleSimilarity": 1
+      },
+      "field": "studio",
+      "value": {
+        "id": "studio-1",
+        "name": "Example Studio"
+      }
+    }
+  ],
+  "outcome": "matched",
+  "requests": [
+    {
+      "operationName": "SearchScene",
+      "variables": {
+        "term": "Amazing Scene"
+      }
+    },
+    {
+      "operationName": "FindScene",
+      "variables": {
+        "id": "remote-scene"
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "description": "When the exact-name fallback also fails, the original search ambiguity stands.",
+  "provider": {
+    "key": "stashdb",
+    "name": "StashDB",
+    "allowedFields": [
+      "external_alias",
+      "name",
+      "aliases",
+      "urls",
+      "images",
+      "studio_image_set"
+    ]
+  },
+  "entity": {
+    "kind": "studio",
+    "name": "Brambles"
+  },
+  "holdForReview": true,
+  "responses": {
+    "SearchStudio": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "searchStudio": [
+              {
+                "id": "s-1",
+                "name": "Brambles Exxcel",
+                "aliases": [],
+                "urls": [],
+                "images": [],
+                "deleted": false
+              },
+              {
+                "id": "s-2",
+                "name": "Brambles Live",
+                "aliases": [
+                  "Brambles"
+                ],
+                "urls": [],
+                "images": [],
+                "deleted": false
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "FindStudioByName": [
+      {
+        "status": 503
+      }
+    ]
+  }
+}

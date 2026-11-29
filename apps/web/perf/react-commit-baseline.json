@@ -1,0 +1,33 @@
+{
+  "description": "React commits and component renders per scenario (src/perf/__tests__/surfaces.perf.test.tsx). Lower is better.",
+  "scenarios": {
+    "admin-processor:initial": {
+      "commits": 5,
+      "componentRenders": 26
+    },
+    "admin-processor:save": {
+      "commits": 4,
+      "componentRenders": 4
+    },
+    "home-rails:initial": {
+      "commits": 16,
+      "componentRenders": 1014
+    },
+    "scene-detail:initial": {
+      "commits": 24,
+      "componentRenders": 62
+    },
+    "scenes-browse:filter": {
+      "commits": 4,
+      "componentRenders": 334
+    },
+    "scenes-browse:initial": {
+      "commits": 9,
+      "componentRenders": 331
+    },
+    "scenes-browse:next-page": {
+      "commits": 2,
+      "componentRenders": 92
+    }
+  }
+}

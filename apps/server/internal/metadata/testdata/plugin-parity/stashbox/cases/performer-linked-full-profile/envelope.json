@@ -1,0 +1,340 @@
+{
+  "claims": [
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "external_alias",
+      "value": {
+        "externalId": "remote-performer",
+        "namespace": "stashdb"
+      }
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "name",
+      "value": "Full Profile"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "aliases",
+      "value": [
+        "Profile Alias"
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "urls",
+      "value": [
+        {
+          "url": "https://example.test/performer"
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "disambiguation",
+      "value": "US performer"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "gender",
+      "value": "FEMALE"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "birth_date",
+      "value": "1990-02-03"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "ethnicity",
+      "value": "LATIN"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "country",
+      "value": "US"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "eye_color",
+      "value": "BROWN"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "hair_color",
+      "value": "BLACK"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "height_cm",
+      "value": 170
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "cup_size",
+      "value": "C"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "band_size",
+      "value": 34
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "waist_size",
+      "value": 26
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "hip_size",
+      "value": 36
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "breast_type",
+      "value": "NATURAL"
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "career_start_year",
+      "value": 2010
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "career_end_year",
+      "value": 2020
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "tattoos",
+      "value": [
+        {
+          "description": "flower",
+          "location": "arm"
+        }
+      ]
+    },
+    {
+      "authority": 50,
+      "confidence": 1,
+      "evidence": {
+        "adapter": "stash_box",
+        "candidateCount": 1,
+        "deleted": false,
+        "exactMatchCount": 1,
+        "externalId": "remote-performer",
+        "matchedByProviderId": true,
+        "mergedIntoId": ""
+      },
+      "field": "piercings",
+      "value": [
+        {
+          "description": "",
+          "location": "ear"
+        }
+      ]
+    }
+  ],
+  "contract": "metadata-provider.v1",
+  "outcome": "matched"
+}

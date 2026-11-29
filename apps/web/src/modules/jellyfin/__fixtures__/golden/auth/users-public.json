@@ -1,0 +1,28 @@
+{
+  "id": "auth/users-public",
+  "profile": "player",
+  "route": "GET /Users/Public",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Users/Public",
+    "headers": { "Accept": "application/json" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": [
+      {
+        "Name": "User",
+        "ServerId": "3ab8d589b5e2c77ade96614f29ef4cc6",
+        "Id": "manual-login",
+        "HasPassword": true,
+        "HasConfiguredPassword": true,
+        "HasConfiguredEasyPassword": false,
+        "EnableAutoLogin": false,
+        "PrimaryImageTag": null,
+        "Policy": { "IsAdministrator": false, "IsHidden": false, "IsDisabled": false }
+      }
+    ]
+  },
+  "coreCalls": []
+}

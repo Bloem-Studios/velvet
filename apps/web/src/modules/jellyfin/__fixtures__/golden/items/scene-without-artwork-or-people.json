@@ -1,0 +1,148 @@
+{
+  "id": "items/scene-without-artwork-or-people",
+  "profile": "player",
+  "route": "GET /Items/:itemId",
+  "request": {
+    "method": "GET",
+    "path": "/jellyfin/Items/22222222-2222-4222-8222-222222222223",
+    "headers": { "Accept": "application/json", "X-Emby-Token": "viewer:golden-code" }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json; charset=utf-8" },
+    "body": {
+      "Id": "22222222-2222-4222-8222-222222222223",
+      "ServerId": "3ab8d589b5e2c77ade96614f29ef4cc6",
+      "Name": "Second scene",
+      "OriginalTitle": "Second scene",
+      "Type": "Movie",
+      "MediaType": "Video",
+      "IsFolder": false,
+      "RunTimeTicks": 1205000000,
+      "PremiereDate": null,
+      "ProductionYear": null,
+      "DateCreated": "2026-01-01T00:00:00.000Z",
+      "Overview": "",
+      "Tagline": "",
+      "Studios": [],
+      "People": [],
+      "Genres": [],
+      "GenreItems": [],
+      "ImageTags": {
+        "Primary": "22222222-2222-4222-8222-222222222223",
+        "Backdrop": "22222222-2222-4222-8222-222222222223"
+      },
+      "BackdropImageTags": ["22222222-2222-4222-8222-222222222223"],
+      "UserData": {
+        "PlaybackPositionTicks": 0,
+        "PlayCount": 0,
+        "Played": false,
+        "PlayedPercentage": 0,
+        "IsFavorite": false,
+        "Key": "22222222-2222-4222-8222-222222222223",
+        "UnplayedItemCount": 1
+      },
+      "MediaSources": [
+        {
+          "Id": "22222222-2222-4222-8222-222222222223",
+          "Name": "Second scene",
+          "Path": "/jellyfin/Videos/22222222-2222-4222-8222-222222222223/stream",
+          "Protocol": "Http",
+          "Type": "Default",
+          "Container": "mp4",
+          "Size": 5678,
+          "RunTimeTicks": 1205000000,
+          "SupportsDirectPlay": true,
+          "SupportsDirectStream": true,
+          "SupportsTranscoding": false,
+          "VideoType": "VideoFile",
+          "MediaStreams": [
+            {
+              "Index": 0,
+              "Type": "Video",
+              "Codec": "hevc",
+              "Width": 3840,
+              "Height": 2160,
+              "AspectRatio": "3840:2160",
+              "BitRate": 20000000,
+              "FrameRate": null,
+              "IsDefault": true,
+              "IsForced": false,
+              "IsInterlaced": false,
+              "IsExternal": false
+            },
+            {
+              "Index": 1,
+              "Type": "Audio",
+              "Codec": "ac3",
+              "Channels": 2,
+              "SampleRate": 48000,
+              "IsDefault": true,
+              "IsForced": false,
+              "IsExternal": false
+            }
+          ],
+          "DirectStreamUrl": "/jellyfin/Videos/22222222-2222-4222-8222-222222222223/stream",
+          "DirectPlayUrl": "/jellyfin/Videos/22222222-2222-4222-8222-222222222223/stream",
+          "TranscodingUrl": null,
+          "TranscodingSubProtocol": null,
+          "TranscodingContainer": null,
+          "IsRemote": false,
+          "ReadAtNativeFramerate": false,
+          "IgnoreDts": false,
+          "IgnoreIndex": false,
+          "GenPtsInput": false,
+          "SupportsProbing": true,
+          "IsInfiniteStream": false,
+          "RequiresOpening": false,
+          "RequiresClosing": false,
+          "RequiresLooping": false,
+          "DefaultAudioStreamIndex": 1,
+          "DefaultSubtitleStreamIndex": -1
+        }
+      ],
+      "VideoType": "VideoFile",
+      "LocationType": "Remote",
+      "SupportsSync": true,
+      "CanDownload": true,
+      "CanDelete": false,
+      "HasSubtitles": false,
+      "Container": "hevc",
+      "SortName": "second scene",
+      "ForcedSortName": null,
+      "ExternalUrls": [],
+      "Path": null,
+      "EnableMediaSourceDisplay": true,
+      "ChannelId": null,
+      "ChannelName": null
+    }
+  },
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223",
+      "credential": "catalog",
+      "actingAccount": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/markers?limit=200",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/performer",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/studio",
+      "credential": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenes/22222222-2222-4222-8222-222222222223/relationships/tag",
+      "credential": "catalog"
+    }
+  ]
+}
