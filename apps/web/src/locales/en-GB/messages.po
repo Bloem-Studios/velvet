@@ -47,7 +47,7 @@ msgstr "· B:"
 msgid "”? This action cannot be undone."
 msgstr "”? This action cannot be undone."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:708
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:709
 #: src/components/problemReports/ProblemReportDialog.tsx:307
 msgid "(optional)"
 msgstr "(optional)"
@@ -465,7 +465,7 @@ msgstr "{HANDY_DEVICE_NAME} connected."
 msgid "{HANDY_DEVICE_NAME} connection key"
 msgstr "{HANDY_DEVICE_NAME} connection key"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:147
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:148
 msgid "{held, plural, one {{name} holds # scene cover until its plugin is ready.} other {{name} holds # scene covers until its plugin is ready.}}"
 msgstr "{held, plural, one {{name} holds # scene cover until its plugin is ready.} other {{name} holds # scene covers until its plugin is ready.}}"
 
@@ -626,7 +626,7 @@ msgstr "{provider} ID proposed to move"
 msgid "{provider} person"
 msgstr "{provider} person"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:433
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:434
 msgid "{providerName} can search your existing scenes for matches now, or leave it to future scans."
 msgstr "{providerName} can search your existing scenes for matches now, or leave it to future scans."
 
@@ -687,19 +687,19 @@ msgstr "{remainingDuration} remaining of {totalDuration}"
 msgid "{remainingMinutes} min remaining of {totalDuration}"
 msgstr "{remainingMinutes} min remaining of {totalDuration}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:175
 msgid "{role} · approved"
 msgstr "{role} · approved"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:176
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:177
 msgid "{role} · approved by {approver}"
 msgstr "{role} · approved by {approver}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
 msgid "{role} · not approved"
 msgstr "{role} · not approved"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
 msgid "{role} · partially approved"
 msgstr "{role} · partially approved"
 
@@ -1163,7 +1163,7 @@ msgstr "Add group"
 msgid "Add performer"
 msgstr "Add performer"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1213
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1214
 msgid "Add provider"
 msgstr "Add provider"
 
@@ -1495,11 +1495,12 @@ msgstr "Any"
 msgid "Any length"
 msgstr "Any length"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
+#: src/app/pages/admin/PluginConnectionSetup.tsx:164
 msgid "API key"
 msgstr "API key"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
 msgid "API Key or API Read Access Token"
 msgstr "API Key or API Read Access Token"
 
@@ -1541,17 +1542,17 @@ msgstr "Apply operation"
 msgid "Applying…"
 msgstr "Applying…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
 #: src/components/DevicePairingPanel.tsx:187
 msgid "Approve"
 msgstr "Approve"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Approve {0}"
 msgstr "Approve {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:189
 msgid "Approve {host} for {libraryName}"
 msgstr "Approve {host} for {libraryName}"
 
@@ -1963,6 +1964,10 @@ msgstr "Bald"
 msgid "Band"
 msgstr "Band"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:129
+msgid "Base URL"
+msgstr "Base URL"
+
 #: src/modules/homepage/components/HomepageFeed.tsx:59
 msgid "Based on What You Watched"
 msgstr "Based on What You Watched"
@@ -2202,7 +2207,7 @@ msgstr "Calculating…"
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:558
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:684
 #: src/app/pages/admin/MediaPlayersAdmin.tsx:129
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:465
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:466
 #: src/app/pages/admin/PluginsAdmin.tsx:614
 #: src/app/pages/admin/PluginsAdmin.tsx:652
 #: src/app/pages/PlaylistDetail.tsx:99
@@ -2375,8 +2380,9 @@ msgstr "Check Activity for the import result before retrying."
 msgid "Check GPU access, driver health, and the Media devices status below."
 msgstr "Check GPU access, driver health, and the Media devices status below."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:938
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/PluginConnectionSetup.tsx:181
 msgid "Check plugin"
 msgstr "Check plugin"
 
@@ -2597,7 +2603,7 @@ msgstr "Close mini player"
 msgid "Close plugin setup"
 msgstr "Close plugin setup"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:802
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:803
 msgid "Close provider editor"
 msgstr "Close provider editor"
 
@@ -2782,13 +2788,25 @@ msgstr "conflicts"
 msgid "Connect"
 msgstr "Connect"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1090
+#: src/app/pages/admin/PluginConnectionSetup.tsx:65
+msgid "Connect a plugin"
+msgstr "Connect a plugin"
+
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1091
 msgid "Connect a service once. Velvet uses it for every library."
 msgstr "Connect a service once. Velvet uses it for every library."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:68
+msgid "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
+msgstr "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
 
 #: src/modules/interactive/TimedActionStopControl.tsx:15
 msgid "Connect interactive output"
 msgstr "Connect interactive output"
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:188
+msgid "Connect plugin"
+msgstr "Connect plugin"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:381
 msgid "Connect read-only to Stash v0.31.1, preview every change, then import the exact previewed snapshot. Velvet never modifies your Stash installation."
@@ -2818,7 +2836,7 @@ msgstr "Connected Devices"
 msgid "Connected Jellyfin/Emby clients"
 msgstr "Connected Jellyfin/Emby clients"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1116
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1117
 msgid "Connected services"
 msgstr "Connected services"
 
@@ -2838,7 +2856,7 @@ msgstr "Connecting..."
 msgid "Connecting…"
 msgstr "Connecting…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:481
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:482
 msgid "Connection details"
 msgstr "Connection details"
 
@@ -2846,11 +2864,11 @@ msgstr "Connection details"
 msgid "Connection failed"
 msgstr "Connection failed"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:549
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:550
 msgid "Connection test failed. Check the settings in Edit."
 msgstr "Connection test failed. Check the settings in Edit."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
 msgid "Connection works"
 msgstr "Connection works"
 
@@ -3044,7 +3062,7 @@ msgstr "Couldn’t load media players — try refreshing"
 msgid "Couldn’t make a pairing code — try again"
 msgstr "Couldn’t make a pairing code — try again"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:85
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:86
 #: src/platform/admin/metadataRefreshReasons.ts:39
 msgid "Couldn't reach {providerName}. Check the endpoint and the server's network, then try again."
 msgstr "Couldn't reach {providerName}. Check the endpoint and the server's network, then try again."
@@ -3198,8 +3216,8 @@ msgstr "Creating…"
 msgid "Credential handles"
 msgstr "Credential handles"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
 msgid "Credentials accepted"
 msgstr "Credentials accepted"
 
@@ -3782,8 +3800,8 @@ msgstr "Downloaded provider images could not be saved to the catalog."
 msgid "Downloads"
 msgstr "Downloads"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:901
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1294
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:902
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1295
 msgid "Downloads provider profile images into Velvet. Existing manually selected portraits are preserved."
 msgstr "Downloads provider profile images into Velvet. Existing manually selected portraits are preserved."
 
@@ -3846,7 +3864,7 @@ msgstr "Earlier direct-play failure on the device"
 msgid "Easter eggs"
 msgstr "Easter eggs"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:539
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:540
 #: src/app/pages/CanonicalEntityDetail.tsx:456
 #: src/app/pages/CanonicalEntityDetail.tsx:842
 #: src/app/pages/CanonicalSceneDetail.tsx:1725
@@ -3859,12 +3877,12 @@ msgid "Edit"
 msgstr "Edit"
 
 #. placeholder {0}: provider.name
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:797
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:979
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:798
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:980
 msgid "Edit {0}"
 msgstr "Edit {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:981
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:982
 msgid "Edit {providerName} in {libraryName}"
 msgstr "Edit {providerName} in {libraryName}"
 
@@ -3900,7 +3918,7 @@ msgstr "Edit scene"
 msgid "Effective preview"
 msgstr "Effective preview"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:633
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:634
 msgid "Either one works. Find both in <0>{settingsLinkText}</0>."
 msgstr "Either one works. Find both in <0>{settingsLinkText}</0>."
 
@@ -3945,7 +3963,7 @@ msgstr "Enable playful hidden UI surprises."
 msgid "Enable plugin"
 msgstr "Enable plugin"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:155
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:156
 msgid "Enable the plugin. Turning {name} off also releases them."
 msgstr "Enable the plugin. Turning {name} off also releases them."
 
@@ -3977,11 +3995,12 @@ msgstr "Ended <0>{0}</0>"
 msgid "ended or not this person's"
 msgstr "ended or not this person's"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:706
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:707
+#: src/app/pages/admin/PluginConnectionSetup.tsx:150
 msgid "Endpoint"
 msgstr "Endpoint"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:170
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
 msgid "Endpoint · receives the API key"
 msgstr "Endpoint · receives the API key"
 
@@ -3993,8 +4012,8 @@ msgstr "English (UK)"
 msgid "English (US)"
 msgstr "English (US)"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:899
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1292
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:900
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1293
 msgid "Enrich performer profiles and import provider images"
 msgstr "Enrich performer profiles and import provider images"
 
@@ -4869,7 +4888,7 @@ msgstr "GPU/CPU work"
 msgid "GPU/CPU work paused"
 msgstr "GPU/CPU work paused"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:157
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:158
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 
@@ -5009,11 +5028,11 @@ msgid "Hide {0}"
 msgstr "Hide {0}"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:592
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
 msgid "Hide API key"
 msgstr "Hide API key"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:589
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
 msgid "Hide API Key or API Read Access Token"
 msgstr "Hide API Key or API Read Access Token"
 
@@ -5079,7 +5098,7 @@ msgstr "Horizontal position"
 msgid "Host brokers"
 msgstr "Host brokers"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:242
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:243
 msgid "Hosts the plugin may reach"
 msgstr "Hosts the plugin may reach"
 
@@ -5129,7 +5148,7 @@ msgstr "I acknowledge that these events will be discarded and missing events can
 msgid "I approve the selected permissions and data handling."
 msgstr "I approve the selected permissions and data handling."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1311
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1312
 msgid "I confirm the appropriate TMDB usage tier is configured and attribution and cache requirements will be followed."
 msgstr "I confirm the appropriate TMDB usage tier is configured and attribution and cache requirements will be followed."
 
@@ -5207,7 +5226,7 @@ msgstr "images"
 msgid "Images"
 msgstr "Images"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
 msgid "Images · never receives the API key"
 msgstr "Images · never receives the API key"
 
@@ -5252,8 +5271,8 @@ msgstr "Import result unavailable"
 msgid "Import result unavailable. This job did not record a recognized metadata outcome. Check the entity and Activity before retrying."
 msgstr "Import result unavailable. This job did not record a recognised metadata outcome. Check the entity and Activity before retrying."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:869
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:870
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1263
 msgid "Import scene covers"
 msgstr "Import scene covers"
 
@@ -5720,7 +5739,7 @@ msgstr "Latest from"
 msgid "Latest worker sample, not this job’s resource usage."
 msgstr "Latest worker sample, not this job’s resource usage."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:451
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:452
 msgid "Leave it to future scans"
 msgstr "Leave it to future scans"
 
@@ -5760,6 +5779,7 @@ msgstr "Libraries could not be loaded."
 #: src/app/pages/admin/JobOperationsAdmin.tsx:216
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:251
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:428
+#: src/app/pages/admin/PluginConnectionSetup.tsx:113
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:84
 #: src/app/pages/AdminPerformerReview.tsx:49
 #: src/app/pages/CanonicalEntities.tsx:477
@@ -5784,7 +5804,7 @@ msgstr "Library scan"
 msgid "Library sources could not be loaded."
 msgstr "Library sources could not be loaded."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1148
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1149
 msgid "Library: {libraryName}"
 msgstr "Library: {libraryName}"
 
@@ -6070,7 +6090,7 @@ msgstr "Loading report…"
 msgid "Loading reviews from {0}…"
 msgstr "Loading reviews from {0}…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:912
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:913
 msgid "Loading saved API key…"
 msgstr "Loading saved API key…"
 
@@ -6584,6 +6604,10 @@ msgstr "Metadata lookups paused"
 msgid "Metadata matching"
 msgstr "Metadata matching"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:95
+msgid "Metadata plugin"
+msgstr "Metadata plugin"
+
 #: src/components/BackgroundTaskMonitor.tsx:51
 msgid "Metadata provider errors"
 msgstr "Metadata provider errors"
@@ -6593,7 +6617,7 @@ msgid "Metadata provider unavailable"
 msgstr "Metadata provider unavailable"
 
 #: src/app/pages/Admin.tsx:59
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1087
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1088
 #: src/components/EntityMetadataRefresh.tsx:1290
 msgid "Metadata providers"
 msgstr "Metadata providers"
@@ -6883,22 +6907,22 @@ msgid "Needs attention"
 msgstr "Needs attention"
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:128
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
 msgid "Needs plugin {0}, which ships with Velvet: install it from Plugins."
 msgstr "Needs plugin {0}, which ships with Velvet: install it from Plugins."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:131
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:132
 msgid "Needs plugin {0}: enable it in Plugins."
 msgstr "Needs plugin {0}: enable it in Plugins."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:130
 msgid "Needs plugin {0}: install it from Plugins."
 msgstr "Needs plugin {0}: install it from Plugins."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:133
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:134
 msgid "Needs plugin {0}: the installed version cannot fetch metadata. Upgrade it in Plugins."
 msgstr "Needs plugin {0}: the installed version cannot fetch metadata. Upgrade it in Plugins."
 
@@ -6975,7 +6999,7 @@ msgstr "New releases"
 msgid "New releases will appear after your followed performers are checked."
 msgstr "New releases will appear after your followed performers are checked."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:439
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:440
 msgid "New scenes are searched as they are scanned either way. Searching now sends a request for each unmatched scene in every library. You can start it later from the provider."
 msgstr "New scenes are searched as they are scanned either way. Searching now sends a request for each unmatched scene in every library. You can start it later from the provider."
 
@@ -7291,7 +7315,7 @@ msgstr "No provider credits a compared ID here."
 msgid "No provider photos available yet."
 msgstr "No provider photos available yet."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1203
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1204
 #: src/components/EntityMetadataRefresh.tsx:1389
 msgid "No providers connected yet."
 msgstr "No providers connected yet."
@@ -7341,7 +7365,7 @@ msgstr "No scene metadata providers are enabled."
 msgid "No scenes saved yet"
 msgstr "No scenes saved yet"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "No scenes to search yet"
 msgstr "No scenes to search yet"
 
@@ -7680,7 +7704,7 @@ msgstr "Open My Collection"
 msgid "Open on StashDB:"
 msgstr "Open on StashDB:"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1156
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1157
 msgid "Open Plugins"
 msgstr "Open Plugins"
 
@@ -7976,7 +8000,7 @@ msgstr "Paused at {time}: {reason}."
 msgid "Paused GPUs: {0}"
 msgstr "Paused GPUs: {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:332
 msgid "Paused until <0>{until}</0>. The service asked Velvet to wait."
 msgstr "Paused until <0>{until}</0>. The service asked Velvet to wait."
 
@@ -8316,9 +8340,10 @@ msgstr "Plugin management is unavailable on this server."
 msgid "Plugin package"
 msgstr "Plugin package"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
+#: src/app/pages/admin/PluginConnectionSetup.tsx:192
 msgid "Plugin ready"
 msgstr "Plugin ready"
 
@@ -8542,7 +8567,7 @@ msgstr "Protected data lifecycle"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:67
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:110
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:679
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:680
 msgid "Provider"
 msgstr "Provider"
 
@@ -8691,7 +8716,7 @@ msgstr "Queueing…"
 msgid "Queues the seek video in its background lane; it starts when background processing allows."
 msgstr "Queues the seek video in its background lane; it starts when background processing allows."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Queuing search…"
 msgstr "Queuing search…"
 
@@ -8977,7 +9002,7 @@ msgstr "Regenerate scrubber"
 msgid "Regenerate thumbnail"
 msgstr "Regenerate thumbnail"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:153
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:154
 msgid "Reinstall the plugin, or turn {name} off to release them."
 msgstr "Reinstall the plugin, or turn {name} off to release them."
 
@@ -9350,7 +9375,7 @@ msgstr "Results for “{query}”"
 msgid "Resume"
 msgstr "Resume"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:337
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:338
 msgid "Resume {name} now"
 msgstr "Resume {name} now"
 
@@ -9362,11 +9387,11 @@ msgstr "Resume GPU/CPU work"
 msgid "Resume metadata lookups"
 msgstr "Resume metadata lookups"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resume now"
 msgstr "Resume now"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resuming…"
 msgstr "Resuming…"
 
@@ -9566,17 +9591,17 @@ msgstr "Reviews from {0} could not be loaded."
 msgid "Revision"
 msgstr "Revision"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:272
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:273
 msgid "Revoke"
 msgstr "Revoke"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Revoke {0}"
 msgstr "Revoke {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:187
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
 msgid "Revoke {host} for {libraryName}"
 msgstr "Revoke {host} for {libraryName}"
 
@@ -9709,7 +9734,7 @@ msgstr "Save performers while browsing and they will appear here."
 msgid "Save policy"
 msgstr "Save policy"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
 msgid "Save provider"
 msgstr "Save provider"
 
@@ -9806,15 +9831,16 @@ msgstr "Saving changes"
 msgid "Saving framing…"
 msgstr "Saving framing…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:923
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:924
 msgid "Saving updates this provider in every library."
 msgstr "Saving updates this provider in every library."
 
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:188
 #: src/app/pages/admin/FeaturedCategoriesAdmin.tsx:323
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:547
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
+#: src/app/pages/admin/PluginConnectionSetup.tsx:188
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:205
 #: src/components/CatalogEntityEditDialog.tsx:121
 #: src/components/ClipRow.tsx:56
@@ -10010,19 +10036,19 @@ msgstr "Search content"
 msgid "Search everything..."
 msgstr "Search everything..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Search existing scenes"
 msgstr "Search existing scenes"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:458
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:459
 msgid "Search existing scenes now"
 msgstr "Search existing scenes now"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:379
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:380
 msgid "Search existing scenes with {name}"
 msgstr "Search existing scenes with {name}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:426
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:427
 msgid "Search existing scenes?"
 msgstr "Search existing scenes?"
 
@@ -10058,7 +10084,7 @@ msgstr "Search or add a value"
 msgid "Search performers..."
 msgstr "Search performers..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "Search queued"
 msgstr "Search queued"
 
@@ -10323,8 +10349,8 @@ msgstr "Sending…"
 msgid "Sending… {sendPercent}%"
 msgstr "Sending… {sendPercent}%"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:884
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1277
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:885
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1278
 msgid "Sends only compatible hashes and duration to this provider. File paths and media are never sent."
 msgstr "Sends only compatible hashes and duration to this provider. File paths and media are never sent."
 
@@ -10519,11 +10545,11 @@ msgid "Show all videos, only VR videos, or hide VR videos while browsing."
 msgstr "Show all videos, only VR videos, or hide VR videos while browsing."
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:594
 msgid "Show API key"
 msgstr "Show API key"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:591
 msgid "Show API Key or API Read Access Token"
 msgstr "Show API Key or API Read Access Token"
 
@@ -11243,11 +11269,11 @@ msgstr "Terminal result"
 msgid "Terms of Service"
 msgstr "Terms of Service"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
 msgid "Test"
 msgstr "Test"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:502
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:503
 msgid "Test {providerName}"
 msgstr "Test {providerName}"
 
@@ -11255,15 +11281,15 @@ msgstr "Test {providerName}"
 msgid "Test connection"
 msgstr "Test connection"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:940
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1333
 msgid "Test credentials"
 msgstr "Test credentials"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:497
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:936
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1329
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:937
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1330
 msgid "Testing…"
 msgstr "Testing…"
 
@@ -11386,11 +11412,11 @@ msgstr "The GPU has been unavailable for 24 hours; heavy VR work is running on t
 msgid "The GPU has recovered since"
 msgstr "The GPU has recovered since"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:282
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:283
 msgid "The host approval could not be saved for every library. Check the status and try again."
 msgstr "The host approval could not be saved for every library. Check the status and try again."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:287
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:288
 msgid "The host approval could not be saved."
 msgstr "The host approval could not be saved."
 
@@ -11531,6 +11557,10 @@ msgstr "The plugin catalog could not be loaded."
 msgid "The plugin changed during this operation. Refresh and review it again."
 msgstr "The plugin changed during this operation. Refresh and review it again."
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:81
+msgid "The plugin connection could not be saved. Check the settings and try again."
+msgstr "The plugin connection could not be saved. Check the settings and try again."
+
 #: src/platform/admin/pluginSourcesApi.ts:173
 msgid "The plugin operation could not be completed. Please retry."
 msgstr "The plugin operation could not be completed. Please retry."
@@ -11559,12 +11589,12 @@ msgstr "the probe failed"
 msgid "the probe timed out"
 msgstr "the probe timed out"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:353
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:354
 msgid "The provider could not be resumed. Try again."
 msgstr "The provider could not be resumed. Try again."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:838
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1108
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:839
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1109
 msgid "The provider could not be saved. Check the settings and try again."
 msgstr "The provider could not be saved. Check the settings and try again."
 
@@ -11612,7 +11642,7 @@ msgstr "The reports couldn't be deleted."
 msgid "The review queue has its own page under Performers → Review."
 msgstr "The review queue has its own page under Performers → Review."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:824
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:825
 msgid "The saved API key could not be loaded."
 msgstr "The saved API key could not be loaded."
 
@@ -11644,7 +11674,7 @@ msgstr "The screenshot that will be sent"
 msgid "The screenshot the person sent"
 msgstr "The screenshot the person sent"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:397
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:398
 msgid "The search could not be queued. Try again."
 msgstr "The search could not be queued. Try again."
 
@@ -11695,6 +11725,10 @@ msgstr "The service asked Velvet to wait until then."
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:29
 msgid "The service limited requests, so Velvet waits a minute."
 msgstr "The service limited requests, so Velvet waits a minute."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:142
+msgid "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
+msgstr "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:219
 msgid "The settings couldn't be saved."
@@ -11885,8 +11919,9 @@ msgstr "This plugin stopped receiving events when its queue reached a retention 
 msgid "This provider ID belongs to an existing scene. Matching will add this scene's files to it."
 msgstr "This provider ID belongs to an existing scene. Matching will add this scene's files to it."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:826
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1098
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:827
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1099
+#: src/app/pages/admin/PluginConnectionSetup.tsx:79
 msgid "This provider needs its plugin. Install and enable it in Plugins."
 msgstr "This provider needs its plugin. Install and enable it in Plugins."
 
@@ -11974,8 +12009,8 @@ msgstr "This week"
 msgid "This year"
 msgstr "This year"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:834
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1106
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:835
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1107
 msgid "Those credentials were not accepted. Check the API key and endpoint."
 msgstr "Those credentials were not accepted. Check the API key and endpoint."
 
@@ -12066,15 +12101,15 @@ msgstr "Title"
 msgid "Title, description, identity, or path"
 msgstr "Title, description, identity, or path"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:88
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:89
 msgid "TMDB rejected this key or token. Check it's current and hasn't been revoked."
 msgstr "TMDB rejected this key or token. Check it's current and hasn't been revoked."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:584
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:585
 msgid "TMDB's API settings"
 msgstr "TMDB's API settings"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:586
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:587
 msgid "TMDB's API settings (opens in a new tab)"
 msgstr "TMDB's API settings (opens in a new tab)"
 
@@ -12412,7 +12447,7 @@ msgstr "Update available"
 msgid "Update needs review: {pluginName} {0} asks for more than this version was granted. {installedVersion} keeps running until you approve it."
 msgstr "Update needs review: {pluginName} {0} asks for more than this version was granted. {installedVersion} keeps running until you approve it."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
 msgid "Update provider"
 msgstr "Update provider"
 
@@ -12485,8 +12520,8 @@ msgstr "Use current frame at {0}"
 msgid "Use image URL"
 msgstr "Use image URL"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:882
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1275
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:883
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1276
 msgid "Use local media fingerprints for scene matching"
 msgstr "Use local media fingerprints for scene matching"
 

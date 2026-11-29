@@ -47,7 +47,7 @@ msgstr "・B："
 msgid "”? This action cannot be undone."
 msgstr "」を削除してもよろしいですか？この操作は元に戻すことができません。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:708
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:709
 #: src/components/problemReports/ProblemReportDialog.tsx:307
 msgid "(optional)"
 msgstr "(任意)"
@@ -465,7 +465,7 @@ msgstr "{HANDY_DEVICE_NAME} が接続されました。"
 msgid "{HANDY_DEVICE_NAME} connection key"
 msgstr "{HANDY_DEVICE_NAME} 接続キー"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:147
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:148
 msgid "{held, plural, one {{name} holds # scene cover until its plugin is ready.} other {{name} holds # scene covers until its plugin is ready.}}"
 msgstr "{held, plural, other {{name} は、プラグインの準備ができるまで # 件のシーンカバーを保留しています。}}"
 
@@ -626,7 +626,7 @@ msgstr "移動が提案された {provider} ID"
 msgid "{provider} person"
 msgstr "{provider} の人物"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:433
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:434
 msgid "{providerName} can search your existing scenes for matches now, or leave it to future scans."
 msgstr "{providerName} で既存のシーンの一致を今すぐ検索することも、今後のスキャンに任せることもできます。"
 
@@ -687,19 +687,19 @@ msgstr "全{totalDuration}のうち残り{remainingDuration}"
 msgid "{remainingMinutes} min remaining of {totalDuration}"
 msgstr "{totalDuration} のうち残り {remainingMinutes} 分"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:175
 msgid "{role} · approved"
 msgstr "{role} · 承認済み"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:176
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:177
 msgid "{role} · approved by {approver}"
 msgstr "{role} · {approver} が承認済み"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
 msgid "{role} · not approved"
 msgstr "{role} · 未承認"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
 msgid "{role} · partially approved"
 msgstr "{role} · 一部承認済み"
 
@@ -1163,7 +1163,7 @@ msgstr "グループを追加"
 msgid "Add performer"
 msgstr "出演者を追加"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1213
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1214
 msgid "Add provider"
 msgstr "プロバイダーを追加"
 
@@ -1495,11 +1495,12 @@ msgstr "指定なし"
 msgid "Any length"
 msgstr "すべての長さ"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
+#: src/app/pages/admin/PluginConnectionSetup.tsx:164
 msgid "API key"
 msgstr "API キー"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
 msgid "API Key or API Read Access Token"
 msgstr "API キーまたは API 読み取りアクセストークン"
 
@@ -1541,17 +1542,17 @@ msgstr "操作を適用"
 msgid "Applying…"
 msgstr "適用中…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
 #: src/components/DevicePairingPanel.tsx:187
 msgid "Approve"
 msgstr "承認"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Approve {0}"
 msgstr "{0} を承認"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:189
 msgid "Approve {host} for {libraryName}"
 msgstr "{libraryName} の {host} を承認"
 
@@ -1963,6 +1964,10 @@ msgstr "スキンヘッド"
 msgid "Band"
 msgstr "バンド"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:129
+msgid "Base URL"
+msgstr "Base URL"
+
 #: src/modules/homepage/components/HomepageFeed.tsx:59
 msgid "Based on What You Watched"
 msgstr "あなたが見たものに基づいて"
@@ -2202,7 +2207,7 @@ msgstr "計算中…"
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:558
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:684
 #: src/app/pages/admin/MediaPlayersAdmin.tsx:129
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:465
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:466
 #: src/app/pages/admin/PluginsAdmin.tsx:614
 #: src/app/pages/admin/PluginsAdmin.tsx:652
 #: src/app/pages/PlaylistDetail.tsx:99
@@ -2375,8 +2380,9 @@ msgstr "再試行する前に、アクティビティでインポート結果を
 msgid "Check GPU access, driver health, and the Media devices status below."
 msgstr "GPU へのアクセス、ドライバーの状態、および下にあるメディアデバイスの状態を確認してください。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:938
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/PluginConnectionSetup.tsx:181
 msgid "Check plugin"
 msgstr "プラグインを確認"
 
@@ -2597,7 +2603,7 @@ msgstr "ミニプレーヤーを閉じる"
 msgid "Close plugin setup"
 msgstr "プラグインのセットアップを閉じる"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:802
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:803
 msgid "Close provider editor"
 msgstr "プロバイダーエディターを閉じる"
 
@@ -2782,13 +2788,25 @@ msgstr "件の競合"
 msgid "Connect"
 msgstr "接続する"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1090
+#: src/app/pages/admin/PluginConnectionSetup.tsx:65
+msgid "Connect a plugin"
+msgstr "Connect a plugin"
+
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1091
 msgid "Connect a service once. Velvet uses it for every library."
 msgstr "サービスは一度接続するだけで済みます。Velvet はすべてのライブラリでそれを使用します。"
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:68
+msgid "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
+msgstr "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
 
 #: src/modules/interactive/TimedActionStopControl.tsx:15
 msgid "Connect interactive output"
 msgstr "インタラクティブ出力を接続"
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:188
+msgid "Connect plugin"
+msgstr "Connect plugin"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:381
 msgid "Connect read-only to Stash v0.31.1, preview every change, then import the exact previewed snapshot. Velvet never modifies your Stash installation."
@@ -2818,7 +2836,7 @@ msgstr "接続されたデバイス"
 msgid "Connected Jellyfin/Emby clients"
 msgstr "接続された Jellyfin/Emby クライアント"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1116
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1117
 msgid "Connected services"
 msgstr "接続中のサービス"
 
@@ -2838,7 +2856,7 @@ msgstr "接続中..."
 msgid "Connecting…"
 msgstr "接続中…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:481
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:482
 msgid "Connection details"
 msgstr "接続の詳細"
 
@@ -2846,11 +2864,11 @@ msgstr "接続の詳細"
 msgid "Connection failed"
 msgstr "接続に失敗しました"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:549
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:550
 msgid "Connection test failed. Check the settings in Edit."
 msgstr "接続テストに失敗しました。編集で設定を確認してください。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
 msgid "Connection works"
 msgstr "接続は正常です"
 
@@ -3044,7 +3062,7 @@ msgstr "メディアプレーヤーを読み込めませんでした。ページ
 msgid "Couldn’t make a pairing code — try again"
 msgstr "ペアリングコードを作成できませんでした。もう一度お試しください"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:85
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:86
 #: src/platform/admin/metadataRefreshReasons.ts:39
 msgid "Couldn't reach {providerName}. Check the endpoint and the server's network, then try again."
 msgstr "{providerName} に接続できませんでした。エンドポイントとサーバーのネットワークを確認してから、もう一度お試しください。"
@@ -3198,8 +3216,8 @@ msgstr "作成中…"
 msgid "Credential handles"
 msgstr "認証情報ハンドル"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
 msgid "Credentials accepted"
 msgstr "認証情報が承認されました"
 
@@ -3782,8 +3800,8 @@ msgstr "ダウンロードしたプロバイダー画像をカタログに保存
 msgid "Downloads"
 msgstr "ダウンロード"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:901
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1294
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:902
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1295
 msgid "Downloads provider profile images into Velvet. Existing manually selected portraits are preserved."
 msgstr "プロバイダーのプロフィール画像を Velvet にダウンロードします。手動で選択した既存のポートレートは保持されます。"
 
@@ -3846,7 +3864,7 @@ msgstr "以前デバイスでダイレクト再生に失敗"
 msgid "Easter eggs"
 msgstr "イースターエッグ"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:539
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:540
 #: src/app/pages/CanonicalEntityDetail.tsx:456
 #: src/app/pages/CanonicalEntityDetail.tsx:842
 #: src/app/pages/CanonicalSceneDetail.tsx:1725
@@ -3859,12 +3877,12 @@ msgid "Edit"
 msgstr "編集"
 
 #. placeholder {0}: provider.name
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:797
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:979
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:798
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:980
 msgid "Edit {0}"
 msgstr "{0} を編集"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:981
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:982
 msgid "Edit {providerName} in {libraryName}"
 msgstr "{libraryName} の {providerName} を編集"
 
@@ -3900,7 +3918,7 @@ msgstr "シーンを編集"
 msgid "Effective preview"
 msgstr "有効なプレビュー"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:633
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:634
 msgid "Either one works. Find both in <0>{settingsLinkText}</0>."
 msgstr "どちらでも使えます。どちらも <0>{settingsLinkText}</0> にあります。"
 
@@ -3945,7 +3963,7 @@ msgstr "遊び心のある隠れた UI サプライズを有効にします。"
 msgid "Enable plugin"
 msgstr "プラグインを有効化"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:155
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:156
 msgid "Enable the plugin. Turning {name} off also releases them."
 msgstr "プラグインを有効にしてください。{name} をオフにしても解放されます。"
 
@@ -3977,11 +3995,12 @@ msgstr "<0>{0}</0> に終了"
 msgid "ended or not this person's"
 msgstr "終了済み、またはこの人のものではありません"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:706
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:707
+#: src/app/pages/admin/PluginConnectionSetup.tsx:150
 msgid "Endpoint"
 msgstr "エンドポイント"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:170
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
 msgid "Endpoint · receives the API key"
 msgstr "エンドポイント · API キーを受け取ります"
 
@@ -3993,8 +4012,8 @@ msgstr "英語(イギリス)"
 msgid "English (US)"
 msgstr "英語 (米国)"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:899
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1292
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:900
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1293
 msgid "Enrich performer profiles and import provider images"
 msgstr "出演者プロフィールを充実させ、プロバイダー画像をインポート"
 
@@ -4869,7 +4888,7 @@ msgstr "GPU/CPU 処理"
 msgid "GPU/CPU work paused"
 msgstr "GPU/CPU 処理を一時停止中"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:157
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:158
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "プラグインに http.fetch を許可するか、プラグインを更新または置き換えてください。{name} をオフにしても解放されます。"
 
@@ -5009,11 +5028,11 @@ msgid "Hide {0}"
 msgstr "{0} を非表示"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:592
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
 msgid "Hide API key"
 msgstr "API キーを隠す"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:589
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
 msgid "Hide API Key or API Read Access Token"
 msgstr "API キーまたは API 読み取りアクセストークンを隠す"
 
@@ -5079,7 +5098,7 @@ msgstr "水平位置"
 msgid "Host brokers"
 msgstr "ホストブローカー"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:242
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:243
 msgid "Hosts the plugin may reach"
 msgstr "プラグインがアクセスできるホスト"
 
@@ -5129,7 +5148,7 @@ msgstr "これらのイベントが破棄され、欠落したイベントは復
 msgid "I approve the selected permissions and data handling."
 msgstr "選択した権限とデータの取り扱いを承認します。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1311
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1312
 msgid "I confirm the appropriate TMDB usage tier is configured and attribution and cache requirements will be followed."
 msgstr "適切な TMDB 利用プランが設定されており、帰属表示とキャッシュの要件を遵守することを確認します。"
 
@@ -5207,7 +5226,7 @@ msgstr "画像"
 msgid "Images"
 msgstr "画像"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
 msgid "Images · never receives the API key"
 msgstr "画像 · API キーを受け取ることはありません"
 
@@ -5252,8 +5271,8 @@ msgstr "インポート結果を利用できません"
 msgid "Import result unavailable. This job did not record a recognized metadata outcome. Check the entity and Activity before retrying."
 msgstr "インポート結果を利用できません。このジョブでは認識可能なメタデータの結果が記録されませんでした。再試行する前に、エンティティとアクティビティを確認してください。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:869
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:870
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1263
 msgid "Import scene covers"
 msgstr "シーンのカバーを取り込む"
 
@@ -5720,7 +5739,7 @@ msgstr "最新の"
 msgid "Latest worker sample, not this job’s resource usage."
 msgstr "ワーカーの最新サンプルであり、このジョブのリソース使用量ではありません。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:451
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:452
 msgid "Leave it to future scans"
 msgstr "今後のスキャンに任せる"
 
@@ -5760,6 +5779,7 @@ msgstr "ライブラリを読み込めませんでした。"
 #: src/app/pages/admin/JobOperationsAdmin.tsx:216
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:251
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:428
+#: src/app/pages/admin/PluginConnectionSetup.tsx:113
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:84
 #: src/app/pages/AdminPerformerReview.tsx:49
 #: src/app/pages/CanonicalEntities.tsx:477
@@ -5784,7 +5804,7 @@ msgstr "ライブラリのスキャン"
 msgid "Library sources could not be loaded."
 msgstr "ライブラリのソースを読み込めませんでした。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1148
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1149
 msgid "Library: {libraryName}"
 msgstr "ライブラリ: {libraryName}"
 
@@ -6070,7 +6090,7 @@ msgstr "レポートを読み込み中…"
 msgid "Loading reviews from {0}…"
 msgstr "{0} からのレビューを読み込み中…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:912
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:913
 msgid "Loading saved API key…"
 msgstr "保存された API キーを読み込んでいます…"
 
@@ -6584,6 +6604,10 @@ msgstr "メタデータの照会を一時停止中"
 msgid "Metadata matching"
 msgstr "メタデータの照合"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:95
+msgid "Metadata plugin"
+msgstr "Metadata plugin"
+
 #: src/components/BackgroundTaskMonitor.tsx:51
 msgid "Metadata provider errors"
 msgstr "メタデータプロバイダーのエラー"
@@ -6593,7 +6617,7 @@ msgid "Metadata provider unavailable"
 msgstr "メタデータプロバイダーを利用できません"
 
 #: src/app/pages/Admin.tsx:59
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1087
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1088
 #: src/components/EntityMetadataRefresh.tsx:1290
 msgid "Metadata providers"
 msgstr "メタデータプロバイダー"
@@ -6883,22 +6907,22 @@ msgid "Needs attention"
 msgstr "対応が必要"
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:128
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
 msgid "Needs plugin {0}, which ships with Velvet: install it from Plugins."
 msgstr "Velvet に同梱のプラグイン {0} が必要です: 「プラグイン」からインストールしてください。"
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:131
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:132
 msgid "Needs plugin {0}: enable it in Plugins."
 msgstr "プラグイン {0} が必要です: 「プラグイン」で有効にしてください。"
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:130
 msgid "Needs plugin {0}: install it from Plugins."
 msgstr "プラグイン {0} が必要です: 「プラグイン」からインストールしてください。"
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:133
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:134
 msgid "Needs plugin {0}: the installed version cannot fetch metadata. Upgrade it in Plugins."
 msgstr "プラグイン {0} が必要です: インストール済みのバージョンではメタデータを取得できません。「プラグイン」で更新してください。"
 
@@ -6975,7 +6999,7 @@ msgstr "新着リリース"
 msgid "New releases will appear after your followed performers are checked."
 msgstr "フォロー中の出演者が確認されると、新着リリースが表示されます。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:439
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:440
 msgid "New scenes are searched as they are scanned either way. Searching now sends a request for each unmatched scene in every library. You can start it later from the provider."
 msgstr "新しいシーンはいずれにしてもスキャン時に検索されます。今すぐ検索すると、すべてのライブラリの未一致シーンごとにリクエストが送信されます。後でプロバイダーから開始することもできます。"
 
@@ -7291,7 +7315,7 @@ msgstr "ここでは比較対象の ID をクレジットしているプロバ�
 msgid "No provider photos available yet."
 msgstr "利用可能なプロバイダーの写真はまだありません。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1203
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1204
 #: src/components/EntityMetadataRefresh.tsx:1389
 msgid "No providers connected yet."
 msgstr "まだプロバイダーが接続されていません。"
@@ -7341,7 +7365,7 @@ msgstr "シーンのメタデータプロバイダーが有効になっていま
 msgid "No scenes saved yet"
 msgstr "保存したシーンはまだありません"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "No scenes to search yet"
 msgstr "検索するシーンはまだありません"
 
@@ -7680,7 +7704,7 @@ msgstr "私のコレクションを開く"
 msgid "Open on StashDB:"
 msgstr "StashDB で開く:"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1156
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1157
 msgid "Open Plugins"
 msgstr "プラグインを開く"
 
@@ -7976,7 +8000,7 @@ msgstr "{time} に一時停止しました: {reason}。"
 msgid "Paused GPUs: {0}"
 msgstr "一時停止中の GPU: {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:332
 msgid "Paused until <0>{until}</0>. The service asked Velvet to wait."
 msgstr "<0>{until}</0> まで一時停止中です。サービスが Velvet に待機を求めました。"
 
@@ -8316,9 +8340,10 @@ msgstr "このサーバーではプラグイン管理を利用できません。
 msgid "Plugin package"
 msgstr "プラグインパッケージ"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
+#: src/app/pages/admin/PluginConnectionSetup.tsx:192
 msgid "Plugin ready"
 msgstr "プラグインの準備完了"
 
@@ -8542,7 +8567,7 @@ msgstr "保護データのライフサイクル"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:67
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:110
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:679
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:680
 msgid "Provider"
 msgstr "プロバイダー"
 
@@ -8691,7 +8716,7 @@ msgstr "キューに追加中…"
 msgid "Queues the seek video in its background lane; it starts when background processing allows."
 msgstr "シーク用動画をバックグラウンドレーンのキューに追加します。バックグラウンド処理が許可されると開始されます。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Queuing search…"
 msgstr "検索をキューに追加中…"
 
@@ -8977,7 +9002,7 @@ msgstr "スクラバーを再生成"
 msgid "Regenerate thumbnail"
 msgstr "サムネイルを再生成"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:153
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:154
 msgid "Reinstall the plugin, or turn {name} off to release them."
 msgstr "プラグインを再インストールするか、{name} をオフにして解放してください。"
 
@@ -9350,7 +9375,7 @@ msgstr "「{query}」の結果"
 msgid "Resume"
 msgstr "再開する"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:337
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:338
 msgid "Resume {name} now"
 msgstr "{name} を今すぐ再開"
 
@@ -9362,11 +9387,11 @@ msgstr "GPU/CPU 処理を再開"
 msgid "Resume metadata lookups"
 msgstr "メタデータの照会を再開"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resume now"
 msgstr "今すぐ再開"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resuming…"
 msgstr "再開中…"
 
@@ -9566,17 +9591,17 @@ msgstr "{0} からのレビューを読み込めませんでした。"
 msgid "Revision"
 msgstr "リビジョン"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:272
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:273
 msgid "Revoke"
 msgstr "取り消す"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Revoke {0}"
 msgstr "{0} を取り消す"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:187
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
 msgid "Revoke {host} for {libraryName}"
 msgstr "{libraryName} の {host} を取り消す"
 
@@ -9709,7 +9734,7 @@ msgstr "閲覧中に出演者を保存すると、ここに表示されます。
 msgid "Save policy"
 msgstr "ポリシーを保存"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
 msgid "Save provider"
 msgstr "プロバイダーを保存"
 
@@ -9806,15 +9831,16 @@ msgstr "変更を保存しています"
 msgid "Saving framing…"
 msgstr "フレーミングを保存中…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:923
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:924
 msgid "Saving updates this provider in every library."
 msgstr "保存すると、すべてのライブラリでこのプロバイダーが更新されます。"
 
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:188
 #: src/app/pages/admin/FeaturedCategoriesAdmin.tsx:323
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:547
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
+#: src/app/pages/admin/PluginConnectionSetup.tsx:188
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:205
 #: src/components/CatalogEntityEditDialog.tsx:121
 #: src/components/ClipRow.tsx:56
@@ -10010,19 +10036,19 @@ msgstr "コンテンツの検索"
 msgid "Search everything..."
 msgstr "すべてを検索してください..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Search existing scenes"
 msgstr "既存のシーンを検索"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:458
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:459
 msgid "Search existing scenes now"
 msgstr "既存のシーンを今すぐ検索"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:379
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:380
 msgid "Search existing scenes with {name}"
 msgstr "{name} で既存のシーンを検索"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:426
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:427
 msgid "Search existing scenes?"
 msgstr "既存のシーンを検索しますか?"
 
@@ -10058,7 +10084,7 @@ msgstr "値を検索または追加"
 msgid "Search performers..."
 msgstr "出演者を検索..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "Search queued"
 msgstr "検索をキューに追加しました"
 
@@ -10323,8 +10349,8 @@ msgstr "送信中…"
 msgid "Sending… {sendPercent}%"
 msgstr "送信中… {sendPercent}%"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:884
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1277
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:885
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1278
 msgid "Sends only compatible hashes and duration to this provider. File paths and media are never sent."
 msgstr "互換性のあるハッシュと長さのみをこのプロバイダーに送信します。ファイルパスやメディアが送信されることはありません。"
 
@@ -10519,11 +10545,11 @@ msgid "Show all videos, only VR videos, or hide VR videos while browsing."
 msgstr "すべてのビデオを表示するか、VR ビデオのみを表示するか、閲覧中に VR ビデオを非表示にします。"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:594
 msgid "Show API key"
 msgstr "API キーを表示"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:591
 msgid "Show API Key or API Read Access Token"
 msgstr "API キーまたは API 読み取りアクセストークンを表示"
 
@@ -11243,11 +11269,11 @@ msgstr "最終結果"
 msgid "Terms of Service"
 msgstr "利用規約"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
 msgid "Test"
 msgstr "テスト"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:502
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:503
 msgid "Test {providerName}"
 msgstr "{providerName} をテスト"
 
@@ -11255,15 +11281,15 @@ msgstr "{providerName} をテスト"
 msgid "Test connection"
 msgstr "接続をテスト"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:940
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1333
 msgid "Test credentials"
 msgstr "認証情報をテスト"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:497
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:936
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1329
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:937
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1330
 msgid "Testing…"
 msgstr "テスト中…"
 
@@ -11386,11 +11412,11 @@ msgstr "GPU が 24 時間利用できないため、負荷の高い VR 処理を
 msgid "The GPU has recovered since"
 msgstr "GPU はその後回復しました"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:282
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:283
 msgid "The host approval could not be saved for every library. Check the status and try again."
 msgstr "一部のライブラリでホストの承認を保存できませんでした。状態を確認して、もう一度お試しください。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:287
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:288
 msgid "The host approval could not be saved."
 msgstr "ホストの承認を保存できませんでした。"
 
@@ -11531,6 +11557,10 @@ msgstr "プラグインカタログを読み込めませんでした。"
 msgid "The plugin changed during this operation. Refresh and review it again."
 msgstr "この操作中にプラグインが変更されました。更新して、もう一度確認してください。"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:81
+msgid "The plugin connection could not be saved. Check the settings and try again."
+msgstr "The plugin connection could not be saved. Check the settings and try again."
+
 #: src/platform/admin/pluginSourcesApi.ts:173
 msgid "The plugin operation could not be completed. Please retry."
 msgstr "プラグインの操作を完了できませんでした。もう一度お試しください。"
@@ -11559,12 +11589,12 @@ msgstr "プローブに失敗しました"
 msgid "the probe timed out"
 msgstr "プローブがタイムアウトしました"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:353
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:354
 msgid "The provider could not be resumed. Try again."
 msgstr "プロバイダーを再開できませんでした。もう一度お試しください。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:838
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1108
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:839
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1109
 msgid "The provider could not be saved. Check the settings and try again."
 msgstr "プロバイダーを保存できませんでした。設定を確認して、もう一度お試しください。"
 
@@ -11612,7 +11642,7 @@ msgstr "レポートを消去できませんでした。"
 msgid "The review queue has its own page under Performers → Review."
 msgstr "確認キューには「出演者 → 確認」に専用ページがあります。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:824
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:825
 msgid "The saved API key could not be loaded."
 msgstr "保存された API キーを読み込めませんでした。"
 
@@ -11644,7 +11674,7 @@ msgstr "送信されるスクリーンショット"
 msgid "The screenshot the person sent"
 msgstr "送信者が送ったスクリーンショット"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:397
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:398
 msgid "The search could not be queued. Try again."
 msgstr "検索をキューに追加できませんでした。もう一度お試しください。"
 
@@ -11695,6 +11725,10 @@ msgstr "サービスがそれまで待機するよう Velvet に求めました�
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:29
 msgid "The service limited requests, so Velvet waits a minute."
 msgstr "サービスがリクエストを制限したため、Velvet は 1 分間待機します。"
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:142
+msgid "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
+msgstr "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:219
 msgid "The settings couldn't be saved."
@@ -11885,8 +11919,9 @@ msgstr "キューが保持上限に達したため、このプラグインはイ
 msgid "This provider ID belongs to an existing scene. Matching will add this scene's files to it."
 msgstr "このプロバイダー ID は既存のシーンに属しています。照合すると、このシーンのファイルがそのシーンに追加されます。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:826
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1098
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:827
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1099
+#: src/app/pages/admin/PluginConnectionSetup.tsx:79
 msgid "This provider needs its plugin. Install and enable it in Plugins."
 msgstr "このプロバイダーにはプラグインが必要です。「プラグイン」でインストールして有効にしてください。"
 
@@ -11974,8 +12009,8 @@ msgstr "今週"
 msgid "This year"
 msgstr "今年"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:834
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1106
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:835
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1107
 msgid "Those credentials were not accepted. Check the API key and endpoint."
 msgstr "認証情報が受け入れられませんでした。API キーとエンドポイントを確認してください。"
 
@@ -12066,15 +12101,15 @@ msgstr "タイトル"
 msgid "Title, description, identity, or path"
 msgstr "タイトル、説明、ID、またはパス"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:88
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:89
 msgid "TMDB rejected this key or token. Check it's current and hasn't been revoked."
 msgstr "TMDB がこのキーまたはトークンを拒否しました。有効で、取り消されていないことを確認してください。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:584
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:585
 msgid "TMDB's API settings"
 msgstr "TMDB の API 設定"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:586
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:587
 msgid "TMDB's API settings (opens in a new tab)"
 msgstr "TMDB の API 設定 (新しいタブで開きます)"
 
@@ -12412,7 +12447,7 @@ msgstr "更新があります"
 msgid "Update needs review: {pluginName} {0} asks for more than this version was granted. {installedVersion} keeps running until you approve it."
 msgstr "更新の確認が必要です: {pluginName} {0} は、このバージョンに付与された以上の権限を求めています。承認するまで {installedVersion} が引き続き実行されます。"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
 msgid "Update provider"
 msgstr "プロバイダーを更新"
 
@@ -12485,8 +12520,8 @@ msgstr "{0} の現在のフレームを使用"
 msgid "Use image URL"
 msgstr "画像 URL を使用"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:882
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1275
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:883
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1276
 msgid "Use local media fingerprints for scene matching"
 msgstr "シーンの照合にローカルメディアのフィンガープリントを使用"
 

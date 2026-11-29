@@ -1,0 +1,201 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Trans } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
+
+import { useAdminMutation } from '../../../platform/admin/adminMutation';
+import {
+  isMetadataPluginUnavailable,
+  type MetadataProviderSetupInput,
+} from '../../../platform/admin/metadataApi';
+import {
+  setupMetadataProviderMutation,
+  testMetadataProviderSetupMutation,
+} from '../../../platform/admin/metadataQueries';
+import { connectablePlugins } from '../../../platform/admin/pluginConnections';
+import { installedPluginsQuery } from '../../../platform/admin/pluginSourcesQueries';
+
+interface PluginConnectionSetupProps {
+  libraries: Array<{ id: string; name: string }>;
+}
+
+/** Connects an installed metadata plugin to one library, asking only what its manifest declares. */
+const PluginConnectionSetup: React.FC<PluginConnectionSetupProps> = ({ libraries }) => {
+  const installed = useQuery(installedPluginsQuery());
+  const plugins = useMemo(() => connectablePlugins(installed.data?.items ?? []), [installed.data]);
+  const [pluginId, setPluginId] = useState('');
+  const [libraryId, setLibraryId] = useState('');
+  const [apiKey, setAPIKey] = useState('');
+  const [baseURL, setBaseURL] = useState('');
+  const [verified, setVerified] = useState(false);
+  const plugin = plugins.find((candidate) => candidate.id === pluginId) ?? plugins[0];
+  const selectedLibraryId = libraryId || libraries[0]?.id || '';
+  const test = useAdminMutation(testMetadataProviderSetupMutation, {
+    onSuccess: () => setVerified(true),
+  });
+  const save = useAdminMutation(setupMetadataProviderMutation, {
+    onSuccess: () => {
+      setAPIKey('');
+      setBaseURL('');
+      setVerified(false);
+    },
+  });
+  useEffect(() => setVerified(false), [plugin?.id, apiKey, baseURL, selectedLibraryId]);
+  if (!plugin || !libraries.length) return null;
+
+  const input: MetadataProviderSetupInput = {
+    provider: 'plugin',
+    pluginId: plugin.id,
+    apiKey: plugin.needsAPIKey ? apiKey.trim() : '',
+    endpoint: baseURL.trim(),
+    acceptTerms: false,
+    includeImages: false,
+    includeFingerprints: false,
+    searchExisting: false,
+  };
+  const incomplete =
+    (plugin.needsAPIKey && !input.apiKey) || (plugin.needsBaseURL && !input.endpoint);
+  const error = test.error || save.error;
+  const fieldClass =
+    'mt-1 min-h-[44px] w-full rounded-md border border-noir-600 bg-noir-950 px-3 text-sm text-pearl-100';
+
+  return (
+    <div className="mt-6" data-testid="plugin-connection-setup">
+      <h3 className="text-sm font-medium text-pearl-100">
+        <Trans>Connect a plugin</Trans>
+      </h3>
+      <p className="mt-1 text-sm text-pearl-400">
+        <Trans>
+          Connect an installed metadata plugin to one library. Velvet asks only for what the plugin
+          declares.
+        </Trans>
+      </p>
+      {error ? (
+        <p
+          role="alert"
+          className="mt-3 rounded-md border border-crimson-800 bg-crimson-950/30 px-3 py-2 text-sm text-crimson-200"
+        >
+          {isMetadataPluginUnavailable(error) ? (
+            <Trans>This provider needs its plugin. Install and enable it in Plugins.</Trans>
+          ) : (
+            <Trans>
+              The plugin connection could not be saved. Check the settings and try again.
+            </Trans>
+          )}
+        </p>
+      ) : null}
+      <form
+        className="mt-3 grid gap-3 rounded-lg border border-noir-700 bg-noir-900/30 p-4 sm:grid-cols-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          save.mutate({ libraryId: selectedLibraryId, input });
+        }}
+      >
+        <label className="text-sm text-pearl-300">
+          <Trans>Metadata plugin</Trans>
+          <select
+            className={fieldClass}
+            value={plugin.id}
+            onChange={(event) => {
+              setPluginId(event.target.value);
+              setAPIKey('');
+              setBaseURL('');
+            }}
+          >
+            {plugins.map((candidate) => (
+              <option key={candidate.id} value={candidate.id}>
+                {candidate.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm text-pearl-300">
+          <Trans>Library</Trans>
+          <select
+            className={fieldClass}
+            value={selectedLibraryId}
+            onChange={(event) => setLibraryId(event.target.value)}
+          >
+            {libraries.map((library) => (
+              <option key={library.id} value={library.id}>
+                {library.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {plugin.needsBaseURL ? (
+          <div className="sm:col-span-2">
+            <label className="block text-sm text-pearl-300">
+              <Trans>Base URL</Trans>
+              <input
+                className={fieldClass}
+                type="url"
+                inputMode="url"
+                autoComplete="off"
+                placeholder="https://media.example.com"
+                aria-describedby="plugin-connection-base-url-hint"
+                value={baseURL}
+                onChange={(event) => setBaseURL(event.target.value)}
+              />
+            </label>
+            <p id="plugin-connection-base-url-hint" className="mt-1 text-xs text-pearl-400">
+              <Trans>
+                The service's HTTPS address as Velvet Server reaches it, including any path prefix.
+              </Trans>
+            </p>
+          </div>
+        ) : null}
+        {plugin.needsBaseURL ? null : (
+          <label className="text-sm text-pearl-300 sm:col-span-2">
+            <Trans>Endpoint</Trans>
+            <input
+              className={fieldClass}
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              placeholder={plugin.defaultEndpoint}
+              value={baseURL}
+              onChange={(event) => setBaseURL(event.target.value)}
+            />
+          </label>
+        )}
+        {plugin.needsAPIKey ? (
+          <label className="text-sm text-pearl-300 sm:col-span-2">
+            <Trans>API key</Trans>
+            <input
+              className={fieldClass}
+              type="password"
+              autoComplete="off"
+              value={apiKey}
+              onChange={(event) => setAPIKey(event.target.value)}
+            />
+          </label>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+          <button
+            type="button"
+            disabled={incomplete || test.isPending}
+            onClick={() => test.mutate({ libraryId: selectedLibraryId, input })}
+            className="min-h-[44px] rounded-md border border-noir-600 px-4 text-sm text-pearl-100 hover:bg-noir-800 disabled:opacity-50"
+          >
+            {t`Check plugin`}
+          </button>
+          <button
+            type="submit"
+            disabled={incomplete || save.isPending}
+            className="min-h-[44px] rounded-md bg-crimson-700 px-4 text-sm font-medium text-white hover:bg-crimson-600 disabled:opacity-50"
+          >
+            {save.isPending ? t`Saving…` : t`Connect plugin`}
+          </button>
+          {verified ? (
+            <span role="status" className="text-sm text-emerald-300">
+              <Trans>Plugin ready</Trans>
+            </span>
+          ) : null}
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default PluginConnectionSetup;

@@ -9,6 +9,8 @@ import MetadataProvidersAdmin from '../MetadataProvidersAdmin';
 
 // The lookup backlog section has its own test (MetadataLookupBacklog.test.tsx).
 vi.mock('../MetadataLookupBacklog', () => ({ default: () => null }));
+// The plugin connection form has its own test (PluginConnectionSetup.test.tsx).
+vi.mock('../PluginConnectionSetup', () => ({ default: () => null }));
 
 const renderPage = () => {
   if (!i18n.locale) {

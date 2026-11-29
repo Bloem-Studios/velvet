@@ -47,7 +47,7 @@ msgstr "· ب:"
 msgid "”? This action cannot be undone."
 msgstr "» را حذف کنید؟ این عمل قابل بازگشت نیست."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:708
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:709
 #: src/components/problemReports/ProblemReportDialog.tsx:307
 msgid "(optional)"
 msgstr "(اختیاری)"
@@ -465,7 +465,7 @@ msgstr "{HANDY_DEVICE_NAME} متصل شد."
 msgid "{HANDY_DEVICE_NAME} connection key"
 msgstr "کلید اتصال {HANDY_DEVICE_NAME}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:147
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:148
 msgid "{held, plural, one {{name} holds # scene cover until its plugin is ready.} other {{name} holds # scene covers until its plugin is ready.}}"
 msgstr "{held, plural, one {{name} تا آماده شدن افزونه‌اش # جلد صحنه را نگه می‌دارد.} other {{name} تا آماده شدن افزونه‌اش # جلد صحنه را نگه می‌دارد.}}"
 
@@ -626,7 +626,7 @@ msgstr "شناسهٔ {provider} پیشنهادشده برای جابه‌جای�
 msgid "{provider} person"
 msgstr "شخص در {provider}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:433
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:434
 msgid "{providerName} can search your existing scenes for matches now, or leave it to future scans."
 msgstr "{providerName} می‌تواند همین حالا صحنه‌های موجود شما را برای یافتن تطابق جستجو کند، یا می‌توانید آن را به اسکن‌های بعدی بسپارید."
 
@@ -687,19 +687,19 @@ msgstr "{remainingDuration} باقی‌مانده از {totalDuration}"
 msgid "{remainingMinutes} min remaining of {totalDuration}"
 msgstr "{remainingMinutes} دقیقه از {totalDuration} باقی مانده است"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:175
 msgid "{role} · approved"
 msgstr "{role} · تأییدشده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:176
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:177
 msgid "{role} · approved by {approver}"
 msgstr "{role} · تأییدشده توسط {approver}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
 msgid "{role} · not approved"
 msgstr "{role} · تأیید نشده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
 msgid "{role} · partially approved"
 msgstr "{role} · تأییدشدهٔ جزئی"
 
@@ -1163,7 +1163,7 @@ msgstr "افزودن گروه"
 msgid "Add performer"
 msgstr "افزودن اجراکننده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1213
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1214
 msgid "Add provider"
 msgstr "افزودن ارائه‌دهنده"
 
@@ -1495,11 +1495,12 @@ msgstr "هر کدام"
 msgid "Any length"
 msgstr "هر مدتی"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
+#: src/app/pages/admin/PluginConnectionSetup.tsx:164
 msgid "API key"
 msgstr "کلید API"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
 msgid "API Key or API Read Access Token"
 msgstr "کلید API یا توکن دسترسی خواندن API"
 
@@ -1541,17 +1542,17 @@ msgstr "اعمال عملیات"
 msgid "Applying…"
 msgstr "در حال اعمال…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
 #: src/components/DevicePairingPanel.tsx:187
 msgid "Approve"
 msgstr "تأیید"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Approve {0}"
 msgstr "تأیید {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:189
 msgid "Approve {host} for {libraryName}"
 msgstr "تأیید {host} برای {libraryName}"
 
@@ -1963,6 +1964,10 @@ msgstr "طاس"
 msgid "Band"
 msgstr "دور زیر سینه"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:129
+msgid "Base URL"
+msgstr "Base URL"
+
 #: src/modules/homepage/components/HomepageFeed.tsx:59
 msgid "Based on What You Watched"
 msgstr "بر اساس آنچه شما تماشا کردید"
@@ -2202,7 +2207,7 @@ msgstr "در حال محاسبه…"
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:558
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:684
 #: src/app/pages/admin/MediaPlayersAdmin.tsx:129
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:465
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:466
 #: src/app/pages/admin/PluginsAdmin.tsx:614
 #: src/app/pages/admin/PluginsAdmin.tsx:652
 #: src/app/pages/PlaylistDetail.tsx:99
@@ -2375,8 +2380,9 @@ msgstr "پیش از تلاش دوباره، نتیجهٔ درون‌ریزی ر�
 msgid "Check GPU access, driver health, and the Media devices status below."
 msgstr "دسترسی به پردازندهٔ گرافیکی، سلامت درایور و وضعیت دستگاه‌های رسانه‌ای را در پایین بررسی کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:938
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/PluginConnectionSetup.tsx:181
 msgid "Check plugin"
 msgstr "بررسی افزونه"
 
@@ -2597,7 +2603,7 @@ msgstr "مینی پلیر را ببندید"
 msgid "Close plugin setup"
 msgstr "بستن راه‌اندازی افزونه‌ها"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:802
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:803
 msgid "Close provider editor"
 msgstr "بستن ویرایشگر ارائه‌دهنده"
 
@@ -2782,13 +2788,25 @@ msgstr "تعارض"
 msgid "Connect"
 msgstr "اتصال"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1090
+#: src/app/pages/admin/PluginConnectionSetup.tsx:65
+msgid "Connect a plugin"
+msgstr "Connect a plugin"
+
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1091
 msgid "Connect a service once. Velvet uses it for every library."
 msgstr "یک سرویس را یک بار متصل کنید. Velvet از آن برای همهٔ کتابخانه‌ها استفاده می‌کند."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:68
+msgid "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
+msgstr "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
 
 #: src/modules/interactive/TimedActionStopControl.tsx:15
 msgid "Connect interactive output"
 msgstr "اتصال خروجی تعاملی"
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:188
+msgid "Connect plugin"
+msgstr "Connect plugin"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:381
 msgid "Connect read-only to Stash v0.31.1, preview every change, then import the exact previewed snapshot. Velvet never modifies your Stash installation."
@@ -2818,7 +2836,7 @@ msgstr "دستگاه های متصل"
 msgid "Connected Jellyfin/Emby clients"
 msgstr "کلاینت‌های Jellyfin/Emby متصل"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1116
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1117
 msgid "Connected services"
 msgstr "سرویس‌های متصل"
 
@@ -2838,7 +2856,7 @@ msgstr "در حال اتصال..."
 msgid "Connecting…"
 msgstr "در حال اتصال…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:481
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:482
 msgid "Connection details"
 msgstr "جزئیات اتصال"
 
@@ -2846,11 +2864,11 @@ msgstr "جزئیات اتصال"
 msgid "Connection failed"
 msgstr "اتصال ناموفق بود"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:549
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:550
 msgid "Connection test failed. Check the settings in Edit."
 msgstr "آزمون اتصال ناموفق بود. تنظیمات را در ویرایش بررسی کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
 msgid "Connection works"
 msgstr "اتصال کار می‌کند"
 
@@ -3044,7 +3062,7 @@ msgstr "بارگیری پخش‌کننده‌های رسانه ممکن نشد �
 msgid "Couldn’t make a pairing code — try again"
 msgstr "ساخت کد جفت‌سازی ممکن نشد — دوباره امتحان کنید"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:85
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:86
 #: src/platform/admin/metadataRefreshReasons.ts:39
 msgid "Couldn't reach {providerName}. Check the endpoint and the server's network, then try again."
 msgstr "دسترسی به {providerName} ممکن نشد. نقطهٔ پایانی و شبکهٔ سرور را بررسی کنید و دوباره تلاش کنید."
@@ -3198,8 +3216,8 @@ msgstr "در حال ایجاد…"
 msgid "Credential handles"
 msgstr "شناسه‌های اطلاعات ورود"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
 msgid "Credentials accepted"
 msgstr "اعتبارنامه پذیرفته شد"
 
@@ -3782,8 +3800,8 @@ msgstr "تصاویر دانلودشده از ارائه‌دهنده در کات
 msgid "Downloads"
 msgstr "دانلودها"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:901
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1294
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:902
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1295
 msgid "Downloads provider profile images into Velvet. Existing manually selected portraits are preserved."
 msgstr "تصاویر پروفایل ارائه‌دهنده را در Velvet دانلود می‌کند. پرتره‌های موجودی که دستی انتخاب شده‌اند حفظ می‌شوند."
 
@@ -3846,7 +3864,7 @@ msgstr "خرابی قبلی پخش مستقیم در دستگاه"
 msgid "Easter eggs"
 msgstr "شگفتی‌های پنهان"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:539
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:540
 #: src/app/pages/CanonicalEntityDetail.tsx:456
 #: src/app/pages/CanonicalEntityDetail.tsx:842
 #: src/app/pages/CanonicalSceneDetail.tsx:1725
@@ -3859,12 +3877,12 @@ msgid "Edit"
 msgstr "ویرایش"
 
 #. placeholder {0}: provider.name
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:797
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:979
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:798
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:980
 msgid "Edit {0}"
 msgstr "ویرایش {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:981
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:982
 msgid "Edit {providerName} in {libraryName}"
 msgstr "ویرایش {providerName} در {libraryName}"
 
@@ -3900,7 +3918,7 @@ msgstr "ویرایش صحنه"
 msgid "Effective preview"
 msgstr "پیش‌نمایش نتیجهٔ نهایی"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:633
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:634
 msgid "Either one works. Find both in <0>{settingsLinkText}</0>."
 msgstr "هر کدام کار می‌کند. هر دو را در <0>{settingsLinkText}</0> پیدا کنید."
 
@@ -3945,7 +3963,7 @@ msgstr "سورپرایزهای UI پنهان بازیگوش را فعال کنی
 msgid "Enable plugin"
 msgstr "فعال کردن افزونه"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:155
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:156
 msgid "Enable the plugin. Turning {name} off also releases them."
 msgstr "افزونه را فعال کنید. خاموش کردن {name} نیز آن‌ها را آزاد می‌کند."
 
@@ -3977,11 +3995,12 @@ msgstr "پایان‌یافته <0>{0}</0>"
 msgid "ended or not this person's"
 msgstr "پایان‌یافته یا متعلق به این فرد نیست"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:706
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:707
+#: src/app/pages/admin/PluginConnectionSetup.tsx:150
 msgid "Endpoint"
 msgstr "نقطهٔ پایانی"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:170
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
 msgid "Endpoint · receives the API key"
 msgstr "نقطه پایانی · کلید API را دریافت می‌کند"
 
@@ -3993,8 +4012,8 @@ msgstr "انگلیسی (بریتانیا)"
 msgid "English (US)"
 msgstr "انگلیسی (ایالات متحده)"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:899
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1292
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:900
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1293
 msgid "Enrich performer profiles and import provider images"
 msgstr "غنی‌سازی پروفایل اجراکنندگان و درون‌ریزی تصاویر ارائه‌دهنده"
 
@@ -4869,7 +4888,7 @@ msgstr "کار GPU/CPU"
 msgid "GPU/CPU work paused"
 msgstr "کار GPU/CPU متوقف شده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:157
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:158
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "به افزونه مجوز http.fetch بدهید، یا آن را به‌روز یا جایگزین کنید. خاموش کردن {name} نیز آن‌ها را آزاد می‌کند."
 
@@ -5009,11 +5028,11 @@ msgid "Hide {0}"
 msgstr "مخفی کردن {0}"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:592
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
 msgid "Hide API key"
 msgstr "پنهان کردن کلید API"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:589
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
 msgid "Hide API Key or API Read Access Token"
 msgstr "مخفی کردن کلید API یا توکن دسترسی خواندن API"
 
@@ -5079,7 +5098,7 @@ msgstr "موقعیت افقی"
 msgid "Host brokers"
 msgstr "واسطه‌های میزبان"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:242
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:243
 msgid "Hosts the plugin may reach"
 msgstr "میزبان‌هایی که افزونه می‌تواند به آن‌ها دسترسی داشته باشد"
 
@@ -5129,7 +5148,7 @@ msgstr "می‌پذیرم که این رویدادها دور انداخته م�
 msgid "I approve the selected permissions and data handling."
 msgstr "مجوزهای انتخاب‌شده و نحوهٔ کار با داده‌ها را تأیید می‌کنم."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1311
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1312
 msgid "I confirm the appropriate TMDB usage tier is configured and attribution and cache requirements will be followed."
 msgstr "تأیید می‌کنم که سطح استفادهٔ مناسب TMDB پیکربندی شده است و الزامات ذکر منبع و کش رعایت خواهد شد."
 
@@ -5207,7 +5226,7 @@ msgstr "تصاویر"
 msgid "Images"
 msgstr "تصاویر"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
 msgid "Images · never receives the API key"
 msgstr "تصاویر · هرگز کلید API را دریافت نمی‌کند"
 
@@ -5252,8 +5271,8 @@ msgstr "نتیجهٔ درون‌ریزی در دسترس نیست"
 msgid "Import result unavailable. This job did not record a recognized metadata outcome. Check the entity and Activity before retrying."
 msgstr "نتیجهٔ درون‌ریزی در دسترس نیست. این کار نتیجهٔ فرادادهٔ شناخته‌شده‌ای ثبت نکرده است. پیش از تلاش دوباره، موجودیت و بخش فعالیت را بررسی کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:869
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:870
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1263
 msgid "Import scene covers"
 msgstr "وارد کردن تصاویر جلد صحنه‌ها"
 
@@ -5720,7 +5739,7 @@ msgstr "جدیدترین از"
 msgid "Latest worker sample, not this job’s resource usage."
 msgstr "آخرین نمونهٔ worker، نه مصرف منابع این کار."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:451
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:452
 msgid "Leave it to future scans"
 msgstr "سپردن به اسکن‌های بعدی"
 
@@ -5760,6 +5779,7 @@ msgstr "کتابخانه‌ها بارگیری نشدند."
 #: src/app/pages/admin/JobOperationsAdmin.tsx:216
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:251
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:428
+#: src/app/pages/admin/PluginConnectionSetup.tsx:113
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:84
 #: src/app/pages/AdminPerformerReview.tsx:49
 #: src/app/pages/CanonicalEntities.tsx:477
@@ -5784,7 +5804,7 @@ msgstr "اسکن کتابخانه"
 msgid "Library sources could not be loaded."
 msgstr "منابع کتابخانه بارگیری نشد."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1148
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1149
 msgid "Library: {libraryName}"
 msgstr "کتابخانه: {libraryName}"
 
@@ -6070,7 +6090,7 @@ msgstr "در حال بارگیری گزارش…"
 msgid "Loading reviews from {0}…"
 msgstr "در حال بارگیری بازبینی‌ها از {0}…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:912
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:913
 msgid "Loading saved API key…"
 msgstr "در حال بارگیری کلید API ذخیره‌شده…"
 
@@ -6584,6 +6604,10 @@ msgstr "استعلام‌های فراداده متوقف شده"
 msgid "Metadata matching"
 msgstr "تطبیق فراداده"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:95
+msgid "Metadata plugin"
+msgstr "Metadata plugin"
+
 #: src/components/BackgroundTaskMonitor.tsx:51
 msgid "Metadata provider errors"
 msgstr "خطاهای ارائه‌دهندهٔ فراداده"
@@ -6593,7 +6617,7 @@ msgid "Metadata provider unavailable"
 msgstr "ارائه‌دهندهٔ فراداده در دسترس نیست"
 
 #: src/app/pages/Admin.tsx:59
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1087
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1088
 #: src/components/EntityMetadataRefresh.tsx:1290
 msgid "Metadata providers"
 msgstr "ارائه‌دهندگان فراداده"
@@ -6883,22 +6907,22 @@ msgid "Needs attention"
 msgstr "نیاز به توجه"
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:128
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
 msgid "Needs plugin {0}, which ships with Velvet: install it from Plugins."
 msgstr "به افزونه {0} نیاز دارد که همراه Velvet ارائه می‌شود: آن را از افزونه‌ها نصب کنید."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:131
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:132
 msgid "Needs plugin {0}: enable it in Plugins."
 msgstr "به افزونه {0} نیاز دارد: آن را در افزونه‌ها فعال کنید."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:130
 msgid "Needs plugin {0}: install it from Plugins."
 msgstr "به افزونه {0} نیاز دارد: آن را از افزونه‌ها نصب کنید."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:133
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:134
 msgid "Needs plugin {0}: the installed version cannot fetch metadata. Upgrade it in Plugins."
 msgstr "به افزونه {0} نیاز دارد: نسخه نصب‌شده نمی‌تواند فراداده دریافت کند. آن را در افزونه‌ها به‌روزرسانی کنید."
 
@@ -6975,7 +6999,7 @@ msgstr "انتشارهای جدید"
 msgid "New releases will appear after your followed performers are checked."
 msgstr "انتشارهای جدید پس از بررسی اجراکنندگانی که دنبال می‌کنید نمایش داده می‌شوند."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:439
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:440
 msgid "New scenes are searched as they are scanned either way. Searching now sends a request for each unmatched scene in every library. You can start it later from the provider."
 msgstr "صحنه‌های جدید در هر صورت هنگام اسکن جستجو می‌شوند. جستجوی اکنون برای هر صحنهٔ تطبیق‌نیافته در همهٔ کتابخانه‌ها یک درخواست می‌فرستد. می‌توانید بعداً آن را از ارائه‌دهنده شروع کنید."
 
@@ -7291,7 +7315,7 @@ msgstr "اینجا هیچ ارائه‌دهنده‌ای شناسهٔ مقایس
 msgid "No provider photos available yet."
 msgstr "هنوز عکسی از ارائه‌دهنده در دسترس نیست."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1203
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1204
 #: src/components/EntityMetadataRefresh.tsx:1389
 msgid "No providers connected yet."
 msgstr "هنوز هیچ ارائه‌دهنده‌ای متصل نشده است."
@@ -7341,7 +7365,7 @@ msgstr "هیچ ارائه‌دهندهٔ فرادادهٔ صحنه فعال نی
 msgid "No scenes saved yet"
 msgstr "هنوز هیچ صحنه‌ای ذخیره نشده است"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "No scenes to search yet"
 msgstr "هنوز صحنه‌ای برای جستجو وجود ندارد"
 
@@ -7680,7 +7704,7 @@ msgstr "باز کردن مجموعه من"
 msgid "Open on StashDB:"
 msgstr "در StashDB باز کنید:"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1156
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1157
 msgid "Open Plugins"
 msgstr "باز کردن افزونه‌ها"
 
@@ -7976,7 +8000,7 @@ msgstr "در {time} متوقف شد: {reason}."
 msgid "Paused GPUs: {0}"
 msgstr "GPUهای متوقف‌شده: {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:332
 msgid "Paused until <0>{until}</0>. The service asked Velvet to wait."
 msgstr "تا <0>{until}</0> متوقف شده است. سرویس از Velvet خواسته صبر کند."
 
@@ -8316,9 +8340,10 @@ msgstr "مدیریت افزونه‌ها در این سرور در دسترس ن
 msgid "Plugin package"
 msgstr "بستهٔ افزونه"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
+#: src/app/pages/admin/PluginConnectionSetup.tsx:192
 msgid "Plugin ready"
 msgstr "افزونه آماده است"
 
@@ -8542,7 +8567,7 @@ msgstr "چرخهٔ عمر داده‌های محافظت‌شده"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:67
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:110
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:679
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:680
 msgid "Provider"
 msgstr "ارائه‌دهنده"
 
@@ -8691,7 +8716,7 @@ msgstr "در حال قرار دادن در صف…"
 msgid "Queues the seek video in its background lane; it starts when background processing allows."
 msgstr "ویدیوی جستجوی زمانی را در مسیر پس‌زمینهٔ خودش در صف می‌گذارد؛ وقتی پردازش پس‌زمینه اجازه دهد شروع می‌شود."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Queuing search…"
 msgstr "در حال قرار دادن جستجو در صف…"
 
@@ -8977,7 +9002,7 @@ msgstr "تولید دوبارهٔ نوار پیمایش"
 msgid "Regenerate thumbnail"
 msgstr "تولید دوبارهٔ تصویر بندانگشتی"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:153
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:154
 msgid "Reinstall the plugin, or turn {name} off to release them."
 msgstr "افزونه را دوباره نصب کنید، یا برای آزاد کردن آن‌ها {name} را خاموش کنید."
 
@@ -9350,7 +9375,7 @@ msgstr "نتایج برای «{query}»"
 msgid "Resume"
 msgstr "ادامه"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:337
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:338
 msgid "Resume {name} now"
 msgstr "از سرگیری {name} همین حالا"
 
@@ -9362,11 +9387,11 @@ msgstr "از سرگیری کار GPU/CPU"
 msgid "Resume metadata lookups"
 msgstr "از سرگیری استعلام‌های فراداده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resume now"
 msgstr "از سرگیری همین حالا"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resuming…"
 msgstr "در حال از سرگیری…"
 
@@ -9566,17 +9591,17 @@ msgstr "بازبینی‌های {0} بارگیری نشد."
 msgid "Revision"
 msgstr "بازنگری"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:272
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:273
 msgid "Revoke"
 msgstr "لغو مجوز"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Revoke {0}"
 msgstr "لغو مجوز {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:187
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
 msgid "Revoke {host} for {libraryName}"
 msgstr "لغو مجوز {host} برای {libraryName}"
 
@@ -9709,7 +9734,7 @@ msgstr "هنگام مرور، مجریان را ذخیره کنید تا این�
 msgid "Save policy"
 msgstr "ذخیرهٔ سیاست"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
 msgid "Save provider"
 msgstr "ذخیرهٔ ارائه‌دهنده"
 
@@ -9806,15 +9831,16 @@ msgstr "در حال ذخیرهٔ تغییرات"
 msgid "Saving framing…"
 msgstr "در حال ذخیرهٔ کادربندی…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:923
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:924
 msgid "Saving updates this provider in every library."
 msgstr "ذخیره کردن، این ارائه‌دهنده را در همه کتابخانه‌ها به‌روزرسانی می‌کند."
 
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:188
 #: src/app/pages/admin/FeaturedCategoriesAdmin.tsx:323
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:547
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
+#: src/app/pages/admin/PluginConnectionSetup.tsx:188
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:205
 #: src/components/CatalogEntityEditDialog.tsx:121
 #: src/components/ClipRow.tsx:56
@@ -10010,19 +10036,19 @@ msgstr "جستجو در محتوا"
 msgid "Search everything..."
 msgstr "همه چیز را جستجو کنید ..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Search existing scenes"
 msgstr "جستجو در صحنه‌های موجود"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:458
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:459
 msgid "Search existing scenes now"
 msgstr "جستجو در صحنه‌های موجود همین حالا"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:379
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:380
 msgid "Search existing scenes with {name}"
 msgstr "جستجو در صحنه‌های موجود با {name}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:426
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:427
 msgid "Search existing scenes?"
 msgstr "در صحنه‌های موجود جستجو شود؟"
 
@@ -10058,7 +10084,7 @@ msgstr "یک مقدار را جستجو یا اضافه کنید"
 msgid "Search performers..."
 msgstr "جستجوی اجراکنندگان..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "Search queued"
 msgstr "جستجو در صف است"
 
@@ -10323,8 +10349,8 @@ msgstr "در حال ارسال…"
 msgid "Sending… {sendPercent}%"
 msgstr "در حال ارسال… {sendPercent}%"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:884
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1277
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:885
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1278
 msgid "Sends only compatible hashes and duration to this provider. File paths and media are never sent."
 msgstr "فقط هش‌های سازگار و مدت زمان به این ارائه‌دهنده ارسال می‌شود. مسیرهای فایل و رسانه هرگز ارسال نمی‌شوند."
 
@@ -10519,11 +10545,11 @@ msgid "Show all videos, only VR videos, or hide VR videos while browsing."
 msgstr "نمایش همه ویدیوها، فقط ویدیوهای VR، یا پنهان کردن ویدیوهای VR در حین مرور."
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:594
 msgid "Show API key"
 msgstr "نمایش کلید API"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:591
 msgid "Show API Key or API Read Access Token"
 msgstr "نمایش کلید API یا توکن دسترسی خواندن API"
 
@@ -11243,11 +11269,11 @@ msgstr "نتیجهٔ نهایی"
 msgid "Terms of Service"
 msgstr "شرایط خدمات"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
 msgid "Test"
 msgstr "آزمون"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:502
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:503
 msgid "Test {providerName}"
 msgstr "آزمون {providerName}"
 
@@ -11255,15 +11281,15 @@ msgstr "آزمون {providerName}"
 msgid "Test connection"
 msgstr "آزمایش اتصال"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:940
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1333
 msgid "Test credentials"
 msgstr "آزمایش اعتبارنامه"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:497
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:936
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1329
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:937
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1330
 msgid "Testing…"
 msgstr "در حال آزمایش…"
 
@@ -11386,11 +11412,11 @@ msgstr "پردازندهٔ گرافیکی ۲۴ ساعت است که در دست�
 msgid "The GPU has recovered since"
 msgstr "GPU از آن زمان بهبود یافته است"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:282
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:283
 msgid "The host approval could not be saved for every library. Check the status and try again."
 msgstr "تأیید میزبان برای همهٔ کتابخانه‌ها ذخیره نشد. وضعیت را بررسی کنید و دوباره تلاش کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:287
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:288
 msgid "The host approval could not be saved."
 msgstr "تأیید میزبان ذخیره نشد."
 
@@ -11531,6 +11557,10 @@ msgstr "بارگذاری فهرست افزونه‌ها ممکن نشد."
 msgid "The plugin changed during this operation. Refresh and review it again."
 msgstr "افزونه در حین این عملیات تغییر کرد. صفحه را تازه کنید و دوباره آن را بررسی کنید."
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:81
+msgid "The plugin connection could not be saved. Check the settings and try again."
+msgstr "The plugin connection could not be saved. Check the settings and try again."
+
 #: src/platform/admin/pluginSourcesApi.ts:173
 msgid "The plugin operation could not be completed. Please retry."
 msgstr "عملیات افزونه کامل نشد. لطفاً دوباره تلاش کنید."
@@ -11559,12 +11589,12 @@ msgstr "آزمون ناموفق بود"
 msgid "the probe timed out"
 msgstr "مهلت آزمون تمام شد"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:353
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:354
 msgid "The provider could not be resumed. Try again."
 msgstr "ارائه‌دهنده از سر گرفته نشد. دوباره تلاش کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:838
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1108
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:839
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1109
 msgid "The provider could not be saved. Check the settings and try again."
 msgstr "ارائه‌دهنده ذخیره نشد. تنظیمات را بررسی کنید و دوباره تلاش کنید."
 
@@ -11612,7 +11642,7 @@ msgstr "گزارش‌ها حذف نشدند."
 msgid "The review queue has its own page under Performers → Review."
 msgstr "صف بررسی صفحهٔ خودش را در اجراکنندگان ← بررسی دارد."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:824
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:825
 msgid "The saved API key could not be loaded."
 msgstr "کلید API ذخیره‌شده بارگیری نشد."
 
@@ -11644,7 +11674,7 @@ msgstr "اسکرین‌شاتی که ارسال می‌شود"
 msgid "The screenshot the person sent"
 msgstr "اسکرین‌شاتی که فرد فرستاد"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:397
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:398
 msgid "The search could not be queued. Try again."
 msgstr "جستجو در صف قرار نگرفت. دوباره تلاش کنید."
 
@@ -11695,6 +11725,10 @@ msgstr "سرویس از Velvet خواسته تا آن زمان صبر کند."
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:29
 msgid "The service limited requests, so Velvet waits a minute."
 msgstr "سرویس درخواست‌ها را محدود کرد، بنابراین Velvet یک دقیقه صبر می‌کند."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:142
+msgid "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
+msgstr "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:219
 msgid "The settings couldn't be saved."
@@ -11885,8 +11919,9 @@ msgstr "این افزونه وقتی صفش به حد نگهداری رسید د
 msgid "This provider ID belongs to an existing scene. Matching will add this scene's files to it."
 msgstr "این شناسهٔ ارائه‌دهنده به یک صحنهٔ موجود تعلق دارد. تطبیق، فایل‌های این صحنه را به آن اضافه می‌کند."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:826
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1098
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:827
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1099
+#: src/app/pages/admin/PluginConnectionSetup.tsx:79
 msgid "This provider needs its plugin. Install and enable it in Plugins."
 msgstr "این ارائه‌دهنده به افزونه خود نیاز دارد. آن را در افزونه‌ها نصب و فعال کنید."
 
@@ -11974,8 +12009,8 @@ msgstr "این هفته"
 msgid "This year"
 msgstr "امسال"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:834
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1106
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:835
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1107
 msgid "Those credentials were not accepted. Check the API key and endpoint."
 msgstr "این اعتبارنامه پذیرفته نشد. کلید API و نقطهٔ پایانی را بررسی کنید."
 
@@ -12066,15 +12101,15 @@ msgstr "عنوان"
 msgid "Title, description, identity, or path"
 msgstr "عنوان، توضیحات، هویت یا مسیر"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:88
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:89
 msgid "TMDB rejected this key or token. Check it's current and hasn't been revoked."
 msgstr "TMDB این کلید یا توکن را رد کرد. بررسی کنید که معتبر باشد و لغو نشده باشد."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:584
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:585
 msgid "TMDB's API settings"
 msgstr "تنظیمات API در TMDB"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:586
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:587
 msgid "TMDB's API settings (opens in a new tab)"
 msgstr "تنظیمات API در TMDB (در زبانهٔ جدید باز می‌شود)"
 
@@ -12412,7 +12447,7 @@ msgstr "به‌روزرسانی موجود است"
 msgid "Update needs review: {pluginName} {0} asks for more than this version was granted. {installedVersion} keeps running until you approve it."
 msgstr "به‌روزرسانی نیاز به بازبینی دارد: {pluginName} {0} بیش از آنچه به این نسخه داده شده درخواست می‌کند. {installedVersion} تا زمانی که آن را تأیید کنید به اجرا ادامه می‌دهد."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
 msgid "Update provider"
 msgstr "به‌روزرسانی ارائه‌دهنده"
 
@@ -12485,8 +12520,8 @@ msgstr "استفاده از فریم فعلی در {0}"
 msgid "Use image URL"
 msgstr "استفاده از نشانی تصویر"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:882
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1275
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:883
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1276
 msgid "Use local media fingerprints for scene matching"
 msgstr "استفاده از اثر انگشت رسانهٔ محلی برای تطبیق صحنه"
 

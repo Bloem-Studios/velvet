@@ -47,7 +47,7 @@ msgstr "· ב:"
 msgid "”? This action cannot be undone."
 msgstr "\"? לא ניתן לבטל פעולה זו."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:708
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:709
 #: src/components/problemReports/ProblemReportDialog.tsx:307
 msgid "(optional)"
 msgstr "(אופציונלי)"
@@ -465,7 +465,7 @@ msgstr "{HANDY_DEVICE_NAME} מחובר."
 msgid "{HANDY_DEVICE_NAME} connection key"
 msgstr "מפתח חיבור של {HANDY_DEVICE_NAME}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:147
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:148
 msgid "{held, plural, one {{name} holds # scene cover until its plugin is ready.} other {{name} holds # scene covers until its plugin is ready.}}"
 msgstr "{held, plural, one {{name} מעכב עטיפת סצנה אחת עד שהתוסף שלו יהיה מוכן.} two {{name} מעכב שתי עטיפות סצנה עד שהתוסף שלו יהיה מוכן.} other {{name} מעכב # עטיפות סצנה עד שהתוסף שלו יהיה מוכן.}}"
 
@@ -626,7 +626,7 @@ msgstr "מזהה {provider} שהוצע להעברה"
 msgid "{provider} person"
 msgstr "אדם ב־{provider}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:433
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:434
 msgid "{providerName} can search your existing scenes for matches now, or leave it to future scans."
 msgstr "{providerName} יכול לחפש עכשיו התאמות בסצנות הקיימות שלך, או שאפשר להשאיר זאת לסריקות הבאות."
 
@@ -687,19 +687,19 @@ msgstr "נותרו {remainingDuration} מתוך {totalDuration}"
 msgid "{remainingMinutes} min remaining of {totalDuration}"
 msgstr "נותרו {remainingMinutes} דק׳ מתוך {totalDuration}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:175
 msgid "{role} · approved"
 msgstr "{role} · אושר"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:176
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:177
 msgid "{role} · approved by {approver}"
 msgstr "{role} · אושר על ידי {approver}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
 msgid "{role} · not approved"
 msgstr "{role} · לא אושר"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
 msgid "{role} · partially approved"
 msgstr "{role} · אושר חלקית"
 
@@ -1163,7 +1163,7 @@ msgstr "הוסף קבוצה"
 msgid "Add performer"
 msgstr "הוסף מבצע"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1213
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1214
 msgid "Add provider"
 msgstr "הוסף ספק"
 
@@ -1495,11 +1495,12 @@ msgstr "כלשהו"
 msgid "Any length"
 msgstr "כל אורך"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
+#: src/app/pages/admin/PluginConnectionSetup.tsx:164
 msgid "API key"
 msgstr "מפתח API"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
 msgid "API Key or API Read Access Token"
 msgstr "מפתח API או אסימון גישת קריאה ל-API"
 
@@ -1541,17 +1542,17 @@ msgstr "החל פעולה"
 msgid "Applying…"
 msgstr "מחיל…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
 #: src/components/DevicePairingPanel.tsx:187
 msgid "Approve"
 msgstr "אישור"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Approve {0}"
 msgstr "אישור {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:189
 msgid "Approve {host} for {libraryName}"
 msgstr "אישור {host} עבור {libraryName}"
 
@@ -1963,6 +1964,10 @@ msgstr "קרח"
 msgid "Band"
 msgstr "רצועה"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:129
+msgid "Base URL"
+msgstr "Base URL"
+
 #: src/modules/homepage/components/HomepageFeed.tsx:59
 msgid "Based on What You Watched"
 msgstr "מבוסס על מה שראית"
@@ -2202,7 +2207,7 @@ msgstr "מחשב…"
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:558
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:684
 #: src/app/pages/admin/MediaPlayersAdmin.tsx:129
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:465
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:466
 #: src/app/pages/admin/PluginsAdmin.tsx:614
 #: src/app/pages/admin/PluginsAdmin.tsx:652
 #: src/app/pages/PlaylistDetail.tsx:99
@@ -2375,8 +2380,9 @@ msgstr "בדוק את תוצאת הייבוא ב'פעילות' לפני ניסי
 msgid "Check GPU access, driver health, and the Media devices status below."
 msgstr "יש לבדוק את הגישה למעבד הגרפי, את תקינות מנהל ההתקן ואת מצב התקני המדיה שמופיע בהמשך."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:938
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/PluginConnectionSetup.tsx:181
 msgid "Check plugin"
 msgstr "בדיקת תוסף"
 
@@ -2597,7 +2603,7 @@ msgstr "סגור מיני נגן"
 msgid "Close plugin setup"
 msgstr "סגירת הגדרת התוספים"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:802
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:803
 msgid "Close provider editor"
 msgstr "סגור את עורך הספק"
 
@@ -2782,13 +2788,25 @@ msgstr "התנגשויות"
 msgid "Connect"
 msgstr "לחבר"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1090
+#: src/app/pages/admin/PluginConnectionSetup.tsx:65
+msgid "Connect a plugin"
+msgstr "Connect a plugin"
+
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1091
 msgid "Connect a service once. Velvet uses it for every library."
 msgstr "חבר שירות פעם אחת. Velvet משתמש בו לכל ספרייה."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:68
+msgid "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
+msgstr "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
 
 #: src/modules/interactive/TimedActionStopControl.tsx:15
 msgid "Connect interactive output"
 msgstr "חבר פלט אינטראקטיבי"
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:188
+msgid "Connect plugin"
+msgstr "Connect plugin"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:381
 msgid "Connect read-only to Stash v0.31.1, preview every change, then import the exact previewed snapshot. Velvet never modifies your Stash installation."
@@ -2818,7 +2836,7 @@ msgstr "התקנים מחוברים"
 msgid "Connected Jellyfin/Emby clients"
 msgstr "לקוחות Jellyfin/Emby מחוברים"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1116
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1117
 msgid "Connected services"
 msgstr "שירותים מחוברים"
 
@@ -2838,7 +2856,7 @@ msgstr "מקשר..."
 msgid "Connecting…"
 msgstr "מתחבר…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:481
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:482
 msgid "Connection details"
 msgstr "פרטי החיבור"
 
@@ -2846,11 +2864,11 @@ msgstr "פרטי החיבור"
 msgid "Connection failed"
 msgstr "החיבור נכשל"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:549
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:550
 msgid "Connection test failed. Check the settings in Edit."
 msgstr "בדיקת החיבור נכשלה. בדוק את ההגדרות בעריכה."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
 msgid "Connection works"
 msgstr "החיבור פועל"
 
@@ -3044,7 +3062,7 @@ msgstr "לא ניתן לטעון את נגני המדיה — רעננו את ה
 msgid "Couldn’t make a pairing code — try again"
 msgstr "לא ניתן ליצור קוד צימוד — נסו שוב"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:85
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:86
 #: src/platform/admin/metadataRefreshReasons.ts:39
 msgid "Couldn't reach {providerName}. Check the endpoint and the server's network, then try again."
 msgstr "לא ניתן היה להתחבר אל {providerName}. בדוק את נקודת הקצה ואת הרשת של השרת ונסה שוב."
@@ -3198,8 +3216,8 @@ msgstr "יוצר…"
 msgid "Credential handles"
 msgstr "מזהי פרטי גישה"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
 msgid "Credentials accepted"
 msgstr "פרטי ההתחברות התקבלו"
 
@@ -3782,8 +3800,8 @@ msgstr "לא ניתן היה לשמור בקטלוג את התמונות שהו�
 msgid "Downloads"
 msgstr "הורדות"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:901
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1294
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:902
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1295
 msgid "Downloads provider profile images into Velvet. Existing manually selected portraits are preserved."
 msgstr "מוריד תמונות פרופיל מהספק אל Velvet. דיוקנאות שנבחרו ידנית יישמרו."
 
@@ -3846,7 +3864,7 @@ msgstr "כשל קודם בניגון ישיר במכשיר"
 msgid "Easter eggs"
 msgstr "ביצי פסחא"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:539
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:540
 #: src/app/pages/CanonicalEntityDetail.tsx:456
 #: src/app/pages/CanonicalEntityDetail.tsx:842
 #: src/app/pages/CanonicalSceneDetail.tsx:1725
@@ -3859,12 +3877,12 @@ msgid "Edit"
 msgstr "ערוך"
 
 #. placeholder {0}: provider.name
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:797
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:979
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:798
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:980
 msgid "Edit {0}"
 msgstr "ערוך את {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:981
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:982
 msgid "Edit {providerName} in {libraryName}"
 msgstr "ערוך את {providerName} ב-{libraryName}"
 
@@ -3900,7 +3918,7 @@ msgstr "ערוך סצנה"
 msgid "Effective preview"
 msgstr "תצוגה מקדימה בפועל"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:633
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:634
 msgid "Either one works. Find both in <0>{settingsLinkText}</0>."
 msgstr "כל אחד מהם מתאים. את שניהם אפשר למצוא ב-<0>{settingsLinkText}</0>."
 
@@ -3945,7 +3963,7 @@ msgstr "אפשר הפתעות UI נסתרות שובבות."
 msgid "Enable plugin"
 msgstr "הפעל תוסף"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:155
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:156
 msgid "Enable the plugin. Turning {name} off also releases them."
 msgstr "הפעל את התוסף. כיבוי של {name} משחרר אותן גם כן."
 
@@ -3977,11 +3995,12 @@ msgstr "הסתיים <0>{0}</0>"
 msgid "ended or not this person's"
 msgstr "הסתיימה או שאינה של האדם הזה"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:706
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:707
+#: src/app/pages/admin/PluginConnectionSetup.tsx:150
 msgid "Endpoint"
 msgstr "נקודת קצה"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:170
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
 msgid "Endpoint · receives the API key"
 msgstr "נקודת קצה · מקבלת את מפתח ה-API"
 
@@ -3993,8 +4012,8 @@ msgstr "אנגלית (בריטניה)"
 msgid "English (US)"
 msgstr "אנגלית (ארה\"ב)"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:899
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1292
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:900
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1293
 msgid "Enrich performer profiles and import provider images"
 msgstr "העשר פרופילי מבצעים וייבא תמונות מספקים"
 
@@ -4869,7 +4888,7 @@ msgstr "עבודת GPU/CPU"
 msgid "GPU/CPU work paused"
 msgstr "עבודת GPU/CPU מושהית"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:157
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:158
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "הענק לתוסף את http.fetch, או עדכן או החלף אותו. כיבוי של {name} משחרר אותן גם כן."
 
@@ -5009,11 +5028,11 @@ msgid "Hide {0}"
 msgstr "הסתר את {0}"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:592
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
 msgid "Hide API key"
 msgstr "הסתר מפתח API"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:589
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
 msgid "Hide API Key or API Read Access Token"
 msgstr "הסתר את מפתח ה-API או את אסימון גישת הקריאה ל-API"
 
@@ -5079,7 +5098,7 @@ msgstr "מיקום אופקי"
 msgid "Host brokers"
 msgstr "מתווכי מארח"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:242
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:243
 msgid "Hosts the plugin may reach"
 msgstr "מארחים שהתוסף רשאי לגשת אליהם"
 
@@ -5129,7 +5148,7 @@ msgstr "אני מאשר שהאירועים האלה יימחקו ושלא נית
 msgid "I approve the selected permissions and data handling."
 msgstr "אני מאשר את ההרשאות שנבחרו ואת אופן הטיפול בנתונים."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1311
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1312
 msgid "I confirm the appropriate TMDB usage tier is configured and attribution and cache requirements will be followed."
 msgstr "אני מאשר שרמת השימוש המתאימה של TMDB מוגדרת ושדרישות הייחוס והמטמון יקוימו."
 
@@ -5207,7 +5226,7 @@ msgstr "תמונות"
 msgid "Images"
 msgstr "תמונות"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
 msgid "Images · never receives the API key"
 msgstr "תמונות · לעולם לא מקבלות את מפתח ה-API"
 
@@ -5252,8 +5271,8 @@ msgstr "תוצאת הייבוא אינה זמינה"
 msgid "Import result unavailable. This job did not record a recognized metadata outcome. Check the entity and Activity before retrying."
 msgstr "תוצאת הייבוא אינה זמינה. משימה זו לא תיעדה תוצאת מטא-נתונים מוכרת. בדוק את הישות ואת 'פעילות' לפני ניסיון חוזר."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:869
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:870
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1263
 msgid "Import scene covers"
 msgstr "ייבוא תמונות שער של סצנות"
 
@@ -5720,7 +5739,7 @@ msgstr "האחרון מ"
 msgid "Latest worker sample, not this job’s resource usage."
 msgstr "הדגימה האחרונה של ה-worker, לא צריכת המשאבים של המשימה הזו."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:451
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:452
 msgid "Leave it to future scans"
 msgstr "השאר לסריקות הבאות"
 
@@ -5760,6 +5779,7 @@ msgstr "לא ניתן היה לטעון את הספריות."
 #: src/app/pages/admin/JobOperationsAdmin.tsx:216
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:251
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:428
+#: src/app/pages/admin/PluginConnectionSetup.tsx:113
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:84
 #: src/app/pages/AdminPerformerReview.tsx:49
 #: src/app/pages/CanonicalEntities.tsx:477
@@ -5784,7 +5804,7 @@ msgstr "סריקת ספרייה"
 msgid "Library sources could not be loaded."
 msgstr "לא ניתן היה לטעון את מקורות הספרייה."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1148
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1149
 msgid "Library: {libraryName}"
 msgstr "ספרייה: {libraryName}"
 
@@ -6070,7 +6090,7 @@ msgstr "טוען דיווח…"
 msgid "Loading reviews from {0}…"
 msgstr "טוען סקירות מ-{0}…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:912
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:913
 msgid "Loading saved API key…"
 msgstr "טוען את מפתח ה-API השמור…"
 
@@ -6584,6 +6604,10 @@ msgstr "שאילתות המטא-נתונים מושהות"
 msgid "Metadata matching"
 msgstr "התאמת מטא-נתונים"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:95
+msgid "Metadata plugin"
+msgstr "Metadata plugin"
+
 #: src/components/BackgroundTaskMonitor.tsx:51
 msgid "Metadata provider errors"
 msgstr "שגיאות של ספקי מטא-נתונים"
@@ -6593,7 +6617,7 @@ msgid "Metadata provider unavailable"
 msgstr "ספק המטא-נתונים אינו זמין"
 
 #: src/app/pages/Admin.tsx:59
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1087
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1088
 #: src/components/EntityMetadataRefresh.tsx:1290
 msgid "Metadata providers"
 msgstr "ספקי מטא-נתונים"
@@ -6883,22 +6907,22 @@ msgid "Needs attention"
 msgstr "דורש תשומת לב"
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:128
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
 msgid "Needs plugin {0}, which ships with Velvet: install it from Plugins."
 msgstr "נדרש התוסף {0}, שמגיע עם Velvet: התקינו אותו מדף התוספים."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:131
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:132
 msgid "Needs plugin {0}: enable it in Plugins."
 msgstr "נדרש התוסף {0}: הפעילו אותו בדף התוספים."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:130
 msgid "Needs plugin {0}: install it from Plugins."
 msgstr "נדרש התוסף {0}: התקינו אותו מדף התוספים."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:133
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:134
 msgid "Needs plugin {0}: the installed version cannot fetch metadata. Upgrade it in Plugins."
 msgstr "נדרש התוסף {0}: הגרסה המותקנת אינה יכולה לאחזר מטא-נתונים. עדכנו אותו בדף התוספים."
 
@@ -6975,7 +6999,7 @@ msgstr "מהדורות חדשות"
 msgid "New releases will appear after your followed performers are checked."
 msgstr "מהדורות חדשות יופיעו אחרי שהמבצעים שאתה עוקב אחריהם ייבדקו."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:439
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:440
 msgid "New scenes are searched as they are scanned either way. Searching now sends a request for each unmatched scene in every library. You can start it later from the provider."
 msgstr "סצנות חדשות נבדקות בכל מקרה כשהן נסרקות. חיפוש עכשיו שולח בקשה לכל סצנה ללא התאמה בכל ספרייה. אפשר להתחיל אותו מאוחר יותר מהספק."
 
@@ -7291,7 +7315,7 @@ msgstr "כאן אף ספק לא מקרדט מזהה שמושווה."
 msgid "No provider photos available yet."
 msgstr "עדיין אין תמונות זמינות מספקים."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1203
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1204
 #: src/components/EntityMetadataRefresh.tsx:1389
 msgid "No providers connected yet."
 msgstr "עדיין לא חוברו ספקים."
@@ -7341,7 +7365,7 @@ msgstr "לא מופעל אף ספק מטא-נתונים לסצנות."
 msgid "No scenes saved yet"
 msgstr "עדיין לא נשמרו סצנות"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "No scenes to search yet"
 msgstr "אין עדיין סצנות לחיפוש"
 
@@ -7680,7 +7704,7 @@ msgstr "פתח את האוסף שלי"
 msgid "Open on StashDB:"
 msgstr "פתח ב־StashDB:"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1156
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1157
 msgid "Open Plugins"
 msgstr "פתיחת התוספים"
 
@@ -7976,7 +8000,7 @@ msgstr "הושהה ב-{time}: {reason}."
 msgid "Paused GPUs: {0}"
 msgstr "מעבדי GPU מושהים: {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:332
 msgid "Paused until <0>{until}</0>. The service asked Velvet to wait."
 msgstr "מושהה עד <0>{until}</0>. השירות ביקש מ-Velvet להמתין."
 
@@ -8316,9 +8340,10 @@ msgstr "ניהול תוספים אינו זמין בשרת הזה."
 msgid "Plugin package"
 msgstr "חבילת תוסף"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
+#: src/app/pages/admin/PluginConnectionSetup.tsx:192
 msgid "Plugin ready"
 msgstr "התוסף מוכן"
 
@@ -8542,7 +8567,7 @@ msgstr "מחזור חיים של נתונים מוגנים"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:67
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:110
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:679
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:680
 msgid "Provider"
 msgstr "ספק"
 
@@ -8691,7 +8716,7 @@ msgstr "מוסיף לתור…"
 msgid "Queues the seek video in its background lane; it starts when background processing allows."
 msgstr "מוסיף את וידאו הדילוג לנתיב הרקע שלו; הוא יתחיל כשהעיבוד ברקע יאפשר."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Queuing search…"
 msgstr "מוסיף את החיפוש לתור…"
 
@@ -8977,7 +9002,7 @@ msgstr "צור מחדש פס גלילה"
 msgid "Regenerate thumbnail"
 msgstr "צור מחדש תמונה ממוזערת"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:153
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:154
 msgid "Reinstall the plugin, or turn {name} off to release them."
 msgstr "התקן מחדש את התוסף, או כבה את {name} כדי לשחרר אותן."
 
@@ -9350,7 +9375,7 @@ msgstr "תוצאות עבור \"{query}\""
 msgid "Resume"
 msgstr "המשך"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:337
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:338
 msgid "Resume {name} now"
 msgstr "חדש את {name} עכשיו"
 
@@ -9362,11 +9387,11 @@ msgstr "חדש את עבודת ה-GPU/CPU"
 msgid "Resume metadata lookups"
 msgstr "חדש את שאילתות המטא-נתונים"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resume now"
 msgstr "חדש עכשיו"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resuming…"
 msgstr "מחדש…"
 
@@ -9566,17 +9591,17 @@ msgstr "לא ניתן היה לטעון סקירות מ-{0}."
 msgid "Revision"
 msgstr "מהדורה"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:272
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:273
 msgid "Revoke"
 msgstr "ביטול הרשאה"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Revoke {0}"
 msgstr "ביטול הרשאה של {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:187
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
 msgid "Revoke {host} for {libraryName}"
 msgstr "ביטול הרשאה של {host} עבור {libraryName}"
 
@@ -9709,7 +9734,7 @@ msgstr "שמרו מבצעים בזמן הגלישה והם יופיעו כאן."
 msgid "Save policy"
 msgstr "שמור מדיניות"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
 msgid "Save provider"
 msgstr "שמור ספק"
 
@@ -9806,15 +9831,16 @@ msgstr "שומר שינויים"
 msgid "Saving framing…"
 msgstr "שומר מסגור…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:923
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:924
 msgid "Saving updates this provider in every library."
 msgstr "השמירה מעדכנת את הספק הזה בכל ספרייה."
 
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:188
 #: src/app/pages/admin/FeaturedCategoriesAdmin.tsx:323
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:547
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
+#: src/app/pages/admin/PluginConnectionSetup.tsx:188
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:205
 #: src/components/CatalogEntityEditDialog.tsx:121
 #: src/components/ClipRow.tsx:56
@@ -10010,19 +10036,19 @@ msgstr "חיפוש תוכן"
 msgid "Search everything..."
 msgstr "חפש הכל..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Search existing scenes"
 msgstr "חפש בסצנות הקיימות"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:458
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:459
 msgid "Search existing scenes now"
 msgstr "חפש עכשיו בסצנות הקיימות"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:379
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:380
 msgid "Search existing scenes with {name}"
 msgstr "חפש בסצנות הקיימות עם {name}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:426
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:427
 msgid "Search existing scenes?"
 msgstr "לחפש בסצנות הקיימות?"
 
@@ -10058,7 +10084,7 @@ msgstr "חפש או הוסף ערך"
 msgid "Search performers..."
 msgstr "חפש מבצעים..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "Search queued"
 msgstr "החיפוש בתור"
 
@@ -10323,8 +10349,8 @@ msgstr "שולח…"
 msgid "Sending… {sendPercent}%"
 msgstr "שולח… {sendPercent}%"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:884
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1277
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:885
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1278
 msgid "Sends only compatible hashes and duration to this provider. File paths and media are never sent."
 msgstr "שולח לספק זה רק גיבובים תואמים ומשך. נתיבי קבצים ומדיה לעולם אינם נשלחים."
 
@@ -10519,11 +10545,11 @@ msgid "Show all videos, only VR videos, or hide VR videos while browsing."
 msgstr "הצג את כל הסרטונים, רק סרטוני VR, או הסתר סרטוני VR בזמן הגלישה."
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:594
 msgid "Show API key"
 msgstr "הצג מפתח API"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:591
 msgid "Show API Key or API Read Access Token"
 msgstr "הצג את מפתח ה-API או את אסימון גישת הקריאה ל-API"
 
@@ -11243,11 +11269,11 @@ msgstr "תוצאה סופית"
 msgid "Terms of Service"
 msgstr "תנאים והגבלות"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
 msgid "Test"
 msgstr "בדוק"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:502
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:503
 msgid "Test {providerName}"
 msgstr "בדוק את {providerName}"
 
@@ -11255,15 +11281,15 @@ msgstr "בדוק את {providerName}"
 msgid "Test connection"
 msgstr "בדוק חיבור"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:940
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1333
 msgid "Test credentials"
 msgstr "בדוק פרטי התחברות"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:497
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:936
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1329
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:937
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1330
 msgid "Testing…"
 msgstr "בודק…"
 
@@ -11386,11 +11412,11 @@ msgstr "המעבד הגרפי אינו זמין כבר 24 שעות. משימות
 msgid "The GPU has recovered since"
 msgstr "ה-GPU התאושש מאז"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:282
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:283
 msgid "The host approval could not be saved for every library. Check the status and try again."
 msgstr "לא ניתן היה לשמור את אישור המארח לכל ספרייה. בדוק את המצב ונסה שוב."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:287
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:288
 msgid "The host approval could not be saved."
 msgstr "לא ניתן היה לשמור את אישור המארח."
 
@@ -11531,6 +11557,10 @@ msgstr "לא ניתן היה לטעון את קטלוג התוספים."
 msgid "The plugin changed during this operation. Refresh and review it again."
 msgstr "התוסף השתנה במהלך הפעולה הזו. רעננו ובדקו אותו שוב."
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:81
+msgid "The plugin connection could not be saved. Check the settings and try again."
+msgstr "The plugin connection could not be saved. Check the settings and try again."
+
 #: src/platform/admin/pluginSourcesApi.ts:173
 msgid "The plugin operation could not be completed. Please retry."
 msgstr "לא ניתן היה להשלים את פעולת התוסף. נסו שוב."
@@ -11559,12 +11589,12 @@ msgstr "הבדיקה נכשלה"
 msgid "the probe timed out"
 msgstr "הבדיקה חרגה מהזמן"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:353
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:354
 msgid "The provider could not be resumed. Try again."
 msgstr "לא ניתן היה לחדש את הספק. נסה שוב."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:838
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1108
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:839
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1109
 msgid "The provider could not be saved. Check the settings and try again."
 msgstr "לא ניתן היה לשמור את הספק. בדוק את ההגדרות ונסה שוב."
 
@@ -11612,7 +11642,7 @@ msgstr "לא ניתן היה למחוק את הדיווחים."
 msgid "The review queue has its own page under Performers → Review."
 msgstr "לתור הבדיקה יש עמוד משלו תחת מבצעים → בדיקה."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:824
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:825
 msgid "The saved API key could not be loaded."
 msgstr "לא ניתן היה לטעון את מפתח ה-API השמור."
 
@@ -11644,7 +11674,7 @@ msgstr "צילום המסך שיישלח"
 msgid "The screenshot the person sent"
 msgstr "צילום המסך שהאדם שלח"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:397
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:398
 msgid "The search could not be queued. Try again."
 msgstr "לא ניתן היה להוסיף את החיפוש לתור. נסה שוב."
 
@@ -11695,6 +11725,10 @@ msgstr "השירות ביקש מ-Velvet להמתין עד אז."
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:29
 msgid "The service limited requests, so Velvet waits a minute."
 msgstr "השירות הגביל בקשות, ולכן Velvet ממתין דקה."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:142
+msgid "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
+msgstr "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:219
 msgid "The settings couldn't be saved."
@@ -11885,8 +11919,9 @@ msgstr "התוסף הזה הפסיק לקבל אירועים כשהתור שלו
 msgid "This provider ID belongs to an existing scene. Matching will add this scene's files to it."
 msgstr "מזהה ספק זה שייך לסצנה קיימת. ההתאמה תוסיף אליה את הקבצים של סצנה זו."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:826
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1098
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:827
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1099
+#: src/app/pages/admin/PluginConnectionSetup.tsx:79
 msgid "This provider needs its plugin. Install and enable it in Plugins."
 msgstr "ספק זה זקוק לתוסף שלו. התקינו והפעילו אותו בדף התוספים."
 
@@ -11974,8 +12009,8 @@ msgstr "השבוע"
 msgid "This year"
 msgstr "השנה"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:834
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1106
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:835
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1107
 msgid "Those credentials were not accepted. Check the API key and endpoint."
 msgstr "פרטי ההתחברות האלה לא התקבלו. בדוק את מפתח ה-API ואת נקודת הקצה."
 
@@ -12066,15 +12101,15 @@ msgstr "כותרת"
 msgid "Title, description, identity, or path"
 msgstr "כותרת, תיאור, זהות או נתיב"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:88
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:89
 msgid "TMDB rejected this key or token. Check it's current and hasn't been revoked."
 msgstr "TMDB דחה את המפתח או האסימון הזה. ודא שהוא בתוקף ושלא בוטל."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:584
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:585
 msgid "TMDB's API settings"
 msgstr "הגדרות ה-API של TMDB"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:586
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:587
 msgid "TMDB's API settings (opens in a new tab)"
 msgstr "הגדרות ה-API של TMDB (נפתח בכרטיסייה חדשה)"
 
@@ -12412,7 +12447,7 @@ msgstr "יש עדכון זמין"
 msgid "Update needs review: {pluginName} {0} asks for more than this version was granted. {installedVersion} keeps running until you approve it."
 msgstr "העדכון דורש בדיקה: {pluginName} {0} מבקש יותר ממה שהוענק לגרסה הזו. {installedVersion} ממשיך לפעול עד שתאשר אותו."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
 msgid "Update provider"
 msgstr "עדכן ספק"
 
@@ -12485,8 +12520,8 @@ msgstr "השתמש בפריים הנוכחי ב-{0}"
 msgid "Use image URL"
 msgstr "השתמש בכתובת URL של תמונה"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:882
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1275
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:883
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1276
 msgid "Use local media fingerprints for scene matching"
 msgstr "השתמש בטביעות אצבע של מדיה מקומית להתאמת סצנות"
 
