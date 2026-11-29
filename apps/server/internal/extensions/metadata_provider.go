@@ -42,7 +42,8 @@ import (
 // one of the reserved handles below and injected by the broker only into a
 // request to a manifest host or the approved provider endpoint host; the
 // plugin chooses the handle (and therefore the header or query scheme), never
-// the header or parameter name or the value. A plugin that declares
+// the value. A reviewed manifest may name the header or parameter for its own
+// handles with credentialPlacements. A plugin that declares
 // MetadataCredentialQueryAPIKey is also told the bound credential's kind, so it
 // can pick the handle that kind needs for each request.
 const (
@@ -156,6 +157,11 @@ type MetadataProviderPlugin struct {
 	ProviderEndpointHosts bool
 	CredentialHandles     []string
 	IdentityURLs          []string
+	// CredentialPlacements are the manifest's own credential placements.
+	CredentialPlacements []CredentialPlacement
+	// AdministratorBaseURL is true when the provider endpoint is an
+	// administrator-entered base URL (see HTTPBrokerDeclaration).
+	AdministratorBaseURL bool
 	// PendingCredentialHandles are the credential handles of an update staged
 	// for review, which the plugin cannot use until it is approved.
 	PendingCredentialHandles []string
@@ -395,6 +401,8 @@ func metadataProviderPlugin(item Installation) MetadataProviderPlugin {
 		plugin.AllowedHosts = append([]string(nil), item.Manifest.HTTPBroker.AllowedHosts...)
 		plugin.ProviderEndpointHosts = item.Manifest.HTTPBroker.ProviderEndpointHosts
 		plugin.CredentialHandles = append([]string(nil), item.Manifest.HTTPBroker.CredentialHandles...)
+		plugin.CredentialPlacements = append([]CredentialPlacement(nil), item.Manifest.HTTPBroker.CredentialPlacements...)
+		plugin.AdministratorBaseURL = item.Manifest.HTTPBroker.AdministratorBaseURL
 	}
 	if item.PendingUpdate != nil && item.PendingUpdate.Manifest.HTTPBroker != nil {
 		plugin.PendingCredentialHandles = append([]string(nil),
@@ -438,7 +446,7 @@ func (registry *Registry) InvokeMetadataProvider(ctx context.Context, id string,
 		return request
 	}, metadataBinding{
 		credential: call.Credential, hosts: call.ApprovedHosts, maxRequests: call.MaxRequests,
-		maxResponseBytes: call.MaxResponseBytes})
+		maxResponseBytes: call.MaxResponseBytes, endpoint: call.Request.Provider.Endpoint})
 	result := MetadataProviderResult{Plugin: invocation.plugin, Requests: invocation.requests, Throttle: invocation.throttle}
 	if err != nil {
 		return result, err
@@ -472,7 +480,8 @@ func (registry *Registry) InvokeMetadataCandidateImages(ctx context.Context, id 
 			Candidate MetadataCandidate     `json:"candidate"`
 		}{Provider: provider, Candidate: call.Candidate}
 	}, metadataBinding{credential: call.Credential,
-		hosts: call.ApprovedHosts, maxRequests: call.MaxRequests, maxResponseBytes: call.MaxResponseBytes})
+		hosts: call.ApprovedHosts, maxRequests: call.MaxRequests, maxResponseBytes: call.MaxResponseBytes,
+		endpoint: call.Provider.Endpoint})
 	result := MetadataCandidateImagesResult{Plugin: invocation.plugin, Requests: invocation.requests, Throttle: invocation.throttle}
 	if err != nil {
 		return result, err
@@ -491,6 +500,9 @@ type metadataBinding struct {
 	hosts            MetadataApprovedHosts
 	maxRequests      int
 	maxResponseBytes int64
+	// endpoint is the provider endpoint; it binds the broker's base URL for
+	// a plugin that declares administratorBaseUrl.
+	endpoint string
 }
 
 // metadataInvocation is one completed plugin call before its envelope is
@@ -555,8 +567,12 @@ func (registry *Registry) invokeMetadataOperation(ctx context.Context, id, opera
 	}
 	options := &invocationOptions{maxRequests: binding.maxRequests, maxResponseBytes: binding.maxResponseBytes,
 		providerHosts: binding.hosts.brokerHosts()}
+	if plugin.AdministratorBaseURL {
+		options.providerBaseURL = binding.endpoint
+	}
 	if binding.credential != "" {
-		options.credentials = metadataCredentialStore{extensionID: id, value: binding.credential}
+		options.credentials = metadataCredentialStore{extensionID: id, value: binding.credential,
+			placements: plugin.CredentialPlacements}
 	}
 	requestID := metadataRequestID()
 	response, err := registry.invokeMetadataPlugin(ctx, id, credential, requestID, payload, options)
@@ -849,10 +865,21 @@ func jsonObject(value json.RawMessage, limit int) bool {
 }
 
 // metadataCredentialStore binds one Core-held credential to the reserved
-// handles of one extension for one invocation.
+// handles and the manifest's placements of one extension for one invocation.
 type metadataCredentialStore struct {
 	extensionID string
 	value       string
+	placements  []CredentialPlacement
+}
+
+// reservedMetadataCredentialHandle reports a handle whose placement Core
+// fixes, which a manifest cannot redeclare.
+func reservedMetadataCredentialHandle(handle string) bool {
+	switch handle {
+	case MetadataCredentialBearer, MetadataCredentialAPIKey, MetadataCredentialQueryAPIKey:
+		return true
+	}
+	return false
 }
 
 func (store metadataCredentialStore) ResolveExtensionCredential(ctx context.Context, extensionID, handle string) (extensionbroker.Credential, error) {
@@ -872,9 +899,17 @@ func (store metadataCredentialStore) ResolveExtensionCredential(ctx context.Cont
 			return extensionbroker.Credential{}, extensionbroker.ErrCredentialUnavailable
 		}
 		return extensionbroker.Credential{QueryName: "api_key", QueryValue: store.value}, nil
-	default:
-		return extensionbroker.Credential{}, extensionbroker.ErrCredentialUnavailable
 	}
+	for _, placement := range store.placements {
+		if placement.Handle != handle {
+			continue
+		}
+		if placement.Query != "" {
+			return extensionbroker.Credential{QueryName: placement.Query, QueryValue: store.value}, nil
+		}
+		return extensionbroker.Credential{HeaderName: placement.Header, HeaderValue: placement.Prefix + store.value}, nil
+	}
+	return extensionbroker.Credential{}, extensionbroker.ErrCredentialUnavailable
 }
 
 func metadataRequestID() string {

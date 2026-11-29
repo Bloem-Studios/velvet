@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -28,6 +29,8 @@ const (
 	maximumTimeout       = 30 * time.Second
 	maximumRedirects     = 3
 	maximumHeaderBytes   = 16 << 10
+	// maximumRequestInterval bounds one host's pacing interval.
+	maximumRequestInterval = time.Minute
 )
 
 // MaximumRetryAfter bounds a provider's Retry-After, as Core's built-in
@@ -50,6 +53,8 @@ type Service struct {
 	audit       AuditRecorder
 	transport   http.RoundTripper
 	admission   chan struct{}
+	// pacers holds one *hostPacer per extension and host.
+	pacers sync.Map
 }
 
 type Invocation struct {
@@ -68,6 +73,9 @@ type compiledPolicy struct {
 	timeout          time.Duration
 	maxRedirects     int
 	credentials      CredentialStore
+	// baseHost and basePath confine requests to the provider base URL's host.
+	baseHost, basePath string
+	intervals          map[string]time.Duration
 }
 
 func New(config Config) (*Service, error) {
@@ -131,6 +139,12 @@ func (invocation *Invocation) Do(ctx context.Context, request Request) (Response
 	if credential.QueryName != "" && !queryCredentialFits(target, credential.QueryName) {
 		_ = invocation.recordOutcome(ctx, audit, "denied", 0)
 		return Response{}, fmt.Errorf("%w: the URL already carries the credential parameter", ErrDenied)
+	}
+	if interval := invocation.policy.intervals[strings.ToLower(target.Hostname())]; interval > 0 {
+		if err := invocation.service.pace(ctx, invocation.policy.extensionID, strings.ToLower(target.Hostname()), interval); err != nil {
+			_ = invocation.recordOutcome(ctx, audit, "cancelled", 0)
+			return Response{}, err
+		}
 	}
 	select {
 	case invocation.service.admission <- struct{}{}:
@@ -371,7 +385,98 @@ func compilePolicy(policy Policy) (compiledPolicy, error) {
 		}
 		compiled.methods[method] = struct{}{}
 	}
+	if policy.ProviderBaseURL != "" {
+		host, basePath, ok := parseProviderBaseURL(policy.ProviderBaseURL)
+		if !ok || !policy.ProviderEndpointHosts || policy.MaxRedirects != 0 {
+			return compiledPolicy{}, fmt.Errorf("%w: invalid provider base URL", ErrDenied)
+		}
+		compiled.baseHost, compiled.basePath = host, basePath
+	}
+	if len(policy.MinRequestIntervals) > maximumAllowedHosts {
+		return compiledPolicy{}, fmt.Errorf("%w: too many paced hosts", ErrDenied)
+	}
+	compiled.intervals = make(map[string]time.Duration, len(policy.MinRequestIntervals))
+	for host, interval := range policy.MinRequestIntervals {
+		host = strings.ToLower(strings.TrimSpace(host))
+		if !validDomainName(host) || interval <= 0 || interval > maximumRequestInterval {
+			return compiledPolicy{}, fmt.Errorf("%w: invalid request pacing", ErrDenied)
+		}
+		compiled.intervals[host] = interval
+	}
 	return compiled, nil
+}
+
+// ParseProviderBaseURL normalizes an administrator-entered provider base
+// URL: https on the default port, a domain name, and a plain path with no
+// query, fragment, user information, or dot segments. It returns the URL
+// without a trailing slash.
+func ParseProviderBaseURL(raw string) (string, bool) {
+	host, basePath, ok := parseProviderBaseURL(raw)
+	if !ok {
+		return "", false
+	}
+	return "https://" + host + basePath, true
+}
+
+func parseProviderBaseURL(raw string) (string, string, bool) {
+	raw = strings.TrimSpace(raw)
+	target, err := url.Parse(raw)
+	if err != nil || len(raw) > 2048 || target.Scheme != "https" || target.User != nil || target.Opaque != "" ||
+		target.RawQuery != "" || target.ForceQuery || target.Fragment != "" || strings.ContainsAny(raw, "?#") ||
+		(target.Port() != "" && target.Port() != "443") {
+		return "", "", false
+	}
+	host := strings.ToLower(target.Hostname())
+	basePath := strings.TrimSuffix(target.Path, "/")
+	if !validDomainName(host) || !plainURLPath(target, basePath) {
+		return "", "", false
+	}
+	return host, basePath, true
+}
+
+// plainURLPath accepts an unescaped path with no dot segments.
+func plainURLPath(target *url.URL, value string) bool {
+	if target.RawPath != "" || !plainPathPattern.MatchString(value) {
+		return false
+	}
+	for _, segment := range strings.Split(value, "/") {
+		if segment == "." || segment == ".." {
+			return false
+		}
+	}
+	return true
+}
+
+var plainPathPattern = regexp.MustCompile(`^(?:/[A-Za-z0-9._~!$&'()*+,;=:@-]*)*$`)
+
+// hostPacer serializes one extension's requests to one host.
+type hostPacer struct {
+	turn chan struct{}
+	next time.Time // read and written only while holding turn
+}
+
+// pace waits until interval has passed since the previous request this
+// extension sent to host, in any invocation.
+func (service *Service) pace(ctx context.Context, extensionID, host string, interval time.Duration) error {
+	value, _ := service.pacers.LoadOrStore(extensionID+"\x00"+host, &hostPacer{turn: make(chan struct{}, 1)})
+	pacer := value.(*hostPacer)
+	select {
+	case pacer.turn <- struct{}{}:
+		defer func() { <-pacer.turn }()
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	if delay := time.Until(pacer.next); delay > 0 {
+		timer := time.NewTimer(delay)
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	pacer.next = time.Now().Add(interval)
+	return nil
 }
 
 func ValidatePolicy(policy Policy) error {
@@ -404,6 +509,12 @@ func (policy compiledPolicy) validateURL(target *url.URL) error {
 	host := strings.ToLower(target.Hostname())
 	if _, allowed := policy.hosts[host]; !allowed {
 		return ErrDenied
+	}
+	if policy.baseHost != "" && host == policy.baseHost {
+		if !plainURLPath(target, target.Path) ||
+			(target.Path != policy.basePath && !strings.HasPrefix(target.Path, policy.basePath+"/")) {
+			return ErrDenied
+		}
 	}
 	return nil
 }

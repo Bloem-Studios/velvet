@@ -98,6 +98,50 @@ type HTTPBrokerDeclaration struct {
 	MaxResponseBytes      int64    `json:"maxResponseBytes"`
 	TimeoutSeconds        int      `json:"timeoutSeconds"`
 	MaxRedirects          int      `json:"maxRedirects"`
+	// CredentialPlacements say where the broker sends a metadata provider's
+	// credential for a declared handle: a request header (with an optional
+	// value prefix) or a query parameter.
+	CredentialPlacements []CredentialPlacement `json:"credentialPlacements,omitempty"`
+	// RequestPacing spaces the extension's requests to a host across every
+	// invocation.
+	RequestPacing []RequestPacing `json:"requestPacing,omitempty"`
+	// AdministratorBaseURL says the provider endpoint is a base URL an
+	// administrator enters for a self-hosted service. Requests to its host
+	// stay under its path and follow no redirects. It requires
+	// ProviderEndpointHosts and MaxRedirects 0.
+	AdministratorBaseURL bool `json:"administratorBaseUrl,omitempty"`
+}
+
+// CredentialPlacement sends the credential bound to Handle in exactly one of
+// Header (as Prefix + credential) or Query.
+type CredentialPlacement struct {
+	Handle string `json:"handle"`
+	Header string `json:"header,omitempty"`
+	Query  string `json:"query,omitempty"`
+	Prefix string `json:"prefix,omitempty"`
+}
+
+// RequestPacing is the minimum interval between requests to Host.
+type RequestPacing struct {
+	Host          string `json:"host"`
+	MinIntervalMS int    `json:"minIntervalMs"`
+}
+
+const (
+	maximumCredentialPlacements = 8
+	maximumRequestIntervalMS    = 60000
+)
+
+// MinRequestIntervals returns the declared pacing as broker policy.
+func (declaration HTTPBrokerDeclaration) MinRequestIntervals() map[string]time.Duration {
+	if len(declaration.RequestPacing) == 0 {
+		return nil
+	}
+	intervals := make(map[string]time.Duration, len(declaration.RequestPacing))
+	for _, pacing := range declaration.RequestPacing {
+		intervals[pacing.Host] = time.Duration(pacing.MinIntervalMS) * time.Millisecond
+	}
+	return intervals
 }
 
 // Migration identifies an extension-owned, timestamp-ordered task. Velvet never
@@ -213,11 +257,62 @@ func validHTTPBroker(manifest Manifest) bool {
 		}
 		seenHandles[handle] = struct{}{}
 	}
+	if !validCredentialPlacements(manifest, seenHandles) || !validRequestPacing(declaration.RequestPacing) ||
+		(declaration.AdministratorBaseURL && (!declaration.ProviderEndpointHosts || declaration.MaxRedirects != 0)) {
+		return false
+	}
 	return extensionbroker.ValidatePolicy(extensionbroker.Policy{ExtensionID: manifest.ID,
 		AllowedHosts: declaration.AllowedHosts, ProviderEndpointHosts: declaration.ProviderEndpointHosts,
 		AllowedMethods: declaration.AllowedMethods, MaxRequests: declaration.MaxRequests,
 		MaxRequestBytes: declaration.MaxRequestBytes, MaxResponseBytes: declaration.MaxResponseBytes,
-		Timeout: time.Duration(declaration.TimeoutSeconds) * time.Second, MaxRedirects: declaration.MaxRedirects}) == nil
+		Timeout: time.Duration(declaration.TimeoutSeconds) * time.Second, MaxRedirects: declaration.MaxRedirects,
+		MinRequestIntervals: declaration.MinRequestIntervals()}) == nil
+}
+
+// validCredentialPlacements accepts placements only for a metadata provider,
+// each for one of its declared handles other than Core's reserved ones.
+func validCredentialPlacements(manifest Manifest, handles map[string]struct{}) bool {
+	placements := manifest.HTTPBroker.CredentialPlacements
+	if len(placements) == 0 {
+		return true
+	}
+	if len(placements) > maximumCredentialPlacements || !containsString(manifest.Resources, MetadataProviderResource) {
+		return false
+	}
+	seen := make(map[string]struct{}, len(placements))
+	for _, placement := range placements {
+		_, declared := handles[placement.Handle]
+		_, duplicate := seen[placement.Handle]
+		if !declared || duplicate || reservedMetadataCredentialHandle(placement.Handle) ||
+			(placement.Header == "") == (placement.Query == "") || len(placement.Prefix) > 32 ||
+			strings.ContainsFunc(placement.Prefix, func(r rune) bool { return r < 0x20 || r == 0x7f }) {
+			return false
+		}
+		if placement.Header != "" && (placement.Header != strings.TrimSpace(placement.Header) ||
+			!extensionbroker.ValidCredentialHeaderName(placement.Header)) {
+			return false
+		}
+		if placement.Query != "" && (placement.Prefix != "" || !extensionbroker.ValidQueryCredentialName(placement.Query)) {
+			return false
+		}
+		seen[placement.Handle] = struct{}{}
+	}
+	return true
+}
+
+func validRequestPacing(values []RequestPacing) bool {
+	if len(values) > 16 {
+		return false
+	}
+	seen := make(map[string]struct{}, len(values))
+	for _, pacing := range values {
+		if _, duplicate := seen[pacing.Host]; duplicate || !extensionbroker.ValidHostName(pacing.Host) ||
+			pacing.MinIntervalMS < 1 || pacing.MinIntervalMS > maximumRequestIntervalMS {
+			return false
+		}
+		seen[pacing.Host] = struct{}{}
+	}
+	return true
 }
 
 func validMigrations(values []Migration, tasks []string) bool {

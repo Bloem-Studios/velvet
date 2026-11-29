@@ -56,6 +56,7 @@ type invocationOptions struct {
 	maxRequests      int
 	maxResponseBytes int64
 	providerHosts    []extensionbroker.ProviderHost
+	providerBaseURL  string
 	httpRequests     int
 	throttle         MetadataProviderThrottle
 }

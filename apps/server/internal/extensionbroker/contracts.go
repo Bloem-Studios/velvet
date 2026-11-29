@@ -41,6 +41,14 @@ type Policy struct {
 	// They require ProviderEndpointHosts. A credential is injected only into
 	// requests to AllowedHosts and to provider hosts marked Credentials.
 	ProviderHosts []ProviderHost
+	// ProviderBaseURL, when set, is the administrator-entered base URL of a
+	// self-hosted provider. Requests to its host must stay under its path,
+	// and the invocation follows no redirects. It requires
+	// ProviderEndpointHosts; address checks are unchanged.
+	ProviderBaseURL string
+	// MinRequestIntervals spaces this extension's requests to each named
+	// host across every invocation, at most one per interval.
+	MinRequestIntervals map[string]time.Duration
 }
 
 // ProviderHost is one administrator-approved provider host. Credentials is
