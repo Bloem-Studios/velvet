@@ -158,7 +158,7 @@ What was done, and what it taught us:
 
 - Fork branch model (**my call**, after the builder check): the fork's integration branch follows **upstream
   release tags, not upstream `main`**. It starts at `v0.1.0-beta.1` (what CT192 runs) plus the sign-out fix
-  (`16ad761`, cherry-picked), and takes each new upstream release by merging the tag (no rebase/force-push).
+  (`16ad761`, cherry-picked onto bloem as `ea7a737`), and takes each new upstream release by merging the tag (no rebase/force-push).
   Reason: upstream `main` is already 23 commits past the release, with two migrations and a move of the server
   Dockerfile onto the placeholder `velvet-base`. Once a newer schema has run, the stock image refuses to start
   ("database schema version … is newer than server version"), so tracking `main` would also make "go back to the
@@ -166,15 +166,16 @@ What was done, and what it taught us:
   as a real rollback until our own Bloem tables exist, and avoids the base-image change for now. Every Bloem
   change keeps to minimal seams and is listed in `docs/bloem/seams.md`.
 - Rollback: before each deploy, take Velvet's database dump (`/opt/velvet/backup.sh`); rolling back = previous
-  image tags in `release.env`, and a `pg_restore` only if a schema change is involved.
+  image names in CT192's `.env`, and a `pg_restore` only if a schema change is involved.
 - Build `velvet-server` and `velvet-web` from the fork on develop, tagged with the fork commit, pushed to
   `ghcr.io/bloem-studios/velvet-{server,web}` (private or public: builder's call, private by default).
 - Server image: `BUNDLED_PLUGINS=optional` (we have no velvet-plugins checkout; installed plugins keep working).
   Runtime base: build Velvet's base from its own definition if possible, otherwise use the published image's
   runtime layer (e.g. `FROM ghcr.io/velvet-project/velvet-server:<release>` with our binary) — the builder decides
   after trying, and records it.
-- CT192 compose: `VELVET_SERVER_IMAGE`/`VELVET_WEB_IMAGE` point at our images (Velvet's `release.env`
-  mechanism); the mounted sign-out patch is removed because the fork contains the fix (`16ad761`).
+- CT192 compose: `VELVET_SERVER_IMAGE`/`VELVET_WEB_IMAGE` point at our images (set in CT192's `.env`; CT192 has
+  no `release.env`); the mounted sign-out patch is removed because the fork contains the fix (`16ad761`,
+  cherry-picked onto bloem as `ea7a737`).
 - Done when: our images run on CT192 with the same health, GPU probes, sign-in and playback as today, and an
   upstream-merge-then-build drill has been done once.
 

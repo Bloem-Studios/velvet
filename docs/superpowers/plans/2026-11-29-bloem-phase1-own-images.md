@@ -177,6 +177,10 @@
 - [ ] **Step 3: Check the running stack.** All four services are healthy, the Movies scan continues (`unchangedFiles` does not reset), and there are no new ERROR lines in 10 minutes.
 - [ ] **Step 4: Update the runbook.**
   - Images, how to take an upstream release, rollback.
-  - The patch mount is gone and `/opt/velvet/patches` is removed.
+  - The patch mount is gone from the running override, but `/opt/velvet/patches` on CT192 (and `velvet/patches` in
+    the infrastructure repo) stays until the rollback window closes, that is until no rollback to the pre-bloem files
+    can be needed any more: the restored `compose.override.yaml.before-bloem-<sha12>` bind-mounts
+    `/opt/velvet/patches/cross-site-request-guard.js`, and `rollback-images.sh` refuses to run if that bind source is
+    missing.
   - The OPERATIONS entry.
 - [ ] **Step 5: Hand back to Jim.** Ask him to play a video and sign out in his browser. Commit and push the infrastructure repo, and push the fork's `bloem` branch.

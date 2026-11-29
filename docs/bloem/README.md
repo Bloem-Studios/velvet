@@ -9,8 +9,9 @@ file and the seam ledger), `docs/superpowers/` (specs and plans). Every upstream
 commit touches is listed in [`seams.md`](seams.md), with the commit and why. Keep those seams as
 small as possible: Bloem code goes in Bloem-owned files, with only a hook in the upstream file.
 
-Deployment files (compose, `release.env` for CT192, backup and deploy scripts) live in the
-infrastructure repository (`~/projects/infrastructure/velvet/`), not here.
+Deployment files (compose override, backup, deploy and rollback scripts) live in the infrastructure
+repository (`~/projects/infrastructure/velvet/`), not here. CT192 has no `release.env`: the image
+names are `VELVET_SERVER_IMAGE` and `VELVET_WEB_IMAGE` in CT192's `.env`, set by `deploy-images.sh`.
 
 ## Branch model
 
@@ -48,18 +49,27 @@ the result onto the **published image of the pinned release** (`bloem/docker/*.D
 - server: only `/velvet-server`, `/velvet-performer-identity` and `/velvet-scene-match-transfer`
   are replaced. FFmpeg, the runtime base and the bundled plugins stay as upstream shipped them
   (we have no `velvet-plugins` checkout).
-- web: only `/app/dist`, `/app/src`, `package.json` and the two startup scripts are replaced.
-  `node_modules`, `/plugins` and the rest stay as upstream shipped them.
+- web: `/app/dist`, `/app/src`, `package.json` and the two startup scripts are copied over.
+  `node_modules`, `/plugins` and the rest stay as upstream shipped them. A Docker `COPY` of a
+  directory merges into what is there, it does not replace it: a file deleted upstream or in the
+  fork stays in the image's `/app/src` or `/app/dist` (stale, and possibly still served or loaded).
 
 Both images get `VERSION=<tag>+bloem.<sha12>`, `COMMIT=<full commit>` and the labels
 `org.opencontainers.image.revision`, `org.opencontainers.image.source` and
-`org.bloem-studios.upstream-release`; `bloem/scripts/check-image.sh` verifies them.
+`org.bloem-studios.upstream-release`. `bloem/scripts/check-image.sh` checks two of the labels,
+`org.opencontainers.image.revision` and `org.bloem-studios.upstream-release` (not `.source`); on
+the server image also the version and commit it reports, the bundled plugin index and FFmpeg; on
+the web image also the sign-out fix in `cross-site-request-guard.js`, `/app/dist/index.html`, and
+that `package.json`'s `dependencies` and `overrides` equal the tag's.
 
 This only works while the published image still matches the code around our binaries. The guards
 in `build-images.sh` say when it does not:
 
 - **Stale release** (`upstream-release.env says <tag> but the branch contains <newer>`): you merged
-  a tag and did not bump the pins. Bump them (step 2).
+  a tag and did not bump the pins. Bump them (step 2). The guard finds the tag with
+  `git describe --tags --abbrev=0 --match 'v*'`, so **the fork must never create `v*` tags of its
+  own**: `git describe` would name that tag instead of the upstream one and every build would
+  refuse. Name fork tags with another prefix, for example `bloem-*`.
 - **Web dependencies changed** since the tag (`apps/web/package.json`, `package-lock.json` or
   `patches/`): the overlay would ship the old `node_modules`. Take a release that has them, or
   build the web image fully (upstream's `apps/web/Dockerfile`, target `production`).
@@ -67,6 +77,11 @@ in `build-images.sh` say when it does not:
   tag's): the branch has upstream migrations that no release has, or someone edited the registry.
   Either breaks the stock-image rollback. Fix the branch (merge a tag, not `main`; move fork
   tables to the Bloem track below); building fully does not make it safe.
+
+No guard catches the last case, deleted web files: when a merge (or a fork commit) deletes or
+renames files under `apps/web/src` or changes what lands in `dist`, the overlay keeps the old files
+(`COPY` merges, see above). Build the web image fully (upstream's `apps/web/Dockerfile`, target
+`production`), or add a cleanup of those paths to `bloem/docker/web.Dockerfile` before the copy.
 
 A full server build is upstream's `apps/server/Dockerfile`, target `production`, with
 `BUNDLED_PLUGINS=optional` (upstream's `deploy/rc/build-local-images.sh` shows the arguments). At
