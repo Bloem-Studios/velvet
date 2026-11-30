@@ -128,8 +128,9 @@ func (handler *Handler) bloemActivityRecorded(request *http.Request, session sto
 	})
 }
 
-// bloemSessionRevoked closes the viewing a revoked session fed: after the
-// owner's revoke, and after a revoke by policy.
+// bloemSessionRevoked closes the viewing a revoked session fed, when that
+// session is the viewing's newest (see activity.Store.EndSession): after the
+// owner's revoke, a revoke by policy, and the admin Stop.
 func (handler *Handler) bloemSessionRevoked(request *http.Request, sessionID string) {
 	store := CurrentBloemActivity()
 	if store == nil || sessionID == "" {

@@ -334,13 +334,26 @@ func profileField(value string) string {
 	return strings.TrimSpace(string([]rune(value)[:profileFieldMax]))
 }
 
-// EndSession closes the viewing a session feeds (ended_at = now) unless it
-// is already closed. A session with no play row is not an error. A later
-// event on the viewing reopens it.
+// EndSession closes the viewing a revoked session feeds (ended_at = now),
+// but only when that session is the viewing's newest and the viewing is not
+// already closed. A session with no play row is not an error. A later event
+// on the viewing reopens it.
+//
+// Newest means the session's last applied event is at or after the play
+// row's last_activity_at (link.last_event_at >= play.last_activity_at).
+// last_activity_at is the newest event any linked session applied, so no
+// other session has reported later; on a tie each tied session counts as
+// newest. The web player revokes the session it replaces (on a seek or
+// source change, and after 30 s idle) while the viewing goes on in a newer
+// one, so revoking a superseded session leaves the viewing open. The admin
+// Stop and the policy revoke act on the session being played, which is the
+// newest, so they still end it. If a replacement is revoked before its
+// successor's first report the viewing ends and that report reopens it.
 func (s *Store) EndSession(ctx context.Context, sessionID string) error {
 	_, err := s.db.ExecContext(ctx, `UPDATE bloem_play_log play SET ended_at = $2
 		FROM bloem_play_log_sessions link
-		WHERE link.session_id = $1 AND play.id = link.play_id AND play.ended_at IS NULL`,
+		WHERE link.session_id = $1 AND play.id = link.play_id AND play.ended_at IS NULL
+			AND link.last_event_at IS NOT NULL AND link.last_event_at >= play.last_activity_at`,
 		sessionID, s.now())
 	if err != nil {
 		return fmt.Errorf("end bloem session: %w", err)

@@ -330,6 +330,32 @@ func TestEndSessionSetsEndedAtOnce(t *testing.T) {
 	}
 }
 
+// The web player revokes the session it replaces (seek, source change, idle)
+// while the viewing goes on in the new one: revoking a superseded session
+// leaves the viewing open; revoking its newest session (admin Stop, policy,
+// the owner's last revoke) ends it.
+func TestEndSessionEndsViewingOnlyForNewestSession(t *testing.T) {
+	store := newTestStore(t)
+	ctx := context.Background()
+	record(t, store,
+		event("a", "started", 0, t0),
+		event("a", "progress", 15_000, t0.Add(15*time.Second)),
+		event("b", "started", 15_000, t0.Add(20*time.Second)),
+		event("b", "progress", 30_000, t0.Add(35*time.Second)))
+	if err := store.EndSession(ctx, "a"); err != nil {
+		t.Fatalf("EndSession(a): %v", err)
+	}
+	if row := onePlayRow(t, store); row.EndedAt != nil {
+		t.Fatalf("revoking superseded session a ended the viewing at %v", row.EndedAt)
+	}
+	if err := store.EndSession(ctx, "b"); err != nil {
+		t.Fatalf("EndSession(b): %v", err)
+	}
+	if row := onePlayRow(t, store); row.EndedAt == nil || !row.EndedAt.Equal(store.now()) {
+		t.Fatalf("revoking newest session b: ended_at = %v, want %v", row.EndedAt, store.now())
+	}
+}
+
 func TestSessionContextCopiedToPlayRow(t *testing.T) {
 	store := newTestStore(t)
 	ctx := context.Background()
