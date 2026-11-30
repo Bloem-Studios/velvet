@@ -80,6 +80,7 @@ import { mountCspReports, trustedTypesReportOnly } from './csp-reports.js';
 import { addressRateLimit } from './address-rate-limit.js';
 import { mountOwnBodyParsers } from './own-body-parsers.js';
 import { buildRuntimeConfig } from './runtime-config.js';
+import { createBloemConfigRouter } from './bloem/config.js';
 import { CUSTOM_LOGO_ROUTE, createCustomLogoRoute, loadCustomLogo } from './custom-logo.js';
 import { createVelvetServerGateway, isVelvetAdministrator } from './velvet-server-gateway.js';
 import { createBrowserGatewayRoutes } from './velvet-gateway-routes.js';
@@ -927,6 +928,9 @@ app.get('/api/config', apiRateLimiter, (req, res) => {
     buildRuntimeConfig(process.env, { customLogo })
   );
 });
+
+// Bloem: movie library ids for the web client (signed-in only).
+app.use('/api/bloem/config', apiRateLimiter, createBloemConfigRouter({ requireAuth }));
 
 app.get('/api/plugins', apiRateLimiter, (req, res) => {
   res.json(pluginRuntime.availability);

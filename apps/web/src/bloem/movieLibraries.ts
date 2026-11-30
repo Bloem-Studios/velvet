@@ -1,0 +1,42 @@
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+
+// Bloem: which libraries are movie libraries. The gateway says so (BLOEM_MOVIE_LIBRARY_IDS) at
+// GET /api/bloem/config. Any failure, a signed-out 401 included, means no movie libraries, so
+// the app keeps its upstream layout; the hook never throws and never holds up rendering.
+
+type BloemConfig = { movieLibraryIds: string[] };
+
+const NO_MOVIE_LIBRARIES: ReadonlySet<string> = new Set();
+
+export const bloemConfigQueryKey = ['bloem', 'config'] as const;
+
+const fetchBloemConfig = async (signal?: AbortSignal): Promise<BloemConfig> => {
+  const response = await fetch('/api/bloem/config', { credentials: 'include', signal });
+  if (!response.ok) throw new Error(`Bloem config fetch failed: ${response.status}`);
+  const body: unknown = await response.json();
+  const ids = (body as { movieLibraryIds?: unknown } | null)?.movieLibraryIds;
+  if (!Array.isArray(ids)) throw new Error('Bloem config has no movieLibraryIds');
+  return { movieLibraryIds: ids.filter((id): id is string => typeof id === 'string') };
+};
+
+export const useMovieLibraryIds = (): ReadonlySet<string> => {
+  const { data } = useQuery({
+    queryKey: bloemConfigQueryKey,
+    queryFn: ({ signal }) => fetchBloemConfig(signal),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  // Rebuilt only when the response changes, so consumers can depend on the set.
+  return useMemo(
+    () =>
+      data && data.movieLibraryIds.length > 0 ? new Set(data.movieLibraryIds) : NO_MOVIE_LIBRARIES,
+    [data]
+  );
+};
+
+/** True when `libraryId` is one of `movieLibraryIds` (from useMovieLibraryIds). */
+export const isMovieLibrary = (
+  movieLibraryIds: ReadonlySet<string>,
+  libraryId: string | null | undefined
+): boolean => (libraryId ? movieLibraryIds.has(libraryId.toLowerCase()) : false);
