@@ -323,6 +323,7 @@ func (handler *Handler) resolvePlaybackInput(response http.ResponseWriter, reque
 		writeAPIError(response, request, http.StatusInternalServerError, "internal_error", "A playback plan could not be resolved.")
 		return playback.Plan{}, false
 	}
+	handler.bloemSessionStarted(request, principal, plan, libraryID, request.PathValue("sceneId")) // Bloem: play log
 	return plan, true
 }
 
@@ -464,6 +465,7 @@ func (handler *Handler) recordPlaybackActivity(response http.ResponseWriter, req
 	if !handler.requirePlaybackSessionPolicy(response, request, principal, session) {
 		return
 	}
+	bloemRecordedSince := time.Now() // Bloem: play log replay check
 	activity, err := handler.playbackSessions.RecordPlaybackActivity(request.Context(), request.PathValue("sessionId"),
 		ownerDigest, allowAnyOwner, storage.PlaybackActivityInput{EventID: input.EventID, Sequence: input.Sequence,
 			Kind: input.Kind, PositionMS: input.PositionMS, DurationMS: input.DurationMS,
@@ -493,6 +495,7 @@ func (handler *Handler) recordPlaybackActivity(response http.ResponseWriter, req
 		defer cancel()
 		_ = handler.metadataInterest.RecordSceneMetadataInterest(ctx, session.SceneID, time.Now().UTC())
 	}
+	handler.bloemActivityRecorded(request, session, activity, bloemRecordedSince) // Bloem: play log
 	writeJSON(response, http.StatusOK, toPlaybackActivityResponse(activity))
 }
 
@@ -770,6 +773,7 @@ func (handler *Handler) revokePlaybackSession(response http.ResponseWriter, requ
 		return
 	}
 	handler.playbackCancellation.Cancel(request.PathValue("sessionId"))
+	handler.bloemSessionRevoked(request, request.PathValue("sessionId")) // Bloem: play log
 	response.WriteHeader(http.StatusNoContent)
 }
 

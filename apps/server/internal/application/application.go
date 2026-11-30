@@ -643,6 +643,9 @@ func startApplication(ctx context.Context, configuration config.Config, info bui
 	if err != nil {
 		return nil, fmt.Errorf("initialize HTTP handler: %w", err)
 	}
+	if err := startBloemActivity(life, database); err != nil { // Bloem: play log hooks and retention
+		return nil, err
+	}
 	application := &Application{
 		database:        database,
 		handler:         handler,
