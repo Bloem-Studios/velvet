@@ -138,6 +138,25 @@ The admin Now Playing / Play History feature reads and hooks upstream code. Afte
 - Insights (`internal/bloem/activity/insights.go`) buckets days and hours with PostgreSQL's `AT TIME ZONE` on the IANA
   name Go's `time.LoadLocation` accepted; both must carry current tz data (the PostgreSQL image and the Go binary).
 
+## What Phase 4 relies on in upstream code (check on every upstream merge)
+
+- **Movie wording** (`apps/web/src/bloem/movieNoun.ts`): noun seams in `CanonicalEntityDetail.tsx`, `Search.tsx`,
+  `CanonicalEntities.tsx`, `Favorites.tsx`, `RelatedSceneRecommendations.tsx`, `SceneResultsList.tsx`,
+  `PerformerResultsList.tsx`, `SearchEmptyState.tsx` — the largest conflict surface on upstream merges. Each keeps
+  upstream's message for non-movie libraries; re-apply by swapping the noun, never by editing upstream's message text.
+- **VR library** (`apps/web/src/bloem/vr/`): reads `CanonicalSceneListItem.isVr`, `cardRendition.projection`,
+  `projections`, `presentationFormats`; the format chip sits under upstream's VR badge (`end-2 top-2` in
+  `CanonicalSceneCard.tsx`); the filter and the heading come through the Bloem contexts read in `CanonicalScenes.tsx`
+  (its loaded-scenes memo and the `BrowsePageHeader` title). Without a provider both are inert. `MobileTabBar.tsx` takes
+  its icon from `useCurrentLibraryNavTab`.
+- **Scan Progress** (`apps/web/src/bloem/admin/ScanProgressAdmin.tsx`): upstream `libraryScansQuery` (its active-scan
+  `refetchInterval` decides active vs idle) and the `ScanJob` shape; the scans route is `administer` (two audit rows per
+  read), hence 10 s active / 60 s idle polling.
+- **Person panel**: upstream `components/ModalDialogShell` (title, onClose, closeOnBackdropClick).
+- **Admin sections** added in `Admin.tsx`: `now-playing`, `play-history`, `insights`, `scan-progress`.
+- **Insights time zones**: the server checks the tz with PostgreSQL first (a zone it rejects → 400) and buckets with
+  `AT TIME ZONE`.
+
 ## Merge drill 2026-11
 
 Done 2026-11-29 to check the process before we need it. A throwaway branch `drill/upstream-main`
