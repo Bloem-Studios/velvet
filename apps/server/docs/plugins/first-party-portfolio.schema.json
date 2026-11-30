@@ -63,7 +63,7 @@
         "defaultEnabled": {"const": false},
         "repository": {"type": "string", "format": "uri", "maxLength": 300},
         "packagePath": {"type": "string", "pattern": "^plugins/[a-z0-9-]{1,100}$"},
-        "license": {"const": "AGPL-3.0-or-later"},
+        "license": {"const": "AGPL-3.0-only"},
         "compatibility": {
           "type": "object",
           "additionalProperties": false,

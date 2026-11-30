@@ -31,7 +31,7 @@ separate work that talks to Velvet only through the documented API or the extens
 Apache-licensed specification, SDKs and examples exist so that independent clients and extensions
 can be built without inheriting the application's license.
 
-First-party plugins are licensed `AGPL-3.0-or-later` in their own repository. Installing a plugin
+First-party plugins are licensed `AGPL-3.0-only` in their own repository. Installing a plugin
 does not change the license of Velvet or of another plugin.
 
 ## Third-party components

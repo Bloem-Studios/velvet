@@ -25,7 +25,7 @@ separate work that communicates with Velvet only through the documented API or e
 protocol. The Apache-licensed SDK, schema, and examples are provided specifically so independent
 clients and extensions can be built without inheriting the core application's license.
 
-First-party production extensions should normally use `AGPL-3.0-or-later` in their own
+First-party production extensions should normally use `AGPL-3.0-only` in their own
 repositories. An extension may use a different license only when its repository says so
 explicitly. Installing an extension does not change the license of Velvet Server or of another
 extension.

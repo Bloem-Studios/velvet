@@ -41,7 +41,7 @@ First-party plugin source lives in the `Velvet-Project/velvet-plugins` monorepo.
 stable reverse-domain package ID and a unique `plugins/<package>` source directory. Renaming a
 product does not change its package ID. Splitting or merging packages requires an explicit migration,
 replacement IDs, and deprecation record. The extension SDK, OpenAPI, and examples remain in
-`velvet-server` under Apache-2.0; production first-party plugin code is AGPL-3.0-or-later.
+`velvet-server` under Apache-2.0; production first-party plugin code is AGPL-3.0-only.
 
 The official source is maintained by `org.velvet-project`. Its release index names exact package
 versions and SHA-256 checksums. Core checks the index schema, network destinations, checksum,
