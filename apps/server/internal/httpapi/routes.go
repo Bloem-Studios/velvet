@@ -433,6 +433,7 @@ func (handler *Handler) routeTable() []route {
 		{get, "/api/v1/admin/gpu-quarantine", handler.listGPUQuarantine, administer, unversioned},
 		{post, "/api/v1/admin/gpu-quarantine/decisions", handler.decideGPUQuarantine, administer, unversioned},
 	}
+	routes = append(routes, handler.bloemRoutes()...) // Bloem: play log admin API
 	if handler.performance.pprofEnabled {
 		routes = append(routes, handler.pprofRoutes()...)
 	}

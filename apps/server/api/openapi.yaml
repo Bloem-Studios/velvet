@@ -8221,6 +8221,145 @@ paths:
         '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/bloem/admin/activity/live:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+    get:
+      operationId: listBloemLiveActivity
+      tags: [Bloem]
+      summary: List the playback sessions playing now (Bloem)
+      description: >
+        For administrators only (any other identity gets 403 command_forbidden). Upstream playback sessions that are
+        not revoked, failed or expired and reported started or progress within the last 90 seconds, newest report
+        first, at most 200, with the viewer's name, the scene and library, the delivery, and (for browser sessions
+        through the web gateway) the client address and device. Not audited, so it can be polled. Answers
+        Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The sessions playing now.
+          content: { application/json: { schema: { $ref: '#/components/schemas/BloemLiveSessionList' } } }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/bloem/admin/activity/live/{sessionId}:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+      - name: sessionId
+        in: path
+        required: true
+        schema: { type: string, minLength: 1 }
+    delete:
+      operationId: stopBloemLiveSession
+      tags: [Bloem]
+      summary: Stop a playback session for its viewer (Bloem)
+      description: >
+        For administrators only. Revokes the session through the upstream revoke (any owner), cancels its delivery
+        and closes its viewing in the play log. The viewer can start playback again. 404 playback_not_found when no
+        unrevoked session has this id. Audited. Answers Cache-Control: no-store. 503 service_unavailable when the
+        play log is not configured.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Session stopped. }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '404':
+          description: No unrevoked session has this id (`playback_not_found`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/bloem/admin/activity/history:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+    get:
+      operationId: listBloemPlayHistory
+      tags: [Bloem]
+      summary: List viewings from the play log (Bloem)
+      description: >
+        For administrators only (any other identity gets 403 command_forbidden). One item per viewing: playback
+        sessions of the same account and scene within 30 minutes of each other are one viewing. Newest last activity
+        first, keyset-paged by nextCursor (null on the last page). Every parameter is optional, an empty parameter
+        counts as absent, and a parameter given twice is 400 invalid_request. `from` and `to` bound the last
+        activity; each is an RFC 3339 timestamp (any offset) or a calendar date YYYY-MM-DD, which means 00:00 UTC
+        of that day. `from` is inclusive and `to` exclusive, and `to` must be after `from`: to cover local days,
+        send RFC 3339 timestamps of local midnight. Not audited. Answers Cache-Control: no-store. 503
+        service_unavailable when the play log is not configured.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: accountDigest, in: query, required: false, schema: { type: string }, description: Only this account (an accountDigest from the accounts list). }
+        - { name: libraryId, in: query, required: false, schema: { type: string } }
+        - { name: sceneId, in: query, required: false, schema: { type: string } }
+        - { name: q, in: query, required: false, schema: { type: string }, description: Case-insensitive substring of the scene title. }
+        - { name: intent, in: query, required: false, schema: { type: string, enum: [direct, remux, transcode] } }
+        - { name: from, in: query, required: false, schema: { type: string }, description: 'Inclusive lower bound on last activity: RFC 3339 timestamp or YYYY-MM-DD (00:00 UTC).' }
+        - { name: to, in: query, required: false, schema: { type: string }, description: 'Exclusive upper bound on last activity: RFC 3339 timestamp or YYYY-MM-DD (00:00 UTC).' }
+        - { name: completed, in: query, required: false, schema: { type: string, enum: ['true', 'false'] }, description: 'true: watched to at least 90% of the duration; false: the rest.' }
+        - { name: cursor, in: query, required: false, schema: { type: string }, description: The nextCursor of the previous page. }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        '200':
+          description: One page of viewings.
+          content: { application/json: { schema: { $ref: '#/components/schemas/BloemPlayHistoryPage' } } }
+        '400':
+          description: A parameter or the cursor is not valid (`invalid_request`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/bloem/admin/activity/accounts:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+    get:
+      operationId: listBloemActivityAccounts
+      tags: [Bloem]
+      summary: List the accounts known to the play log (Bloem)
+      description: >
+        For administrators only (any other identity gets 403 command_forbidden). Every account with a pushed profile
+        or a viewing: named accounts first by display name, then by email, then accounts known only by digest. Not
+        audited. Answers Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The accounts.
+          content: { application/json: { schema: { $ref: '#/components/schemas/BloemActivityAccountList' } } }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/bloem/account-profile:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+    put:
+      operationId: putBloemAccountProfile
+      tags: [Bloem]
+      summary: Store the signed-in user's own display name and email (Bloem)
+      description: >
+        The web gateway calls this after sign-in and after each profile refresh so the play log can show names.
+        Stored against the caller's own account digest; values are trimmed and capped at 200 characters. Only a
+        signed-in OIDC user may call it: device tokens and media players get 403 command_forbidden. Answers
+        Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BloemAccountProfile' } } }
+      responses:
+        '204': { description: Profile stored. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 components:
   headers:
     VelvetClearGenerations:
@@ -16251,6 +16390,102 @@ components:
               type: string
               pattern: '^[0-9a-f]{64}$'
               description: The owner's account id (EffectiveClientPolicy.accountId).
+    BloemLiveSession:
+      type: object
+      description: One playback session playing now. Text the server does not know is an empty string.
+      required: [sessionId, accountDigest, displayName, email, libraryId, libraryName, sceneId, sceneTitle, kind, intent,
+        executor, executorDevice, clientIp, deviceLabel, positionMs, durationMs, width, height, bitrate, startedAt,
+        lastActivityAt]
+      properties:
+        sessionId: { type: string }
+        accountDigest: { type: string, description: The owner's principal identity digest. }
+        displayName: { type: string }
+        email: { type: string }
+        libraryId: { type: string }
+        libraryName: { type: string }
+        sceneId: { type: string }
+        sceneTitle: { type: string }
+        kind: { type: string, description: The last activity report, started or progress. }
+        intent: { type: string, description: 'direct, remux or transcode.' }
+        executor: { type: string }
+        executorDevice: { type: string }
+        clientIp: { type: string, description: The viewer's address or IPv6 /64 as the web gateway saw it; empty when not from the gateway. }
+        deviceLabel: { type: string, description: 'Browser and system from the User-Agent, e.g. "Firefox on Linux".' }
+        positionMs: { type: integer, format: int64 }
+        durationMs: { type: integer, format: int64 }
+        width: { type: integer }
+        height: { type: integer }
+        bitrate: { type: integer, format: int64 }
+        startedAt: { type: string, format: date-time }
+        lastActivityAt: { type: string, format: date-time }
+    BloemLiveSessionList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/BloemLiveSession' }
+    BloemPlayHistoryEntry:
+      type: object
+      description: One viewing. Text the server does not know is an empty string.
+      required: [id, accountDigest, displayName, email, libraryId, libraryName, sceneId, sceneTitle, intent, executor,
+        executorDevice, clientIp, deviceLabel, startedAt, lastActivityAt, endedAt, watchedMs, furthestPositionMs,
+        durationMs, completed, width, height, bitrate, sessionCount]
+      properties:
+        id: { type: string }
+        accountDigest: { type: string }
+        displayName: { type: string }
+        email: { type: string }
+        libraryId: { type: string }
+        libraryName: { type: string }
+        sceneId: { type: string }
+        sceneTitle: { type: string }
+        intent: { type: string, description: The latest session's delivery. }
+        executor: { type: string }
+        executorDevice: { type: string }
+        clientIp: { type: string }
+        deviceLabel: { type: string }
+        startedAt: { type: string, format: date-time }
+        lastActivityAt: { type: string, format: date-time }
+        endedAt: { type: [string, 'null'], format: date-time, description: Set when the viewing was stopped; null while open. }
+        watchedMs: { type: integer, format: int64, description: Time actually watched; seeks and pauses add nothing. }
+        furthestPositionMs: { type: integer, format: int64 }
+        durationMs: { type: integer, format: int64 }
+        completed: { type: boolean, description: furthestPositionMs reached 90% of durationMs. }
+        width: { type: integer }
+        height: { type: integer }
+        bitrate: { type: integer, format: int64 }
+        sessionCount: { type: integer, description: How many playback sessions fed this viewing. }
+    BloemPlayHistoryPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/BloemPlayHistoryEntry' }
+        nextCursor: { type: [string, 'null'], description: Pass as cursor for the next page; null on the last page. }
+    BloemActivityAccount:
+      type: object
+      required: [accountDigest, displayName, email, lastPlayedAt]
+      properties:
+        accountDigest: { type: string }
+        displayName: { type: string }
+        email: { type: string }
+        lastPlayedAt: { type: [string, 'null'], format: date-time, description: Newest last activity in the play log; null when none. }
+    BloemActivityAccountList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/BloemActivityAccount' }
+    BloemAccountProfile:
+      type: object
+      additionalProperties: false
+      properties:
+        displayName: { type: string }
+        email: { type: string }
+        preferredUsername: { type: string }
     AdminDeviceCredentialList:
       type: object
       required: [items]

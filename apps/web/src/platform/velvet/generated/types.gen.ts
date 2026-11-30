@@ -5491,6 +5491,125 @@ export type AdminDeviceCredential = DeviceCredential & {
   accountId: string;
 };
 
+/**
+ * One playback session playing now. Text the server does not know is an empty string.
+ */
+export type BloemLiveSession = {
+  sessionId: string;
+  /**
+   * The owner's principal identity digest.
+   */
+  accountDigest: string;
+  displayName: string;
+  email: string;
+  libraryId: string;
+  libraryName: string;
+  sceneId: string;
+  sceneTitle: string;
+  /**
+   * The last activity report
+   */
+  kind: string;
+  /**
+   * direct, remux or transcode.
+   */
+  intent: string;
+  executor: string;
+  executorDevice: string;
+  /**
+   * The viewer's address or IPv6 /64 as the web gateway saw it; empty when not from the gateway.
+   */
+  clientIp: string;
+  /**
+   * Browser and system from the User-Agent, e.g. "Firefox on Linux".
+   */
+  deviceLabel: string;
+  positionMs: number;
+  durationMs: number;
+  width: number;
+  height: number;
+  bitrate: number;
+  startedAt: string;
+  lastActivityAt: string;
+};
+
+export type BloemLiveSessionList = {
+  items: Array<BloemLiveSession>;
+};
+
+/**
+ * One viewing. Text the server does not know is an empty string.
+ */
+export type BloemPlayHistoryEntry = {
+  id: string;
+  accountDigest: string;
+  displayName: string;
+  email: string;
+  libraryId: string;
+  libraryName: string;
+  sceneId: string;
+  sceneTitle: string;
+  /**
+   * The latest session's delivery.
+   */
+  intent: string;
+  executor: string;
+  executorDevice: string;
+  clientIp: string;
+  deviceLabel: string;
+  startedAt: string;
+  lastActivityAt: string;
+  /**
+   * Set when the viewing was stopped; null while open.
+   */
+  endedAt: string | null;
+  /**
+   * Time actually watched; seeks and pauses add nothing.
+   */
+  watchedMs: number;
+  furthestPositionMs: number;
+  durationMs: number;
+  /**
+   * furthestPositionMs reached 90% of durationMs.
+   */
+  completed: boolean;
+  width: number;
+  height: number;
+  bitrate: number;
+  /**
+   * How many playback sessions fed this viewing.
+   */
+  sessionCount: number;
+};
+
+export type BloemPlayHistoryPage = {
+  items: Array<BloemPlayHistoryEntry>;
+  /**
+   * Pass as cursor for the next page; null on the last page.
+   */
+  nextCursor: string | null;
+};
+
+export type BloemActivityAccount = {
+  accountDigest: string;
+  displayName: string;
+  email: string;
+  /**
+   * Newest last activity in the play log; null when none.
+   */
+  lastPlayedAt: string | null;
+};
+
+export type BloemActivityAccountList = {
+  items: Array<BloemActivityAccount>;
+};
+
+export type BloemAccountProfile = {
+  displayName?: string;
+  email?: string;
+  preferredUsername?: string;
+};
+
 export type AdminDeviceCredentialList = {
   items: Array<AdminDeviceCredential>;
 };
@@ -24680,3 +24799,291 @@ export type DownloadProblemReportResponses = {
 
 export type DownloadProblemReportResponse =
   DownloadProblemReportResponses[keyof DownloadProblemReportResponses];
+
+export type ListBloemLiveActivityData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/bloem/admin/activity/live';
+};
+
+export type ListBloemLiveActivityErrors = {
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type ListBloemLiveActivityError =
+  ListBloemLiveActivityErrors[keyof ListBloemLiveActivityErrors];
+
+export type ListBloemLiveActivityResponses = {
+  /**
+   * The sessions playing now.
+   */
+  200: BloemLiveSessionList;
+};
+
+export type ListBloemLiveActivityResponse =
+  ListBloemLiveActivityResponses[keyof ListBloemLiveActivityResponses];
+
+export type StopBloemLiveSessionData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path: {
+    sessionId: string;
+  };
+  query?: never;
+  url: '/api/v1/bloem/admin/activity/live/{sessionId}';
+};
+
+export type StopBloemLiveSessionErrors = {
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * No unrevoked session has this id (`playback_not_found`).
+   */
+  404: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type StopBloemLiveSessionError =
+  StopBloemLiveSessionErrors[keyof StopBloemLiveSessionErrors];
+
+export type StopBloemLiveSessionResponses = {
+  /**
+   * Session stopped.
+   */
+  204: void;
+};
+
+export type StopBloemLiveSessionResponse =
+  StopBloemLiveSessionResponses[keyof StopBloemLiveSessionResponses];
+
+export type ListBloemPlayHistoryData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path?: never;
+  query?: {
+    /**
+     * Only this account (an accountDigest from the accounts list).
+     */
+    accountDigest?: string;
+    libraryId?: string;
+    sceneId?: string;
+    /**
+     * Case-insensitive substring of the scene title.
+     */
+    q?: string;
+    intent?: 'direct' | 'remux' | 'transcode';
+    /**
+     * Inclusive lower bound on last activity: RFC 3339 timestamp or YYYY-MM-DD (00:00 UTC).
+     */
+    from?: string;
+    /**
+     * Exclusive upper bound on last activity: RFC 3339 timestamp or YYYY-MM-DD (00:00 UTC).
+     */
+    to?: string;
+    /**
+     * true: watched to at least 90% of the duration; false: the rest.
+     */
+    completed?: 'true' | 'false';
+    /**
+     * The nextCursor of the previous page.
+     */
+    cursor?: string;
+    limit?: number;
+  };
+  url: '/api/v1/bloem/admin/activity/history';
+};
+
+export type ListBloemPlayHistoryErrors = {
+  /**
+   * A parameter or the cursor is not valid (`invalid_request`).
+   */
+  400: ApiError;
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type ListBloemPlayHistoryError =
+  ListBloemPlayHistoryErrors[keyof ListBloemPlayHistoryErrors];
+
+export type ListBloemPlayHistoryResponses = {
+  /**
+   * One page of viewings.
+   */
+  200: BloemPlayHistoryPage;
+};
+
+export type ListBloemPlayHistoryResponse =
+  ListBloemPlayHistoryResponses[keyof ListBloemPlayHistoryResponses];
+
+export type ListBloemActivityAccountsData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/bloem/admin/activity/accounts';
+};
+
+export type ListBloemActivityAccountsErrors = {
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type ListBloemActivityAccountsError =
+  ListBloemActivityAccountsErrors[keyof ListBloemActivityAccountsErrors];
+
+export type ListBloemActivityAccountsResponses = {
+  /**
+   * The accounts.
+   */
+  200: BloemActivityAccountList;
+};
+
+export type ListBloemActivityAccountsResponse =
+  ListBloemActivityAccountsResponses[keyof ListBloemActivityAccountsResponses];
+
+export type PutBloemAccountProfileData = {
+  body: BloemAccountProfile;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/bloem/account-profile';
+};
+
+export type PutBloemAccountProfileErrors = {
+  /**
+   * The request is invalid.
+   */
+  400: ApiError;
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type PutBloemAccountProfileError =
+  PutBloemAccountProfileErrors[keyof PutBloemAccountProfileErrors];
+
+export type PutBloemAccountProfileResponses = {
+  /**
+   * Profile stored.
+   */
+  204: void;
+};
+
+export type PutBloemAccountProfileResponse =
+  PutBloemAccountProfileResponses[keyof PutBloemAccountProfileResponses];

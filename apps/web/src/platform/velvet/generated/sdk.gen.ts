@@ -516,6 +516,15 @@ import type {
   ListAvailablePluginsData,
   ListAvailablePluginsErrors,
   ListAvailablePluginsResponses,
+  ListBloemActivityAccountsData,
+  ListBloemActivityAccountsErrors,
+  ListBloemActivityAccountsResponses,
+  ListBloemLiveActivityData,
+  ListBloemLiveActivityErrors,
+  ListBloemLiveActivityResponses,
+  ListBloemPlayHistoryData,
+  ListBloemPlayHistoryErrors,
+  ListBloemPlayHistoryResponses,
   ListCanonicalScenesData,
   ListCanonicalScenesErrors,
   ListCanonicalScenesResponses,
@@ -708,6 +717,9 @@ import type {
   PrioritizeSceneScrubbersData,
   PrioritizeSceneScrubbersErrors,
   PrioritizeSceneScrubbersResponses,
+  PutBloemAccountProfileData,
+  PutBloemAccountProfileErrors,
+  PutBloemAccountProfileResponses,
   PutClipData,
   PutClipErrors,
   PutClipResponses,
@@ -911,6 +923,9 @@ import type {
   StartTranscodedRenditionData,
   StartTranscodedRenditionErrors,
   StartTranscodedRenditionResponses,
+  StopBloemLiveSessionData,
+  StopBloemLiveSessionErrors,
+  StopBloemLiveSessionResponses,
   StreamRenditionMediaData,
   StreamRenditionMediaErrors,
   StreamRenditionMediaResponses,
@@ -7201,4 +7216,107 @@ export const downloadProblemReport = <ThrowOnError extends boolean = false>(
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/problem-reports/{reportId}/download',
     ...options,
+  });
+
+/**
+ * List the playback sessions playing now (Bloem)
+ *
+ * For administrators only (any other identity gets 403 command_forbidden). Upstream playback sessions that are not revoked, failed or expired and reported started or progress within the last 90 seconds, newest report first, at most 200, with the viewer's name, the scene and library, the delivery, and (for browser sessions through the web gateway) the client address and device. Not audited, so it can be polled. Answers Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+ *
+ */
+export const listBloemLiveActivity = <ThrowOnError extends boolean = false>(
+  options?: Options<ListBloemLiveActivityData, ThrowOnError>
+): RequestResult<ListBloemLiveActivityResponses, ListBloemLiveActivityErrors, ThrowOnError> =>
+  (options?.client ?? client).get<
+    ListBloemLiveActivityResponses,
+    ListBloemLiveActivityErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/bloem/admin/activity/live',
+    ...options,
+  });
+
+/**
+ * Stop a playback session for its viewer (Bloem)
+ *
+ * For administrators only. Revokes the session through the upstream revoke (any owner), cancels its delivery and closes its viewing in the play log. The viewer can start playback again. 404 playback_not_found when no unrevoked session has this id. Audited. Answers Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+ *
+ */
+export const stopBloemLiveSession = <ThrowOnError extends boolean = false>(
+  options: Options<StopBloemLiveSessionData, ThrowOnError>
+): RequestResult<StopBloemLiveSessionResponses, StopBloemLiveSessionErrors, ThrowOnError> =>
+  (options.client ?? client).delete<
+    StopBloemLiveSessionResponses,
+    StopBloemLiveSessionErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/bloem/admin/activity/live/{sessionId}',
+    ...options,
+  });
+
+/**
+ * List viewings from the play log (Bloem)
+ *
+ * For administrators only (any other identity gets 403 command_forbidden). One item per viewing: playback sessions of the same account and scene within 30 minutes of each other are one viewing. Newest last activity first, keyset-paged by nextCursor (null on the last page). Every parameter is optional, an empty parameter counts as absent, and a parameter given twice is 400 invalid_request. `from` and `to` bound the last activity; each is an RFC 3339 timestamp (any offset) or a calendar date YYYY-MM-DD, which means 00:00 UTC of that day. `from` is inclusive and `to` exclusive, and `to` must be after `from`: to cover local days, send RFC 3339 timestamps of local midnight. Not audited. Answers Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+ *
+ */
+export const listBloemPlayHistory = <ThrowOnError extends boolean = false>(
+  options?: Options<ListBloemPlayHistoryData, ThrowOnError>
+): RequestResult<ListBloemPlayHistoryResponses, ListBloemPlayHistoryErrors, ThrowOnError> =>
+  (options?.client ?? client).get<
+    ListBloemPlayHistoryResponses,
+    ListBloemPlayHistoryErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/bloem/admin/activity/history',
+    ...options,
+  });
+
+/**
+ * List the accounts known to the play log (Bloem)
+ *
+ * For administrators only (any other identity gets 403 command_forbidden). Every account with a pushed profile or a viewing: named accounts first by display name, then by email, then accounts known only by digest. Not audited. Answers Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+ *
+ */
+export const listBloemActivityAccounts = <ThrowOnError extends boolean = false>(
+  options?: Options<ListBloemActivityAccountsData, ThrowOnError>
+): RequestResult<
+  ListBloemActivityAccountsResponses,
+  ListBloemActivityAccountsErrors,
+  ThrowOnError
+> =>
+  (options?.client ?? client).get<
+    ListBloemActivityAccountsResponses,
+    ListBloemActivityAccountsErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/bloem/admin/activity/accounts',
+    ...options,
+  });
+
+/**
+ * Store the signed-in user's own display name and email (Bloem)
+ *
+ * The web gateway calls this after sign-in and after each profile refresh so the play log can show names. Stored against the caller's own account digest; values are trimmed and capped at 200 characters. Only a signed-in OIDC user may call it: device tokens and media players get 403 command_forbidden. Answers Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+ *
+ */
+export const putBloemAccountProfile = <ThrowOnError extends boolean = false>(
+  options: Options<PutBloemAccountProfileData, ThrowOnError>
+): RequestResult<PutBloemAccountProfileResponses, PutBloemAccountProfileErrors, ThrowOnError> =>
+  (options.client ?? client).put<
+    PutBloemAccountProfileResponses,
+    PutBloemAccountProfileErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/bloem/account-profile',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
   });
