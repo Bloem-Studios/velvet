@@ -28,25 +28,56 @@ const scanProgressQuery = (libraryId: string) => {
   });
 };
 
-const number = (value: number): string => value.toLocaleString('en-US');
+// The browser's locale for digits and separators; unit labels go through Lingui.
+const integerFormat = new Intl.NumberFormat();
+const decimalFormats = [1, 2].map(
+  (digits) =>
+    new Intl.NumberFormat(undefined, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    })
+);
+const number = (value: number): string => integerFormat.format(value);
+const decimal = (value: number, digits: 1 | 2): string => decimalFormats[digits - 1].format(value);
 
 const formatBytes = (bytes: number): string => {
-  if (bytes >= 1e12) return `${(bytes / 1e12).toFixed(2)} TB`;
-  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(2)} GB`;
-  return `${(bytes / 1e6).toFixed(1)} MB`;
+  if (bytes >= 1e12) {
+    const amount = decimal(bytes / 1e12, 2);
+    return t`${amount} TB`;
+  }
+  if (bytes >= 1e9) {
+    const amount = decimal(bytes / 1e9, 2);
+    return t`${amount} GB`;
+  }
+  const amount = decimal(bytes / 1e6, 1);
+  return t`${amount} MB`;
 };
 
-const formatBytesRate = (bytesPerSecond: number): string =>
-  bytesPerSecond >= 1e9
-    ? `${(bytesPerSecond / 1e9).toFixed(2)} GB/s`
-    : `${(bytesPerSecond / 1e6).toFixed(1)} MB/s`;
+const formatBytesRate = (bytesPerSecond: number): string => {
+  if (bytesPerSecond >= 1e9) {
+    const amount = decimal(bytesPerSecond / 1e9, 2);
+    return t`${amount} GB/s`;
+  }
+  const amount = decimal(bytesPerSecond / 1e6, 1);
+  return t`${amount} MB/s`;
+};
+
+const formatFilesRate = (filesPerSecond: number): string => {
+  const amount = decimal(filesPerSecond, 1);
+  return t`${amount} files/s`;
+};
 
 const formatDuration = (totalSeconds: number): string => {
-  const seconds = Math.max(0, Math.round(totalSeconds));
-  if (seconds < 60) return `${seconds}s`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ${String(seconds % 60).padStart(2, '0')}s`;
-  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
+  const total = Math.max(0, Math.round(totalSeconds));
+  if (total < 60) return t`${total}s`;
+  const minutes = Math.floor(total / 60);
+  if (minutes < 60) {
+    const seconds = String(total % 60).padStart(2, '0');
+    return t`${minutes}m ${seconds}s`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const restMinutes = String(minutes % 60).padStart(2, '0');
+  return t`${hours}h ${restMinutes}m`;
 };
 
 const formatElapsed = (job: ScanJob, now: number): string => {
@@ -132,6 +163,8 @@ const LibraryScanCard: React.FC<{
   const done = job ? filesDone(job) : 0;
   const percent =
     job && job.observedFiles > 0 ? Math.min(100, Math.floor((done / job.observedFiles) * 100)) : 0;
+  const doneText = number(done);
+  const observedText = job ? number(job.observedFiles) : '';
   const eta = job && active ? scanEta(job, rate) : null;
   const etaText =
     !job || !active
@@ -182,7 +215,7 @@ const LibraryScanCard: React.FC<{
                 <div className="h-full bg-crimson-500" style={{ width: `${percent}%` }} />
               </div>
               <p className="mt-1 text-xs tabular-nums text-pearl-400">
-                {`${number(done)} / ${number(job.observedFiles)} · ${percent}%`}
+                {t`${doneText} / ${observedText} · ${percent}%`}
               </p>
             </div>
           )}
@@ -196,7 +229,7 @@ const LibraryScanCard: React.FC<{
             {active && (
               <>
                 <Stat label={t`Read rate`} value={formatBytesRate(rate.bytesPerSecond)} />
-                <Stat label={t`Speed`} value={`${rate.filesPerSecond.toFixed(1)} files/s`} />
+                <Stat label={t`Speed`} value={formatFilesRate(rate.filesPerSecond)} />
                 <Stat label={t`Time left`} value={etaText ?? ''} />
               </>
             )}

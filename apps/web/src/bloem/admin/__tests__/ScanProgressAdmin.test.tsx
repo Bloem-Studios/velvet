@@ -83,6 +83,8 @@ describe('ScanProgressAdmin', () => {
     expect(a.getByText('300')).toBeInTheDocument();
     expect(b.getByText('1.20 TB')).toBeInTheDocument();
     expect(a.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
+    // Digits in the browser's locale (en-US under jsdom); units through Lingui.
+    expect(a.getByText('400 / 1,000 · 40%')).toBeInTheDocument();
     // No rate yet: one sample.
     expect(a.getByText('Estimating…')).toBeInTheDocument();
 
