@@ -91,3 +91,6 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/server/internal/httpapi/bloem_activity.go` | `78ed04c` | The activity hook forwards `session.Executor` and `session.ExecutorDevice` (the session read for that request, so after a GPU→software fallback the current executor) in `activity.ActivityEvent`. |
 | `apps/server/internal/httpapi/bloem_activity_hooks_test.go` | `78ed04c` | Executor and executor device are forwarded, and follow a change to the session between reports. |
 | `apps/server/internal/httpapi/bloem_activity.go` | `f081a16` | Comment only: a revoke closes the viewing only when the revoked session is its newest (`activity.Store.EndSession`). |
+| `apps/server/internal/transcode/plan.go` | `69e6fef` | The WebVTT subtitle conversion is skipped for image subtitles (`bloemBitmapSubtitle`): they are omitted (`subtitle_omitted`), since FFmpeg cannot turn bitmaps into text and the failed caption extraction failed the whole playback. Upstream bug, still in upstream main. |
+| `apps/server/internal/transcode/bloem_bitmap_subtitles.go` | `69e6fef` | New Bloem file in an upstream package: the set of image subtitle codecs. |
+| `apps/server/internal/transcode/bloem_bitmap_subtitles_test.go` | `69e6fef` | Its tests. |
