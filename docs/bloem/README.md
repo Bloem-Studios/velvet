@@ -182,6 +182,23 @@ Velvet as a server. Upstream surface it depends on:
   token response) on their origin/main when the apps change.
 - **Env**: `BLOEM_SILO_TOKEN_KEY`, `BLOEM_SILO_POSTER_KEY`, `BLOEM_SILO_SERVER_ID`; any missing → off (`/api/v2/*` 404).
 
+## Upstream merges taken
+
+- **`v0.1.0-beta.2`, 2026-11-30** (`c2c6d59`, pins `998be7b`, deployed as `998be7ba04d6`): 42 upstream commits
+  (interactive device drivers and timed-action variants, library-change webhook, manifest-driven metadata plugins with
+  local-network connections, scene cast and crew, I-frame scrub playlist, US spelling, `deploy/rc` → `deploy/compose`,
+  server runtime on `velvet-base`). Upstream migrations up to `20261129220000`; the stock beta.1 image is no longer a
+  rollback without the pre-deploy dump (`/opt/velvet/backups/velvet-20261130T233334Z.dump`).
+  - Conflicts: `playback.go` (upstream's `timedActionLinks.revokeSession` beside our `bloemSessionRevoked` in the revoke
+    handler: both kept, upstream's first), `acknowledged-breaking-changes.txt` (both blocks kept), the two server SDK
+    files (regenerated with `npm --prefix apps/server/sdk/typescript run generate`; the web copy synced with
+    `apps/web/scripts/sync-velvet-server-sdk.mjs`, no change). Every seam file kept its Bloem lines (counted).
+  - The web overlay's stale-file case did not arise: the files upstream deleted (old haptics module) are absent from
+    the beta.2 web image the overlay builds on.
+  - CT192 still runs the stack from `/opt/velvet/src/deploy/rc` (an upstream checkout at `v0.1.0-beta.1`): beta.2's
+    compose change is one optional webhook variable, so it was not moved. Moving to `deploy/compose` (checkout,
+    infrastructure scripts and cron paths) is a separate change.
+
 ## Merge drill 2026-11
 
 Done 2026-11-29 to check the process before we need it. A throwaway branch `drill/upstream-main`
