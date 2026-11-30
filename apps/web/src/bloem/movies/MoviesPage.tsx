@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { infiniteQueryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
@@ -6,6 +6,8 @@ import { plural, t } from '@lingui/core/macro';
 
 import BrowsePageHeader from '../../components/BrowsePageHeader';
 import LoadErrorState from '../../components/LoadErrorState';
+import { useSettings } from '../../app/context/SettingsProvider';
+import { useSessionHistory } from '../../hooks/useSessionHistory';
 import { requestedSceneBrowseLibrary } from '../../modules/browse/canonicalSceneBrowseQuery';
 import { listCanonicalScenes } from '../../platform/velvet/generated';
 import { callVelvetSdk, compatibleVelvetSignal } from '../../platform/velvet/sdkTransport';
@@ -14,10 +16,12 @@ import {
   useResolvedLibraryId,
 } from '../../platform/velvet/librarySelection';
 import MoviePosterCard from './MoviePosterCard';
+import { movieViewerFilters, type MovieViewerFilters } from './movieViewerFilters';
 
 // Bloem: the Movies page, a poster grid over the library's scene list (a movie is a scene in a
-// movie library). Search, sort and paging only. The list is read through the generated SDK
-// directly because upstream's wrapper does not take the `release_date` sort.
+// movie library). Search, sort and paging, plus the viewer's own content filters as upstream's
+// Scenes page sends them. The list is read through the generated SDK directly because upstream's
+// wrapper does not take the `release_date` sort.
 
 type MovieSort = 'title' | 'release_date' | 'created_at' | 'duration';
 const MOVIE_SORTS: readonly MovieSort[] = ['title', 'release_date', 'created_at', 'duration'];
@@ -31,17 +35,27 @@ const parseSort = (value: unknown): MovieSort =>
   MOVIE_SORTS.find((sort) => sort === value) ?? 'title';
 
 // Bloem-owned key, kept here so upstream's key factory needs no seam (as bloemConfigQueryKey).
-const moviesQueryKey = (libraryId: string, query: string, sort: MovieSort) =>
-  ['bloem', 'movies', libraryId, query, sort] as const;
+const moviesQueryKey = (
+  libraryId: string,
+  query: string,
+  sort: MovieSort,
+  filters: MovieViewerFilters
+) => ['bloem', 'movies', libraryId, query, sort, filters] as const;
 
-const moviesQueryOptions = (libraryId: string, query: string, sort: MovieSort) =>
+const moviesQueryOptions = (
+  libraryId: string,
+  query: string,
+  sort: MovieSort,
+  filters: MovieViewerFilters
+) =>
   infiniteQueryOptions({
-    queryKey: moviesQueryKey(libraryId, query, sort),
+    queryKey: moviesQueryKey(libraryId, query, sort, filters),
     queryFn: ({ signal, pageParam }) =>
       callVelvetSdk(() =>
         listCanonicalScenes({
           path: { libraryId },
           query: {
+            ...filters,
             limit: PAGE_SIZE,
             sort,
             // Titles A to Z; the rest newest or longest first.
@@ -68,7 +82,20 @@ const MoviesPage: React.FC = () => {
   const [draft, setDraft] = useState<{ from: string; text: string }>({ from: query, text: query });
   // The box follows the address (back button, clear) but keeps what is being typed.
   const text = draft.from === query ? draft.text : query;
-  const moviesQuery = useInfiniteQuery(moviesQueryOptions(libraryId, query, sort));
+  const { vrFilter, contentCategory, excludedEntities, watchedSceneVisibility } = useSettings();
+  const { history } = useSessionHistory();
+  const filters = useMemo(
+    () =>
+      movieViewerFilters({
+        vrFilter,
+        contentCategory,
+        excludedEntities,
+        watchedSceneVisibility,
+        viewedSceneIds: history.map((entry) => entry.id),
+      }),
+    [contentCategory, excludedEntities, history, vrFilter, watchedSceneVisibility]
+  );
+  const moviesQuery = useInfiniteQuery(moviesQueryOptions(libraryId, query, sort, filters));
   const movies = moviesQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const total = moviesQuery.data?.pages[0]?.total ?? 0;
 

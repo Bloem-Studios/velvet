@@ -33,7 +33,8 @@ import { validateSearchRouteSearch } from '../../modules/search/searchRoute';
 import { validateSceneRouteSearch } from '../../modules/clips/clipRange';
 import { createAppScrollSurfaceReset } from './appScrollRestoration';
 import { trackHistoryActions } from './historyActions';
-import { loadSceneRoute, loadScenesRoute } from './routeLoaders';
+import { loadSceneRoute } from './routeLoaders';
+import { loadBloemScenesRoute } from '../../bloem/loadBloemScenesRoute';
 import { queryClient as appQueryClient } from '../query/client';
 import { useReducedMotion } from '../velvet/webMotionPolicy';
 
@@ -331,7 +332,7 @@ const createAppRouteTree = () => {
       validateSearch: validateScenesRouteSearch,
       loaderDeps: ({ search }) => ({ search }),
       // Waits for the first page so the grid opens filled; a failed read still opens the page.
-      loader: ({ context, deps }) => loadScenesRoute(context.queryClient, deps.search),
+      loader: ({ context, deps }) => loadBloemScenesRoute(context.queryClient, deps.search),
       component: Scenes,
     }),
     createRoute({

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
 // Bloem: which libraries are movie libraries. The gateway says so (BLOEM_MOVIE_LIBRARY_IDS) at
 // GET /api/bloem/config. Any failure, a signed-out 401 included, means no movie libraries, so
@@ -20,14 +20,18 @@ const fetchBloemConfig = async (signal?: AbortSignal): Promise<BloemConfig> => {
   return { movieLibraryIds: ids.filter((id): id is string => typeof id === 'string') };
 };
 
-/** The movie library ids, and whether the answer is still on its way (false once it failed). */
-export const useMovieLibraryConfig = (): { ids: ReadonlySet<string>; isPending: boolean } => {
-  const { data, isPending } = useQuery({
+/** The gateway config read; the route loader (loadBloemScenesRoute) shares it with the hook. */
+export const bloemConfigQueryOptions = () =>
+  queryOptions({
     queryKey: bloemConfigQueryKey,
     queryFn: ({ signal }) => fetchBloemConfig(signal),
     staleTime: 5 * 60_000,
     retry: false,
   });
+
+/** The movie library ids, and whether the answer is still on its way (false once it failed). */
+export const useMovieLibraryConfig = (): { ids: ReadonlySet<string>; isPending: boolean } => {
+  const { data, isPending } = useQuery(bloemConfigQueryOptions());
   // Rebuilt only when the response changes, so consumers can depend on the set.
   const ids = useMemo(
     () =>

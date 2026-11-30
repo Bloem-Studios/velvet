@@ -10,6 +10,17 @@ import { reloadCurrentLibraryFromStorage } from '../../currentLibrary';
 import BloemScenesRoute from '../../BloemScenesRoute';
 import ScenesNavLabel from '../../ScenesNavLabel';
 
+// The viewer's settings, over what SettingsProvider holds (a test sets a category or a block).
+const viewerSettings = vi.hoisted(() => ({ overrides: {} as Record<string, unknown> }));
+
+vi.mock('../../../app/context/SettingsProvider', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../app/context/SettingsProvider')>();
+  return {
+    ...actual,
+    useSettings: () => ({ ...actual.useSettings(), ...viewerSettings.overrides }),
+  };
+});
+
 vi.mock('../../../app/context/SessionAuthProvider', () => ({
   useSessionAuth: () => ({
     user: { id: 'viewer', roles: ['user'] },
@@ -94,6 +105,7 @@ describe('MoviesPage', () => {
   beforeEach(() => {
     localStorage.clear();
     reloadCurrentLibraryFromStorage();
+    viewerSettings.overrides = {};
   });
 
   afterEach(() => {
@@ -173,6 +185,70 @@ describe('MoviesPage', () => {
     await waitFor(() =>
       expect(sceneRequests.some((url) => url.searchParams.get('q') === 'hard')).toBe(true)
     );
+  });
+
+  it('test_viewer_content_filters_reach_the_request', async () => {
+    viewerSettings.overrides = {
+      contentCategory: 'straight',
+      excludedEntities: {
+        scenes: [{ id: 'blocked-movie', name: 'Blocked' }],
+        performers: [{ id: 'blocked-performer', name: 'Someone' }],
+        studios: [{ id: 'blocked-studio', name: 'Studio' }],
+        tags: [{ id: 'blocked-tag', name: 'Tag' }],
+      },
+    };
+    const sceneRequests: URL[] = [];
+    mockFetch({ sceneRequests });
+    renderRoute(`/scenes?library=${movieLibraryId}`);
+
+    await screen.findByRole('link', { name: /Die Hard/ });
+    const [request] = sceneRequests;
+    expect(request.searchParams.get('category')).toBe('straight');
+    expect(request.searchParams.getAll('excludeSceneId').join(',')).toContain('blocked-movie');
+    expect(request.searchParams.getAll('excludePerformerId').join(',')).toContain(
+      'blocked-performer'
+    );
+    expect(request.searchParams.getAll('excludeStudioId').join(',')).toContain('blocked-studio');
+    expect(request.searchParams.getAll('excludeTagId').join(',')).toContain('blocked-tag');
+    expect(request.searchParams.get('sort')).toBe('title');
+  });
+
+  it('sends no content filter when the viewer has none', async () => {
+    const sceneRequests: URL[] = [];
+    mockFetch({ sceneRequests });
+    renderRoute(`/scenes?library=${movieLibraryId}`);
+
+    await screen.findByRole('link', { name: /Die Hard/ });
+    const [request] = sceneRequests;
+    for (const name of ['category', 'excludeSceneId', 'excludeTagId', 'video']) {
+      expect(request.searchParams.has(name), name).toBe(false);
+    }
+  });
+
+  it('shows neither page until the config answers', async () => {
+    let answerConfig: (response: Response) => void = () => undefined;
+    const configAnswer = new Promise<Response>((resolve) => {
+      answerConfig = resolve;
+    });
+    const sceneRequests: URL[] = [];
+    const fetchMock = mockFetch({ sceneRequests });
+    const answer = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (input, init) =>
+      requestUrl(input as RequestInfo).pathname === '/api/bloem/config'
+        ? configAnswer
+        : answer(input, init)
+    );
+    renderRoute(`/scenes?library=${movieLibraryId}`);
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Loading…');
+    expect(screen.queryByRole('heading', { name: 'Scenes' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Movies' })).toBeNull();
+    answerConfig(Response.json({ movieLibraryIds: [movieLibraryId] }));
+
+    expect(await screen.findByRole('heading', { name: 'Movies' })).toBeInTheDocument();
+    await screen.findByRole('link', { name: /Die Hard/ });
+    // Upstream's Scenes page never mounted, so only the Movies list was read.
+    expect(sceneRequests.every((url) => url.searchParams.get('sort') === 'title')).toBe(true);
   });
 
   it('test_non_movie_library_renders_upstream_scenes', async () => {
