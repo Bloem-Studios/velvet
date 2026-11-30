@@ -10,8 +10,14 @@ import { switchCurrentLibrary } from './currentLibrary';
 // Bloem: the header's library switcher, styled like VideoTypeDropdown. It lists the libraries
 // in API order and shows only when there are two or more.
 
-const urlLibrary = (search: Record<string, unknown>): string =>
-  typeof search.library === 'string' ? search.library : '';
+// Admin uses `library` for the library being administered (its picker and review links), not
+// the one being browsed, so on /admin and below the address never names the browsing library.
+const isAdminPath = (pathname: string): boolean =>
+  pathname === '/admin' || pathname.startsWith('/admin/');
+
+/** The browsing library the address names, or '' when it names none. */
+const urlLibrary = (pathname: string, search: Record<string, unknown>): string =>
+  !isAdminPath(pathname) && typeof search.library === 'string' ? search.library : '';
 
 interface LibrarySwitcherProps {
   /** Icon only, for the narrow mobile header. */
@@ -20,10 +26,11 @@ interface LibrarySwitcherProps {
 
 const LibrarySwitcherMenu: React.FC<LibrarySwitcherProps> = ({ compact = false }) => {
   const search = useSearch({ strict: false }) as Record<string, unknown>;
-  const { libraries, libraryId } = useLibrarySelection(urlLibrary(search));
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const addressLibrary = urlLibrary(pathname, search);
+  const { libraries, libraryId } = useLibrarySelection(addressLibrary);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const pathname = useLocation({ select: (location) => location.pathname });
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -35,7 +42,7 @@ const LibrarySwitcherMenu: React.FC<LibrarySwitcherProps> = ({ compact = false }
       setIsOpen(false);
       buttonRef.current?.focus();
       // A view that names its library in the address follows the switch too.
-      if (urlLibrary(search) && urlLibrary(search) !== id) {
+      if (addressLibrary && addressLibrary !== id) {
         void navigate({
           to: pathname,
           search: ((previous: Record<string, unknown>) => ({ ...previous, library: id })) as never,
@@ -44,7 +51,7 @@ const LibrarySwitcherMenu: React.FC<LibrarySwitcherProps> = ({ compact = false }
       }
       switchCurrentLibrary(queryClient, id);
     },
-    [navigate, pathname, queryClient, search]
+    [addressLibrary, navigate, pathname, queryClient]
   );
 
   const handleKeyDown = useCallback(
@@ -131,10 +138,12 @@ const LibrarySwitcherMenu: React.FC<LibrarySwitcherProps> = ({ compact = false }
 /**
  * A `?library=` address makes that library current, so a shared link or the Scenes page's own
  * library picker carries over to every other view. A link to a library that no longer exists
- * keeps the saved choice. Mounted once by the app shell; renders nothing.
+ * keeps the saved choice, and so does Admin's own `?library=`. Mounted once by the app shell;
+ * renders nothing.
  */
 const LibraryUrlSyncEffect: React.FC = () => {
-  const requested = urlLibrary(useSearch({ strict: false }) as Record<string, unknown>);
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const requested = urlLibrary(pathname, useSearch({ strict: false }) as Record<string, unknown>);
   const { libraries } = useLibrarySelection();
   const queryClient = useQueryClient();
 

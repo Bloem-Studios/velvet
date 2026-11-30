@@ -11,6 +11,7 @@ import {
   subscribeCurrentLibrary,
 } from '../currentLibrary';
 import { queryClient } from '../../platform/query/client';
+import { queryKeys } from '../../platform/query/keys';
 import {
   getDefaultLibraryId,
   resolveLibraryId,
@@ -164,6 +165,38 @@ describe('current library', () => {
     );
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(getCurrentLibraryId()).toBe('vr');
+    client.clear();
+  });
+
+  it('test_admin_library_param_does_not_change_current_library', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const renderAt = (entry: string) =>
+      render(
+        React.createElement(
+          QueryClientProvider,
+          { client },
+          React.createElement(
+            TanStackRouterTestProvider,
+            { initialEntries: [entry] },
+            React.createElement(LibraryUrlSync)
+          )
+        )
+      );
+
+    // Admin's `library` is the library being administered, not the one being browsed.
+    setCurrentLibraryId('main');
+    for (const entry of ['/admin?library=vr', '/admin/performers/review?library=vr']) {
+      const view = renderAt(entry);
+      await waitFor(() => expect(client.getQueryData(queryKeys.libraries())).toBeTruthy());
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(getCurrentLibraryId(), entry).toBe('main');
+      expect(localStorage.getItem(CURRENT_LIBRARY_STORAGE_KEY), entry).toBe('main');
+      view.unmount();
+    }
+
+    // A browse route still carries its library over.
+    renderAt('/scenes?library=vr');
+    await waitFor(() => expect(getCurrentLibraryId()).toBe('vr'));
     client.clear();
   });
 
