@@ -129,11 +129,13 @@ The admin Now Playing / Play History feature reads and hooks upstream code. Afte
   `isAdministrativePrincipal`, `PrincipalIdentityDigest`, `requireAuthorization`, `writeAuthorizationError`,
   `GetPlaybackSession` / `RevokePlaybackSession` signatures, `playbackCancellation.Cancel`.
 - Upstream re-generates `internal/problemreports/api_routes.go` and the problem-report schema fixtures from the route
-  table; after a merge run the commands in that test's comment so the five Bloem routes stay listed.
+  table; after a merge run the commands in that test's comment so the Bloem routes stay listed.
 - Web gateway: `createVelvetServerGatewayRequest` (the `bloemClient` branch), `normalizeRoute`, the `onAccountProfile`
   hook in `oidc-session-refresh.js`, and `Admin.tsx`'s section list. `make sdk-sync` after merging `openapi.yaml`.
-- Known behaviour to keep in mind: a device token with `server:admin` can read Now Playing and History (upstream's admin
-  predicate).
+- Known behaviour to keep in mind: a device token with `server:admin` can read Now Playing, History and Insights
+  (upstream's admin predicate).
+- Insights (`internal/bloem/activity/insights.go`) buckets days and hours with PostgreSQL's `AT TIME ZONE` on the IANA
+  name Go's `time.LoadLocation` accepted; both must carry current tz data (the PostgreSQL image and the Go binary).
 
 ## Merge drill 2026-11
 
