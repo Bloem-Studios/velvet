@@ -307,3 +307,40 @@ func TestLibraryChangeWebhookReusesJobsStoredUnderTheOldKeyPrefix(t *testing.T) 
 		t.Fatalf("old keyed delivery was not reused: %d %s", response.Code, response.Body.String())
 	}
 }
+
+func TestLibraryChangeWebhookKeepsLongHeaderIDsIdempotent(t *testing.T) {
+	fixture := newWebhookFixture(t)
+	second := filepath.Join(fixture.root, "Studio", "Second.mp4")
+	writeWebhookFile(t, second, "second scene bytes")
+	deliver := func(status int) []string {
+		body := strings.NewReader(`{"event":"added","paths":["/downloads/Studio/New Scene.mp4","/downloads/Studio/Second.mp4"]}`)
+		request := httptest.NewRequest(http.MethodPost, fixture.url("library-change"), body)
+		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("X-Webhook-ID", strings.Repeat("h", 120))
+		response := httptest.NewRecorder()
+		fixture.routes.ServeHTTP(response, request)
+		if response.Code != status {
+			t.Fatalf("delivery: %d %s", response.Code, response.Body.String())
+		}
+		var decoded map[string]any
+		if err := json.Unmarshal(response.Body.Bytes(), &decoded); err != nil {
+			t.Fatal(err)
+		}
+		return webhookJobIDs(t, decoded)
+	}
+	ids := deliver(http.StatusAccepted)
+	if len(ids) != 2 || ids[0] == ids[1] {
+		t.Fatalf("expected one job per path: %v", ids)
+	}
+	// Both files change, so only the delivery key can match the replay.
+	for _, path := range []string{filepath.Join(fixture.root, "Studio", "New Scene.mp4"), second} {
+		writeWebhookFile(t, path, "rewritten")
+		future := time.Now().Add(time.Hour)
+		if err := os.Chtimes(path, future, future); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := deliver(http.StatusOK); len(got) != 2 || got[0] != ids[0] || got[1] != ids[1] {
+		t.Fatalf("long-header replay queued new jobs: %v want %v", got, ids)
+	}
+}
