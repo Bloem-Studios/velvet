@@ -196,6 +196,8 @@ const PersonContent: React.FC<{ query: UseQueryResult<BloemActivityPerson> }> = 
  */
 const PersonPanel: React.FC = () => {
   const digest = usePersonPanel();
+  // Leaving the page (back/forward) closes the panel, so it doesn't reopen on the next page that mounts one.
+  React.useEffect(() => closePersonPanel, []);
   const query = useQuery({ ...personQueryOptions(digest ?? ''), enabled: digest !== null });
   if (digest === null) return null;
   const data = query.data;

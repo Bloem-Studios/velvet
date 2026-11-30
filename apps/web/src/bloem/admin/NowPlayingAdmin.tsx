@@ -43,7 +43,7 @@ const SessionCard: React.FC<{
           <button
             type="button"
             onClick={() => openPersonPanel(session.accountDigest)}
-            className="break-words text-start text-sm font-medium text-pearl-100 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
+            className="min-h-[44px] break-words text-start text-sm font-medium text-pearl-100 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
           >
             {person}
           </button>
