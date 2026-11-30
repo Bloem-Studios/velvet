@@ -501,7 +501,8 @@ func (database *Database) publishPlaybackResources(ctx context.Context, sessionI
 				VALUES (?,?,?,?,?,?,?,?,?,?)`), item.ID, sessionID, item.Kind, item.SequenceNumber, item.StorageKey,
 				item.ContentType, item.SizeBytes, item.ChecksumSHA256, normalizedPlaybackResourceMetadata(item.MetadataJSON), formatTime(now))
 		case err == nil:
-			mutable := item.Kind == "master" || item.Kind == "media" || item.Kind == "caption_manifest"
+			mutable := item.Kind == "master" || item.Kind == "media" || item.Kind == "caption_manifest" ||
+				item.Kind == "iframe_manifest"
 			if prior.SessionID != sessionID || prior.Kind != item.Kind || prior.SequenceNumber != item.SequenceNumber ||
 				prior.ContentType != item.ContentType || prior.MetadataJSON != normalizedPlaybackResourceMetadata(item.MetadataJSON) ||
 				(!mutable && (prior.StorageKey != item.StorageKey || prior.SizeBytes != item.SizeBytes || prior.ChecksumSHA256 != item.ChecksumSHA256)) {
@@ -793,7 +794,8 @@ func (database *Database) DeleteExpiredPlaybackSession(ctx context.Context, id s
 
 func validPlaybackResourceKind(value string) bool {
 	switch value {
-	case "master", "media", "init", "segment", "caption_manifest", "caption", "artwork", "timed_action":
+	case "master", "media", "iframe_manifest", "init", "segment", "caption_manifest", "caption", "artwork",
+		"timed_action":
 		return true
 	default:
 		return false

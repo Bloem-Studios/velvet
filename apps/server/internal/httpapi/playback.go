@@ -755,7 +755,7 @@ func (handler *Handler) serveResolvedPlaybackResource(response http.ResponseWrit
 	switch {
 	case cacheControl != "":
 		response.Header().Set("Cache-Control", cacheControl)
-	case resource.Kind == "master" || resource.Kind == "media":
+	case resource.Kind == "master" || resource.Kind == "media" || resource.Kind == "iframe_manifest":
 		response.Header().Set("Cache-Control", "private, no-cache")
 	default:
 		response.Header().Set("Cache-Control", "private, max-age=3600, immutable")

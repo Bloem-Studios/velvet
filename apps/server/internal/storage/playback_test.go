@@ -125,6 +125,9 @@ playable:
 		{ID: hex.EncodeToString(segmentDigest[:16]), Kind: "segment", SequenceNumber: 1,
 			StorageKey: "playback/session/segment.m4s", ContentType: "video/iso.segment",
 			SizeBytes: 128, ChecksumSHA256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+		{ID: hex.EncodeToString(segmentDigest[16:]), Kind: "iframe_manifest", SequenceNumber: 0,
+			StorageKey: "playback/session/iframes.m3u8", ContentType: "application/vnd.apple.mpegurl",
+			SizeBytes: 32, ChecksumSHA256: strings.Repeat("e", 64)},
 	}
 	resources, err := database.PublishPlaybackResources(ctx, session.ID, initial)
 	if err != nil {
@@ -150,14 +153,21 @@ playable:
 		t.Fatalf("an already published immutable segment was replaceable: %v", err)
 	}
 	initial[0].ChecksumSHA256 = strings.Repeat("c", 64)
+	// The I-frame playlist grows with the media playlist.
+	initial[2].StorageKey, initial[2].SizeBytes, initial[2].ChecksumSHA256 =
+		"playback/session/iframes-final.m3u8", 48, strings.Repeat("f", 64)
 	resources, err = database.CompletePlaybackSession(ctx, session.ID, initial)
-	if err != nil || len(resources) != 2 {
+	if err != nil || len(resources) != 3 {
 		t.Fatalf("complete playback session: resources=%#v err=%v", resources, err)
 	}
 	resource, err := database.GetPlaybackResource(ctx, session.ID, resources[1].ID,
 		strings.Repeat("a", 64), false)
 	if err != nil || resource.StorageKey == "" || resource.Kind != "segment" {
 		t.Fatalf("get playback resource: resource=%#v err=%v", resource, err)
+	}
+	if iframe, err := database.GetPlaybackResource(ctx, session.ID, initial[2].ID, strings.Repeat("a", 64), false); err != nil ||
+		iframe.StorageKey != "playback/session/iframes-final.m3u8" || iframe.ChecksumSHA256 != strings.Repeat("f", 64) {
+		t.Fatalf("I-frame manifest revision = %#v, %v", iframe, err)
 	}
 	if _, err := database.GetPlaybackResource(ctx, session.ID, resources[1].ID,
 		strings.Repeat("b", 64), false); !errors.Is(err, storage.ErrPlaybackSessionNotFound) {

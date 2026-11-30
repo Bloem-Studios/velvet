@@ -524,7 +524,7 @@ func (service *DeliveryService) packageWork(ctx context.Context, work storage.Pl
 		return publisher.publish(ctx, true)
 	}
 	resources, err := rewritePlaybackSnapshot(ctx, sessionID, stageRoot, work.Session.Bitrate,
-		make(map[string]namedPlaybackResource), cachedChecksums(cachedRoot), playbackStreamPlan(work.Session).ExpectedDurationMS,
+		make(map[string]namedPlaybackResource), cachedChecksums(cachedRoot), nil, playbackStreamPlan(work.Session).ExpectedDurationMS,
 		work.Session.StartPositionMS)
 	if err != nil {
 		return err
@@ -1135,7 +1135,7 @@ func securePlaybackInput(location storage.PlaybackLocation) (string, error) {
 }
 
 func rewritePlaybackPackage(ctx context.Context, sessionID, root string, bitrate int64) ([]storage.CreatePlaybackResourceParams, error) {
-	return rewritePlaybackSnapshot(ctx, sessionID, root, bitrate, make(map[string]namedPlaybackResource), make(map[string]string), 0, 0)
+	return rewritePlaybackSnapshot(ctx, sessionID, root, bitrate, make(map[string]namedPlaybackResource), make(map[string]string), nil, 0, 0)
 }
 
 type namedPlaybackResource struct {
@@ -1153,7 +1153,8 @@ func hlsSegmentDuration(line string) (float64, error) {
 }
 
 func rewritePlaybackSnapshot(ctx context.Context, sessionID, root string, bitrate int64,
-	names map[string]namedPlaybackResource, checksums map[string]string, durationMS, startMS int64) ([]storage.CreatePlaybackResourceParams, error) {
+	names map[string]namedPlaybackResource, checksums map[string]string, iframes *iframeIndex,
+	durationMS, startMS int64) ([]storage.CreatePlaybackResourceParams, error) {
 	named := func(kind string, sequence int, name string) (namedPlaybackResource, error) {
 		if known, ok := names[name]; ok {
 			return known, nil
@@ -1173,6 +1174,8 @@ func rewritePlaybackSnapshot(ctx context.Context, sessionID, root string, bitrat
 	type namedResource = namedPlaybackResource
 	resourcesByName := map[string]namedResource{}
 	lines := []string{}
+	// Stage names by line, for the I-frame playlist.
+	initLines, segmentLines := map[int]string{}, map[int]string{}
 	sequence, inits := 0, 0
 	totalDuration := 0.0
 	// A session that starts later covers 0 to its start with gap segments
@@ -1209,6 +1212,7 @@ func rewritePlaybackSnapshot(ctx context.Context, sessionID, root string, bitrat
 			}
 			inits++
 			resourcesByName[match[1]] = resource
+			initLines[len(lines)] = match[1]
 			line = hlsMapURI.ReplaceAllString(line, `URI="/api/v1/playback-sessions/`+sessionID+`/resources/`+resource.id+`"`)
 		} else if line != "" && !strings.HasPrefix(line, "#") {
 			sequence++
@@ -1217,6 +1221,7 @@ func rewritePlaybackSnapshot(ctx context.Context, sessionID, root string, bitrat
 				return nil, err
 			}
 			resourcesByName[line] = resource
+			segmentLines[len(lines)] = line
 			line = "/api/v1/playback-sessions/" + sessionID + "/resources/" + resource.id
 		}
 		lines = append(lines, line)
@@ -1227,6 +1232,9 @@ func rewritePlaybackSnapshot(ctx context.Context, sessionID, root string, bitrat
 	if sequence == 0 {
 		return nil, errors.New("generated media manifest has no segments")
 	}
+	// Built before the renames below, from the stage names. A failure only
+	// omits it: the master never lists a playlist that is not published.
+	iframeVariant, iframeErr := buildIFramePlaylist(root, lines, initLines, segmentLines, iframes)
 	for oldName, resource := range resourcesByName {
 		if filepath.Base(oldName) != oldName {
 			return nil, errors.New("generated media manifest contains an unsafe resource path")
@@ -1251,6 +1259,19 @@ func rewritePlaybackSnapshot(ctx context.Context, sessionID, root string, bitrat
 		return nil, err
 	}
 	all := []namedResource{master, media}
+	iframeLine := ""
+	if iframeErr == nil {
+		iframe, err := named("iframe_manifest", 0, "iframes.m3u8")
+		if err != nil {
+			return nil, err
+		}
+		if err := os.WriteFile(filepath.Join(root, iframe.newName), []byte(iframeVariant.body), 0o640); err != nil {
+			return nil, fmt.Errorf("write opaque I-frame manifest: %w", err)
+		}
+		iframeLine = iframeStreamInf(iframeVariant, "/api/v1/playback-sessions/"+sessionID+"/resources/"+iframe.id)
+		all = append(all, iframe)
+	}
+	captioned := false
 	masterPrefix := "#EXTM3U\n#EXT-X-VERSION:7\n"
 	captionPath := filepath.Join(root, "captions.vtt")
 	// A full caption track must not inherit the first video snapshot's duration.
@@ -1287,6 +1308,7 @@ func rewritePlaybackSnapshot(ctx context.Context, sessionID, root string, bitrat
 		masterPrefix += "#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"subs\",NAME=\"Captions\",DEFAULT=YES,AUTOSELECT=YES," +
 			"URI=\"/api/v1/playback-sessions/" + sessionID + "/resources/" + captionManifest.id + "\"\n"
 		all = append(all, captionManifest, caption)
+		captioned = true
 	}
 	if bitrate < 1 {
 		bitrate = 1_000_000
@@ -1294,10 +1316,10 @@ func rewritePlaybackSnapshot(ctx context.Context, sessionID, root string, bitrat
 	peakBitrate := bitrate + bitrate/5
 	masterBody := fmt.Sprintf("%s#EXT-X-STREAM-INF:BANDWIDTH=%d,AVERAGE-BANDWIDTH=%d",
 		masterPrefix, peakBitrate, bitrate)
-	if len(all) > 2 {
+	if captioned {
 		masterBody += ",SUBTITLES=\"subs\""
 	}
-	masterBody += "\n/api/v1/playback-sessions/" + sessionID + "/resources/" + media.id + "\n"
+	masterBody += "\n/api/v1/playback-sessions/" + sessionID + "/resources/" + media.id + "\n" + iframeLine
 	if err := os.WriteFile(filepath.Join(root, master.newName), []byte(masterBody), 0o640); err != nil {
 		return nil, fmt.Errorf("write opaque master manifest: %w", err)
 	}
@@ -1353,7 +1375,7 @@ func playbackNamedResource(kind string, sequence int, oldName string) (struct {
 	if kind == "init" {
 		extension = ".mp4"
 		contentType = "video/mp4"
-	} else if kind == "master" || kind == "media" || kind == "caption_manifest" {
+	} else if kind == "master" || kind == "media" || kind == "caption_manifest" || kind == "iframe_manifest" {
 		extension = ".m3u8"
 		contentType = "application/vnd.apple.mpegurl"
 	} else if kind == "caption" {
