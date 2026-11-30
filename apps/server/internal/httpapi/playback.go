@@ -733,7 +733,7 @@ func (handler *Handler) servePlaybackResource(response http.ResponseWriter, requ
 			return
 		}
 	}
-	handler.serveMedia(func() { handler.serveResolvedPlaybackResource(response, request, resource) })
+	handler.serveMedia(func() { handler.serveResolvedPlaybackResource(response, request, resource, "") })
 	if resource.Kind == "segment" && request.Method == http.MethodGet {
 		handler.performance.playbackStartup.FirstSegmentServed(session.ID)
 		if handler.performance.playbackDemand != nil {
@@ -746,14 +746,18 @@ func (handler *Handler) servePlaybackResource(response http.ResponseWriter, requ
 	}
 }
 
+// cacheControl overrides the default policy when set.
 func (handler *Handler) serveResolvedPlaybackResource(response http.ResponseWriter, request *http.Request,
-	resource storage.PlaybackResource) {
+	resource storage.PlaybackResource, cacheControl string) {
 	response.Header().Set("Content-Type", resource.ContentType)
 	response.Header().Set("ETag", `"`+resource.ChecksumSHA256+`"`)
 	response.Header().Set("X-Content-Type-Options", "nosniff")
-	if resource.Kind == "master" || resource.Kind == "media" {
+	switch {
+	case cacheControl != "":
+		response.Header().Set("Cache-Control", cacheControl)
+	case resource.Kind == "master" || resource.Kind == "media":
 		response.Header().Set("Cache-Control", "private, no-cache")
-	} else {
+	default:
 		response.Header().Set("Cache-Control", "private, max-age=3600, immutable")
 	}
 	if etagMatches(request.Header.Get("If-None-Match"), response.Header().Get("ETag")) {

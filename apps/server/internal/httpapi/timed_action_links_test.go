@@ -77,7 +77,7 @@ func TestTimedActionDeviceLinkServesOneScriptWithoutCredentials(t *testing.T) {
 	// The device sends no cookies, tokens or API version header.
 	script := fetchTimedActionLink(routes, body["url"], nil)
 	if script.Code != http.StatusOK || script.Header().Get("ETag") != `"`+strings.Repeat("b", 64)+`"` ||
-		!strings.Contains(script.Header().Get("Cache-Control"), "immutable") ||
+		script.Header().Get("Cache-Control") != "private, no-store" ||
 		!strings.Contains(script.Body.String(), `"actions"`) {
 		t.Fatalf("script: %d %v %s", script.Code, script.Header(), script.Body.String())
 	}
@@ -87,7 +87,8 @@ func TestTimedActionDeviceLinkServesOneScriptWithoutCredentials(t *testing.T) {
 	}
 	csv := fetchTimedActionLink(routes, body["csvUrl"], nil)
 	if csv.Code != http.StatusOK || csv.Body.String() != "0,90\n500,10\n" ||
-		!strings.HasPrefix(csv.Header().Get("Content-Type"), "text/csv") {
+		!strings.HasPrefix(csv.Header().Get("Content-Type"), "text/csv") ||
+		csv.Header().Get("Cache-Control") != "private, no-store" {
 		t.Fatalf("csv: %d %q", csv.Code, csv.Body.String())
 	}
 

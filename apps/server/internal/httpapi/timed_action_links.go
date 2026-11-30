@@ -187,18 +187,21 @@ func (handler *Handler) serveTimedActionLink(response http.ResponseWriter, reque
 		return
 	}
 	if format == "script.funscript" {
-		handler.serveResolvedPlaybackResource(response, request, resource)
+		handler.serveResolvedPlaybackResource(response, request, resource, deviceLinkCacheControl)
 		return
 	}
 	handler.serveTimedActionCSV(response, request, resource)
 }
+
+// Links expire in minutes and can be revoked, so devices must not keep a copy.
+const deviceLinkCacheControl = "private, no-store"
 
 func (handler *Handler) serveTimedActionCSV(response http.ResponseWriter, request *http.Request,
 	resource storage.PlaybackResource) {
 	etag := `"csv-` + resource.ChecksumSHA256 + `"`
 	response.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	response.Header().Set("ETag", etag)
-	response.Header().Set("Cache-Control", "private, max-age=3600, immutable")
+	response.Header().Set("Cache-Control", deviceLinkCacheControl)
 	if etagMatches(request.Header.Get("If-None-Match"), etag) {
 		response.WriteHeader(http.StatusNotModified)
 		return
