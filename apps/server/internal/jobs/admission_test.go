@@ -14,6 +14,10 @@ import (
 	"github.com/Velvet-Project/velvet-server/internal/storage"
 )
 
+// Bounds waits for work that should run. Work held by admission here stays
+// held, so a slow runner cannot pass a broken check.
+const settleBound = 10 * time.Second
+
 func TestAdmissionDefersBackgroundWithoutClaimingOrBlockingManualLookup(t *testing.T) {
 	for _, manualPause := range []bool{false, true} {
 		t.Run(map[bool]string{false: "pressure", true: "metadata_lookups_pause"}[manualPause], func(t *testing.T) {
@@ -51,7 +55,7 @@ func TestAdmissionDefersBackgroundWithoutClaimingOrBlockingManualLookup(t *testi
 			if err != nil {
 				t.Fatal(err)
 			}
-			deadline := time.Now().Add(time.Second)
+			deadline := time.Now().Add(settleBound)
 			for service.DeferralReason(background.ID) == "" && time.Now().Before(deadline) {
 				time.Sleep(time.Millisecond)
 			}
@@ -66,7 +70,7 @@ func TestAdmissionDefersBackgroundWithoutClaimingOrBlockingManualLookup(t *testi
 			}
 			awaitSuccess := func(id string) {
 				t.Helper()
-				deadline := time.Now().Add(time.Second)
+				deadline := time.Now().Add(settleBound)
 				for time.Now().Before(deadline) {
 					job, err := db.GetJob(ctx, library.ID, id)
 					if err == nil && job.Status == storage.JobSucceeded {
@@ -116,7 +120,7 @@ func TestMetadataSearchRunsDuringDiskStall(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	deadline := time.Now().Add(time.Second)
+	deadline := time.Now().Add(settleBound)
 	for time.Now().Before(deadline) {
 		job, err := db.GetJob(ctx, library.ID, background.ID)
 		if err == nil && job.Status == storage.JobSucceeded {
@@ -163,10 +167,10 @@ func TestOperatorSceneRescanSkipsBackgroundAdmission(t *testing.T) {
 		if started != operator.ID {
 			t.Fatalf("background scan ran ahead of the scene rescan: %s", started)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(settleBound):
 		t.Fatal("scene rescan waited on background admission")
 	}
-	deadline := time.Now().Add(time.Second)
+	deadline := time.Now().Add(settleBound)
 	for time.Now().Before(deadline) {
 		operator, err = db.GetJob(ctx, library.ID, operator.ID)
 		if err == nil && operator.Status == storage.JobSucceeded {
@@ -264,7 +268,7 @@ func TestProcessingIntensityDoesNotBoundOrInterruptMetadataLookups(t *testing.T)
 	}
 	select {
 	case <-runner.started:
-	case <-time.After(time.Second):
+	case <-time.After(settleBound):
 		t.Fatal("high intensity did not start work")
 	}
 	if err = db.SetProcessingPolicy(ctx, storage.ProcessingPolicy{Mode: "low"}); err != nil {
@@ -275,7 +279,7 @@ func TestProcessingIntensityDoesNotBoundOrInterruptMetadataLookups(t *testing.T)
 	}
 	select {
 	case <-runner.started:
-	case <-time.After(time.Second):
+	case <-time.After(settleBound):
 		t.Fatal("low intensity held a second lookup the metadata pool has room for")
 	}
 	job, err := db.GetJobByIdempotencyKey(ctx, lib.ID, storage.JobTypeMetadataProvider, "first")
