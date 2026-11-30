@@ -268,7 +268,7 @@ func TestBloemPlaybackPlanWithoutSessionRecordsNothing(t *testing.T) {
 	}
 }
 
-func TestBloemActivityHookForwardsEventAndSkipsReplays(t *testing.T) {
+func TestBloemActivityHookForwardsReplaysUnchanged(t *testing.T) {
 	fake := &bloemActivityFake{}
 	useBloemActivity(t, fake)
 	store := &bloemReplayingSessions{playbackSessionStoreStub: bloemSessionStore()}
@@ -281,11 +281,13 @@ func TestBloemActivityHookForwardsEventAndSkipsReplays(t *testing.T) {
 		t.Fatalf("activity: first=%d %s replay=%d %s", first.Code, first.Body.String(), replay.Code,
 			replay.Body.String())
 	}
+	// The replay is forwarded with the original's time, kind and position,
+	// which the play log recognises as already applied.
 	want := activity.ActivityEvent{SessionID: bloemSessionID, AccountDigest: httpapi.PrincipalIdentityDigest(bloemViewer),
 		LibraryID: "library-1", SceneID: "scene-1", Kind: "started", PositionMS: 1200, DurationMS: 600000,
 		Rate: 1.5, OccurredAt: occurred}
-	if len(fake.events) != 1 || fake.events[0] != want {
-		t.Fatalf("events = %#v, want one %#v", fake.events, want)
+	if len(fake.events) != 2 || fake.events[0] != want || fake.events[1] != want {
+		t.Fatalf("events = %#v, want two identical %#v", fake.events, want)
 	}
 
 	progress := `{"eventId":"22222222-2222-4222-8222-222222222222","sequence":2,"kind":"progress",` +
@@ -293,8 +295,42 @@ func TestBloemActivityHookForwardsEventAndSkipsReplays(t *testing.T) {
 	if response := bloemActivityRequest(routes, progress); response.Code != http.StatusOK {
 		t.Fatalf("progress: %d %s", response.Code, response.Body.String())
 	}
-	if len(fake.events) != 2 || fake.events[1].Kind != "progress" || fake.events[1].PositionMS != 16200 {
+	if len(fake.events) != 3 || fake.events[2].Kind != "progress" || fake.events[2].PositionMS != 16200 {
 		t.Fatalf("events after progress = %#v", fake.events)
+	}
+}
+
+// bloemBitrateCapPolicies is the default policy with a playback bitrate cap
+// below every session's, so any session is revoked by policy.
+type bloemBitrateCapPolicies struct{ httpapi.ClientPolicyStore }
+
+func (bloemBitrateCapPolicies) ResolveClientPolicy(_ context.Context,
+	policyContext storage.ClientPolicyContext) (storage.EffectiveClientPolicy, error) {
+	policy := storage.DefaultClientPolicy(policyContext.Environment, time.Now())
+	policy.Rules.MaxPlaybackBitrate = 1
+	return policy, nil
+}
+
+func TestBloemPolicyRevokeEndsPlayLogSession(t *testing.T) {
+	fake := &bloemActivityFake{}
+	useBloemActivity(t, fake)
+	store := bloemSessionStore()
+	cancellation := &playbackCancellationStub{}
+	routes := httpapi.NewTestHandler(t, httpapi.Dependencies{
+		Identity:             identityResolverStub{principal: bloemViewer},
+		ClientPolicies:       bloemBitrateCapPolicies{},
+		PlaybackSessions:     store,
+		PlaybackCancellation: cancellation,
+	}).Routes()
+
+	response := bloemActivityRequest(routes, bloemStartedBody)
+	if response.Code != http.StatusForbidden || !strings.Contains(response.Body.String(), "playback_revoked_by_policy") ||
+		!store.revoked || cancellation.cancelled != bloemSessionID {
+		t.Fatalf("policy revoke: code=%d body=%s revoked=%t cancelled=%q", response.Code, response.Body.String(),
+			store.revoked, cancellation.cancelled)
+	}
+	if len(fake.ended) != 1 || fake.ended[0] != bloemSessionID || len(fake.events) != 0 {
+		t.Fatalf("play log after policy revoke: ended=%#v events=%#v", fake.ended, fake.events)
 	}
 }
 
@@ -303,8 +339,8 @@ func TestBloemPlaybackSucceedsWhenBloemStoreFails(t *testing.T) {
 		planCode, activityCode, revokeCode int
 		planBody, activityBody             string
 	}
-	// Every run's event is stamped with the same (later than any request)
-	// time, so the activity bodies can be compared byte for byte.
+	// Every run's event is stamped with the same time, so the activity
+	// bodies can be compared byte for byte.
 	stamp := time.Now().UTC().Add(time.Hour).Truncate(time.Second)
 	exercise := func(t *testing.T) run {
 		store := &bloemReplayingSessions{playbackSessionStoreStub: bloemSessionStore(),

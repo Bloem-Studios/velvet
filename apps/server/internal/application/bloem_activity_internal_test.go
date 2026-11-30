@@ -7,6 +7,7 @@ import (
 
 	"github.com/Velvet-Project/velvet-server/internal/bloem/activity"
 	"github.com/Velvet-Project/velvet-server/internal/buildinfo"
+	"github.com/Velvet-Project/velvet-server/internal/httpapi"
 )
 
 func TestBloemRetentionDaysDefaultsInvalidValues(t *testing.T) {
@@ -31,8 +32,14 @@ func TestBloemPlayLogRetentionRunsForTheApplicationLifetime(t *testing.T) {
 	if !slices.Contains(recorded.started, "bloem play log retention") {
 		t.Fatalf("startup did not own the play log retention: %v", recorded.started)
 	}
+	if _, ok := httpapi.CurrentBloemActivity().(*activity.Store); !ok {
+		t.Fatalf("startup did not give httpapi the play log: %#v", httpapi.CurrentBloemActivity())
+	}
 	if err := app.Close(); err != nil {
 		t.Fatalf("close application: %v", err)
+	}
+	if store := httpapi.CurrentBloemActivity(); store != nil {
+		t.Fatalf("Close left httpapi a play log on a closed database: %#v", store)
 	}
 	retention := slices.Index(recorded.stopped, "bloem play log retention")
 	if retention < 0 || retention > slices.Index(recorded.stopped, "storage") {

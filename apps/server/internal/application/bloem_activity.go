@@ -21,7 +21,8 @@ const bloemRetentionDaysVariable = "VELVET_BLOEM_PLAY_LOG_RETENTION_DAYS"
 
 // startBloemActivity gives the HTTP handler's playback hooks the play log
 // and starts its daily retention, registered with life so Close (or a
-// failed startup) stops it and waits for it to exit.
+// failed startup) clears the play log from httpapi, stops the retention and
+// waits for it to exit.
 func startBloemActivity(life *lifetimes, database *storage.Database) error {
 	store := activity.NewStore(database.BloemSQL())
 	httpapi.SetBloemActivity(store)
@@ -34,6 +35,9 @@ func startBloemActivity(life *lifetimes, database *storage.Database) error {
 			activity.RunRetention(ctx, store, days, slog.Default())
 		}()
 	}, func() error {
+		// Requests served while the rest shuts down must not reach a
+		// closed pool: the hooks become no-ops first.
+		httpapi.SetBloemActivity(nil)
 		cancel()
 		<-exited
 		return nil

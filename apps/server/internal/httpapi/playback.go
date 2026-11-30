@@ -465,7 +465,6 @@ func (handler *Handler) recordPlaybackActivity(response http.ResponseWriter, req
 	if !handler.requirePlaybackSessionPolicy(response, request, principal, session) {
 		return
 	}
-	bloemRecordedSince := time.Now() // Bloem: play log replay check
 	activity, err := handler.playbackSessions.RecordPlaybackActivity(request.Context(), request.PathValue("sessionId"),
 		ownerDigest, allowAnyOwner, storage.PlaybackActivityInput{EventID: input.EventID, Sequence: input.Sequence,
 			Kind: input.Kind, PositionMS: input.PositionMS, DurationMS: input.DurationMS,
@@ -495,7 +494,7 @@ func (handler *Handler) recordPlaybackActivity(response http.ResponseWriter, req
 		defer cancel()
 		_ = handler.metadataInterest.RecordSceneMetadataInterest(ctx, session.SceneID, time.Now().UTC())
 	}
-	handler.bloemActivityRecorded(request, session, activity, bloemRecordedSince) // Bloem: play log
+	handler.bloemActivityRecorded(request, session, activity) // Bloem: play log
 	writeJSON(response, http.StatusOK, toPlaybackActivityResponse(activity))
 }
 
@@ -863,6 +862,7 @@ func (handler *Handler) requirePlaybackSessionPolicy(response http.ResponseWrite
 	}
 	_ = handler.revokeOwnedPlaybackSession(context.WithoutCancel(request.Context()), principal, session.ID)
 	handler.playbackCancellation.Cancel(session.ID)
+	handler.bloemSessionRevoked(request, session.ID) // Bloem: play log
 	if err != nil {
 		logPlaybackDeliveryFailure(request, "resolve policy", http.StatusServiceUnavailable, err)
 		writeAPIError(response, request, http.StatusServiceUnavailable, "client_policy_unavailable", "The effective client policy is unavailable.")

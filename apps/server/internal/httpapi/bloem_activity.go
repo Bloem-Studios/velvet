@@ -64,7 +64,8 @@ func SetBloemActivity(a BloemActivity) {
 	bloemActivityStore.Store(&bloemActivityHolder{activity: a})
 }
 
-func currentBloemActivity() BloemActivity {
+// CurrentBloemActivity is the play log SetBloemActivity set, or nil.
+func CurrentBloemActivity() BloemActivity {
 	if holder := bloemActivityStore.Load(); holder != nil {
 		return holder.activity
 	}
@@ -78,7 +79,7 @@ func currentBloemActivity() BloemActivity {
 // session store) records nothing.
 func (handler *Handler) bloemSessionStarted(request *http.Request, principal Principal, plan playback.Plan,
 	libraryID, sceneID string) {
-	store := currentBloemActivity()
+	store := CurrentBloemActivity()
 	if store == nil || plan.SessionID == "" {
 		return
 	}
@@ -106,15 +107,14 @@ func (handler *Handler) bloemSessionStarted(request *http.Request, principal Pri
 	})
 }
 
-// bloemActivityRecorded forwards an activity report upstream just stored.
-// recordedSince is the time just before upstream's RecordPlaybackActivity
-// call: upstream stamps a new event with the time it writes it, and answers
-// a replayed event id with the stored activity, whose time is earlier. A
-// replay is not forwarded (the play log would ignore it anyway).
+// bloemActivityRecorded forwards an activity report upstream accepted. A
+// replayed event (upstream answers it with the stored activity) is forwarded
+// too, with the original time, kind and position: the play log ignores an
+// event no newer than the last one it applied for the session.
 func (handler *Handler) bloemActivityRecorded(request *http.Request, session storage.PlaybackSession,
-	recorded storage.PlaybackActivity, recordedSince time.Time) {
-	store := currentBloemActivity()
-	if store == nil || session.ID == "" || recorded.OccurredAt == nil || recorded.OccurredAt.Before(recordedSince) {
+	recorded storage.PlaybackActivity) {
+	store := CurrentBloemActivity()
+	if store == nil || session.ID == "" || recorded.OccurredAt == nil {
 		return
 	}
 	bloemHook(request, "activity", session.ID, func(ctx context.Context) error {
@@ -125,9 +125,10 @@ func (handler *Handler) bloemActivityRecorded(request *http.Request, session sto
 	})
 }
 
-// bloemSessionRevoked closes the viewing a revoked session fed.
+// bloemSessionRevoked closes the viewing a revoked session fed: after the
+// owner's revoke, and after a revoke by policy.
 func (handler *Handler) bloemSessionRevoked(request *http.Request, sessionID string) {
-	store := currentBloemActivity()
+	store := CurrentBloemActivity()
 	if store == nil || sessionID == "" {
 		return
 	}
