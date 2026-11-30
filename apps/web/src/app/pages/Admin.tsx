@@ -11,6 +11,7 @@ import {
   ChatBubbleLeftEllipsisIcon,
   DeviceTabletIcon,
   IdentificationIcon,
+  PlayCircleIcon,
   ShieldCheckIcon,
   TagIcon,
   UsersIcon,
@@ -49,6 +50,9 @@ const ProblemReportsAdmin = React.lazy(() => import('./admin/ProblemReportsAdmin
 const ClientPolicyAdmin = React.lazy(() => import('./admin/ClientPolicyAdmin'));
 const MediaPlayersAdmin = React.lazy(() => import('./admin/MediaPlayersAdmin'));
 const PeopleIdentificationAdmin = React.lazy(() => import('./admin/PeopleIdentificationAdmin'));
+// Bloem: who is watching now, and the play log.
+const NowPlayingAdmin = React.lazy(() => import('../../bloem/admin/NowPlayingAdmin'));
+const PlayHistoryAdmin = React.lazy(() => import('../../bloem/admin/PlayHistoryAdmin'));
 
 const administrationSections = [
   { id: 'libraries', label: () => t`Library`, icon: CircleStackIcon },
@@ -64,6 +68,8 @@ const administrationSections = [
   { id: 'featured-categories', label: () => t`Featured categories`, icon: TagIcon },
   { id: 'catalog-transfer', label: () => t`Import / export`, icon: ArrowUpTrayIcon },
   { id: 'operational-jobs', label: () => t`Activity`, icon: QueueListIcon },
+  { id: 'now-playing', label: () => t`Now Playing`, icon: PlayCircleIcon },
+  { id: 'play-history', label: () => t`Play History`, icon: ClockIcon },
   { id: 'performance', label: () => t`Performance`, icon: ChartBarIcon },
   { id: 'problem-reports', label: () => t`Problem reports`, icon: ChatBubbleLeftEllipsisIcon },
   { id: 'plugins', label: () => t`Plugins`, icon: Cog6ToothIcon },
@@ -387,6 +393,20 @@ const Admin: React.FC = () => {
             >
               <JobOperationsAdmin />
               {activeSection === 'operational-jobs' ? <GpuQuarantineAdmin /> : null}
+            </div>
+            <div hidden={activeSection !== 'now-playing'}>
+              {activeSection === 'now-playing' ? (
+                <React.Suspense fallback={<p role="status">{t`Loading…`}</p>}>
+                  <NowPlayingAdmin />
+                </React.Suspense>
+              ) : null}
+            </div>
+            <div hidden={activeSection !== 'play-history'}>
+              {activeSection === 'play-history' ? (
+                <React.Suspense fallback={<p role="status">{t`Loading…`}</p>}>
+                  <PlayHistoryAdmin />
+                </React.Suspense>
+              ) : null}
             </div>
             <div
               hidden={activeSection !== 'performance'}

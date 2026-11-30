@@ -1,0 +1,139 @@
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+
+import {
+  listBloemActivityAccounts,
+  listBloemLiveActivity,
+  listBloemPlayHistory,
+  stopBloemLiveSession,
+  type BloemActivityAccount,
+  type BloemLiveSession,
+  type BloemPlayHistoryEntry,
+  type BloemPlayHistoryPage,
+} from '../../platform/velvet/generated';
+import { callVelvetSdk, compatibleVelvetSignal } from '../../platform/velvet/sdkTransport';
+
+export type { BloemActivityAccount, BloemLiveSession, BloemPlayHistoryEntry, BloemPlayHistoryPage };
+
+export type DeliveryIntent = 'direct' | 'remux' | 'transcode';
+
+/** The Play History filters as the page holds them; an empty string means "any". */
+export interface PlayHistoryFilter {
+  accountDigest: string;
+  libraryId: string;
+  /** Title search, already debounced. */
+  q: string;
+  /** First local day shown, YYYY-MM-DD. */
+  from: string;
+  /** Last local day shown (inclusive), YYYY-MM-DD. */
+  to: string;
+  completed: '' | 'true' | 'false';
+  intent: '' | DeliveryIntent;
+}
+
+export const emptyPlayHistoryFilter: PlayHistoryFilter = {
+  accountDigest: '',
+  libraryId: '',
+  q: '',
+  from: '',
+  to: '',
+  completed: '',
+  intent: '',
+};
+
+const HISTORY_PAGE_SIZE = 50;
+const LIVE_POLL_INTERVAL_MS = 5_000;
+
+/**
+ * Local midnight of a YYYY-MM-DD day, `addDays` later, as an RFC 3339 instant. The server reads a
+ * bare date as UTC midnight, so the browser sends its own midnight to cover the viewer's days.
+ */
+export const localMidnight = (day: string, addDays = 0): string | null => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + addDays);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+};
+
+/** True when both days are set and the last is before the first (the server would refuse it). */
+export const isDateRangeReversed = (filter: Pick<PlayHistoryFilter, 'from' | 'to'>): boolean =>
+  Boolean(filter.from && filter.to && filter.to < filter.from);
+
+export const listLiveActivity = async (signal?: AbortSignal): Promise<BloemLiveSession[]> =>
+  (
+    await callVelvetSdk(() =>
+      listBloemLiveActivity({ signal: compatibleVelvetSignal(signal), throwOnError: true })
+    )
+  ).items;
+
+export const stopSession = async (sessionId: string): Promise<void> => {
+  await callVelvetSdk(() => stopBloemLiveSession({ path: { sessionId }, throwOnError: true }));
+};
+
+export const listPlayHistory = async (
+  filter: PlayHistoryFilter,
+  cursor: string | null,
+  signal?: AbortSignal
+): Promise<BloemPlayHistoryPage> => {
+  const from = filter.from ? localMidnight(filter.from) : null;
+  // `to` is exclusive on the server: midnight after the last day shown.
+  const to = filter.to ? localMidnight(filter.to, 1) : null;
+  return callVelvetSdk(() =>
+    listBloemPlayHistory({
+      query: {
+        limit: HISTORY_PAGE_SIZE,
+        ...(filter.accountDigest ? { accountDigest: filter.accountDigest } : {}),
+        ...(filter.libraryId ? { libraryId: filter.libraryId } : {}),
+        ...(filter.q.trim() ? { q: filter.q.trim() } : {}),
+        ...(filter.intent ? { intent: filter.intent } : {}),
+        ...(filter.completed ? { completed: filter.completed } : {}),
+        ...(from ? { from } : {}),
+        ...(to ? { to } : {}),
+        ...(cursor ? { cursor } : {}),
+      },
+      signal: compatibleVelvetSignal(signal),
+      throwOnError: true,
+    })
+  );
+};
+
+export const listActivityAccounts = async (signal?: AbortSignal): Promise<BloemActivityAccount[]> =>
+  (
+    await callVelvetSdk(() =>
+      listBloemActivityAccounts({ signal: compatibleVelvetSignal(signal), throwOnError: true })
+    )
+  ).items;
+
+/**
+ * The Bloem activity query keys. They live here, not in upstream's platform/query/keys.ts, so the
+ * fork does not touch that file; nothing upstream reads or invalidates them.
+ */
+export const bloemActivityKeys = {
+  live: () => ['bloem', 'activity', 'live'] as const,
+  history: (filter: PlayHistoryFilter) => ['bloem', 'activity', 'history', filter] as const,
+  accounts: () => ['bloem', 'activity', 'accounts'] as const,
+};
+
+/** Sessions playing now; refreshed every 5 s while the page is visible. */
+export const liveActivityQueryOptions = () =>
+  queryOptions({
+    queryKey: bloemActivityKeys.live(),
+    queryFn: ({ signal }) => listLiveActivity(signal),
+    refetchInterval: LIVE_POLL_INTERVAL_MS,
+    refetchIntervalInBackground: false,
+  });
+
+export const historyInfiniteQueryOptions = (filter: PlayHistoryFilter) =>
+  infiniteQueryOptions({
+    queryKey: bloemActivityKeys.history(filter),
+    queryFn: ({ signal, pageParam }) => listPlayHistory(filter, pageParam, signal),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    enabled: !isDateRangeReversed(filter),
+  });
+
+export const accountsQueryOptions = () =>
+  queryOptions({
+    queryKey: bloemActivityKeys.accounts(),
+    queryFn: ({ signal }) => listActivityAccounts(signal),
+    staleTime: 60_000,
+  });
