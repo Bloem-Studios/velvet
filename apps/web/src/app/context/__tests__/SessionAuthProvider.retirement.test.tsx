@@ -54,15 +54,25 @@ const signedIn = () =>
     headers: { 'Content-Type': 'application/json' },
   });
 let answer: () => Response | Promise<Response>;
+// A held session lookup; other requests (sign-in reads included) never take its place.
+let heldLookup: (() => Promise<Response>) | undefined;
+const isSessionLookup = (input: unknown, init?: RequestInit) =>
+  input === '/auth/user' && init?.cache !== 'no-store';
 
 describe('SessionAuthProvider retirement', () => {
   beforeEach(() => {
     vi.resetModules();
     navigate.mockClear();
     answer = signedIn;
+    heldLookup = undefined;
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => answer())
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const held = heldLookup;
+        if (!held || !isSessionLookup(input, init)) return answer();
+        heldLookup = undefined;
+        return held();
+      })
     );
   });
   afterEach(() => {
@@ -104,10 +114,8 @@ describe('SessionAuthProvider retirement', () => {
   // The next session lookup waits until released; later ones answer at once.
   const holdNextLookup = () => {
     let release: (() => void) | undefined;
-    const answered = answer;
-    answer = () =>
+    heldLookup = () =>
       new Promise<Response>((resolve) => {
-        answer = answered;
         release = () => resolve(signedIn());
       });
     return async () => {
@@ -150,18 +158,13 @@ describe('SessionAuthProvider retirement', () => {
     'protected routes wait while the session is verified after %s, and a user answer never sends to sign-in',
     async (event) => {
       const { sync, queryClient } = await mount();
-      let release!: () => void;
-      answer = () =>
-        new Promise<Response>((resolve) => {
-          release = () => resolve(signedIn());
-        });
+      const release = holdNextLookup();
       act(() => {
         window.dispatchEvent(new Event(event));
       });
       await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Loading…'));
       expect(screen.queryByText('Private')).not.toBeInTheDocument();
-      await waitFor(() => expect(release).toBeTypeOf('function'));
-      act(() => release());
+      await release();
       await waitFor(() => expect(screen.getByText('Private')).toBeInTheDocument());
       expect(sync.captureAccount().subject).toBe('oidc\0issuer\0alice');
       expect(navigate).not.toHaveBeenCalled();
