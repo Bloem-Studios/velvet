@@ -52,6 +52,7 @@ const artworkRoleLabel = (role: ArtworkRole): string => {
     portrait: t`portrait`,
     logo: t`logo`,
     mark: t`mark`,
+    backdrop: t`backdrop`,
   };
   return labels[role];
 };

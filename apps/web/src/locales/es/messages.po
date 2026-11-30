@@ -1618,7 +1618,7 @@ msgstr "Vista previa del encuadre de la ilustración"
 msgid "Artwork hidden"
 msgstr "Obra oculta"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:222
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:223
 msgid "Artwork preview is available when generation completes."
 msgstr "La vista previa de la obra de arte está disponible cuando se completa la generación."
 
@@ -1655,7 +1655,7 @@ msgstr "Relación de aspecto"
 msgid "Asset"
 msgstr "Activo"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:154
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:155
 msgid "Asset ID"
 msgstr "ID de activo"
 
@@ -1888,6 +1888,10 @@ msgstr "Volver a los estudios"
 #: src/platform/router/backOriginLabel.ts:26
 msgid "Back to tags"
 msgstr "Volver a etiquetas"
+
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:55
+msgid "backdrop"
+msgstr ""
 
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:325
 msgid "Backend"
@@ -2293,7 +2297,7 @@ msgstr "inicio de carrera"
 msgid "Catalog"
 msgstr "Catálogo"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:82
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:83
 msgid "Catalog artwork"
 msgstr "Ilustraciones del catálogo"
 
@@ -2309,7 +2313,7 @@ msgstr "No se pudieron cargar las entradas del catálogo. Vuelva a intentarlo."
 msgid "Catalog statistics are temporarily unavailable."
 msgstr "Las estadísticas del catálogo no están disponibles temporalmente."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:112
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:113
 msgid "Catalog UUID"
 msgstr "UUID del catálogo"
 
@@ -4160,7 +4164,7 @@ msgstr "Excluido de la importación"
 msgid "Exclusions"
 msgstr "Exclusiones"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:190
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:191
 msgid "Existing asset ID"
 msgstr "ID de activo existente"
 
@@ -4678,7 +4682,7 @@ msgstr "administración de la galería"
 msgid "Gallery albums"
 msgstr "Álbumes de galería"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:101
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:102
 msgid "Gallery cover"
 msgstr "portada de la galería"
 
@@ -4723,7 +4727,7 @@ msgstr "Generar"
 msgid "Generate {0}"
 msgstr "Generar {0}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:177
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:178
 msgid "Generate {roleLabel}"
 msgstr "Generar {roleLabel}"
 
@@ -4751,7 +4755,7 @@ msgstr "Generar clip"
 msgid "Generate custom preview"
 msgstr "Generar vista previa personalizada"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:84
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:85
 msgid "Generate deterministic covers and thumbnails from the selected catalog target, or select an existing ready asset."
 msgstr "Genere portadas y miniaturas deterministas a partir del destino del catálogo seleccionado o seleccione un recurso listo existente."
 
@@ -5192,7 +5196,7 @@ msgstr "Imagen {0} → artista {1}"
 msgid "Image ID"
 msgstr "Identificación de imagen"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:100
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:101
 msgid "Image thumbnail"
 msgstr "Miniatura de imagen"
 
@@ -5307,7 +5311,7 @@ msgstr "PIN incorrecto. Vuelva a intentarlo."
 msgid "Info"
 msgstr "Información"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:130
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:131
 msgid "Inspect artwork"
 msgstr "inspeccionar obras de arte"
 
@@ -5896,7 +5900,7 @@ msgstr "Cargando actividad…"
 msgid "Loading administration…"
 msgstr "Cargando administración…"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:139
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:140
 #: src/components/SceneArtworkPicker.tsx:61
 #: src/components/StudioArtworkPicker.tsx:79
 msgid "Loading artwork…"
@@ -6370,7 +6374,7 @@ msgstr "Marcador"
 msgid "marker frame"
 msgstr "fotograma del marcador"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:102
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:103
 msgid "Marker frame"
 msgstr "Fotograma del marcador"
 
@@ -7038,7 +7042,7 @@ msgstr "Ninguna actividad coincide con estos filtros. Cambie un filtro para ver 
 msgid "No additional matches found. Your saved link is unchanged."
 msgstr "No se encontraron coincidencias adicionales. Su enlace guardado no ha cambiado."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:221
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:222
 msgid "No artwork selected."
 msgstr "No se seleccionó ninguna obra de arte."
 
@@ -8045,7 +8049,7 @@ msgstr "ID del artista"
 msgid "Performer ID for cluster"
 msgstr "ID de artista para el clúster"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:103
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:104
 msgid "Performer portrait"
 msgstr "Retrato del artista"
 
@@ -8683,7 +8687,7 @@ msgstr "1 análisis de destino en cola."
 msgid "Queued."
 msgstr "En cola."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:174
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:175
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:421
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:167
 #: src/components/SceneGenerationPanel.tsx:711
@@ -8828,7 +8832,7 @@ msgstr "Lanzado recientemente"
 msgid "Recently updated"
 msgstr "Actualizado recientemente"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:150
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:151
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:134
 msgid "Recipe"
 msgstr "Receta"
@@ -8953,7 +8957,7 @@ msgstr "Rechazado antes:"
 msgid "Regenerate"
 msgstr "Regenerar"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:176
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:177
 msgid "Regenerate {roleLabel}"
 msgstr "Regenerar {roleLabel}"
 
@@ -9279,7 +9283,7 @@ msgstr "Restablecer al guardar · deshacer"
 msgid "Reset recommendation choices"
 msgstr "Restablecer las elecciones de recomendaciones"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:185
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:186
 msgid "Reset selection"
 msgstr "Restablecer selección"
 
@@ -9886,7 +9890,7 @@ msgstr "Escena"
 msgid "Scene count"
 msgstr "Número de escenas"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:99
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:100
 msgid "Scene cover"
 msgstr "portada de escena"
 
@@ -10266,7 +10270,7 @@ msgstr "Seleccione el clúster {0}"
 msgid "Select each plugin once, then confirm again."
 msgstr "Selecciona cada plugin una sola vez y vuelve a confirmar."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:206
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:207
 msgid "Select existing asset"
 msgstr "Seleccionar activo existente"
 
@@ -10286,7 +10290,7 @@ msgstr "Seleccione una imagen primero."
 msgid "Selected"
 msgstr "Seleccionado"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:214
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:215
 msgid "Selected {roleLabel} artwork"
 msgstr "Obra de arte de {roleLabel} seleccionada"
 
@@ -10959,7 +10963,7 @@ msgstr "StashDB indica dos artistas"
 msgid "State: {0}"
 msgstr "Estado: {0}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:144
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:145
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:447
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:265
 #: src/app/pages/admin/JobOperationsAdmin.tsx:233
@@ -11071,7 +11075,7 @@ msgstr "código de estudio"
 msgid "Studio from folder: {studioHint}"
 msgstr "Estudio de la carpeta: {studioHint}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:104
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:105
 #: src/components/StudioArtworkPicker.tsx:68
 msgid "Studio logo"
 msgstr "Logotipo del estudio"
@@ -11206,11 +11210,11 @@ msgstr "etiquetas"
 msgid "Tags"
 msgstr "Etiquetas"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:108
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:109
 msgid "Target ID"
 msgstr "ID de objetivo"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:90
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:91
 msgid "Target type"
 msgstr "Tipo de objetivo"
 
@@ -11284,7 +11288,7 @@ msgstr "La importación aplicada se registra en el registro de auditoría de aut
 msgid "The artwork could not be uploaded. Use a JPEG, PNG, or GIF under 12 MB."
 msgstr "No se pudo cargar la obra de arte. Utilice un JPEG, PNG o GIF de menos de 12 MB."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:236
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:237
 msgid "The artwork operation could not be completed. Try again or check the server logs."
 msgstr "No se pudo completar la operación de arte. Inténtelo de nuevo o consulte los registros del servidor."
 

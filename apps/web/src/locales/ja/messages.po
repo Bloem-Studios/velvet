@@ -1618,7 +1618,7 @@ msgstr "アートワークのフレーミングのプレビュー"
 msgid "Artwork hidden"
 msgstr "アートワーク非表示"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:222
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:223
 msgid "Artwork preview is available when generation completes."
 msgstr "アートワークのプレビューは生成完了後に利用できます。"
 
@@ -1655,7 +1655,7 @@ msgstr "アスペクト比"
 msgid "Asset"
 msgstr "アセット"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:154
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:155
 msgid "Asset ID"
 msgstr "アセット ID"
 
@@ -1888,6 +1888,10 @@ msgstr "スタジオ一覧に戻る"
 #: src/platform/router/backOriginLabel.ts:26
 msgid "Back to tags"
 msgstr "タグに戻る"
+
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:55
+msgid "backdrop"
+msgstr ""
 
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:325
 msgid "Backend"
@@ -2293,7 +2297,7 @@ msgstr "キャリア開始"
 msgid "Catalog"
 msgstr "カタログ"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:82
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:83
 msgid "Catalog artwork"
 msgstr "カタログのアートワーク"
 
@@ -2309,7 +2313,7 @@ msgstr "カタログ項目を読み込めませんでした。もう一度お試
 msgid "Catalog statistics are temporarily unavailable."
 msgstr "カタログの統計情報は一時的に利用できません。"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:112
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:113
 msgid "Catalog UUID"
 msgstr "カタログ UUID"
 
@@ -4160,7 +4164,7 @@ msgstr "インポート対象外"
 msgid "Exclusions"
 msgstr "除外"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:190
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:191
 msgid "Existing asset ID"
 msgstr "既存のアセット ID"
 
@@ -4678,7 +4682,7 @@ msgstr "ギャラリー管理"
 msgid "Gallery albums"
 msgstr "ギャラリーアルバム"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:101
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:102
 msgid "Gallery cover"
 msgstr "ギャラリーのカバー"
 
@@ -4723,7 +4727,7 @@ msgstr "生成"
 msgid "Generate {0}"
 msgstr "{0} を生成"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:177
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:178
 msgid "Generate {roleLabel}"
 msgstr "{roleLabel} を生成"
 
@@ -4751,7 +4755,7 @@ msgstr "クリップを生成"
 msgid "Generate custom preview"
 msgstr "カスタムプレビューを生成"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:84
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:85
 msgid "Generate deterministic covers and thumbnails from the selected catalog target, or select an existing ready asset."
 msgstr "選択したカタログ対象から決定的なカバーとサムネイルを生成するか、準備済みの既存アセットを選択します。"
 
@@ -5192,7 +5196,7 @@ msgstr "画像 {0} → 出演者 {1}"
 msgid "Image ID"
 msgstr "画像 ID"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:100
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:101
 msgid "Image thumbnail"
 msgstr "画像のサムネイル"
 
@@ -5307,7 +5311,7 @@ msgstr "PIN が正しくありません。もう一度お試しください。"
 msgid "Info"
 msgstr "情報"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:130
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:131
 msgid "Inspect artwork"
 msgstr "アートワークを確認"
 
@@ -5896,7 +5900,7 @@ msgstr "アクティビティを読み込み中…"
 msgid "Loading administration…"
 msgstr "管理を読み込み中…"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:139
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:140
 #: src/components/SceneArtworkPicker.tsx:61
 #: src/components/StudioArtworkPicker.tsx:79
 msgid "Loading artwork…"
@@ -6370,7 +6374,7 @@ msgstr "マーカー"
 msgid "marker frame"
 msgstr "マーカーフレーム"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:102
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:103
 msgid "Marker frame"
 msgstr "マーカーフレーム"
 
@@ -7038,7 +7042,7 @@ msgstr "これらのフィルターに一致するアクティビティはあり
 msgid "No additional matches found. Your saved link is unchanged."
 msgstr "追加の一致は見つかりませんでした。保存されたリンクは変更されていません。"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:221
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:222
 msgid "No artwork selected."
 msgstr "アートワークが選択されていません。"
 
@@ -8045,7 +8049,7 @@ msgstr "出演者 ID"
 msgid "Performer ID for cluster"
 msgstr "クラスターの出演者 ID"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:103
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:104
 msgid "Performer portrait"
 msgstr "出演者のポートレート"
 
@@ -8683,7 +8687,7 @@ msgstr "1 件の対象スキャンをキューに追加しました。"
 msgid "Queued."
 msgstr "キューに追加しました。"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:174
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:175
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:421
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:167
 #: src/components/SceneGenerationPanel.tsx:711
@@ -8828,7 +8832,7 @@ msgstr "最近リリースされた"
 msgid "Recently updated"
 msgstr "最近更新"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:150
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:151
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:134
 msgid "Recipe"
 msgstr "レシピ"
@@ -8953,7 +8957,7 @@ msgstr "先に拒否："
 msgid "Regenerate"
 msgstr "再生成"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:176
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:177
 msgid "Regenerate {roleLabel}"
 msgstr "{roleLabel} を再生成"
 
@@ -9279,7 +9283,7 @@ msgstr "保存時にリセット · 元に戻す"
 msgid "Reset recommendation choices"
 msgstr "おすすめの選択をリセット"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:185
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:186
 msgid "Reset selection"
 msgstr "選択をリセット"
 
@@ -9886,7 +9890,7 @@ msgstr "シーン"
 msgid "Scene count"
 msgstr "シーン数"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:99
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:100
 msgid "Scene cover"
 msgstr "シーンのカバー"
 
@@ -10266,7 +10270,7 @@ msgstr "クラスター {0} を選択"
 msgid "Select each plugin once, then confirm again."
 msgstr "各プラグインを 1 回だけ選択してから、もう一度確定してください。"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:206
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:207
 msgid "Select existing asset"
 msgstr "既存のアセットを選択"
 
@@ -10286,7 +10290,7 @@ msgstr "まず画像を 1 枚選択してください。"
 msgid "Selected"
 msgstr "選択中"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:214
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:215
 msgid "Selected {roleLabel} artwork"
 msgstr "選択された {roleLabel} アートワーク"
 
@@ -10959,7 +10963,7 @@ msgstr "StashDB では 2 人の出演者です"
 msgid "State: {0}"
 msgstr "状態: {0}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:144
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:145
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:447
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:265
 #: src/app/pages/admin/JobOperationsAdmin.tsx:233
@@ -11071,7 +11075,7 @@ msgstr "スタジオコード"
 msgid "Studio from folder: {studioHint}"
 msgstr "フォルダーから推測したスタジオ: {studioHint}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:104
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:105
 #: src/components/StudioArtworkPicker.tsx:68
 msgid "Studio logo"
 msgstr "スタジオのロゴ"
@@ -11206,11 +11210,11 @@ msgstr "タグ"
 msgid "Tags"
 msgstr "タグ"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:108
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:109
 msgid "Target ID"
 msgstr "対象 ID"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:90
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:91
 msgid "Target type"
 msgstr "対象の種類"
 
@@ -11284,7 +11288,7 @@ msgstr "適用されたインポートは認可監査ログに記録されます
 msgid "The artwork could not be uploaded. Use a JPEG, PNG, or GIF under 12 MB."
 msgstr "アートワークをアップロードできませんでした。12 MB 未満の JPEG、PNG、GIF を使用してください。"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:236
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:237
 msgid "The artwork operation could not be completed. Try again or check the server logs."
 msgstr "アートワークの操作を完了できませんでした。もう一度お試しいただくか、サーバーログを確認してください。"
 

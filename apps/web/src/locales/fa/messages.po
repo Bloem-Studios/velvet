@@ -1618,7 +1618,7 @@ msgstr "پیش‌نمایش کادربندی تصویر هنری"
 msgid "Artwork hidden"
 msgstr "تصویر هنری پنهان است"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:222
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:223
 msgid "Artwork preview is available when generation completes."
 msgstr "پیش‌نمایش تصویر هنری پس از تکمیل تولید در دسترس خواهد بود."
 
@@ -1655,7 +1655,7 @@ msgstr "نسبت ابعاد"
 msgid "Asset"
 msgstr "دارایی"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:154
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:155
 msgid "Asset ID"
 msgstr "شناسهٔ دارایی"
 
@@ -1888,6 +1888,10 @@ msgstr "بازگشت به استودیوها"
 #: src/platform/router/backOriginLabel.ts:26
 msgid "Back to tags"
 msgstr "بازگشت به برچسب‌ها"
+
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:55
+msgid "backdrop"
+msgstr ""
 
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:325
 msgid "Backend"
@@ -2293,7 +2297,7 @@ msgstr "شروع فعالیت حرفه‌ای"
 msgid "Catalog"
 msgstr "کاتالوگ"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:82
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:83
 msgid "Catalog artwork"
 msgstr "تصاویر هنری کاتالوگ"
 
@@ -2309,7 +2313,7 @@ msgstr "ورودی‌های کاتالوگ بارگیری نشد. دوباره �
 msgid "Catalog statistics are temporarily unavailable."
 msgstr "آمار کاتالوگ موقتاً در دسترس نیست."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:112
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:113
 msgid "Catalog UUID"
 msgstr "UUID کاتالوگ"
 
@@ -4160,7 +4164,7 @@ msgstr "مستثنی از درون‌ریزی"
 msgid "Exclusions"
 msgstr "موارد مستثنا"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:190
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:191
 msgid "Existing asset ID"
 msgstr "شناسهٔ دارایی موجود"
 
@@ -4678,7 +4682,7 @@ msgstr "مدیریت گالری"
 msgid "Gallery albums"
 msgstr "آلبوم‌های گالری"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:101
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:102
 msgid "Gallery cover"
 msgstr "جلد گالری"
 
@@ -4723,7 +4727,7 @@ msgstr "تولید"
 msgid "Generate {0}"
 msgstr "تولید {0}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:177
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:178
 msgid "Generate {roleLabel}"
 msgstr "تولید {roleLabel}"
 
@@ -4751,7 +4755,7 @@ msgstr "تولید کلیپ"
 msgid "Generate custom preview"
 msgstr "تولید پیش‌نمایش سفارشی"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:84
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:85
 msgid "Generate deterministic covers and thumbnails from the selected catalog target, or select an existing ready asset."
 msgstr "جلدها و تصاویر بندانگشتی قطعی را از هدف کاتالوگ انتخاب‌شده تولید کنید، یا یک دارایی آمادهٔ موجود را انتخاب کنید."
 
@@ -5192,7 +5196,7 @@ msgstr "تصویر {0} ← اجراکننده {1}"
 msgid "Image ID"
 msgstr "شناسهٔ تصویر"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:100
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:101
 msgid "Image thumbnail"
 msgstr "تصویر بندانگشتی تصویر"
 
@@ -5307,7 +5311,7 @@ msgstr "PIN نادرست است. لطفاً دوباره تلاش کنید."
 msgid "Info"
 msgstr "اطلاعات"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:130
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:131
 msgid "Inspect artwork"
 msgstr "بررسی تصویر هنری"
 
@@ -5896,7 +5900,7 @@ msgstr "در حال بارگیری فعالیت…"
 msgid "Loading administration…"
 msgstr "در حال بارگیری مدیریت…"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:139
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:140
 #: src/components/SceneArtworkPicker.tsx:61
 #: src/components/StudioArtworkPicker.tsx:79
 msgid "Loading artwork…"
@@ -6370,7 +6374,7 @@ msgstr "نشانگر"
 msgid "marker frame"
 msgstr "فریم نشانگر"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:102
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:103
 msgid "Marker frame"
 msgstr "فریم نشانگر"
 
@@ -7038,7 +7042,7 @@ msgstr "هیچ فعالیتی با این فیلترها مطابقت ندارد
 msgid "No additional matches found. Your saved link is unchanged."
 msgstr "تطابق دیگری یافت نشد. پیوند ذخیره‌شدهٔ شما تغییری نکرده است."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:221
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:222
 msgid "No artwork selected."
 msgstr "هیچ تصویر هنری‌ای انتخاب نشده است."
 
@@ -8045,7 +8049,7 @@ msgstr "شناسهٔ اجراکننده"
 msgid "Performer ID for cluster"
 msgstr "شناسهٔ اجراکننده برای خوشه"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:103
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:104
 msgid "Performer portrait"
 msgstr "پرترهٔ اجراکننده"
 
@@ -8683,7 +8687,7 @@ msgstr "1 اسکن هدفمند در صف قرار گرفت."
 msgid "Queued."
 msgstr "در صف قرار گرفت."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:174
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:175
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:421
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:167
 #: src/components/SceneGenerationPanel.tsx:711
@@ -8828,7 +8832,7 @@ msgstr "به تازگی منتشر شده است"
 msgid "Recently updated"
 msgstr "اخیراً به‌روزرسانی‌شده"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:150
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:151
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:134
 msgid "Recipe"
 msgstr "دستورالعمل"
@@ -8953,7 +8957,7 @@ msgstr "ابتدا رد شد:"
 msgid "Regenerate"
 msgstr "تولید دوباره"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:176
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:177
 msgid "Regenerate {roleLabel}"
 msgstr "تولید دوبارهٔ {roleLabel}"
 
@@ -9279,7 +9283,7 @@ msgstr "بازنشانی هنگام ذخیره · واگرد"
 msgid "Reset recommendation choices"
 msgstr "بازنشانی انتخاب‌های پیشنهاد"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:185
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:186
 msgid "Reset selection"
 msgstr "بازنشانی انتخاب"
 
@@ -9886,7 +9890,7 @@ msgstr "صحنه"
 msgid "Scene count"
 msgstr "تعداد صحنه‌ها"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:99
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:100
 msgid "Scene cover"
 msgstr "جلد صحنه"
 
@@ -10266,7 +10270,7 @@ msgstr "انتخاب خوشهٔ {0}"
 msgid "Select each plugin once, then confirm again."
 msgstr "هر افزونه را فقط یک بار انتخاب کنید و سپس دوباره تأیید کنید."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:206
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:207
 msgid "Select existing asset"
 msgstr "انتخاب دارایی موجود"
 
@@ -10286,7 +10290,7 @@ msgstr "ابتدا یک تصویر انتخاب کنید."
 msgid "Selected"
 msgstr "انتخاب‌شده"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:214
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:215
 msgid "Selected {roleLabel} artwork"
 msgstr "تصویر هنری {roleLabel} انتخاب‌شده"
 
@@ -10959,7 +10963,7 @@ msgstr "StashDB دو اجراکننده فهرست می‌کند"
 msgid "State: {0}"
 msgstr "وضعیت: {0}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:144
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:145
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:447
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:265
 #: src/app/pages/admin/JobOperationsAdmin.tsx:233
@@ -11071,7 +11075,7 @@ msgstr "کد استودیو"
 msgid "Studio from folder: {studioHint}"
 msgstr "استودیو از روی پوشه: {studioHint}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:104
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:105
 #: src/components/StudioArtworkPicker.tsx:68
 msgid "Studio logo"
 msgstr "لوگوی استودیو"
@@ -11206,11 +11210,11 @@ msgstr "برچسب‌ها"
 msgid "Tags"
 msgstr "برچسب ها"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:108
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:109
 msgid "Target ID"
 msgstr "شناسهٔ هدف"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:90
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:91
 msgid "Target type"
 msgstr "نوع هدف"
 
@@ -11284,7 +11288,7 @@ msgstr "درون‌ریزی اعمال‌شده در گزارش ممیزی مج�
 msgid "The artwork could not be uploaded. Use a JPEG, PNG, or GIF under 12 MB."
 msgstr "تصویر هنری بارگذاری نشد. از یک فایل JPEG، PNG یا GIF کمتر از 12 MB استفاده کنید."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:236
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:237
 msgid "The artwork operation could not be completed. Try again or check the server logs."
 msgstr "عملیات تصویر هنری کامل نشد. دوباره تلاش کنید یا گزارش‌های سرور را بررسی کنید."
 

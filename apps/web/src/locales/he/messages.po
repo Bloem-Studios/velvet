@@ -1618,7 +1618,7 @@ msgstr "תצוגה מקדימה של מסגור הגרפיקה"
 msgid "Artwork hidden"
 msgstr "הגרפיקה מוסתרת"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:222
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:223
 msgid "Artwork preview is available when generation completes."
 msgstr "תצוגה מקדימה של הגרפיקה תהיה זמינה בסיום היצירה."
 
@@ -1655,7 +1655,7 @@ msgstr "יחס גובה-רוחב"
 msgid "Asset"
 msgstr "נכס"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:154
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:155
 msgid "Asset ID"
 msgstr "מזהה נכס"
 
@@ -1888,6 +1888,10 @@ msgstr "חזרה לאולפנים"
 #: src/platform/router/backOriginLabel.ts:26
 msgid "Back to tags"
 msgstr "חזרה לתגים"
+
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:55
+msgid "backdrop"
+msgstr ""
 
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:325
 msgid "Backend"
@@ -2293,7 +2297,7 @@ msgstr "תחילת קריירה"
 msgid "Catalog"
 msgstr "קטלוג"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:82
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:83
 msgid "Catalog artwork"
 msgstr "גרפיקת קטלוג"
 
@@ -2309,7 +2313,7 @@ msgstr "לא ניתן היה לטעון את רשומות הקטלוג. נסה �
 msgid "Catalog statistics are temporarily unavailable."
 msgstr "סטטיסטיקות הקטלוג אינן זמינות זמנית."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:112
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:113
 msgid "Catalog UUID"
 msgstr "UUID של הקטלוג"
 
@@ -4160,7 +4164,7 @@ msgstr "הוחרג מהייבוא"
 msgid "Exclusions"
 msgstr "החרגות"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:190
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:191
 msgid "Existing asset ID"
 msgstr "מזהה נכס קיים"
 
@@ -4678,7 +4682,7 @@ msgstr "ניהול גלריות"
 msgid "Gallery albums"
 msgstr "אלבומי גלריה"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:101
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:102
 msgid "Gallery cover"
 msgstr "עטיפת גלריה"
 
@@ -4723,7 +4727,7 @@ msgstr "צור"
 msgid "Generate {0}"
 msgstr "צור {0}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:177
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:178
 msgid "Generate {roleLabel}"
 msgstr "צור {roleLabel}"
 
@@ -4751,7 +4755,7 @@ msgstr "צור קליפ"
 msgid "Generate custom preview"
 msgstr "צור תצוגה מקדימה מותאמת אישית"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:84
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:85
 msgid "Generate deterministic covers and thumbnails from the selected catalog target, or select an existing ready asset."
 msgstr "צור עטיפות ותמונות ממוזערות דטרמיניסטיות מיעד הקטלוג שנבחר, או בחר נכס מוכן קיים."
 
@@ -5192,7 +5196,7 @@ msgstr "תמונה {0} ← מבצע {1}"
 msgid "Image ID"
 msgstr "מזהה תמונה"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:100
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:101
 msgid "Image thumbnail"
 msgstr "תמונה ממוזערת"
 
@@ -5307,7 +5311,7 @@ msgstr "קוד PIN שגוי. נסה שוב."
 msgid "Info"
 msgstr "מידע"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:130
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:131
 msgid "Inspect artwork"
 msgstr "בדוק גרפיקה"
 
@@ -5896,7 +5900,7 @@ msgstr "טוען פעילות…"
 msgid "Loading administration…"
 msgstr "טוען ניהול…"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:139
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:140
 #: src/components/SceneArtworkPicker.tsx:61
 #: src/components/StudioArtworkPicker.tsx:79
 msgid "Loading artwork…"
@@ -6370,7 +6374,7 @@ msgstr "סמן"
 msgid "marker frame"
 msgstr "פריים סמן"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:102
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:103
 msgid "Marker frame"
 msgstr "פריים סמן"
 
@@ -7038,7 +7042,7 @@ msgstr "אין פעילות שתואמת למסננים האלה. שנה מסנ�
 msgid "No additional matches found. Your saved link is unchanged."
 msgstr "לא נמצאו התאמות נוספות. הקישור השמור שלך לא השתנה."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:221
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:222
 msgid "No artwork selected."
 msgstr "לא נבחרה גרפיקה."
 
@@ -8045,7 +8049,7 @@ msgstr "מזהה מבצע"
 msgid "Performer ID for cluster"
 msgstr "מזהה מבצע עבור האשכול"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:103
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:104
 msgid "Performer portrait"
 msgstr "דיוקן מבצע"
 
@@ -8683,7 +8687,7 @@ msgstr "סריקה ממוקדת אחת נוספה לתור."
 msgid "Queued."
 msgstr "בתור."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:174
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:175
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:421
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:167
 #: src/components/SceneGenerationPanel.tsx:711
@@ -8828,7 +8832,7 @@ msgstr "שוחרר לאחרונה"
 msgid "Recently updated"
 msgstr "עודכנו לאחרונה"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:150
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:151
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:134
 msgid "Recipe"
 msgstr "מתכון"
@@ -8953,7 +8957,7 @@ msgstr "נדחה קודם:"
 msgid "Regenerate"
 msgstr "צור מחדש"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:176
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:177
 msgid "Regenerate {roleLabel}"
 msgstr "צור מחדש {roleLabel}"
 
@@ -9279,7 +9283,7 @@ msgstr "יאופס בשמירה · בטל"
 msgid "Reset recommendation choices"
 msgstr "אפס את בחירות ההמלצות"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:185
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:186
 msgid "Reset selection"
 msgstr "אפס בחירה"
 
@@ -9886,7 +9890,7 @@ msgstr "סצנה"
 msgid "Scene count"
 msgstr "מספר סצנות"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:99
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:100
 msgid "Scene cover"
 msgstr "עטיפת סצנה"
 
@@ -10266,7 +10270,7 @@ msgstr "בחר אשכול {0}"
 msgid "Select each plugin once, then confirm again."
 msgstr "בחרו כל תוסף פעם אחת בלבד, ואז אשרו שוב."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:206
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:207
 msgid "Select existing asset"
 msgstr "בחר נכס קיים"
 
@@ -10286,7 +10290,7 @@ msgstr "בחר תחילה תמונה אחת."
 msgid "Selected"
 msgstr "נבחר"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:214
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:215
 msgid "Selected {roleLabel} artwork"
 msgstr "גרפיקת {roleLabel} שנבחרה"
 
@@ -10959,7 +10963,7 @@ msgstr "StashDB מציג שני מבצעים"
 msgid "State: {0}"
 msgstr "מצב: {0}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:144
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:145
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:447
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:265
 #: src/app/pages/admin/JobOperationsAdmin.tsx:233
@@ -11071,7 +11075,7 @@ msgstr "קוד אולפן"
 msgid "Studio from folder: {studioHint}"
 msgstr "אולפן מהתיקייה: {studioHint}"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:104
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:105
 #: src/components/StudioArtworkPicker.tsx:68
 msgid "Studio logo"
 msgstr "לוגו האולפן"
@@ -11206,11 +11210,11 @@ msgstr "תגים"
 msgid "Tags"
 msgstr "תגים"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:108
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:109
 msgid "Target ID"
 msgstr "מזהה יעד"
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:90
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:91
 msgid "Target type"
 msgstr "סוג יעד"
 
@@ -11284,7 +11288,7 @@ msgstr "הייבוא שהוחל מתועד ביומן ביקורת ההרשאו�
 msgid "The artwork could not be uploaded. Use a JPEG, PNG, or GIF under 12 MB."
 msgstr "לא ניתן היה להעלות את הגרפיקה. השתמש בקובץ JPEG, PNG או GIF שגודלו פחות מ-12 MB."
 
-#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:236
+#: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:237
 msgid "The artwork operation could not be completed. Try again or check the server logs."
 msgstr "לא ניתן היה להשלים את פעולת הגרפיקה. נסה שוב או בדוק את יומני השרת."
 
