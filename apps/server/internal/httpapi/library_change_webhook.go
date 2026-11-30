@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -147,13 +149,21 @@ func (handler *Handler) handleLibraryChange(response http.ResponseWriter, reques
 }
 
 // pathDeliveryKey gives each path of a keyed delivery its own key; the first
-// path keeps the sender's key unchanged.
+// path keeps the sender's key unchanged. A key too long for "#<index>" is
+// hashed instead, so the job key never falls back to file identity.
 func pathDeliveryKey(key string, index int) string {
 	if key == "" || index == 0 {
 		return key
 	}
-	return fmt.Sprintf("%s#%d", key, index)
+	if keyed := fmt.Sprintf("%s#%d", key, index); len(keyed) <= maxPathDeliveryKey {
+		return keyed
+	}
+	digest := sha256.Sum256(fmt.Appendf(nil, "%s\x00%d", key, index))
+	return "path#" + hex.EncodeToString(digest[:])
 }
+
+// maxPathDeliveryKey is the longest delivery key the job service keeps as is.
+const maxPathDeliveryKey = 96
 
 func decodeLibraryChange(response http.ResponseWriter, request *http.Request, format string) (libraryChange, error) {
 	request.Body = http.MaxBytesReader(response, request.Body, maxJSONBodyBytes)

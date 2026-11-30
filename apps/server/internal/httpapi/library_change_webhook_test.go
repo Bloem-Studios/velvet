@@ -193,6 +193,29 @@ func TestLibraryChangeWebhookKeysEachPathOfAKeyedDelivery(t *testing.T) {
 	}
 }
 
+func TestLibraryChangeWebhookKeepsLongKeysIdempotentForEveryPath(t *testing.T) {
+	fixture := newWebhookFixture(t)
+	second := filepath.Join(fixture.root, "Studio", "Second.mp4")
+	writeWebhookFile(t, second, "second scene bytes")
+	payload := map[string]any{"event": "added", "idempotencyKey": strings.Repeat("k", 96),
+		"paths": []string{"/downloads/Studio/New Scene.mp4", "/downloads/Studio/Second.mp4"}}
+	started := performJSONRequest(t, fixture.routes, http.MethodPost, fixture.url("library-change"), payload, http.StatusAccepted)
+	ids := webhookJobIDs(t, started)
+	if len(ids) != 2 || ids[0] == ids[1] {
+		t.Fatalf("expected one job per path: %#v", started)
+	}
+	// A changed file must not turn the replay into a new delivery.
+	writeWebhookFile(t, second, "second scene bytes, rewritten")
+	future := time.Now().Add(time.Hour)
+	if err := os.Chtimes(second, future, future); err != nil {
+		t.Fatal(err)
+	}
+	replayed := performJSONRequest(t, fixture.routes, http.MethodPost, fixture.url("library-change"), payload, http.StatusOK)
+	if got := webhookJobIDs(t, replayed); len(got) != 2 || got[0] != ids[0] || got[1] != ids[1] {
+		t.Fatalf("long-key replay queued new jobs: %#v want %v", replayed, ids)
+	}
+}
+
 func TestLibraryChangeWebhookAdaptsArrBodies(t *testing.T) {
 	fixture := newWebhookFixture(t)
 	writeWebhookFile(t, filepath.Join(fixture.root, "Show", "S01E01.mkv"), "episode one")
