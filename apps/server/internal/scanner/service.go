@@ -147,13 +147,7 @@ func New(repository Repository) *Service {
 }
 
 func NewWithOptions(repository Repository, options Options) *Service {
-	workers := runtime.GOMAXPROCS(0)
-	if workers < 2 {
-		workers = 2
-	}
-	if workers > 8 {
-		workers = 8
-	}
+	workers := scanWorkerCount(runtime.GOMAXPROCS(0)) // Bloem: upstream's min(GOMAXPROCS, 8), or VELVET_BLOEM_SCAN_WORKERS
 	service := &Service{
 		repository: repository, workerCount: workers, batchSize: defaultBatchSize,
 		discoveryBatchSize: defaultDiscoveryBatchSize, walkAhead: workers * 2,
