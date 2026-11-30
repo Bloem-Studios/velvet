@@ -19,6 +19,7 @@ const MobileTabBar: React.FC = () => {
   const [moreOpen, setMoreOpen] = useState(false);
   // Bloem: with two or more libraries the Scenes tab is the current library's, named after it.
   const libraryTab = useCurrentLibraryNavTab();
+  const ScenesTabIcon = libraryTab?.Icon ?? FilmIcon;
 
   // Close sheet on route change
   useEffect(() => {
@@ -85,7 +86,7 @@ const MobileTabBar: React.FC = () => {
 
           {/* Scenes */}
           <Link to="/scenes" search={libraryTab?.search} className={tabClass(isActive('/scenes'))}>
-            <FilmIcon className="h-5 w-5" />
+            <ScenesTabIcon className="h-5 w-5" />
             <span className="max-w-[5rem] truncate text-xs font-medium leading-tight">
               {libraryTab ? libraryTab.label : <ScenesNavLabel />}
             </span>

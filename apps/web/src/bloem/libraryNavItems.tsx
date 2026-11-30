@@ -77,17 +77,29 @@ export const useLibraryNavItems = (): LibraryNavItem[] | null => {
 };
 
 /**
- * The mobile tab bar's single library tab: the current library's name and a link that keeps it,
- * or null (fewer than two libraries) to keep the Scenes/Movies label and a plain /scenes link.
+ * The mobile tab bar's single library tab: the current library's name, its icon (VR or film, as
+ * the desktop tabs) and a link that keeps it, or null (fewer than two libraries) to keep the
+ * Scenes/Movies label, the film icon and a plain /scenes link.
  */
 export const useCurrentLibraryNavTab = (): {
   label: string;
   search: { library: string };
+  Icon: FC<{ className?: string }>;
 } | null => {
-  const { libraries, libraryId } = useNavLibraries();
+  const { libraries, libraryId, client } = useNavLibraries();
+  const vrLibraryIds = useVrLibraryIds({
+    enabled: Boolean(client) && (libraries?.length ?? 0) >= 2,
+    queryClient: client ?? idleClient,
+  });
   return useMemo(() => {
     if (!libraries || libraries.length < 2) return null;
     const current = libraries.find(({ id }) => id === libraryId);
-    return current ? { label: current.name, search: { library: current.id } } : null;
-  }, [libraries, libraryId]);
+    return current
+      ? {
+          label: current.name,
+          search: { library: current.id },
+          Icon: isVrLibrary(vrLibraryIds, current.id) ? CubeTransparentIcon : FilmIcon,
+        }
+      : null;
+  }, [libraries, libraryId, vrLibraryIds]);
 };

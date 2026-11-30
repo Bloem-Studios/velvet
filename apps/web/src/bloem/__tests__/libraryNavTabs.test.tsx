@@ -246,4 +246,31 @@ describe('a nav tab per library', () => {
     expect(within(mobile).queryByRole('link', { name: 'Main' })).toBeNull();
     expect(within(mobile).queryByRole('link', { name: 'Films' })).toBeNull();
   });
+
+  it('test_mobile_tab_uses_vr_icon', async () => {
+    const iconMarkup = (Icon: React.FC<{ className?: string }>) => {
+      const { container, unmount } = render(<Icon />);
+      const markup = container.querySelector('svg')!.innerHTML;
+      unmount();
+      return markup;
+    };
+    const vrIcon = iconMarkup(CubeTransparentIcon);
+    const filmIcon = iconMarkup(FilmIcon);
+    mockFetch();
+    localStorage.setItem('bloem.currentLibraryId', VR);
+    reloadCurrentLibraryFromStorage();
+    const { unmount } = renderShell('/', <MobileTabBar />);
+
+    const mobile = await mobileNav();
+    const tab = await within(mobile).findByRole('link', { name: 'VR' });
+    await waitFor(() => expect(tab.querySelector('svg')!.innerHTML).toBe(vrIcon));
+    unmount();
+
+    // Another library keeps the film icon.
+    localStorage.setItem('bloem.currentLibraryId', MAIN);
+    reloadCurrentLibraryFromStorage();
+    renderShell('/', <MobileTabBar />);
+    const main = await within(await mobileNav()).findByRole('link', { name: 'Main' });
+    expect(main.querySelector('svg')!.innerHTML).toBe(filmIcon);
+  });
 });
