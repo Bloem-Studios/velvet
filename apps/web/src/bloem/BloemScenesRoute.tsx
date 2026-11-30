@@ -6,27 +6,39 @@ import { t } from '@lingui/core/macro';
 import CanonicalScenes from '../app/pages/CanonicalScenes';
 import { requestedSceneBrowseLibrary } from '../modules/browse/canonicalSceneBrowseQuery';
 import { librariesQueryOptions, useResolvedLibraryId } from '../platform/velvet/librarySelection';
-import { isMovieLibrary, useMovieLibraryConfig } from './movieLibraries';
+import {
+  isMovieLibrary,
+  isVrLibrary,
+  useMovieLibraryConfig,
+  useVrLibraryIds,
+} from './movieLibraries';
 import MoviesPage from './movies/MoviesPage';
+import VrScenesPage from './vr/VrScenesPage';
 
-// Bloem: /scenes shows the Movies poster grid in a movie library and upstream's Scenes page
-// anywhere else. The library resolves as upstream's page does: ?library=, else the current library.
-// Until the config (and, with movie libraries, the library list) answers, neither page shows, so
-// a movie library never flashes upstream's Scenes first. A failed config means upstream's page.
+// Bloem: /scenes shows the Movies poster grid in a movie library, upstream's Scenes page with VR
+// format chips (VrScenesPage) in a VR library, and upstream's Scenes page anywhere else. The
+// library resolves as upstream's page does: ?library=, else the current library. Until the config
+// (and, with movie or VR libraries, the library list) answers, no page shows, so a library never
+// flashes the wrong page first. A failed config means upstream's page.
 
 const BloemScenesRoute: React.FC = () => {
   const search = useSearch({ strict: false }) as Record<string, unknown>;
   const libraries = useQuery(librariesQueryOptions());
   const libraryId = useResolvedLibraryId(libraries.data, requestedSceneBrowseLibrary(search));
   const { ids: movieLibraryIds, isPending: configPending } = useMovieLibraryConfig();
-  if (configPending || (movieLibraryIds.size > 0 && libraries.isPending)) {
+  const vrLibraryIds = useVrLibraryIds();
+  const librariesMatter = movieLibraryIds.size > 0 || vrLibraryIds.size > 0;
+  if (configPending || (librariesMatter && libraries.isPending)) {
     return (
       <div role="status" className="px-4 py-12 text-center text-sm text-pearl-500">
         {t`Loading…`}
       </div>
     );
   }
-  return isMovieLibrary(movieLibraryIds, libraryId) ? <MoviesPage /> : <CanonicalScenes />;
+  if (isMovieLibrary(movieLibraryIds, libraryId)) return <MoviesPage />;
+  // Keyed by library, so switching VR libraries starts again at All.
+  if (isVrLibrary(vrLibraryIds, libraryId)) return <VrScenesPage key={libraryId} />;
+  return <CanonicalScenes />;
 };
 
 export default BloemScenesRoute;

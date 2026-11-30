@@ -38,6 +38,7 @@ import {
   useScrubberPriorityOnView,
 } from '../modules/scrubber-priority/useScrubberPriority';
 import type { CanonicalSceneListItem } from '../platform/velvet/canonicalScenesSdk';
+import VrFormatChip from '../bloem/vr/VrFormatChip';
 import type { FeedReason } from '../utils/recommendations';
 
 interface CanonicalSceneCardProps {
@@ -315,6 +316,7 @@ const CanonicalSceneCard: React.FC<CanonicalSceneCardProps> = ({
                 {viewAngle ? `${viewAngle}°` : t`VR`}
               </span>
             )}
+            {scene.isVr && <VrFormatChip scene={scene} />}
             {showUnorganizedStatus && (
               <span
                 role="img"

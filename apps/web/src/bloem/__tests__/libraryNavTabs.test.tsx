@@ -2,6 +2,7 @@ import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CubeTransparentIcon, FilmIcon } from '@heroicons/react/24/outline';
 
 import PillNav from '../../components/PillNav';
 import MobileTabBar from '../../components/MobileTabBar';
@@ -30,7 +31,7 @@ const mockFetch = (libraries: Array<{ id: string; name: string }> = THREE_LIBRAR
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = requestUrl(input);
     if (url.pathname === '/api/bloem/config') {
-      return Response.json({ movieLibraryIds: [MOVIES] });
+      return Response.json({ movieLibraryIds: [MOVIES], vrLibraryIds: [VR] });
     }
     if (url.pathname === '/api/v1/libraries') {
       return Response.json({
@@ -84,6 +85,58 @@ describe('a nav tab per library', () => {
     expect(labels.slice(0, 4)).toEqual(['Home', 'Main', 'VR', 'Films']);
     // On Home no library tab is active.
     expect([main, vr, films].some(isActiveLink)).toBe(false);
+  });
+
+  it('test_vr_tab_uses_vr_icon', async () => {
+    mockFetch();
+    renderShell('/', <PillNav />);
+
+    // The icons as heroicons draws them, to compare each tab's icon against.
+    const iconMarkup = (Icon: React.FC<{ className?: string }>) => {
+      const { container, unmount } = render(<Icon />);
+      const markup = container.querySelector('svg')!.innerHTML;
+      unmount();
+      return markup;
+    };
+    const vrIcon = iconMarkup(CubeTransparentIcon);
+    const filmIcon = iconMarkup(FilmIcon);
+    expect(vrIcon).not.toBe(filmIcon);
+
+    const nav = await mainNav();
+    const tabIcon = (name: string) =>
+      within(nav).getByRole('link', { name }).querySelector('svg')!.innerHTML;
+    await within(nav).findByRole('link', { name: 'VR' });
+    await waitFor(() => expect(tabIcon('VR')).toBe(vrIcon));
+    expect(tabIcon('Main')).toBe(filmIcon);
+    expect(tabIcon('Films')).toBe(filmIcon);
+  });
+
+  it('keeps every tab on the film icon when the gateway names no VR library', async () => {
+    const fetchMock = mockFetch();
+    const answer = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (input, init) =>
+      requestUrl(input as RequestInfo).pathname === '/api/bloem/config'
+        ? Response.json({ movieLibraryIds: [MOVIES] })
+        : answer(input, init)
+    );
+    renderShell('/', <PillNav />);
+
+    const nav = await mainNav();
+    await within(nav).findByRole('link', { name: 'VR' });
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([input]) => requestUrl(input as RequestInfo).pathname === '/api/bloem/config'
+        )
+      ).toBe(true)
+    );
+    const { container } = render(<FilmIcon />);
+    const filmIcon = container.querySelector('svg')!.innerHTML;
+    for (const name of ['Main', 'VR', 'Films']) {
+      expect(within(nav).getByRole('link', { name }).querySelector('svg')!.innerHTML).toBe(
+        filmIcon
+      );
+    }
   });
 
   it('test_active_tab_follows_current_library_and_switcher', async () => {

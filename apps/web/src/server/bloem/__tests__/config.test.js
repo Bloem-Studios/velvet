@@ -62,11 +62,29 @@ describe('GET /api/bloem/config', () => {
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({
         movieLibraryIds: [MOVIES, OTHER.toLowerCase()],
+        vrLibraryIds: [],
       });
     });
     await withServer({}, async (url) => {
       const response = await fetch(url, signedIn);
-      expect(await response.json()).toEqual({ movieLibraryIds: [] });
+      expect(await response.json()).toEqual({ movieLibraryIds: [], vrLibraryIds: [] });
+    });
+  });
+
+  it('test_config_returns_vr_library_ids', async () => {
+    const env = {
+      BLOEM_MOVIE_LIBRARY_IDS: MOVIES,
+      // Parsed like the movie ids: trimmed, lowercased, invalid entries and repeats dropped.
+      BLOEM_VR_LIBRARY_IDS: ` ${OTHER}, nope ,${OTHER.toLowerCase()}`,
+    };
+    await withServer(env, async (url) => {
+      const response = await fetch(url, signedIn);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(await response.json()).toEqual({
+        movieLibraryIds: [MOVIES],
+        vrLibraryIds: [OTHER.toLowerCase()],
+      });
     });
   });
 
