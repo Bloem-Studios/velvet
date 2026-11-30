@@ -8,7 +8,9 @@ import { librariesQueryOptions } from '../../platform/velvet/librarySelection';
 import { formatRuntime } from '../movies/formatRuntime';
 import {
   insightsQueryOptions,
+  INSIGHTS_MAX_DAYS,
   isDateRangeReversed,
+  isInsightsRangeTooLong,
   localMidnight,
   type BloemActivityInsights,
   type InsightsFilter,
@@ -179,11 +181,15 @@ const HourChart: React.FC<{ insights: BloemActivityInsights }> = ({ insights }) 
 
 const DeliveryChart: React.FC<{ insights: BloemActivityInsights }> = ({ insights }) => {
   const { direct, remux, transcode, transcodeGpu, transcodeSoftware } = insights.delivery;
+  // Transcodes with no recorded executor count as neither GPU nor software.
+  const transcodeUnknown = Math.max(0, transcode - transcodeGpu - transcodeSoftware);
   const total = direct + remux + transcode;
   const summary =
-    total > 0
-      ? t`Delivery: ${direct} direct, ${remux} remux, ${transcode} transcoded (${transcodeGpu} on the GPU, ${transcodeSoftware} in software)`
-      : t`Delivery: no plays`;
+    total === 0
+      ? t`Delivery: no plays`
+      : transcodeUnknown > 0
+        ? t`Delivery: ${direct} direct, ${remux} remux, ${transcode} transcoded (${transcodeGpu} on the GPU, ${transcodeSoftware} in software, ${transcodeUnknown} unknown)`
+        : t`Delivery: ${direct} direct, ${remux} remux, ${transcode} transcoded (${transcodeGpu} on the GPU, ${transcodeSoftware} in software)`;
   const gpuShare = transcode > 0 ? Math.round((transcodeGpu / transcode) * 100) : 0;
   return (
     <Panel id="insights-delivery" title={t`Delivery`}>
@@ -204,6 +210,16 @@ const DeliveryChart: React.FC<{ insights: BloemActivityInsights }> = ({ insights
             value: transcodeSoftware,
             colorClass: 'bg-pearl-500',
           },
+          ...(transcodeUnknown > 0
+            ? [
+                {
+                  key: 'unknown',
+                  label: t`Transcode, executor unknown`,
+                  value: transcodeUnknown,
+                  colorClass: 'bg-noir-500',
+                },
+              ]
+            : []),
         ]}
       />
       {transcode > 0 && (
@@ -349,6 +365,7 @@ const InsightsAdmin: React.FC = () => {
   const range = preset === 'custom' ? custom : presetRange(PRESET_DAYS[preset]);
   const filter: InsightsFilter = { ...range, libraryId };
   const reversed = isDateRangeReversed(filter);
+  const tooLong = !reversed && isInsightsRangeTooLong(filter);
   const incomplete = localMidnight(filter.from) === null || localMidnight(filter.to) === null;
   const query = useQuery(insightsQueryOptions(filter));
 
@@ -431,6 +448,11 @@ const InsightsAdmin: React.FC = () => {
           {t`The end date is before the start date.`}
         </p>
       )}
+      {tooLong && (
+        <p role="alert" className="mt-4 text-sm text-crimson-300">
+          {t`Choose at most ${INSIGHTS_MAX_DAYS} days: the play log keeps only the last year.`}
+        </p>
+      )}
       {incomplete && !reversed && (
         <p className="mt-4 text-sm text-pearl-500">{t`Choose a start and an end date.`}</p>
       )}
@@ -445,7 +467,7 @@ const InsightsAdmin: React.FC = () => {
           <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
             <InsightsBody insights={query.data} />
           </div>
-        ) : query.isPending && !reversed && !incomplete ? (
+        ) : query.isPending && !reversed && !incomplete && !tooLong ? (
           <p role="status" className="text-sm text-pearl-500">
             {t`Loading insights…`}
           </p>

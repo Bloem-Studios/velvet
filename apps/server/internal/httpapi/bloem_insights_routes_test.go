@@ -158,6 +158,14 @@ func TestBloemInsightsReturnsJSON(t *testing.T) {
 		t.Fatalf("insights reads wrote %d audit events, want 0", count)
 	}
 
+	// A zone Go loads but the database refuses is the caller's mistake, not a 500.
+	fake.err = activity.ErrUnknownInsightsTimeZone
+	response = rig.do(http.MethodGet, bloemInsightsWeek+"&tz=Europe/Amsterdam", "")
+	if response.Code != http.StatusBadRequest || bloemErrorCode(t, response) != "invalid_request" {
+		t.Fatalf("zone unknown to the database: %d %s, want 400 invalid_request", response.Code,
+			response.Body.String())
+	}
+
 	fake.err = errors.New("play log down")
 	response = rig.do(http.MethodGet, bloemInsightsWeek, "")
 	if response.Code != http.StatusInternalServerError || bloemErrorCode(t, response) != "internal_error" {

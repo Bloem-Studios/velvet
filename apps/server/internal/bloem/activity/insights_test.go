@@ -2,6 +2,7 @@ package activity
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"strings"
@@ -317,6 +318,22 @@ func TestInsightsDeliverySplit(t *testing.T) {
 	}
 }
 
+// A transcode with no recorded executor is neither GPU nor software: the
+// difference (transcode - gpu - software) is the unknown share.
+func TestInsightsDeliveryUnknownExecutor(t *testing.T) {
+	store := newTestStore(t)
+	insertViewings(t, store,
+		viewing{start: t0, intent: "transcode", executor: ""},
+		viewing{start: t0.Add(time.Minute), intent: "transcode", executor: "vaapi"},
+		viewing{start: t0.Add(2 * time.Minute), intent: "transcode", executor: "software"},
+	)
+	got := insights(t, store, InsightsQuery{From: t0, To: t0.Add(time.Hour)})
+	want := InsightsDelivery{Transcode: 3, TranscodeGPU: 1, TranscodeSoftware: 1}
+	if got.Delivery != want {
+		t.Fatalf("delivery = %+v, want %+v", got.Delivery, want)
+	}
+}
+
 func TestInsightsLibraryFilter(t *testing.T) {
 	f := newLiveFixture(t, "Films", "Night Train", "Day Boat")
 	lib2, scenes2 := seedLibrary(t, f.database, "Documentaries", "Oceans")
@@ -392,6 +409,23 @@ func TestInsightsEmptyRange(t *testing.T) {
 	for _, query := range []InsightsQuery{{From: from, To: from}, {From: from, To: from.Add(-time.Hour)}} {
 		if _, err := store.Insights(context.Background(), query); err == nil {
 			t.Fatalf("Insights(%v..%v) succeeded, want an error", query.From, query.To)
+		}
+	}
+}
+
+// A zone PostgreSQL does not know is ErrUnknownInsightsTimeZone, with or
+// without viewings in the range.
+func TestInsightsUnknownTimeZone(t *testing.T) {
+	store := newTestStore(t)
+	nowhere := time.FixedZone("Nowhere/Atlantis", 3600)
+	for _, withData := range []bool{false, true} {
+		if withData {
+			insertViewings(t, store, viewing{start: t0})
+		}
+		_, err := store.Insights(context.Background(), InsightsQuery{From: t0, To: t0.Add(time.Hour),
+			Location: nowhere})
+		if !errors.Is(err, ErrUnknownInsightsTimeZone) {
+			t.Fatalf("with data %v: err = %v, want ErrUnknownInsightsTimeZone", withData, err)
 		}
 	}
 }

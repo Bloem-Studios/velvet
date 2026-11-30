@@ -277,6 +277,25 @@ describe('InsightsAdmin', () => {
     expect(requests).toHaveLength(sent);
   });
 
+  it('test_insights_range_over_a_year_is_not_sent', async () => {
+    const requests = serveInsights(insights);
+    renderPage();
+    await screen.findByText('The Long Walk');
+    await userEvent.selectOptions(screen.getByLabelText('Range'), 'custom');
+    // 365 days, both ends included: allowed.
+    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2025-12-01' } });
+    await waitFor(() => expect(requests.at(-1)?.get('from')).toBe(localMidnight(2025, 11, 1)));
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    // 366 days: its own message, and no request.
+    const sent = requests.length;
+    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2025-11-30' } });
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Choose at most 365 days: the play log keeps only the last year.'
+    );
+    expect(requests).toHaveLength(sent);
+  });
+
   it('test_insights_library_filter_reaches_request', async () => {
     const requests = serveInsights(insights);
     renderPage();
@@ -287,6 +306,27 @@ describe('InsightsAdmin', () => {
     await waitFor(() => expect(requests.at(-1)?.get('libraryId')).toBe('library-2'));
     await userEvent.selectOptions(library, '');
     await waitFor(() => expect(requests.at(-1)?.has('libraryId')).toBe(false));
+  });
+
+  it('test_insights_delivery_shows_unknown_executor_segment', async () => {
+    serveInsights(() => ({
+      ...insights(),
+      delivery: { direct: 20, remux: 10, transcode: 12, transcodeGpu: 6, transcodeSoftware: 3 },
+    }));
+    renderPage();
+    const delivery = await screen.findByRole('img', { name: /^Delivery/ });
+    expect(delivery.getAttribute('aria-label')).toMatch(/6 on the GPU, 3 in software, 3 unknown/);
+    expect(bars(delivery)).toHaveLength(5);
+    expect(bars(delivery)[4].title).toMatch(/^Transcode, executor unknown: 3/);
+    expect(screen.getByText('Transcode, executor unknown')).toBeInTheDocument();
+  });
+
+  it('shows no unknown segment when every transcode has an executor', async () => {
+    serveInsights(insights);
+    renderPage();
+    const delivery = await screen.findByRole('img', { name: /^Delivery/ });
+    expect(bars(delivery)).toHaveLength(4);
+    expect(screen.queryByText('Transcode, executor unknown')).toBeNull();
   });
 
   it('test_insights_empty_range_renders_zeros', async () => {

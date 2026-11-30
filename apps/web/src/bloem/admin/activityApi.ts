@@ -205,7 +205,25 @@ export const accountsQueryOptions = () =>
     staleTime: 60_000,
   });
 
-/** Insights for a complete, forward range; nothing is requested otherwise. */
+/** The longest Insights range, in days: the play log keeps a year (the default retention). */
+export const INSIGHTS_MAX_DAYS = 365;
+
+/** Calendar days from `from` to `to`, both included; null unless both are YYYY-MM-DD days. */
+const rangeDays = (filter: Pick<InsightsFilter, 'from' | 'to'>): number | null => {
+  const day = (value: string): number | null => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    return match ? Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null;
+  };
+  const from = day(filter.from);
+  const to = day(filter.to);
+  return from === null || to === null ? null : Math.round((to - from) / 86_400_000) + 1;
+};
+
+/** True when the range covers more than INSIGHTS_MAX_DAYS days (it is not requested). */
+export const isInsightsRangeTooLong = (filter: Pick<InsightsFilter, 'from' | 'to'>): boolean =>
+  (rangeDays(filter) ?? 0) > INSIGHTS_MAX_DAYS;
+
+/** Insights for a complete, forward range of at most a year; nothing is requested otherwise. */
 export const insightsQueryOptions = (filter: InsightsFilter) =>
   queryOptions({
     queryKey: bloemActivityKeys.insights(filter),
@@ -213,7 +231,8 @@ export const insightsQueryOptions = (filter: InsightsFilter) =>
     enabled:
       localMidnight(filter.from) !== null &&
       localMidnight(filter.to) !== null &&
-      !isDateRangeReversed(filter),
+      !isDateRangeReversed(filter) &&
+      !isInsightsRangeTooLong(filter),
     placeholderData: (previous) => previous,
   });
 

@@ -5,7 +5,10 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // insightsTopLimit is how many titles and people Insights ranks.
@@ -14,6 +17,11 @@ const insightsTopLimit = 10
 // ErrInvalidInsightsRange reports an Insights query whose To is not after
 // its From.
 var ErrInvalidInsightsRange = errors.New("bloem insights range: to must be after from")
+
+// ErrUnknownInsightsTimeZone reports an Insights query whose Location Go
+// loaded but PostgreSQL does not know by that name (its zone data differs, or
+// the location was not loaded from a zone name).
+var ErrUnknownInsightsTimeZone = errors.New("bloem insights: time zone unknown to the database")
 
 // InsightsQuery selects the viewings Insights aggregates: those that overlap
 // [From, To), in one library when LibraryID is set. Location names the time
@@ -81,8 +89,10 @@ type InsightsPerson struct {
 	WatchedMS                         int64
 }
 
-// InsightsDelivery counts viewings by their (latest) delivery. Transcode is
-// TranscodeGPU (any executor but software) plus TranscodeSoftware.
+// InsightsDelivery counts viewings by their (latest) delivery. TranscodeGPU
+// counts transcodes whose executor is neither software nor empty and
+// TranscodeSoftware those on software; a transcode with no recorded executor
+// is in neither, so Transcode - TranscodeGPU - TranscodeSoftware is unknown.
 type InsightsDelivery struct{ Direct, Remux, Transcode, TranscodeGPU, TranscodeSoftware int }
 
 // InsightsLibrary is one library's viewings.
@@ -119,6 +129,20 @@ func (s *Store) Insights(ctx context.Context, query InsightsQuery) (result Insig
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	// PostgreSQL buckets by the zone's name: ask it first, so a zone it does
+	// not know is the caller's mistake whatever the range holds.
+	var probe time.Time
+	if err := tx.QueryRowContext(ctx, `SELECT now() AT TIME ZONE $1::text`,
+		location.String()).Scan(&probe); err != nil {
+		var pgErr *pgconn.PgError
+		// Class 22 (data exception): invalid_parameter_value, "time zone ...
+		// not recognized".
+		if errors.As(err, &pgErr) && strings.HasPrefix(pgErr.Code, "22") {
+			return Insights{}, ErrUnknownInsightsTimeZone
+		}
+		return Insights{}, fmt.Errorf("bloem insights time zone: %w", err)
+	}
+
 	// $1 from, $2 to and, when filtering, $3 the library. Each statement
 	// selects from this CTE; its own parameters follow (see param).
 	viewings := `WITH play AS (
@@ -142,7 +166,7 @@ func (s *Store) Insights(ctx context.Context, query InsightsQuery) (result Insig
 		COALESCE(SUM(watched_ms), 0)::bigint, COUNT(*) FILTER (WHERE completed), COUNT(*) FILTER (WHERE duration_ms > 0),
 		COUNT(*) FILTER (WHERE intent = 'direct'), COUNT(*) FILTER (WHERE intent = 'remux'),
 		COUNT(*) FILTER (WHERE intent = 'transcode'),
-		COUNT(*) FILTER (WHERE intent = 'transcode' AND executor <> 'software'),
+		COUNT(*) FILTER (WHERE intent = 'transcode' AND executor NOT IN ('software', '')),
 		COUNT(*) FILTER (WHERE intent = 'transcode' AND executor = 'software')
 		FROM play`, q.args...).Scan(&result.Plays, &result.Viewers, &result.WatchedMS, &completed, &withDuration,
 		&result.Delivery.Direct, &result.Delivery.Remux, &result.Delivery.Transcode, &result.Delivery.TranscodeGPU,

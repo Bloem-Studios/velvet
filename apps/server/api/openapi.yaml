@@ -16645,14 +16645,23 @@ components:
     BloemActivityInsightsDelivery:
       type: object
       description: >
-        Viewings by their latest delivery. transcode = transcodeGpu (any executor but software) + transcodeSoftware.
+        Viewings by their latest delivery. transcode = transcodeGpu + transcodeSoftware + the transcodes with no
+        recorded executor, which neither counts (transcode - transcodeGpu - transcodeSoftware).
       required: [direct, remux, transcode, transcodeGpu, transcodeSoftware]
       properties:
         direct: { type: integer }
         remux: { type: integer }
         transcode: { type: integer }
-        transcodeGpu: { type: integer }
-        transcodeSoftware: { type: integer }
+        transcodeGpu:
+          type: integer
+          description: >
+            Transcodes whose executor is neither software nor unrecorded (empty). A transcode with no recorded
+            executor is in neither transcodeGpu nor transcodeSoftware.
+        transcodeSoftware:
+          type: integer
+          description: >
+            Transcodes whose executor is software. Transcodes with no recorded executor are not counted here or in
+            transcodeGpu.
     BloemActivityInsightsLibrary:
       type: object
       description: One library. The name is an empty string when the library is gone.

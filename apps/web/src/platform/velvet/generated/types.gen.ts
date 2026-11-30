@@ -5721,14 +5721,22 @@ export type BloemActivityInsightsPerson = {
 };
 
 /**
- * Viewings by their latest delivery. transcode = transcodeGpu (any executor but software) + transcodeSoftware.
+ * Viewings by their latest delivery. transcode = transcodeGpu + transcodeSoftware + the transcodes with no recorded executor, which neither counts (transcode - transcodeGpu - transcodeSoftware).
  *
  */
 export type BloemActivityInsightsDelivery = {
   direct: number;
   remux: number;
   transcode: number;
+  /**
+   * Transcodes whose executor is neither software nor unrecorded (empty). A transcode with no recorded executor is in neither transcodeGpu nor transcodeSoftware.
+   *
+   */
   transcodeGpu: number;
+  /**
+   * Transcodes whose executor is software. Transcodes with no recorded executor are not counted here or in transcodeGpu.
+   *
+   */
   transcodeSoftware: number;
 };
 

@@ -6,6 +6,7 @@ package httpapi
 // bloemActivityAdmin, so it is not audited.
 
 import (
+	"errors"
 	"net/http"
 	"net/url"
 	"time"
@@ -16,6 +17,8 @@ import (
 // bloemInsightsMaxDays bounds an Insights range, in calendar days of the
 // requested time zone.
 const bloemInsightsMaxDays = 400
+
+const bloemInsightsTZMessage = "tz must be an IANA time zone such as Europe/Amsterdam."
 
 type bloemInsightsJSON struct {
 	Plays          int                        `json:"plays"`
@@ -86,6 +89,11 @@ func (handler *Handler) bloemActivityInsights(response http.ResponseWriter, requ
 		return
 	}
 	insights, err := store.Insights(request.Context(), query)
+	if errors.Is(err, activity.ErrUnknownInsightsTimeZone) {
+		// Go knew the zone, the database does not (its zone data differs).
+		writeAPIError(response, request, http.StatusBadRequest, "invalid_request", bloemInsightsTZMessage)
+		return
+	}
 	if err != nil {
 		bloemInternalError(response, request, "insights", err)
 		return
@@ -125,7 +133,7 @@ func bloemInsightsQuery(values url.Values) (activity.InsightsQuery, string) {
 		// that name.
 		location, err := time.LoadLocation(name)
 		if err != nil || name == "Local" {
-			return query, "tz must be an IANA time zone such as Europe/Amsterdam."
+			return query, bloemInsightsTZMessage
 		}
 		query.Location = location
 	}
