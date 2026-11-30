@@ -11,7 +11,6 @@ import { useAppLocale } from '../i18n/LinguiAppProvider';
 import { useSearchSuggestions } from '../modules/search/useSearchSuggestions';
 
 import { t } from '@lingui/core/macro';
-import { useSceneNoun } from '../bloem/movieNoun';
 
 interface SearchAutocompleteProps {
   placeholder?: string;
@@ -26,17 +25,14 @@ const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
   compact = false,
 }) => {
   const { locale } = useAppLocale();
-  const sceneNoun = useSceneNoun(); // Bloem: "Movies" in a movie library
   // Use shorter placeholder on mobile or compact mode
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
   const defaultPlaceholder = React.useMemo(
     () =>
       isMobile || compact
         ? t`Search everything...`
-        : sceneNoun.isMovies
-          ? t`Search movies, performers, studios, or tags... (⌘K)`
-          : t`Search scenes, performers, studios, or tags... (⌘K)`,
-    [compact, isMobile, locale, sceneNoun.isMovies] // eslint-disable-line react-hooks/exhaustive-deps -- locale refreshes Lingui macro output.
+        : t`Search scenes, performers, studios, or tags... (⌘K)`,
+    [compact, isMobile, locale] // eslint-disable-line react-hooks/exhaustive-deps -- locale refreshes Lingui macro output.
   );
   const navigate = useNavigate();
   const [query, setQuery] = useState('');

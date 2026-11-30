@@ -369,7 +369,7 @@ const Favorites: React.FC = () => {
           <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <FavoritesStatCard
               icon={FilmIcon}
-              label={sceneNoun.Other}
+              label={sceneNoun.isMovies ? sceneNoun.Other : 'Scenes'}
               value={sortedFavorites.scenes.length}
             />
             <FavoritesStatCard
