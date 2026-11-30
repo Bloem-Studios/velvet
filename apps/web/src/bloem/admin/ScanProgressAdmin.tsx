@@ -8,22 +8,23 @@ import { librariesQueryOptions } from '../../platform/velvet/librarySelection';
 import { filesDone, scanEta, scanRate, type ScanSample } from './scanRate';
 
 // Every read of a library's scans is an audited `administer` call upstream (two audit rows each),
-// so the page polls no faster than it must: a library whose newest scan is active polls at
-// upstream's own pace (libraryScansQuery's refetchInterval, 2.5 s, as the library settings page);
-// an idle library is read once a minute, so a scan the scan queue or another admin starts still
-// shows up without a reload, at about 120 audit rows an hour per idle library rather than 1,440.
+// so the page polls no faster than it must: a library whose newest scan is active is read every
+// 10 s (a scan runs for hours or days; upstream's settings page uses 2.5 s, about 2,880 audit rows
+// an hour, this page 720); an idle library is read once a minute, so a scan the scan queue or
+// another admin starts still shows up without a reload (about 120 audit rows an hour).
+export const ACTIVE_SCAN_POLL_MS = 10_000;
 export const IDLE_SCAN_POLL_MS = 60_000;
-// A minute of polls at the active pace (2.5 s) plus slack.
-const MAX_SAMPLES = 32;
+// A minute and a half of polls at the active pace plus slack.
+const MAX_SAMPLES = 12;
 
-/** Upstream's conditional interval while the newest scan is active; else the idle interval. */
+/** The active interval while upstream says the newest scan is active; else the idle interval. */
 const scanProgressQuery = (libraryId: string) => {
   const options = libraryScansQuery(libraryId);
   const upstream = options.refetchInterval;
   return queryOptions({
     ...options,
     refetchInterval: (query) =>
-      (typeof upstream === 'function' ? upstream(query) : upstream) || IDLE_SCAN_POLL_MS,
+      (typeof upstream === 'function' ? upstream(query) : upstream) ? ACTIVE_SCAN_POLL_MS : IDLE_SCAN_POLL_MS,
     refetchIntervalInBackground: false,
   });
 };

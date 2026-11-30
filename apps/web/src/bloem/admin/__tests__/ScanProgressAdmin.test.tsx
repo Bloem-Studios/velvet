@@ -185,11 +185,12 @@ describe('ScanProgressAdmin', () => {
       const busyBefore = reads('busy');
       const idleBefore = reads('idle');
 
-      // Twenty seconds: the active library polls at upstream's 2.5 s; the idle one not at all.
+      // Thirty seconds: the active library polls every 10 s (not upstream's 2.5 s); the idle one not at all.
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(20_000);
+        await vi.advanceTimersByTimeAsync(30_000);
       });
-      expect(reads('busy') - busyBefore).toBeGreaterThanOrEqual(6);
+      expect(reads('busy') - busyBefore).toBeGreaterThanOrEqual(2);
+      expect(reads('busy') - busyBefore).toBeLessThanOrEqual(4);
       expect(reads('idle')).toBe(idleBefore);
 
       // The idle library is read again once a minute, so a newly started scan still shows up.
