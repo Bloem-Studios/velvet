@@ -256,7 +256,9 @@ describe('MoviePage', () => {
     expect(text).toContain('1920×1080');
     expect(text).toContain('H264');
     expect(text).toContain('AAC');
-    expect(text).toContain('mov,mp4');
+    // The probe's demuxer list ("mov,mp4,m4a,3gp,3g2,mj2") shows as its familiar name.
+    expect(within(details).getByText('Container').nextSibling?.textContent).toBe('MP4');
+    expect(text).not.toContain('mov,mp4');
     expect(within(details).getByText('Size').nextSibling?.textContent).toBe('42 B');
   });
 
@@ -267,6 +269,18 @@ describe('MoviePage', () => {
     const player = await screen.findByTestId('scene-player');
     expect(player.textContent).toContain('rendition-1');
     expect(player.textContent).toContain('Die Hard');
+  });
+
+  it('test_poster_overlaps_only_the_hero_not_the_player', async () => {
+    mockFetch({ scene: movie });
+    renderRoute();
+    await screen.findByTestId('movie-hero');
+    expect(screen.getByTestId('movie-details').className).toMatch(/(^|\s)-mt-16(\s|$)/);
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    await screen.findByTestId('scene-player');
+    expect(screen.queryByTestId('movie-hero')).toBeNull();
+    const details = screen.getByTestId('movie-details');
+    expect(details.className).not.toMatch(/-mt-/);
   });
 
   it('test_edit_route_uses_upstream_editor', async () => {

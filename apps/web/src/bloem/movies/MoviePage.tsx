@@ -27,6 +27,7 @@ import {
   selectCanonicalPlayback,
 } from '../../platform/velvet/canonicalPlaybackSelection';
 import { useSceneCoverDisplay } from '../../platform/velvet/sceneCoverDisplay';
+import { formatContainer } from './formatContainer';
 import { formatRuntime } from './formatRuntime';
 import MovieBackLink from './MovieBackLink';
 
@@ -163,7 +164,7 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
     const resolution =
       rendition.width > 0 && rendition.height > 0 ? `${rendition.width}×${rendition.height}` : '';
     files.push(
-      [t`Container`, rendition.container],
+      [t`Container`, formatContainer(rendition.container)],
       [t`Resolution`, resolution],
       [t`Video`, rendition.videoCodec.toUpperCase()],
       [t`Audio`, rendition.audioCodec.toUpperCase()],
@@ -233,7 +234,13 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
           {t`Loading movie…`}
         </div>
       )}
-      <div className="relative -mt-16 flex flex-col gap-6 px-2 sm:-mt-24 sm:flex-row sm:px-6">
+      {/* The poster overlaps the hero image only; over the player it would cover the controls. */}
+      <div
+        data-testid="movie-details"
+        className={`relative flex flex-col gap-6 px-2 sm:flex-row sm:px-6 ${
+          showPlayer ? 'mt-6' : '-mt-16 sm:-mt-24'
+        }`}
+      >
         <div className="w-36 shrink-0 sm:w-52">
           {coverUrl ? (
             <div className="aspect-[2/3] overflow-hidden rounded-lg border border-noir-700/60 bg-noir-800 shadow-xl">
@@ -255,7 +262,7 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
           )}
         </div>
 
-        <div className="min-w-0 flex-1 sm:pt-24">
+        <div className={`min-w-0 flex-1 ${showPlayer ? '' : 'sm:pt-24'}`}>
           <h1 className="text-2xl font-semibold leading-snug text-pearl-50 sm:text-3xl">
             <bdi>{scene.title}</bdi>
           </h1>
