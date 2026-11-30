@@ -1,47 +1,38 @@
 # Interactive devices
 
-Web drives devices itself; Core only stores scripts and serves them per playback session.
-Everything stays hidden unless the server policy `interactiveDevicesAllowed` is on.
+Web drives devices using per-session scripts from Core. The `interactiveDevicesAllowed` policy gates the controls.
 
 ## Driver slot
 
-`src/modules/interactive` has one slot: the `TimedActionDriver` contract. Drivers either stream
-positions (`send`) or upload a script and play it (`load`, `play`, `resync`). Bundled drivers live in
-`src/modules/interactive/drivers/` and load on the first Connect:
+Bundled `TimedActionDriver` implementations in `src/modules/interactive/drivers/` load on Connect.
 
-| Driver              | Transport                                                                                 | Mode                |
-| ------------------- | ----------------------------------------------------------------------------------------- | ------------------- |
-| Intiface Central    | Buttplug v3 over WebSocket (Bluetooth devices, including the Handy and Lovense toys)      | stream, timed moves |
-| The Handy (Wi-Fi)   | Handy cloud HSSP: API v3 with the user's Application ID, else legacy v2 (firmware 3 only) | scheduled           |
-| Lovense (Game Mode) | Lovense Remote's local API (`/command`), off by default                                   | stream              |
+| Driver              | Transport                                                                     | Mode                |
+| ------------------- | ----------------------------------------------------------------------------- | ------------------- |
+| Intiface Central    | Buttplug v3 over WebSocket for Bluetooth devices, including Handy and Lovense | Stream, timed moves |
+| The Handy (Wi-Fi)   | HSSP through Handy's cloud                                                    | Scheduled           |
+| Lovense (Game Mode) | Lovense Remote's local API (`/command`)                                       | Stream              |
 
-- **Handy:** with an Application ID the driver uses v3. Without one it reads `/info` over v2 and plays
-  only firmware 3; firmware 4 needs an Application ID for now. v2 has no playback rate, so it holds
-  at speeds other than 1x. HSP streaming is not built yet.
-- **Lovense:** use Intiface. Lovense's terms need written consent for third-party apps, so the
-  direct driver is off unless Web is built with `VITE_INTERACTIVE_LOVENSE_DIRECT=true`. It sends every output a toy reports: vibrate to
-  Vibrate and Oscillate, stroke to Position on Solace Pro and to Thrusting, Fingering (and Vibrate
-  when no vibrate script plays) elsewhere, twist to Rotate, suction to Suction and Pump, surge to Depth.
+- **Handy** uses v3 with an Application ID, required for firmware 4. Legacy v2 supports firmware 3 at 1x only.
+- **Lovense** uses Intiface by default. Direct access requires written consent and a build with
+  `VITE_INTERACTIVE_LOVENSE_DIRECT=true`. See the [Game Mode output mapping](../src/modules/interactive/drivers/lovense.ts).
 
-## Safety (in the app, not the drivers)
+## Playback safety
 
-- Connect only from a tap. Nothing reconnects on load.
-- Stop on pause, seeking, buffering, ended, error, a hidden tab, page hide, a source change, the
-  policy turning off, and any command not acknowledged within 1 s (setup gets 15 s).
-- Stop is always shown while a driver is chosen; it is broadcast as `velvet:interactive-emergency-stop`.
-- At rates other than 1x, drivers without `rateScaling` stop until 1x.
-- Per-device range and speed limits can only narrow what the driver declares. Scheduled drivers get
-  the limited script. The latency offset and limits stay in this browser.
+- Connect requires user action. Stop stays visible while a driver is selected and broadcasts
+  `velvet:interactive-emergency-stop`.
+- Output stops on pause, seek, buffering, end, error, tab or page hide, source changes, policy
+  changes that disable it, and timeouts (1 s for commands, 15 s for setup).
+- Drivers without `rateScaling` hold at speeds other than 1x.
+- Browser-local tuning can only tighten range and speed limits. Scheduled drivers receive the limited script.
 
 ## Variant choice
 
-The viewer's pick per scene and axis syncs through the user-data plugin (`home-rails.v9`) when
-`timedActionChoicesAvailable` is true; otherwise it stays in this browser.
+Choices are per scene and axis. They stay in the browser unless `timedActionChoicesAvailable`
+enables sync through `home-rails.v9`.
 
 ## Handy script delivery
 
-The driver uploads a CSV to Handy's hosting by default. With "fetch from this server" it hands the
-device a link (`createTimedActionDeviceLink`): single-script, 10 minutes, ends with the session, and
-needs `VELVET_EXTERNAL_PLAYBACK_PUBLIC_ORIGIN`. On v3 Handy's servers fetch it, so it is used only on
-a public HTTPS address; on v2 the device fetches it. Otherwise, and when limits change the script,
-the driver uploads.
+Handy uploads CSV by default. **Fetch from this server** needs `VELVET_EXTERNAL_PLAYBACK_PUBLIC_ORIGIN`
+and grants access to one script for up to 10 minutes or until the session ends. V3 fetches over
+public HTTPS. V2 fetches on the device. Handy falls back to upload when a link is unavailable or
+limits change the script.

@@ -1,6 +1,6 @@
 import type { TimedActionDriver } from '../timedActionPlugin';
 
-// A driver whose code loads on connect. Before that, stop does nothing.
+// Only Connect may load the driver.
 export const lazyTimedActionDriver = (
   id: string,
   load: () => Promise<TimedActionDriver>

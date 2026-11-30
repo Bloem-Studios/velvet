@@ -19,8 +19,7 @@ import (
 	"github.com/Velvet-Project/velvet-server/internal/storage"
 )
 
-// A device link lets a third-party device fetch one session script without
-// any account credential. Links live in memory only, so a restart revokes them.
+// Device links grant access to one session script and expire on restart.
 const (
 	timedActionLinkLifetime  = 10 * time.Minute
 	timedActionLinksPerOwner = 8
@@ -53,7 +52,6 @@ func (state *timedActionLinkState) clock() time.Time {
 	return time.Now().UTC()
 }
 
-// revokeSession drops every link minted for one playback session.
 func (state *timedActionLinkState) revokeSession(sessionID string) {
 	state.mu.Lock()
 	defer state.mu.Unlock()
@@ -195,8 +193,6 @@ func (handler *Handler) serveTimedActionLink(response http.ResponseWriter, reque
 	handler.serveTimedActionCSV(response, request, resource)
 }
 
-// serveTimedActionCSV writes the script as "at,pos" rows, the plain form
-// devices that cannot read funscript JSON accept.
 func (handler *Handler) serveTimedActionCSV(response http.ResponseWriter, request *http.Request,
 	resource storage.PlaybackResource) {
 	etag := `"csv-` + resource.ChecksumSHA256 + `"`
@@ -243,7 +239,6 @@ func readConfinedTimedAction(rootPath, relativePath string) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(file, timedActionLinkMaxBytes+1))
 }
 
-// timedActionCSV converts a staged script; inverted scripts are flipped here.
 func timedActionCSV(payload []byte) ([]byte, error) {
 	var script struct {
 		Inverted bool `json:"inverted"`

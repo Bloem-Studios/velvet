@@ -13,11 +13,8 @@ import {
 } from './accountCollectionCalls';
 import type { AccountToken } from '../../modules/user-data/accountState';
 
-// The script variant a viewer picked per scene and axis. Core forwards these to the user-data
-// plugin (home-rails.v9) and stores none of them. Writes send the settings clear generation.
 export type { TimedActionChoice };
 
-/** Whether the server stores choices for this person (user data on, plugin serves v9). */
 export const timedActionChoicesAvailable = async (): Promise<boolean> => {
   const { readUserDataCapability, readUserDataStatus } = await import('./userDataCapability');
   try {

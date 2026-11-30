@@ -213,7 +213,6 @@ describe('Settings page', () => {
     renderSettings({ showModuleAvailability: true });
     await screen.findByRole('region', { name: 'Playback' });
 
-    // Playback: player, hover previews, interactive device driver.
     const playback = section('Playback');
     expect(within(playback).getByRole('button', { name: 'Vidstack' })).toBeTruthy();
     expect(within(playback).getByRole('button', { name: 'Native' })).toBeTruthy();

@@ -57,7 +57,7 @@ var categoriesV6 = []string{
 }
 
 // CategoriesFor are the categories an answer under contract carries: all of
-// them under home-rails.v8 and v9, the 11 of home-rails.v7 under v7, otherwise the 10
+// them under v8 or v9, the 11 under v7, and otherwise the 10
 // of home-rails.v6.
 func CategoriesFor(contract string) []string {
 	switch contract {

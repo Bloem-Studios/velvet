@@ -7,10 +7,6 @@ import (
 	"github.com/Velvet-Project/velvet-server/internal/userdata"
 )
 
-// Timed-action choices (home-rails.v9) are the script variant a person picked
-// per scene and axis. They are user data: Core checks the scene is in the
-// caller's Account Scope (404 scene_not_found otherwise) and forwards.
-
 type timedActionChoiceRequest struct {
 	Variant *string `json:"variant"`
 }
@@ -25,6 +21,7 @@ func timedActionChoiceAnswer(choice userdata.TimedActionChoice) timedActionChoic
 	return timedActionChoiceResponse{Axis: choice.Axis, Variant: choice.Variant, UpdatedAt: choice.UpdatedAt}
 }
 
+// Reads and puts return 404 for scenes outside Account Scope.
 func (handler *Handler) getTimedActionChoices(response http.ResponseWriter, request *http.Request) {
 	result, ok := handler.forwardAccountCollection(response, request, userdata.Request{
 		Operation: userdata.OpGetTimedActionChoices, SceneID: request.PathValue("sceneId")})

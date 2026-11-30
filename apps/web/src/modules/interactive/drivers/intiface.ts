@@ -9,7 +9,7 @@ import type {
 // Buttplug protocol v3 over WebSocket to Intiface Central.
 export const INTIFACE_DEFAULT_ADDRESS = 'ws://127.0.0.1:12345';
 const SCAN_WAIT_MS = 5_000;
-// Stroke speed (position units per second) that maps to full vibration.
+// Full vibration threshold in position units per second.
 const FULL_VIBRATION_SPEED = 400;
 
 interface ButtplugFeature {

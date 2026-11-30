@@ -7,8 +7,6 @@ import type {
   TimedActionTrack,
 } from '../timedActionPlugin';
 
-// Handy over Wi-Fi through Handy's cloud, using HSSP. With the user's own Application ID it uses
-// API v3 (firmware 4). Without one it uses the legacy API v2, which only firmware 3 supports.
 // Specs: https://www.handyfeeling.com/api/handy-rest/v3/docs/spec.yaml and
 // https://www.handyfeeling.com/api/handy/v2/docs/spec.yaml
 export const HANDY_API = 'https://www.handyfeeling.com/api/handy-rest/v3';
@@ -24,7 +22,7 @@ export const FIRMWARE_4_NEEDS_KEY =
 export const handyCsv = (actions: TimedActionPoint[]): string =>
   actions.map((action) => `${Math.round(action.at)},${Math.round(action.pos)}`).join('\n') + '\n';
 
-// The server clock offset from averaged round trips, dropping the slowest third.
+// Drop the slowest third of round trips before averaging.
 export const averageClockOffset = (
   samples: { sentAt: number; receivedAt: number; serverTime: number }[]
 ): number => {
@@ -39,7 +37,6 @@ export const averageClockOffset = (
   return kept.reduce((sum, sample) => sum + sample.offset, 0) / kept.length;
 };
 
-// The major firmware version from /info ("3.1.0-a28b8bb" is 3), or 0 when unreadable.
 export const handyFirmwareMajor = (version: unknown): number => {
   const match = typeof version === 'string' ? version.trim().match(/^(\d+)/) : null;
   return match ? Number(match[1]) : 0;
@@ -47,7 +44,7 @@ export const handyFirmwareMajor = (version: unknown): number => {
 
 const privateSuffixes = ['.localhost', '.local', '.internal', '.lan', '.home.arpa'];
 
-// True for an https URL on a public host. Handy's v3 servers fetch scripts themselves.
+// Screen HTTPS URLs for known local destinations before handing them to v3.
 export const publicHttpsUrl = (value: string): boolean => {
   let url: URL;
   try {
@@ -92,7 +89,6 @@ export class HandyDriver implements TimedActionDriver {
   private readonly context: TimedActionDriverContext;
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
-  // v3 with an Application ID; the legacy v2 (firmware 3) without one.
   readonly api: 'v2' | 'v3';
 
   constructor(
@@ -153,7 +149,7 @@ export class HandyDriver implements TimedActionDriver {
 
   async resync(timelineMs: number, _rate: number, signal: AbortSignal): Promise<void> {
     this.recheckClock();
-    // v2 has no synctime; the device keeps its own clock sync.
+    // V2 handles clock sync on the device.
     if (this.api === 'v2') return;
     await this.request(
       'PUT',
@@ -168,7 +164,7 @@ export class HandyDriver implements TimedActionDriver {
   }
 
   async send(): Promise<void> {
-    // Scheduled playback; positions are never streamed.
+    // HSSP schedules the full script.
   }
 
   async stop(): Promise<void> {
@@ -179,8 +175,7 @@ export class HandyDriver implements TimedActionDriver {
     this.syncedAt = 0;
   }
 
-  // The device link, when chosen and usable. On v3 Handy's servers fetch it, so it needs a public
-  // HTTPS address; on v2 the device fetches it. Otherwise the driver uploads instead.
+  // V3 fetches links over public HTTPS. V2 fetches them on the device.
   private async linkUrl(track: TimedActionTrack, signal: AbortSignal): Promise<string | null> {
     if (this.delivery !== 'link' || !track.resource) return null;
     try {
@@ -270,7 +265,6 @@ export class HandyDriver implements TimedActionDriver {
     if (!response.ok || envelope.error) {
       throw new Error(`Handy ${method} ${path} failed.`);
     }
-    // v2 answers at the top level; v3 wraps the answer in result.
     return raw || this.api === 'v2' ? envelope : envelope.result;
   }
 }

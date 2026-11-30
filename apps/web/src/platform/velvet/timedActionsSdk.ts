@@ -78,7 +78,6 @@ export const deleteRenditionTimedAction = (
     })
   );
 
-// A short-lived link a device can fetch one session script from.
 export const createTimedActionDeviceLink = (
   sessionId: string,
   resourceId: string,

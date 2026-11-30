@@ -59,7 +59,7 @@ func (handler *Handler) setTimedActionBinding(response http.ResponseWriter, requ
 }
 
 func (handler *Handler) deleteTimedActionBinding(response http.ResponseWriter, request *http.Request) {
-	// Without a variant query every variant of the axis is removed.
+	// An omitted variant deletes the axis. An empty variant names its unnamed script.
 	var variant *string
 	if values, ok := request.URL.Query()["variant"]; ok {
 		if len(values) != 1 {

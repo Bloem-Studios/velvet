@@ -19,8 +19,7 @@ import (
 
 const maxTimedActionCandidates = 20
 
-// MaxTimedActionVariants bounds the scripts one axis of one rendition can carry;
-// MaxRenditionTimedActions bounds them across all axes (the API lists at most ten).
+// Timed-action variants are capped per axis and across the rendition.
 const (
 	MaxTimedActionVariants   = 4
 	MaxRenditionTimedActions = 10
@@ -95,7 +94,7 @@ type SetTimedActionBindingParams struct {
 	PreviousAxis string
 	Variant      string
 	Label        string
-	// Default makes this the axis default; nil keeps the current choice.
+	// A nil Default preserves this variant's default flag.
 	Default         *bool
 	BindingOffsetMS int64
 	Enabled         bool
@@ -363,7 +362,7 @@ func (database *Database) reconcileTimedActionBindingKeyTx(ctx context.Context, 
 		return fmt.Errorf("iterate media candidates for timed actions: %w", err)
 	}
 	_ = mediaRows.Close()
-	// Take the lock manual binds take, so the variant counts below see their writes.
+	// Share the manual bind lock so the variant count includes its writes.
 	if len(renditions) == 1 {
 		if _, err := tx.ExecContext(ctx, database.bind(`SELECT id FROM renditions WHERE id=? FOR UPDATE`),
 			renditions[0]); err != nil {
@@ -555,7 +554,7 @@ func (database *Database) SetTimedActionBinding(ctx context.Context, libraryID, 
 	if valid != 1 {
 		return TimedActionTrack{}, ErrTimedActionNotFound
 	}
-	// Serialize writers on this rendition so the variant limit and the default hold.
+	// Serialize rendition writes to enforce the variant limit and one default per axis.
 	if _, err := tx.ExecContext(ctx, database.bind(`SELECT id FROM renditions WHERE id=? FOR UPDATE`),
 		renditionID); err != nil {
 		return TimedActionTrack{}, fmt.Errorf("lock timed-action rendition: %w", err)
@@ -639,7 +638,6 @@ func (database *Database) SetTimedActionBinding(ctx context.Context, libraryID, 
 	return TimedActionTrack{}, ErrTimedActionNotFound
 }
 
-// ensureTimedActionDefaultTx makes the first variant the default when an axis has none.
 func (database *Database) ensureTimedActionDefaultTx(ctx context.Context, tx *sql.Tx, renditionID, axis string) error {
 	if _, err := tx.ExecContext(ctx, database.bind(`UPDATE media_timed_action_bindings SET is_default=TRUE
 		WHERE rendition_id=? AND axis=? AND variant=(SELECT MIN(variant) FROM media_timed_action_bindings
@@ -651,7 +649,7 @@ func (database *Database) ensureTimedActionDefaultTx(ctx context.Context, tx *sq
 	return nil
 }
 
-// DeleteTimedActionBinding removes one variant, or every variant of the axis when variant is nil.
+// DeleteTimedActionBinding removes the entire axis when variant is nil.
 func (database *Database) DeleteTimedActionBinding(ctx context.Context, libraryID, renditionID,
 	axis string, variant *string) error {
 	if !validTimedActionAxis(axis) || (variant != nil && !validTimedActionVariant(*variant)) {

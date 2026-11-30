@@ -9,7 +9,7 @@ export interface TimedActionTrack {
   axis: TimedActionAxis;
   offsetMs: number;
   actions: TimedActionPoint[];
-  // The session resource, for drivers that hand the script to the device.
+  // Needed to mint a device link.
   resource?: PlaybackTimedActionResource;
 }
 
@@ -71,11 +71,10 @@ export const loadTimedActionTracks = async (
   return tracks;
 };
 
-// The variant key for one manifest entry; the unnamed script is ''.
 export const timedActionVariantKey = (resource: PlaybackTimedActionResource): string =>
   resource.variant ?? '';
 
-// One resource per axis: the chosen variant when present, else the default.
+// Use the chosen variant or fall back to the axis default.
 export const selectTimedActionResources = (
   resources: PlaybackTimedActionResource[],
   chosen: Readonly<Partial<Record<TimedActionAxis, string>>> = {}

@@ -126,8 +126,7 @@ var instanceMetadataAddresses = []netip.Prefix{
 	netip.MustParsePrefix("fd20:ce::254/128"),
 }
 
-// localAddressPrefixes are the only destinations local-network mode dials:
-// private, ULA, CGNAT, loopback and link-local unicast.
+// localAddressPrefixes limits dials to local unicast.
 var localAddressPrefixes = []netip.Prefix{
 	netip.MustParsePrefix("10.0.0.0/8"),
 	netip.MustParsePrefix("172.16.0.0/12"),
@@ -140,8 +139,6 @@ var localAddressPrefixes = []netip.Prefix{
 	netip.MustParsePrefix("fe80::/10"),
 }
 
-// localDialRules are the local-network dial rules: local addresses only,
-// never instance metadata, broadcast or Core's own ports.
 type localDialRules struct {
 	selfPorts  []int
 	interfaces func() ([]net.Addr, error)
@@ -210,7 +207,7 @@ func localDialContext(resolver AddressResolver, dialContext DialContextFunc, rul
 }
 
 // ownAddresses are this host's interface addresses and their IPv4
-// broadcast addresses; known is false when they could not be listed.
+// broadcast addresses. known requires at least one usable interface address.
 type ownAddresses struct {
 	hosts, broadcasts map[netip.Addr]struct{}
 	known             bool
@@ -266,7 +263,7 @@ func (rules localDialRules) allowed(ip netip.Addr, port int, own ownAddresses) b
 			return false
 		}
 	}
-	// Unknown interfaces could hide Core behind any address.
+	// Fail closed on Core ports if interface addresses are unknown.
 	_, ownHost := own.hosts[ip]
 	if ip.IsLoopback() || ownHost || !own.known {
 		for _, self := range rules.selfPorts {

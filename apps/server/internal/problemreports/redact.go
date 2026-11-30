@@ -116,7 +116,7 @@ func toSet(values []string) map[string]bool {
 	return result
 }
 
-// Capability path segments: an external player grant or device link, a playback resource.
+// Redact playback grants, device links, and playback resource credentials.
 var (
 	grantSegment    = regexp.MustCompile(`(/playback-grants/|/timed-action-links/)([^/\t\n\f\r ?#"'\[\]]+)()`)
 	resourceSegment = regexp.MustCompile(`(/playback-sessions/[^/\t\n\f\r ?#"']+/resources/)([^/\t\n\f\r ?#"'\[\]]+)()`)

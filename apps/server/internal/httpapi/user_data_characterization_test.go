@@ -117,7 +117,6 @@ func TestUserDataCapabilitiesAreCharacterized(t *testing.T) {
 		// Saved searches need home-rails.v7, and clips home-rails.v8.
 		{"v1 to v7", enabledPlugin, &declaredHomeRails{contracts: all[:7]}, "available=true enabled=true sync=true measured=true feedback=true saved=true clips=false choices=false"},
 		{"v1 to v8", enabledPlugin, &declaredHomeRails{contracts: all[:8]}, "available=true enabled=true sync=true measured=true feedback=true saved=true clips=true choices=false"},
-		// Timed-action choices need home-rails.v9.
 		{"every contract", enabledPlugin, &declaredHomeRails{contracts: all}, "available=true enabled=true sync=true measured=true feedback=true saved=true clips=true choices=true"},
 	} {
 		t.Run(item.name, func(t *testing.T) {

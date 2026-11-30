@@ -1,8 +1,7 @@
 import type { TimedActionAxis } from '../../platform/velvet/generated';
 import { captureAccount } from '../user-data/accountState';
 
-// The viewer's script variant per scene and axis. It syncs through the user-data plugin when
-// the server stores it (home-rails.v9); otherwise it stays in this browser.
+// Choices sync with home-rails.v9 or stay in this browser.
 export type TimedActionChoices = Partial<Record<TimedActionAxis, string>>;
 
 const STORAGE_KEY = 'velvet.interactive.variants';
@@ -32,7 +31,7 @@ const writeLocal = (sceneId: string, axis: TimedActionAxis, variant: string): vo
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(kept)));
   } catch {
-    // Storage full or blocked: the choice lasts this session only.
+    // In-memory choices survive a storage failure.
   }
 };
 
@@ -57,7 +56,7 @@ const withTimeout = <T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> =
     promise.then(resolve, reject).finally(() => clearTimeout(timer));
   });
 
-/** The saved choices for a scene. Never rejects; a failed read is no choice. */
+/** Returns empty choices on read failure. */
 export const loadTimedActionChoices = async (
   sceneId: string,
   signal?: AbortSignal
@@ -74,7 +73,7 @@ export const loadTimedActionChoices = async (
   }
 };
 
-/** Saves a choice where the server keeps it, else in this browser. Never rejects. */
+/** Saves a choice without rejecting on write failure. */
 export const saveTimedActionChoice = async (
   sceneId: string,
   axis: TimedActionAxis,

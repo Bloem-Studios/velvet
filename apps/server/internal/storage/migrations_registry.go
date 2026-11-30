@@ -4132,7 +4132,6 @@ var migrations = []migration{
 	{
 		version: migrationTimedActionVariants,
 		name:    "timed action variants",
-		// Several labeled scripts per axis, one of them the default.
 		statements: []string{
 			`ALTER TABLE media_timed_action_bindings ADD COLUMN IF NOT EXISTS variant VARCHAR(40) NOT NULL DEFAULT ''`,
 			`ALTER TABLE media_timed_action_bindings ADD COLUMN IF NOT EXISTS label VARCHAR(64) NOT NULL DEFAULT ''`,

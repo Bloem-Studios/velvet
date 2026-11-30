@@ -125,7 +125,7 @@ func (run *repetitionRun) start(ctx context.Context) error {
 			return err
 		}
 	}
-	// Never listened on; it names a port for the broker.
+	// Reserved for broker policy without opening a listener.
 	configuration.HTTPAddress = "127.0.0.1:8080"
 	configuration.LogLevel = "error"
 	configuration.GeneratedAssetRoot = filepath.Join(run.dir, "assets")

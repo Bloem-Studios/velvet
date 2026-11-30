@@ -11,7 +11,6 @@ const PLAYBACK_GRANT_PATH =
   /^\/api\/v1\/playback-grants\/[A-Za-z0-9_-]{43}\/(?:video\.json|media\.mp4)$/;
 const DEVICE_LINK_PATH =
   /^\/api\/v1\/timed-action-links\/[A-Za-z0-9_-]{43}\/script\.(?:funscript|csv)$/;
-// Each prefix, its exact path, and the 404 any other request under it gets.
 const CAPABILITY_PATHS = [
   {
     prefix: '/api/v1/playback-grants/',
@@ -203,7 +202,7 @@ export const createNativeApiProxy = ({
           .catch(() => {});
       }
       const responseHeaders = forwardedHeaders(incoming.headers, true);
-      // A device link is a bearer URL; nothing between here and the device may keep it.
+      // Never cache bearer device links.
       if (DEVICE_LINK_PATH.test(requestTarget))
         responseHeaders['cache-control'] = 'private, no-store';
       response.writeHead(incoming.statusCode, responseHeaders);

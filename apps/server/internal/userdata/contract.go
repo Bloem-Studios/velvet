@@ -30,14 +30,13 @@ import (
 // OpGetClearGenerations reads them. ContractV7 adds saved searches and their
 // category, CategorySavedSearches, so its answers carry 11 generations where a
 // v6 answer carries 10. ContractV8 adds saved clips and their category,
-// CategoryClips, so its answers carry 12. ContractV9 adds timed-action choices,
-// checked under CategorySettings, so its answers carry the same 12. Each contract is a superset of the
+// CategoryClips, for 12 total. V9 adds timed-action choices under CategorySettings.
+// Each contract is a superset of the
 // one before, but Core sends every operation except OpImport under ContractV6
 // or newer (the guarantee needs the plugin to check every write), choosing the
 // newest the provider declares; a provider without ContractV6 answers
 // ErrUpgradeRequired, reads included, one without ContractV7 answers it for
-// saved searches, one without ContractV8 for clips, and one without ContractV9
-// for timed-action choices.
+// saved searches, one without v8 for clips, and one without v9 for timed-action choices.
 const (
 	PluginID   = "app.velvet.user-data"
 	Resource   = "home-rails"
@@ -196,8 +195,7 @@ type Request struct {
 	// home-rails.v8 clips.
 	ClipID string     `json:"clipId,omitempty"`
 	Clip   *ClipInput `json:"clip,omitempty"`
-	// home-rails.v9 timed-action choices, with SceneID. Variant "" is the
-	// unnamed script, so it is a pointer.
+	// V9 choices use SceneID. An empty Variant selects the unnamed script.
 	Axis    string  `json:"axis,omitempty"`
 	Variant *string `json:"variant,omitempty"`
 	// home-rails.v6: the generation of the category a checked write touches
@@ -229,7 +227,7 @@ type Result struct {
 	SavedSearch     *SavedSearch
 	Clips           []Clip
 	Clip            *Clip
-	// TimedActionChoices answers a scene's choices; TimedActionChoice a put.
+	// V9 returns a list for GET and one choice for PUT.
 	TimedActionChoices []TimedActionChoice
 	TimedActionChoice  *TimedActionChoice
 	// ClearGenerations is the account's full map after the operation, carried
@@ -276,12 +274,10 @@ const (
 	MaximumClipPositionMS = 1_000_000_000
 )
 
-// TimedActionAxes are the axes a timed-action choice can name.
 var TimedActionAxes = []string{"stroke", "surge", "sway", "twist", "roll", "pitch", "vibrate", "valve", "suction",
 	"lubricate"}
 
-// TimedActionChoice is the script variant a person picked for one axis of one
-// scene (home-rails.v9). Variant "" is the unnamed script.
+// TimedActionChoice stores a scene axis selection. An empty variant selects the unnamed script.
 type TimedActionChoice struct {
 	SceneID   string    `json:"sceneId"`
 	Axis      string    `json:"axis"`

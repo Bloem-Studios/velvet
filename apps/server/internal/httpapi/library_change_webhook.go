@@ -149,8 +149,7 @@ func (handler *Handler) handleLibraryChange(response http.ResponseWriter, reques
 }
 
 // pathDeliveryKey gives each path of a keyed delivery its own key; the first
-// path keeps the sender's key unchanged. A key too long for "#<index>" is
-// hashed instead, so the job key never falls back to file identity.
+// path keeps the sender's key. Oversized suffixed keys are hashed to preserve deduplication.
 func pathDeliveryKey(key string, index int) string {
 	if key == "" || index == 0 {
 		return key
@@ -162,7 +161,7 @@ func pathDeliveryKey(key string, index int) string {
 	return "path#" + hex.EncodeToString(digest[:])
 }
 
-// maxPathDeliveryKey is the longest delivery key the job service keeps as is.
+// maxPathDeliveryKey matches the job service limit.
 const maxPathDeliveryKey = 96
 
 func decodeLibraryChange(response http.ResponseWriter, request *http.Request, format string) (libraryChange, error) {

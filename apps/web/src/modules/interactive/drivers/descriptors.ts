@@ -3,8 +3,6 @@ import { t } from '@lingui/core/macro';
 import type { TimedActionDriver, TimedActionPluginDescriptor } from '../timedActionPlugin';
 import { lazyTimedActionDriver } from './lazyDriver';
 
-// Descriptors stay small; each driver's code loads on the first Connect.
-
 export const handyTimedActionPlugin: TimedActionPluginDescriptor = {
   id: 'app.velvet.interactive.handy',
   name: 'The Handy (Wi-Fi)',

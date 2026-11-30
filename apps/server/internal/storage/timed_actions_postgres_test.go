@@ -87,7 +87,7 @@ func TestPostgresTimedActionConcurrentManualAuthority(t *testing.T) {
 			AssetID: manualAsset, Axis: "stroke", BindingOffsetMS: 42, Enabled: false})
 		manual <- err
 	}()
-	// The scanner holds the rendition lock, so the manual bind waits and then applies on top.
+	// The manual bind waits for the scanner to release the rendition lock.
 	if postgresCompletedOrBlocked(t, ctx, raw, manual, scannerPID) {
 		t.Fatal("manual transaction committed while the scanner held the rendition")
 	}

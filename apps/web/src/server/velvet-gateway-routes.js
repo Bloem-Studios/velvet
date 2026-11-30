@@ -309,7 +309,7 @@ export const GATEWAY_ROUTES = Object.freeze(
       invalidates: false,
       noStore: true,
     }),
-    // Devices fetch scripts from Core's public origin, never through the browser gateway.
+    // Device links bypass browser authentication.
     route('GET', '/api/v1/timed-action-links/{token}/{file}', { tier: 'native' }),
     route('HEAD', '/api/v1/timed-action-links/{token}/{file}', { tier: 'native' }),
     ...['GET', 'HEAD'].flatMap((method) => [
@@ -406,7 +406,6 @@ export const GATEWAY_ROUTES = Object.freeze(
     ...['PUT', 'DELETE'].map((method) =>
       route(method, '/api/v1/clips/{clipId}', { tier: 'read', invalidates: false })
     ),
-    // Timed-action variant choices, checked writes like clips.
     route('GET', '/api/v1/timed-action-choices/{sceneId}', {
       tier: 'read',
       params: opaque('sceneId'),

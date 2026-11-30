@@ -49,9 +49,7 @@ type Config struct {
 	Resolver              AddressResolver
 	DialContext           DialContextFunc
 	MaxConcurrentRequests int
-	// SelfPorts are the TCP ports Core listens on (required); local-network
-	// dials never reach them on this host, or anywhere if its interfaces
-	// cannot be listed.
+	// SelfPorts lists required Core ports, blocked locally or globally if interfaces are unknown.
 	SelfPorts []int
 	// LocalAddresses lists this host's interface addresses; nil uses
 	// net.InterfaceAddrs.

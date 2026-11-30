@@ -7,7 +7,7 @@ interface TimedActionStopControlProps {
   interactive: TimedActionPlaybackState;
 }
 
-// Connect happens only from this tap; Stop is always shown while a driver is chosen.
+// Keep Stop available before connecting and while output is held.
 const TimedActionStopControl: React.FC<TimedActionStopControlProps> = ({ interactive }) => {
   if (!interactive.available || !interactive.plugin) return null;
   const { status, plugin, variants } = interactive;

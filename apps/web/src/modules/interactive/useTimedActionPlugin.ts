@@ -29,9 +29,9 @@ export interface TimedActionVariantChoice {
 }
 
 export interface TimedActionPlaybackState {
-  // A driver is chosen and the server allows interactive devices.
+  // Requires a selected driver and server policy.
   available: boolean;
-  // This player is on a playback session that can carry scripts.
+  // Requires a playback session.
   canConnect: boolean;
   status: TimedActionStatus;
   plugin?: TimedActionPluginDescriptor;
@@ -42,8 +42,8 @@ export interface TimedActionPlaybackState {
 }
 
 const STREAM_TICK_MS = 50;
-// Output stops on each of these; each held reason clears only on its own event.
 const PAUSE_EVENTS = ['pause', 'ended'];
+// Seek and playback holds clear on their own recovery events.
 const HOLD_REASONS = {
   seeking: 'seeking',
   waiting: 'buffering',
@@ -83,7 +83,6 @@ export const useTimedActionPlugin = (
   video: HTMLVideoElement | null,
   source: string,
   enabled = true,
-  // The canonical scene, so the viewer's variant choice is remembered.
   sceneId?: string
 ): TimedActionPlaybackState => {
   const [status, setStatus] = useState<TimedActionStatus>('idle');
@@ -114,7 +113,7 @@ export const useTimedActionPlugin = (
     const chosen: Partial<Record<TimedActionAxis, string>> = {};
     let tick: ReturnType<typeof setInterval> | null = null;
     const held = new Set<HoldReason>();
-    // The device may move only while playback is visibly running.
+    // Require visible, active playback before sending output.
     const canMove = () =>
       !document.hidden && !video.paused && !video.ended && !video.seeking && held.size === 0;
 
@@ -128,7 +127,7 @@ export const useTimedActionPlugin = (
     const statusForController = (active: TimedActionPlaybackController) =>
       report(active.heldForRate ? 'held' : 'active');
 
-    // Any failed or unacknowledged command ends output and drops the device.
+    // Stop and disconnect on command failure or timeout.
     const emergencyStop = (failed: boolean) => {
       connectionGeneration += 1;
       connectionAbort?.abort();
@@ -344,7 +343,6 @@ export const useTimedActionPlugin = (
   }, [enabled, sessionId, video, sceneId]);
 
   const connect = useCallback(() => actions.current.connect(), []);
-  // The stop reaches every player and listener, like a remote's stop button.
   const stop = useCallback(
     () => window.dispatchEvent(new CustomEvent('velvet:interactive-emergency-stop')),
     []

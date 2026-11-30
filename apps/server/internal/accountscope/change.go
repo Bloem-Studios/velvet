@@ -35,7 +35,6 @@ var changeRules = map[string]func(Scope, context.Context, userdata.Request, Curr
 		}
 		return scope.requireScenes(ctx, []string{command.Clip.SceneID})
 	},
-	// A timed-action choice names its scene, on reads too.
 	userdata.OpGetTimedActionChoices: func(scope Scope, ctx context.Context, command userdata.Request, _ CurrentPlaylist) error {
 		return scope.requireScenes(ctx, []string{command.SceneID})
 	},

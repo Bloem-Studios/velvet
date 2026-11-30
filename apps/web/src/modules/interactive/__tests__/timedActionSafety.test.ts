@@ -236,7 +236,7 @@ describe('interactive playback safety', () => {
     await waitFor(() => expect(play).toHaveBeenCalled());
     const [tracks] = load.mock.calls[0];
     expect(tracks[0].actions.map((action: { pos: number }) => action.pos)).toEqual([10, 50, 10]);
-    // The limits changed the script, so the device may not fetch the server copy.
+    // A link would bypass the applied limits.
     expect(tracks[0].resource).toBeUndefined();
     expect(play).toHaveBeenCalledWith(1040, 1, expect.any(AbortSignal));
     expect(driver.send).not.toHaveBeenCalled();

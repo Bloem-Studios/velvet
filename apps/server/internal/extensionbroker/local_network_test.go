@@ -26,13 +26,12 @@ func localPolicy(baseURL, host string) extensionbroker.Policy {
 }
 
 // localService answers every lookup with the next answer and records dials.
-// interfaces, when set, replaces the default interface list.
 type localService struct {
 	mu         sync.Mutex
 	answers    [][]string
 	dialed     []string
 	interfaces func() ([]net.Addr, error)
-	// serve, when set, answers a dial in memory instead of failing it.
+	// Optional in-memory dial handler.
 	serve func(net.Conn)
 }
 

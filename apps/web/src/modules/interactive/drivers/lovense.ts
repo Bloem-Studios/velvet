@@ -6,9 +6,7 @@ import type {
   TimedActionMove,
 } from '../timedActionPlugin';
 
-// The Lovense local API (Lovense Remote's Game Mode), with no developer token.
-
-// Function outputs and their top level, as the local API defines them.
+// Maximum levels from the Lovense Game Mode API.
 export const LOVENSE_LEVELS = {
   Vibrate: 20,
   Rotate: 20,
@@ -32,11 +30,10 @@ const SHORT_NAMES: Record<string, LovenseFunction> = {
   o: 'Oscillate',
 };
 
-// Speed (position units per second) that maps to the top level.
+// Full output threshold in position units per second.
 const FULL_SPEED = 400;
 
-// Which outputs each script axis drives. A level axis maps its position; a speed axis maps how
-// fast it moves. Stroke goes to Position on position toys (Solace Pro) instead.
+// Position-capable toys use Position for stroke.
 export const LOVENSE_AXIS_OUTPUTS: Partial<
   Record<TimedActionAxis, { kind: 'level' | 'speed'; outputs: LovenseFunction[] }>
 > = {
@@ -63,7 +60,6 @@ export const lovenseCommandUrl = (value: string | undefined): string => {
   return `${parsed.origin}/command`;
 };
 
-// A strength from 0 to 1 for one axis value.
 export const lovenseStrength = (
   kind: 'level' | 'speed',
   position: number,
@@ -80,7 +76,7 @@ export const lovenseStrength = (
 const names = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 
-// Reads GetToys. Older apps send toys as a JSON string and no function lists (vibrate only).
+// Older GetToys responses encode toys as JSON text and omit function lists.
 export const parseLovenseToys = (value: unknown): LovenseToy[] => {
   let toys = value;
   if (typeof toys === 'string') {
@@ -123,7 +119,6 @@ export class LovenseDriver implements TimedActionDriver {
   private readonly fetchImpl: typeof fetch;
   private toys: LovenseToy[] = [];
   private lastPosition = new Map<TimedActionAxis, number>();
-  // Strength per axis, then per output the toy last received.
   private strengths = new Map<TimedActionAxis, number>();
   private sentActions = new Map<string, string>();
   private sentPositions = new Map<string, number>();
@@ -202,14 +197,12 @@ export class LovenseDriver implements TimedActionDriver {
     this.sentPositions.clear();
   }
 
-  // The level each output of this toy gets: the strongest axis that drives it.
+  // Use the strongest axis per output.
   levels(toy: LovenseToy): Map<LovenseFunction, number> {
     const levels = new Map<LovenseFunction, number>();
     for (const [axis, mapping] of Object.entries(LOVENSE_AXIS_OUTPUTS)) {
       const strength = this.strengths.get(axis as TimedActionAxis);
       if (strength === undefined) continue;
-      // A position toy plays stroke as Position, and vibration from stroke speed only
-      // stands in when no vibrate script plays.
       if (axis === 'stroke' && toy.position) continue;
       for (const output of mapping.outputs) {
         if (!toy.functions.has(output)) continue;
@@ -224,7 +217,7 @@ export class LovenseDriver implements TimedActionDriver {
   private async sendFunctions(toy: LovenseToy, signal: AbortSignal): Promise<void> {
     const levels = this.levels(toy);
     if (levels.size === 0) return;
-    // Outputs in the API's own order, so equal levels give equal actions.
+    // Keep command strings stable for deduplication.
     const action = (Object.keys(LOVENSE_LEVELS) as LovenseFunction[])
       .filter((output) => levels.has(output))
       .map((output) => `${output}:${levels.get(output)}`)

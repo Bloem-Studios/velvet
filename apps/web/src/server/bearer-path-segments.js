@@ -4,7 +4,7 @@
  * - the DeoVR adapter's media, `/deovr/m/:grant/...` (`/m/:grant/...` relative to its mount);
  * - Core's playback grants, `/api/v1/playback-grants/{grant}/...`;
  * - Core's external playback grants, `/api/v1/external-playback/{grantId}`;
- * - Core's single-script device links, `/api/v1/timed-action-links/{token}/...`.
+ * - Core's device links, `/api/v1/timed-action-links/{token}/...`.
  * A route added with a grant, token or ticket in its path must be listed here; the logger tests
  * check every gateway route (velvet-gateway-routes.js) against this list.
  */

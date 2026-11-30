@@ -522,7 +522,7 @@ func TestTimedActionRescanWaitsForAConcurrentBind(t *testing.T) {
 		}
 	}
 
-	// A manual bind holds the rendition lock and adds the fourth variant, as SetTimedActionBinding does.
+	// Simulate a manual bind claiming the final slot under the rendition lock.
 	raw, err := sql.Open("pgx", dsn)
 	if err != nil {
 		t.Fatal(err)

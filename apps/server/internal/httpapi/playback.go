@@ -199,7 +199,7 @@ type playbackTimedActionMetadata struct {
 	Axis    string `json:"axis"`
 	Variant string `json:"variant"`
 	Label   string `json:"label"`
-	// IsDefault is absent on sessions staged before variants; those had one script per axis.
+	// Older sessions omit IsDefault and have one script per axis.
 	IsDefault       *bool  `json:"isDefault"`
 	BindingOffsetMS int64  `json:"bindingOffsetMs"`
 	ParserVersion   string `json:"parserVersion"`

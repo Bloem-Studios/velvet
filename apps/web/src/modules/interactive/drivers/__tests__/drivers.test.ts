@@ -45,7 +45,6 @@ const track: TimedActionTrack = {
   },
 };
 
-// Spec-shaped fakes of Handy's API v3, legacy API v2 and hosting service.
 const handyFake = (v2Firmware = '3.2.1-abc') => {
   let clock = 1_000;
   const calls: { url: string; method: string; body?: unknown; headers?: Record<string, string> }[] =
@@ -148,7 +147,7 @@ describe('Handy driver', () => {
     >;
     expect(play.start_time).toBe(1_200);
     expect(play.playback_rate).toBe(1.5);
-    // The fake server runs 5 s ahead; the estimate lands within one round trip.
+    // Allow one round trip of clock-estimation error.
     expect(Math.abs(play.server_time - (fake.now() + 5_000))).toBeLessThanOrEqual(20);
     await driver.stop();
     expect(fake.calls.at(-1)?.url).toBe(`${HANDY_API}/hssp/stop`);
@@ -248,7 +247,6 @@ describe('Handy driver', () => {
   });
 });
 
-// A scripted Intiface Central speaking Buttplug v3.
 class FakeIntiface implements SocketLike {
   readyState = 0;
   sent: Record<string, Record<string, unknown>>[] = [];

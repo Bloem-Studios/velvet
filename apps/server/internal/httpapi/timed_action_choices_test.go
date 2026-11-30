@@ -9,8 +9,6 @@ import (
 	"github.com/Velvet-Project/velvet-server/internal/userdata"
 )
 
-// Timed-action choices are user data: Core checks the scene and forwards a
-// typed home-rails.v9 operation.
 func TestTimedActionChoicesForwardTypedOperations(t *testing.T) {
 	database, _, scene := createHTTPCatalogFixture(t)
 	provider := &userDataForwarder{}
@@ -62,8 +60,6 @@ func TestTimedActionChoicesForwardTypedOperations(t *testing.T) {
 	}
 }
 
-// Reads and writes name a scene, so an out-of-scope scene is a missing one,
-// refused before the plugin.
 func TestTimedActionChoicesNameAnInScopeScene(t *testing.T) {
 	database, _, scene := createHTTPCatalogFixture(t)
 	provider := &userDataForwarder{}
@@ -80,7 +76,6 @@ func TestTimedActionChoicesNameAnInScopeScene(t *testing.T) {
 			t.Fatalf("%s %s must be refused before the plugin: %#v", operation.method, operation.path, body)
 		}
 	}
-	// Bounds are the catalog's (internal/userdata); a body that is not a choice is a 400 here.
 	if body := performJSONRequest(t, routes, http.MethodPut, withGeneration("/api/v1/timed-action-choices/"+scene.ID+"/stroke"),
 		map[string]any{"variant": 5}, http.StatusBadRequest); apiErrorCode(body) != "invalid_request" || provider.request.Operation != "" {
 		t.Fatalf("a body that is not a choice: %#v", body)

@@ -202,8 +202,7 @@ func minimumContract(spec operation, request Request) int {
 // Core's handoff import (oldest) goes out under the oldest declared contract
 // that carries it, so it keeps the shape it has always had. Every other
 // operation goes out under the newest declared contract, so all of an
-// account's answers carry the same generation map: the 12 categories of
-// home-rails.v8 and v9 once the provider serves one, v7's 11 or v6's 10 before. It reports false
+// account's answers carry the same generation map. It reports false
 // when no declared contract carries the request.
 func (provider Provider) contractFor(minimum int, oldest bool) (string, bool) {
 	chosen := ""

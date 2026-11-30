@@ -1,7 +1,7 @@
 import type { PlaybackTimedActionResource, TimedActionAxis } from '../../platform/velvet/generated';
 import type { TimedActionPoint, TimedActionTrack } from './timedActionScripts';
 
-// Script parsing lives apart so pages that only read scripts skip the controller.
+// Script-only consumers can import timedActionScripts directly.
 export {
   loadTimedActionTracks,
   parseTimedActionPayload,
@@ -16,7 +16,6 @@ export interface TimedActionDeviceLink {
   expiresAt: string;
 }
 
-// What the app gives a driver. Settings are the driver's own saved fields.
 export interface TimedActionDriverContext {
   settings: Readonly<Record<string, string>>;
   mintDeviceLink(
@@ -26,7 +25,7 @@ export interface TimedActionDriverContext {
 }
 
 export interface TimedActionMove {
-  // Time until the target position should be reached, already scaled by rate.
+  // Time to target, scaled by playback rate.
   durationMs: number;
 }
 
@@ -34,7 +33,7 @@ export interface TimedActionDriver {
   readonly id: string;
   connect(signal: AbortSignal): Promise<void>;
   capabilities(): TimedActionDriverCapabilities;
-  // Streamed drivers: the latest position, or the next target with timedMoves.
+  // Send the current position or the next target with timedMoves.
   send(
     axis: TimedActionAxis,
     position: number,
@@ -43,7 +42,7 @@ export interface TimedActionDriver {
   ): Promise<void>;
   stop(): Promise<void>;
   disconnect(): Promise<void>;
-  // Scheduled drivers: upload the whole (already limited) script, then play it.
+  // Scheduled drivers receive the full, limited script before playback.
   load?(tracks: TimedActionTrack[], signal: AbortSignal): Promise<void>;
   play?(timelineMs: number, rate: number, signal: AbortSignal): Promise<void>;
   resync?(timelineMs: number, rate: number, signal: AbortSignal): Promise<void>;
@@ -54,11 +53,9 @@ export interface TimedActionDriverCapabilities {
   minimumPosition: number;
   maximumPosition: number;
   maximumPositionChangePerSecond: number;
-  // 'stream' (default) or 'schedule' (load + play).
+  // Defaults to stream.
   mode?: 'stream' | 'schedule';
-  // The driver follows playback rates other than 1x.
   rateScaling?: boolean;
-  // Stream sends carry the next target and its duration.
   timedMoves?: boolean;
 }
 
@@ -76,13 +73,12 @@ export interface TimedActionPluginDescriptor {
   name: string;
   included: boolean;
   defaultEnabled: boolean;
-  // Shown on the connect screen, e.g. that commands pass through a vendor cloud.
+  // Shown before connecting.
   notice?: () => string;
   settings?: TimedActionSettingField[];
   createDriver(context: TimedActionDriverContext): TimedActionDriver;
 }
 
-// Drivers must answer each playback command within about a second.
 export const ACKNOWLEDGMENT_TIMEOUT_MS = 1_000;
 export const SETUP_TIMEOUT_MS = 15_000;
 const SCHEDULE_RESYNC_MS = 5_000;
@@ -94,7 +90,7 @@ export class TimedActionAcknowledgmentError extends Error {
   }
 }
 
-// Rejects when the operation does not settle in time and aborts its signal.
+// Abort the operation on timeout.
 export const acknowledged = <T>(
   operation: (signal: AbortSignal) => Promise<T>,
   parent: AbortSignal,
@@ -122,7 +118,7 @@ export const acknowledged = <T>(
   }).finally(() => parent.removeEventListener('abort', onParentAbort));
 };
 
-// Clamps a whole script to the device range and speed, for scheduled drivers.
+// Apply range and speed limits before scheduling.
 export const limitTimedActionScript = (
   actions: TimedActionPoint[],
   capabilities: TimedActionDriverCapabilities
@@ -159,7 +155,7 @@ export class TimedActionPlaybackController {
   private playing = false;
   private lastResyncAt = 0;
   private loaded = false;
-  // Set by pause(); only a seek releases it.
+  // Only seek() releases the pause hold.
   private paused = false;
 
   constructor(driver: TimedActionDriver, tracks: TimedActionTrack[], deviceLeadMs = 0) {
@@ -173,12 +169,11 @@ export class TimedActionPlaybackController {
     return this.driver.capabilities().mode === 'schedule';
   }
 
-  // True when output is held because the driver cannot follow this rate.
   get heldForRate(): boolean {
     return this.rate !== 1 && !this.driver.capabilities().rateScaling;
   }
 
-  // Uploads the limited script to a scheduled driver once per connection.
+  // Load the limited script once per controller.
   prepare(signal: AbortSignal): Promise<void> {
     if (!this.scheduled || this.loaded) return Promise.resolve();
     const capabilities = this.driver.capabilities();
@@ -187,7 +182,7 @@ export class TimedActionPlaybackController {
       .map((track) => {
         const actions = limitTimedActionScript(track.actions, capabilities);
         const unchanged = actions.every((action, index) => action.pos === track.actions[index].pos);
-        // A device may fetch the server's copy only when the limits changed nothing.
+        // A link would bypass any changes made by the limiter.
         return { ...track, actions, resource: unchanged ? track.resource : undefined };
       });
     if (!this.driver.load) return Promise.reject(new Error('The driver cannot load scripts.'));
@@ -303,7 +298,7 @@ export class TimedActionPlaybackController {
   }
 
   private stopDriver(signal: AbortSignal): Promise<void> {
-    // A stop must go out even after the operation it replaces was canceled.
+    // Send Stop even if the superseded operation was canceled.
     const parent = signal.aborted ? new AbortController().signal : signal;
     return acknowledged(() => this.driver.stop(), parent);
   }
@@ -447,7 +442,6 @@ const timedActionPluginRegistry = new Map<string, TimedActionPluginDescriptor>([
   [previewTimedActionPlugin.id, previewTimedActionPlugin],
 ]);
 
-// Bundled drivers register themselves through registerIncludedTimedActionPlugins.
 export const registerIncludedTimedActionPlugin = (plugin: TimedActionPluginDescriptor): void => {
   if (!timedActionPluginRegistry.has(plugin.id)) timedActionPluginRegistry.set(plugin.id, plugin);
 };

@@ -91,7 +91,7 @@ the plugin's answer separately.
 
 A confirmed local-network base URL may use `http` or `https`, any port, and a domain, single-label or IP
 host. Requests must keep its scheme, port and path. Every new connection resolves the name again and
-checks each address; one refused address refuses the whole answer. Core dials the checked address.
+rejects the entire DNS answer if any address is blocked. Core dials a validated address.
 
 | Address | Allowed |
 | --- | --- |
@@ -101,10 +101,8 @@ checks each address; one refused address refuses the whole answer. Core dials th
 | Instance metadata (169.254.169.254, 169.254.169.253, 169.254.169.123, 169.254.170.2, 169.254.170.23, fd00:ec2::/64, fd20:ce::254, 100.100.100.200, 168.63.129.16, 192.0.0.192) | no |
 | Unspecified (0.0.0.0/8, ::), multicast, 240.0.0.0/4, 255.255.255.255, this host's subnet broadcasts | no |
 
-IPv4-mapped IPv6 addresses are checked as IPv4. If this host's interfaces cannot be listed, Core's own
-ports are refused on every address. Core's own port comes from `VELVET_HTTP_ADDR`, which must name a
-numeric port from 1 to 65535; Core does not start otherwise. A public service uses the HTTPS base URL
-setup instead.
+Core checks IPv4-mapped addresses as IPv4 and blocks its own ports everywhere if interface discovery
+fails. `VELVET_HTTP_ADDR` requires a numeric port from 1 to 65535. Use HTTPS setup for public services.
 
 Image hosts and every other host keep the public-address rules.
 

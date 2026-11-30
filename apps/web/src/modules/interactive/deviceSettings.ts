@@ -4,7 +4,7 @@ import type {
   TimedActionPluginDescriptor,
 } from './timedActionPlugin';
 
-// Device settings stay in this browser. Core never sees them.
+// Device settings stay in this browser.
 export interface TimedActionDeviceTuning {
   latencyMs: number;
   minimumPosition?: number;
@@ -67,7 +67,7 @@ export const readDeviceTuning = (pluginId: string): TimedActionDeviceTuning => {
 export const writeDeviceTuning = (pluginId: string, tuning: TimedActionDeviceTuning): boolean =>
   writeJSON(tuningKey(pluginId), tuning);
 
-// User limits only ever narrow what the driver declares.
+// User tuning can only tighten driver limits.
 export const tightenCapabilities = (
   capabilities: TimedActionDriverCapabilities,
   tuning: TimedActionDeviceTuning
@@ -91,7 +91,6 @@ export const tightenCapabilities = (
   };
 };
 
-// Wraps a driver so the controller sees the tightened limits.
 export const withDeviceTuning = (
   driver: TimedActionDriver,
   tuning: TimedActionDeviceTuning
