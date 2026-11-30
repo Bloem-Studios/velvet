@@ -363,6 +363,13 @@ func (database *Database) reconcileTimedActionBindingKeyTx(ctx context.Context, 
 		return fmt.Errorf("iterate media candidates for timed actions: %w", err)
 	}
 	_ = mediaRows.Close()
+	// Take the lock manual binds take, so the variant counts below see their writes.
+	if len(renditions) == 1 {
+		if _, err := tx.ExecContext(ctx, database.bind(`SELECT id FROM renditions WHERE id=? FOR UPDATE`),
+			renditions[0]); err != nil {
+			return fmt.Errorf("lock timed-action rendition: %w", err)
+		}
+	}
 	for _, script := range scripts {
 		if len(renditions) != 1 || script.status != string(timedactions.StatusPlayable) {
 			if err := database.recordTimedActionCandidateTx(ctx, tx, libraryID, sourceID, script.assetID,

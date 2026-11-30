@@ -87,13 +87,13 @@ func TestPostgresTimedActionConcurrentManualAuthority(t *testing.T) {
 			AssetID: manualAsset, Axis: "stroke", BindingOffsetMS: 42, Enabled: false})
 		manual <- err
 	}()
-	if !postgresCompletedOrBlocked(t, ctx, raw, manual, scannerPID) {
-		t.Fatal("manual transaction blocked on paused scanner; adverse interleaving not established")
+	// The scanner holds the rendition lock, so the manual bind waits and then applies on top.
+	if postgresCompletedOrBlocked(t, ctx, raw, manual, scannerPID) {
+		t.Fatal("manual transaction committed while the scanner held the rendition")
 	}
-	awaitPostgresOperation(t, ctx, manual, "manual binding before scanner release")
-	t.Log("full manual transaction committed while full scanner transaction was paused after authority read")
 	release()
 	awaitPostgresOperation(t, ctx, scanned, "scanner observation")
+	awaitPostgresOperation(t, ctx, manual, "manual binding after scanner release")
 	tracks, err = database.ListRenditionTimedActions(ctx, library.ID, renditionID)
 	if err != nil || len(tracks) != 1 || tracks[0].AssetID != manualAsset ||
 		tracks[0].AssociationMethod != "manual" || tracks[0].Enabled || tracks[0].BindingOffsetMS != 42 {

@@ -444,3 +444,132 @@ func TestTimedActionRescanKeepsThePerAxisVariantLimit(t *testing.T) {
 		}
 	}
 }
+
+func TestTimedActionRescanWaitsForAConcurrentBind(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	dsn := storagetest.DSN(t)
+	database, err := storage.Open(ctx, storage.Config{DSN: dsn})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+	library, err := database.CreateLibrary(ctx, storage.CreateLibraryParams{Name: "Variant race"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := database.CreateLibrarySource(ctx, storage.CreateLibrarySourceParams{LibraryID: library.ID,
+		Name: "Media", Kind: storage.LibrarySourceKindFilesystem, Locator: t.TempDir(), Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	script := func(path, digit string) storage.ObservedFile {
+		return storage.ObservedFile{LibraryID: library.ID, SourceID: source.ID, RelativePath: path,
+			SHA256: strings.Repeat(digit, 64), Size: 48, ModifiedAt: now, ObservedAt: now,
+			TimedAction: &storage.ObservedTimedAction{Axis: "stroke", DetectedVersion: "1.0", ParseStatus: "playable",
+				ParserVersion: "funscript-v1", ActionCount: 2, FirstAtMS: 100, LastAtMS: 500,
+				NormalizedActionsJSON: `[{"at":100,"pos":0},{"at":500,"pos":100}]`}}
+	}
+	variants := []string{"one", "two", "three", "four"}
+	files := []storage.ObservedFile{script("scene.funscript", "a"), {LibraryID: library.ID, SourceID: source.ID,
+		RelativePath: "scene.mp4", SHA256: strings.Repeat("c", 64), Size: 1024, ModifiedAt: now, ObservedAt: now}}
+	for index, name := range variants {
+		files = append(files, script(name+".funscript", string(rune('d'+index))))
+	}
+	if err := database.CommitObservedFiles(ctx, files); err != nil {
+		t.Fatal(err)
+	}
+	work, err := database.ClaimPendingInspection(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := database.CompleteInspection(ctx, storage.InspectionResult{BlobID: work.BlobID, Container: "mp4",
+		DurationMS: 1000, VideoCodec: "h264", Width: 1920, Height: 1080}); err != nil {
+		t.Fatal(err)
+	}
+	scenes, err := database.ListScenes(ctx, library.ID)
+	if err != nil || len(scenes) != 1 {
+		t.Fatalf("seed scene: %+v %v", scenes, err)
+	}
+	graph, err := database.GetCanonicalSceneGraph(ctx, scenes[0].ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renditionID := graph.Editions[0].Presentations[0].Renditions[0].Rendition.ID
+	lookups := []storage.FileLocationLookup{}
+	for _, name := range variants {
+		lookups = append(lookups, storage.FileLocationLookup{SourceID: source.ID, RelativePath: name + ".funscript"})
+	}
+	locations, err := database.FindTimedActionLocations(ctx, library.ID, lookups)
+	if err != nil || len(locations) != len(variants) {
+		t.Fatalf("find variant scripts: %+v %v", locations, err)
+	}
+	unnamed := ""
+	if err := database.DeleteTimedActionBinding(ctx, library.ID, renditionID, "stroke", &unnamed); err != nil {
+		t.Fatal(err)
+	}
+	var fourth string
+	for _, location := range locations {
+		name := strings.TrimSuffix(location.RelativePath, ".funscript")
+		if name == "four" {
+			fourth = location.AssetID
+			continue
+		}
+		if _, err := database.SetTimedActionBinding(ctx, library.ID, renditionID, storage.SetTimedActionBindingParams{
+			AssetID: location.AssetID, Axis: "stroke", Variant: name, Enabled: true}); err != nil {
+			t.Fatalf("bind variant %s: %v", name, err)
+		}
+	}
+
+	// A manual bind holds the rendition lock and adds the fourth variant, as SetTimedActionBinding does.
+	raw, err := sql.Open("pgx", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = raw.Close() })
+	bind, err := raw.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = bind.Rollback() }()
+	if _, err := bind.ExecContext(ctx, `SELECT id FROM renditions WHERE id=$1 FOR UPDATE`, renditionID); err != nil {
+		t.Fatal(err)
+	}
+	stamp := now.Format(time.RFC3339Nano)
+	if _, err := bind.ExecContext(ctx, `INSERT INTO media_timed_action_bindings
+		(rendition_id,asset_id,axis,binding_offset_ms,association_method,confidence,enabled,created_at,updated_at,
+		variant,label,is_default) VALUES ($1,$2,'stroke',0,'manual',1,true,$3,$3,'four','',false)`,
+		renditionID, fourth, stamp); err != nil {
+		t.Fatal(err)
+	}
+
+	rescanned := script("scene.funscript", "b")
+	rescanned.ModifiedAt, rescanned.ObservedAt = now.Add(time.Second), now.Add(time.Second)
+	done := make(chan error, 1)
+	go func() { done <- database.CommitObservedFiles(ctx, []storage.ObservedFile{rescanned}) }()
+	for waiting := 0; waiting == 0; {
+		select {
+		case err := <-done:
+			t.Fatalf("the rescan finished while a bind held the rendition: %v", err)
+		case <-time.After(20 * time.Millisecond):
+		}
+		if err := raw.QueryRowContext(ctx, `SELECT COUNT(*) FROM pg_stat_activity
+			WHERE datname=current_database() AND wait_event_type='Lock'`).Scan(&waiting); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := bind.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	tracks, err := database.ListRenditionTimedActions(ctx, library.ID, renditionID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tracks) != storage.MaxTimedActionVariants {
+		t.Fatalf("a rescan racing a bind put %d variants on one axis: %+v", len(tracks), tracks)
+	}
+}
