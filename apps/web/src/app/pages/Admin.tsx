@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
+  ArrowPathIcon,
   ChartBarIcon,
   CircleStackIcon,
   ClockIcon,
@@ -54,6 +55,7 @@ const PeopleIdentificationAdmin = React.lazy(() => import('./admin/PeopleIdentif
 const NowPlayingAdmin = React.lazy(() => import('../../bloem/admin/NowPlayingAdmin'));
 const PlayHistoryAdmin = React.lazy(() => import('../../bloem/admin/PlayHistoryAdmin'));
 const InsightsAdmin = React.lazy(() => import('../../bloem/admin/InsightsAdmin'));
+const ScanProgressAdmin = React.lazy(() => import('../../bloem/admin/ScanProgressAdmin'));
 
 const administrationSections = [
   { id: 'libraries', label: () => t`Library`, icon: CircleStackIcon },
@@ -72,6 +74,7 @@ const administrationSections = [
   { id: 'now-playing', label: () => t`Now Playing`, icon: PlayCircleIcon },
   { id: 'play-history', label: () => t`Play History`, icon: ClockIcon },
   { id: 'insights', label: () => t`Insights`, icon: ChartBarIcon },
+  { id: 'scan-progress', label: () => t`Scan Progress`, icon: ArrowPathIcon },
   { id: 'performance', label: () => t`Performance`, icon: ChartBarIcon },
   { id: 'problem-reports', label: () => t`Problem reports`, icon: ChatBubbleLeftEllipsisIcon },
   { id: 'plugins', label: () => t`Plugins`, icon: Cog6ToothIcon },
@@ -414,6 +417,13 @@ const Admin: React.FC = () => {
               {activeSection === 'insights' ? (
                 <React.Suspense fallback={<p role="status">{t`Loading…`}</p>}>
                   <InsightsAdmin />
+                </React.Suspense>
+              ) : null}
+            </div>
+            <div hidden={activeSection !== 'scan-progress'}>
+              {activeSection === 'scan-progress' ? (
+                <React.Suspense fallback={<p role="status">{t`Loading…`}</p>}>
+                  <ScanProgressAdmin />
                 </React.Suspense>
               ) : null}
             </div>
