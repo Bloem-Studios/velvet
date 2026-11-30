@@ -45,7 +45,11 @@ import {
   librariesQueryOptions,
   useResolvedLibraryId,
 } from '../../../platform/velvet/librarySelection';
-import { HOME_CONTINUE_LIMIT } from '../../../platform/query/continueWatchingQueryOptions';
+import {
+  HOME_CONTINUE_LIMIT,
+  type ContinueWatchingProgress,
+} from '../../../platform/query/continueWatchingQueryOptions';
+import { onlyInLibrary } from '../../../bloem/libraryScope';
 import { queryKeys } from '../../../platform/query/keys';
 
 interface ScopedCursor {
@@ -429,7 +433,8 @@ export function useHomepageFeed({
         })
       : continueWatchingProgress;
     const known = new Set(continueCatalog.map(({ id }) => id));
-    const items = homepageContinueWatching({
+    // Bloem: only the current library's unfinished scenes (Continue is account-wide in Core).
+    const continued = homepageContinueWatching({
       progress,
       pool: continueSummaries
         ? [...continueCatalog, ...Array.from(continueSummaries.values(), toRecommendationScene)]
@@ -442,6 +447,12 @@ export function useHomepageFeed({
       vrFilter,
       excludedEntities,
     });
+    const items = onlyInLibrary(
+      continued,
+      libraryId,
+      (scene) =>
+        scene.libraryId ?? (scene._playbackProgress as ContinueWatchingProgress).scene?.libraryId
+    );
     if (!continueSummaries) return items.slice(0, HOME_CONTINUE_LIMIT);
 
     const displayed = new Set<string>();
@@ -460,6 +471,7 @@ export function useHomepageFeed({
     continueSummariesLoading,
     continueWatchingProgress,
     excludedEntities,
+    libraryId,
     vrFilter,
   ]);
 

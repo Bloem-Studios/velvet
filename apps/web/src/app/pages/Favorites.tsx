@@ -6,6 +6,7 @@ import { useSessionAuth } from '../context/SessionAuthProvider';
 import { useAppScrollSurface } from '../context/AppScrollSurfaceContext';
 import { useSessionHistory } from '../../hooks/useSessionHistory';
 import { useFavorites } from '../../hooks/useFavorites';
+import { onlyInLibrary, useCurrentLibraryScope } from '../../bloem/libraryScope';
 import SceneCard from '../../components/SceneCard';
 import PerformerAvatar from '../../components/PerformerAvatar';
 import StudioAvatar from '../../components/StudioAvatar';
@@ -156,6 +157,8 @@ const Favorites: React.FC = () => {
   const { user, isAuthenticated } = useSessionAuth();
   const { history } = useSessionHistory(true);
   const { favorites, isLoading: loading } = useFavorites();
+  // Bloem: favorite scenes of the current library only (Favorites are account-wide in Core).
+  const libraryScope = useCurrentLibraryScope({ enabled: favorites.scenes.length > 0 });
   const scrollSurface = useAppScrollSurface();
   const reducedMotion = useReducedMotion();
   const { summaries, loading: historyLoading } = useHistorySceneSummaries(history);
@@ -184,12 +187,14 @@ const Favorites: React.FC = () => {
   }, [history, historyLoading, summaries, contentCategory, vrFilter, excludedEntities]);
   const sortedFavorites = useMemo(
     () => ({
-      scenes: [...favorites.scenes].sort((a, b) => b.addedAt - a.addedAt),
+      scenes: [...onlyInLibrary(favorites.scenes, libraryScope)].sort(
+        (a, b) => b.addedAt - a.addedAt
+      ),
       performers: [...favorites.performers].sort((a, b) => b.addedAt - a.addedAt),
       studios: [...favorites.studios].sort((a, b) => b.addedAt - a.addedAt),
       tags: [...favorites.tags].sort((a, b) => b.addedAt - a.addedAt),
     }),
-    [favorites]
+    [favorites, libraryScope]
   );
   const totalSavedItems =
     sortedFavorites.scenes.length +
