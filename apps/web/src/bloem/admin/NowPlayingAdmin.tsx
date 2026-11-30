@@ -18,6 +18,8 @@ import {
   resolutionLabel,
   startedAgoLabel,
 } from './activityFormat';
+import PersonPanel from './PersonPanel';
+import { openPersonPanel } from './personPanelStore';
 
 const SessionCard: React.FC<{
   session: BloemLiveSession;
@@ -38,7 +40,13 @@ const SessionCard: React.FC<{
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="break-words text-sm font-medium text-pearl-100">{person}</p>
+          <button
+            type="button"
+            onClick={() => openPersonPanel(session.accountDigest)}
+            className="break-words text-start text-sm font-medium text-pearl-100 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
+          >
+            {person}
+          </button>
           <p className="mt-0.5 text-xs text-pearl-500">{startedAgoLabel(session.startedAt, now)}</p>
         </div>
         <button
@@ -174,6 +182,7 @@ const NowPlayingAdmin: React.FC = () => {
           ))}
         </div>
       )}
+      <PersonPanel />
     </section>
   );
 };

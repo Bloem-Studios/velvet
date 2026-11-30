@@ -15,6 +15,7 @@ import {
 } from './activityApi';
 import { formatWhen, personLabel } from './activityFormat';
 import { ColumnChart, InlineBar, RowChart, StackedBar, type ChartColumn } from './insightsCharts';
+import PersonPanel from './PersonPanel';
 import { openPersonPanel } from './personPanelStore';
 
 type RangePreset = 'last7' | 'last30' | 'last90' | 'custom';
@@ -450,6 +451,7 @@ const InsightsAdmin: React.FC = () => {
           </p>
         ) : null}
       </div>
+      <PersonPanel />
     </section>
   );
 };

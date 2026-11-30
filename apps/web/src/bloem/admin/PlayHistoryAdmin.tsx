@@ -21,6 +21,8 @@ import {
   personLabel,
   resolutionLabel,
 } from './activityFormat';
+import PersonPanel from './PersonPanel';
+import { openPersonPanel } from './personPanelStore';
 
 const TITLE_DEBOUNCE_MS = 300;
 const COLUMN_COUNT = 10;
@@ -95,7 +97,16 @@ const ViewingRow: React.FC<{
           </button>
         </td>
         <td className={`${cellClass} col-span-2 break-words font-medium text-pearl-100`}>
-          {personLabel(viewing)}
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              openPersonPanel(viewing.accountDigest);
+            }}
+            className="min-h-[44px] break-words text-start underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400 lg:min-h-0"
+          >
+            {personLabel(viewing)}
+          </button>
         </td>
         <td className={`${cellClass} break-words text-pearl-400`}>{viewing.libraryName}</td>
         <td
@@ -344,6 +355,7 @@ const PlayHistoryAdmin: React.FC = () => {
           </>
         )}
       </div>
+      <PersonPanel />
     </section>
   );
 };

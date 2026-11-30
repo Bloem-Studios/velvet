@@ -2,12 +2,14 @@ import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
 import {
   getBloemActivityInsights,
+  getBloemActivityPerson,
   listBloemActivityAccounts,
   listBloemLiveActivity,
   listBloemPlayHistory,
   stopBloemLiveSession,
   type BloemActivityAccount,
   type BloemActivityInsights,
+  type BloemActivityPerson,
   type BloemLiveSession,
   type BloemPlayHistoryEntry,
   type BloemPlayHistoryPage,
@@ -17,6 +19,7 @@ import { callVelvetSdk, compatibleVelvetSignal } from '../../platform/velvet/sdk
 export type {
   BloemActivityAccount,
   BloemActivityInsights,
+  BloemActivityPerson,
   BloemLiveSession,
   BloemPlayHistoryEntry,
   BloemPlayHistoryPage,
@@ -50,6 +53,7 @@ export const emptyPlayHistoryFilter: PlayHistoryFilter = {
 
 const HISTORY_PAGE_SIZE = 50;
 const LIVE_POLL_INTERVAL_MS = 5_000;
+const PERSON_POLL_INTERVAL_MS = 10_000;
 
 /**
  * Local midnight of a YYYY-MM-DD day, `addDays` later, as an RFC 3339 instant. The server reads a
@@ -152,6 +156,18 @@ export const getInsights = async (
   );
 };
 
+export const getActivityPerson = async (
+  accountDigest: string,
+  signal?: AbortSignal
+): Promise<BloemActivityPerson> =>
+  callVelvetSdk(() =>
+    getBloemActivityPerson({
+      path: { accountDigest },
+      signal: compatibleVelvetSignal(signal),
+      throwOnError: true,
+    })
+  );
+
 /**
  * The Bloem activity query keys. They live here, not in upstream's platform/query/keys.ts, so the
  * fork does not touch that file; nothing upstream reads or invalidates them.
@@ -161,6 +177,7 @@ export const bloemActivityKeys = {
   history: (filter: PlayHistoryFilter) => ['bloem', 'activity', 'history', filter] as const,
   accounts: () => ['bloem', 'activity', 'accounts'] as const,
   insights: (filter: InsightsFilter) => ['bloem', 'activity', 'insights', filter] as const,
+  person: (accountDigest: string) => ['bloem', 'activity', 'person', accountDigest] as const,
 };
 
 /** Sessions playing now; refreshed every 5 s while the page is visible. */
@@ -198,4 +215,13 @@ export const insightsQueryOptions = (filter: InsightsFilter) =>
       localMidnight(filter.to) !== null &&
       !isDateRangeReversed(filter),
     placeholderData: (previous) => previous,
+  });
+
+/** One person's activity; refreshed every 10 s while the panel is open and the page is visible. */
+export const personQueryOptions = (accountDigest: string) =>
+  queryOptions({
+    queryKey: bloemActivityKeys.person(accountDigest),
+    queryFn: ({ signal }) => getActivityPerson(accountDigest, signal),
+    refetchInterval: PERSON_POLL_INTERVAL_MS,
+    refetchIntervalInBackground: false,
   });
