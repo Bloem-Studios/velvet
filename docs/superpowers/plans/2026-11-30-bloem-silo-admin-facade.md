@@ -107,9 +107,24 @@
 
 ### Task 5: Deploy and live check
 
-- [ ] **Step 1:** Land on `bloem`; `bloem/scripts/build-images.sh --save /tmp/bloem-velvet`; `bloem/scripts/smoke.sh`.
+- [x] **Step 1:** Land on `bloem`; `bloem/scripts/build-images.sh --save /tmp/bloem-velvet`; `bloem/scripts/smoke.sh`.
 - [ ] **Step 2: Secrets** (develop, never on a command line): generate the three values into a 0600 JSON file, `bao-dev bao kv patch -mount=secret infra/velvet/env @file`, verify by checksum, write them into CT192 `.env` (0600, backup first) from the same file, shred. Pass the three vars to velvet-web in `infrastructure/velvet/compose.override.bloem.yaml`.
 - [ ] **Step 3: Authentik**: add `https://adult.wave-ninja.eu/api/bloem/silo/oauth/callback` to provider 38's redirect URIs (`ak shell` script in `infrastructure/velvet/`, idempotent); keep the web callback.
 - [ ] **Step 4: Deploy** with `deploy-images.sh` (dry run first); scan queue once.
 - [ ] **Step 5: Live check (scripted)**: a temporary **admin** test user (`test_user.py`), a script `infrastructure/velvet/silo_facade_check.py` that plays the app: health → identity → providers → native start with a real PKCE pair → Authentik flow executor (as `sso_check.py`) → captures the `org.siloserver.silo:` redirect (code/state/server/iss) → complete → `/api/v2/admin/server/status` → sessions → history → refresh → logout; plus a viewer test user → `access_denied`. Remove test users. Then Jim adds the server in his Bloem Admin app and signs in.
 - [ ] **Step 6: Record**: infrastructure `velvet/README.md` + `OPERATIONS.md`; fork `docs/bloem/README.md` (façade merge notes: the mount line, routes, env); push both.
+
+## Rulings made during execution (2026-11-30)
+
+Decisions taken by the controller while building, each with its cost if wrong (from the SDD ledger):
+
+- admin check = the web's hasVelvetAdministratorClaim (UserInfo admin role), not extractSessionPermissions (which only yields media:download; plan text was wrong) — cost if wrong: none (same rule as the web).
+- token response is a superset (iOS requires next, user.email/role/permissions/download_allowed/password_change_required) — cost if wrong: none.
+- an Authentik outage during refresh revokes the family (401, re-sign-in) rather than Silo's 503 — cost if wrong: one extra sign-in after an Authentik outage.
+- /api/v1/health answered by the façade only for requests without Velvet-API-Version/Velvet-Device-Class/session cookie (Velvet's own health page keeps its route) — cost if wrong: health shows the façade's JSON to cookieless clients.
+- poster URL expiry rounded up to 10-min steps (valid 3600–4200 s) so the app's image cache key is stable across polls — cost if wrong: links live up to 10 min longer.
+- stop answers 202 (Silo's applied-command status); delivery:"server" kept per Decisions (apps don't read receipts) — cost if wrong: none today.
+- series_title "" instead of null (Android decoder) — cost if wrong: empty string shown nowhere.
+- non-admin → not_permitted instead of spec's access_denied (Silo vocabulary; apps show "isn't allowed"). Cost if wrong: one string.
+- Strict Valkey reads (final review): a Valkey outage is 503 (the app retries), never 401 or fail-open; the token store refuses a store without getStrict.
+- Deferred: public version on cookieless /api/v1/health (as Silo); no helmet headers on façade answers; façade off until restart if OIDC discovery fails at boot (as the web); one binder cookie name (a second start in the same browser ends the first); refresh token spent before a failed issueTokens; media_file_id carries the scene id.
