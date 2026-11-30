@@ -345,7 +345,7 @@ func Resolve(source Source, client Client) (Plan, bool) {
 		}
 	}
 	if !subtitleCompatible {
-		if contains(client.SubtitleFormats, "webvtt") {
+		if contains(client.SubtitleFormats, "webvtt") && !bloemBitmapSubtitle(plan.Subtitle.SourceCodec) { // Bloem: no bitmap→text
 			plan.Subtitle.Action, plan.Subtitle.OutputCodec = ActionTranscode, "webvtt"
 			plan.ReasonCodes = append(plan.ReasonCodes, ReasonSubtitleConversionRequired)
 		} else {
