@@ -124,7 +124,7 @@ const NowPlayingAdmin: React.FC = () => {
   const stop = useMutation({
     mutationFn: (sessionId: string) => stopSession(sessionId),
     onMutate: () => setError(null),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: bloemActivityKeys.live() }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: bloemActivityKeys.live() }),
     onError: () => setError(t`Couldn’t stop this stream — try again`),
   });
   const sessions = live.data ?? [];
