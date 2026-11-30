@@ -50,7 +50,7 @@ const SFWSenders = lazyRouteComponent(() => import('../../app/pages/sfw/SFWSende
 const SFWLabels = lazyRouteComponent(() => import('../../app/pages/sfw/SFWLabels'));
 const SFWFolders = lazyRouteComponent(() => import('../../app/pages/sfw/SFWFolders'));
 const SFWMailSettings = lazyRouteComponent(() => import('../../components/sfw/SFWMailSettings'));
-const Scenes = lazyRouteComponent(() => import('../../app/pages/CanonicalScenes'));
+const Scenes = lazyRouteComponent(() => import('../../bloem/BloemScenesRoute'));
 const SceneDetail = lazyRouteComponent(() => import('../../app/pages/CanonicalSceneDetail'));
 const CanonicalEntities = lazyRouteComponent(() => import('../../app/pages/CanonicalEntities'));
 const CanonicalEntityDetail = lazyRouteComponent(

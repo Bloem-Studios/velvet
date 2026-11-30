@@ -14,6 +14,7 @@ import {
 import { useAppLocale } from '../i18n/LinguiAppProvider';
 import { useCollectionsAvailability } from '../app/context/CollectionsProvider';
 import { t } from '@lingui/core/macro';
+import ScenesNavLabel from '../bloem/ScenesNavLabel';
 
 type NavigationPath =
   | '/'
@@ -27,7 +28,7 @@ type NavigationPath =
 
 interface NavItem {
   path: NavigationPath;
-  label: string;
+  label: React.ReactNode;
   exact?: boolean;
   Icon: React.FC<{ className?: string }>;
   matchPaths?: string[]; // additional paths that count as "active"
@@ -47,7 +48,7 @@ const PillNav: React.FC<PillNavProps> = ({ compactSearchOpen = false }) => {
   const navItems = useMemo<NavItem[]>(() => {
     const items: NavItem[] = [
       { path: '/', label: t`Home`, exact: true, Icon: HomeIcon },
-      { path: '/scenes', label: t`Scenes`, Icon: FilmIcon },
+      { path: '/scenes', label: <ScenesNavLabel />, Icon: FilmIcon },
       { path: '/performers', label: t`Performers`, Icon: UserGroupIcon },
       { path: '/studios', label: t`Studios`, Icon: BuildingOffice2Icon },
       {

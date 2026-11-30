@@ -9,6 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useCollectionsAvailability } from '../app/context/CollectionsProvider';
 import MobileMoreSheet from './MobileMoreSheet';
+import ScenesNavLabel from '../bloem/ScenesNavLabel';
 
 import { t } from '@lingui/core/macro';
 
@@ -82,7 +83,7 @@ const MobileTabBar: React.FC = () => {
           {/* Scenes */}
           <Link to="/scenes" className={tabClass(isActive('/scenes'))}>
             <FilmIcon className="h-5 w-5" />
-            <span className="text-xs font-medium leading-tight">{t`Scenes`}</span>
+            <span className="text-xs font-medium leading-tight"><ScenesNavLabel /></span>
           </Link>
 
           {/* Search */}
