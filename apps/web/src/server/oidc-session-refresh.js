@@ -234,7 +234,7 @@ export const createOidcSessionRenewal = ({
       });
       if (!saved) return { tokens: null, ended: true };
       if (profileFresh) {
-        reportAccountProfile(request.session.user, request.session.tokens.access_token);
+        reportAccountProfile(request.session?.user, request.session?.tokens?.access_token);
       }
       // Successful grants retain rotated credentials even when profile refresh fails. Only
       // subject-matched UserInfo renews the whole-session authorization grace window.
