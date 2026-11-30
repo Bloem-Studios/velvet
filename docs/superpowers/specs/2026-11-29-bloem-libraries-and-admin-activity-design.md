@@ -250,11 +250,33 @@ What was done, and what it taught us:
 **Done when:** a second test account's playback shows up live with name, IP and device within ~5 s, can be
 stopped, and lands in History with correct watch time; viewers get 403 on every endpoint.
 
-### Phase 4 — insights and person pages (after Phase 3 is in use)
+### Phase 4 — insights, person pages, movie wording, VR library, alerts, scan progress (confirmed 2026-11-30)
 
-From the play log: KPIs (plays, watch time, completion rate, peak concurrent streams), plays per day/hour,
-top titles and people, direct-play vs transcode and GPU share, per-library split; a person page (watching now,
-recent history, devices, IPs, totals). Scope to be confirmed with Jim once Activity/History exist.
+Jim, 2026-11-30: "all of them" (insights, movie wording everywhere, VR library setting, alerts + scan progress page),
+then "yes" to the insights scope below and to Pushover alerts.
+
+- **Insights** (Admin → Insights), from the play log, for a date range (presets 7/30/90 days, custom) and optional
+  library: KPIs (plays, watch time, completion rate, peak concurrent streams, distinct viewers), plays and watch time
+  per day, plays per hour of day (viewer's time zone), top titles, top people, direct/remux/transcode split, GPU vs
+  software share of transcodes, per-library split. Charts are plain HTML/SVG bars (no new dependency). Range is capped
+  by play-log retention (365 days).
+- **Person page**: a panel opened by clicking a person in Now Playing, Play History or Insights: profile, totals
+  (plays, watch time, completion rate, last played), watching now, recent history, devices and IPs with first/last
+  seen and counts. Admin only.
+- **Movie wording everywhere** in a movie library: performer/studio pages (tab, counts, headings), search page and
+  header dropdown (tabs, section header, performer counts, placeholder, empty state), related rail, entity sort label,
+  Home empty state, favorites/saved-search labels: "Movie(s)" instead of "Scene(s)" when the resolved library is a
+  movie library; upstream wording elsewhere. One Bloem noun hook, one-line seams.
+- **VR library setting**: `BLOEM_VR_LIBRARY_IDS` (gateway env, like `BLOEM_MOVIE_LIBRARY_IDS`); in a VR library the
+  nav tab uses a VR icon, the page heading reads the library name, and each card shows a format chip (180°/360°/
+  fisheye and SBS/TB) from the list item's presentation fields, with format filter chips (All/180°/360°/Fisheye).
+- **Scan progress** (Admin → Scan Progress): every library's latest scan with phase, files, TB read, live read rate
+  (from successive polls), elapsed, and an ETA once a scan is verifying (Velvet knows no total while discovering).
+- **Alerts**: a watchdog on develop (where Jim's Pushover helper lives; the keys stay on `jim`) checks CT192/ns18
+  every 10 minutes and sends grouped Pushover messages only for real problems: a scan failed (not a restart
+  cancel) or made no progress for 60 minutes; CT192 data disk or rootfs or ns18's nvme-thin pool above 85 %; the
+  movie sidecar import failing repeatedly; ns18 IO pressure above 60 % for 30 minutes. New problem → one message;
+  still failing → a reminder every 6 hours; cleared → one recovery message.
 
 ## Testing
 
