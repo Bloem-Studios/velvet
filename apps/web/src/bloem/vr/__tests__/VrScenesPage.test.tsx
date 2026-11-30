@@ -112,8 +112,9 @@ describe('VR library format chips', () => {
     mockFetch(sceneRequests);
     renderRoute(`/scenes?library=${vrLibraryId}`);
 
-    // Upstream's Scenes page, with the format chips above it.
-    expect(await screen.findByRole('heading', { name: 'Scenes' })).toBeInTheDocument();
+    // Upstream's Scenes page, headed with the library's name, with the format chips above it.
+    expect(await screen.findByRole('heading', { name: 'VR' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Scenes' })).toBeNull();
     const chips = screen.getByRole('group', { name: 'VR format' });
     const chip = (name: string) => within(chips).getByRole('button', { name });
     expect(

@@ -41,7 +41,7 @@ import {
   librariesQueryOptions,
   useResolvedLibraryId,
 } from '../../platform/velvet/librarySelection';
-import { useVrSceneFilter } from '../../bloem/vr/vrSceneFilter';
+import { useVrSceneFilter, useVrSceneTitle } from '../../bloem/vr/vrSceneFilter';
 
 // Search params owned by the filter form; everything else in the URL is kept on submit.
 const FORM_SEARCH_KEYS = [
@@ -162,6 +162,7 @@ const CanonicalScenes: React.FC = () => {
   const scenesQuery = useInfiniteQuery(canonicalScenesQueryOptions(libraryId, request));
   const queryClient = useQueryClient();
   const keepVrScene = useVrSceneFilter();
+  const vrTitle = useVrSceneTitle();
   const scenes = useMemo(() => {
     const items = scenesQuery.data?.pages.flatMap((page) => page.items) ?? [];
     return keepVrScene ? items.filter(keepVrScene) : items;
@@ -420,7 +421,7 @@ const CanonicalScenes: React.FC = () => {
     <div className="mx-auto min-h-full max-w-7xl px-4 py-8 pb-32 sm:px-6 lg:px-8">
       <div className="relative sticky top-0 z-40">
         <BrowsePageHeader
-          title={t`Scenes`}
+          title={vrTitle ?? t`Scenes`}
           countLabel={sceneCountLabel}
           filtersOpen={filtersOpen}
           onToggleFilters={() => setFiltersOpen((current) => !current)}

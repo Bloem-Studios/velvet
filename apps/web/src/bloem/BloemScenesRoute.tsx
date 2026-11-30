@@ -16,7 +16,7 @@ import MoviesPage from './movies/MoviesPage';
 import VrScenesPage from './vr/VrScenesPage';
 
 // Bloem: /scenes shows the Movies poster grid in a movie library, upstream's Scenes page with VR
-// format chips (VrScenesPage) in a VR library, and upstream's Scenes page anywhere else. The
+// format chips and the library's name as heading (VrScenesPage) in a VR library, and upstream's Scenes page anywhere else. The
 // library resolves as upstream's page does: ?library=, else the current library. Until the config
 // (and, with movie or VR libraries, the library list) answers, no page shows, so a library never
 // flashes the wrong page first. A failed config means upstream's page.
@@ -37,7 +37,12 @@ const BloemScenesRoute: React.FC = () => {
   }
   if (isMovieLibrary(movieLibraryIds, libraryId)) return <MoviesPage />;
   // Keyed by library, so switching VR libraries starts again at All.
-  if (isVrLibrary(vrLibraryIds, libraryId)) return <VrScenesPage key={libraryId} />;
+  if (isVrLibrary(vrLibraryIds, libraryId)) {
+    const libraryName = libraries.data?.find(
+      ({ id }) => id.toLowerCase() === libraryId?.toLowerCase()
+    )?.name;
+    return <VrScenesPage key={libraryId} libraryName={libraryName} />;
+  }
   return <CanonicalScenes />;
 };
 
