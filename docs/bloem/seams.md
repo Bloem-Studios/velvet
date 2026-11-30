@@ -132,3 +132,4 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/server/api/openapi.yaml` | `79750e9` | `BloemActivityPerson` devices and addresses: `maxItems: 25`, most recently seen. |
 | `apps/server/sdk/typescript/src/generated/types.gen.ts` | `79750e9` | Regenerated (description change). |
 | `apps/web/src/platform/velvet/generated/types.gen.ts` | `79750e9` | Regenerated copy. |
+| `apps/web/src/app/pages/Admin.tsx` | `80a8762` | One Bloem admin section after Play History: `insights` ("Insights", `ChartBarIcon`, already imported) in `administrationSections`, a `React.lazy` import of `bloem/admin/InsightsAdmin`, and a section block rendered only while active, like the Phase 3 sections. |
