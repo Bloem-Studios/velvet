@@ -104,8 +104,27 @@ type Account struct {
 // and device label come only from the context.
 // Upstream stores times as RFC 3339 text, so the filter casts them.
 func (s *Store) ListLive(ctx context.Context) ([]LiveSession, error) {
+	return s.listLive(ctx, s.db, "")
+}
+
+// querier is a *sql.DB or a *sql.Tx, so a read can run alone or in a
+// snapshot with others (PersonDetail).
+type querier interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+}
+
+// listLive is ListLive on q, only accountDigest's sessions when it is not
+// empty.
+func (s *Store) listLive(ctx context.Context, q querier, accountDigest string) ([]LiveSession, error) {
 	now := s.now().UTC()
-	rows, err := s.db.QueryContext(ctx, `SELECT session.id, session.owner_subject_digest,
+	args := []any{now.Add(-liveWindow), now, liveMax}
+	owner := ""
+	if accountDigest != "" {
+		args = append(args, accountDigest)
+		owner = `
+			AND session.owner_subject_digest = $4`
+	}
+	rows, err := q.QueryContext(ctx, `SELECT session.id, session.owner_subject_digest,
 		COALESCE(profile.display_name, ''), COALESCE(profile.email, ''),
 		session.library_id, COALESCE(library.name, ''), session.scene_id, COALESCE(scene.title, ''),
 		session.activity_kind,
@@ -126,9 +145,9 @@ func (s *Store) ListLive(ctx context.Context) ([]LiveSession, error) {
 			AND session.activity_kind IN ('started', 'progress')
 			AND session.activity_occurred_at IS NOT NULL
 			AND session.activity_occurred_at::timestamptz >= $1
-			AND session.expires_at::timestamptz > $2
+			AND session.expires_at::timestamptz > $2`+owner+`
 		ORDER BY session.activity_occurred_at::timestamptz DESC, session.id DESC
-		LIMIT $3`, now.Add(-liveWindow), now, liveMax)
+		LIMIT $3`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list bloem live sessions: %w", err)
 	}
@@ -160,6 +179,11 @@ func (s *Store) ListLive(ctx context.Context) ([]LiveSession, error) {
 // ListHistory returns one page of viewings, newest last activity first
 // (ties by id, descending), keyset-paged by an opaque cursor.
 func (s *Store) ListHistory(ctx context.Context, filter HistoryFilter) (HistoryPage, error) {
+	return historyPage(ctx, s.db, filter)
+}
+
+// historyPage is ListHistory on q.
+func historyPage(ctx context.Context, q querier, filter HistoryFilter) (HistoryPage, error) {
 	limit := filter.Limit
 	if limit <= 0 {
 		limit = historyDefaultLimit
@@ -212,7 +236,7 @@ func (s *Store) ListHistory(ctx context.Context, filter HistoryFilter) (HistoryP
 	}
 	args = append(args, limit+1)
 
-	rows, err := s.db.QueryContext(ctx, `SELECT play.id, play.account_digest,
+	rows, err := q.QueryContext(ctx, `SELECT play.id, play.account_digest,
 		COALESCE(profile.display_name, ''), COALESCE(profile.email, ''),
 		play.library_id, COALESCE(library.name, ''), play.scene_id, COALESCE(scene.title, ''),
 		play.intent, play.executor, play.executor_device, play.client_ip, play.device_label,

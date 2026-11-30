@@ -35,6 +35,8 @@ func (handler *Handler) bloemRoutes() []route {
 		{get, "/api/v1/bloem/admin/activity/history", handler.bloemListHistory, readCatalog, versioned},
 		{get, "/api/v1/bloem/admin/activity/accounts", handler.bloemListAccounts, readCatalog, versioned},
 		{get, "/api/v1/bloem/admin/activity/insights", handler.bloemActivityInsights, readCatalog, versioned},
+		{get, "/api/v1/bloem/admin/activity/accounts/{accountDigest}", handler.bloemActivityPerson, readCatalog,
+			versioned},
 		{put, "/api/v1/bloem/account-profile", handler.bloemPutAccountProfile, readCatalog, versioned},
 	}
 }
@@ -139,6 +141,13 @@ func (handler *Handler) bloemListLive(response http.ResponseWriter, request *htt
 		bloemInternalError(response, request, "list live", err)
 		return
 	}
+	writeJSON(response, http.StatusOK, struct {
+		Items []bloemLiveSessionJSON `json:"items"`
+	}{bloemLiveSessionsBody(sessions)})
+}
+
+// bloemLiveSessionsBody is sessions as JSON, an empty array when none.
+func bloemLiveSessionsBody(sessions []activity.LiveSession) []bloemLiveSessionJSON {
 	items := make([]bloemLiveSessionJSON, 0, len(sessions))
 	for _, session := range sessions {
 		items = append(items, bloemLiveSessionJSON{SessionID: session.SessionID,
@@ -150,9 +159,7 @@ func (handler *Handler) bloemListLive(response http.ResponseWriter, request *htt
 			Height: session.Height, Bitrate: session.Bitrate, StartedAt: session.StartedAt.UTC(),
 			LastActivityAt: session.LastActivityAt.UTC()})
 	}
-	writeJSON(response, http.StatusOK, struct {
-		Items []bloemLiveSessionJSON `json:"items"`
-	}{items})
+	return items
 }
 
 // bloemStopLive stops a session for its viewer through upstream's own
@@ -201,8 +208,20 @@ func (handler *Handler) bloemListHistory(response http.ResponseWriter, request *
 		bloemInternalError(response, request, "list history", err)
 		return
 	}
-	items := make([]bloemHistoryEntryJSON, 0, len(page.Items))
-	for _, entry := range page.Items {
+	var nextCursor *string
+	if page.NextCursor != "" {
+		nextCursor = &page.NextCursor
+	}
+	writeJSON(response, http.StatusOK, struct {
+		Items      []bloemHistoryEntryJSON `json:"items"`
+		NextCursor *string                 `json:"nextCursor"`
+	}{bloemHistoryEntriesBody(page.Items), nextCursor})
+}
+
+// bloemHistoryEntriesBody is entries as JSON, an empty array when none.
+func bloemHistoryEntriesBody(entries []activity.HistoryEntry) []bloemHistoryEntryJSON {
+	items := make([]bloemHistoryEntryJSON, 0, len(entries))
+	for _, entry := range entries {
 		item := bloemHistoryEntryJSON{ID: entry.ID, AccountDigest: entry.AccountDigest,
 			DisplayName: entry.DisplayName, Email: entry.Email, LibraryID: entry.LibraryID,
 			LibraryName: entry.LibraryName, SceneID: entry.SceneID, SceneTitle: entry.SceneTitle,
@@ -217,14 +236,7 @@ func (handler *Handler) bloemListHistory(response http.ResponseWriter, request *
 		}
 		items = append(items, item)
 	}
-	var nextCursor *string
-	if page.NextCursor != "" {
-		nextCursor = &page.NextCursor
-	}
-	writeJSON(response, http.StatusOK, struct {
-		Items      []bloemHistoryEntryJSON `json:"items"`
-		NextCursor *string                 `json:"nextCursor"`
-	}{items, nextCursor})
+	return items
 }
 
 // bloemHistoryFilter reads History's query parameters. An empty parameter

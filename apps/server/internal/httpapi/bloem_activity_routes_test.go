@@ -32,6 +32,8 @@ type bloemAdminFake struct {
 	listCalls       int
 	insights        activity.Insights
 	insightsQueries []activity.InsightsQuery
+	person          activity.PersonDetail
+	personDigests   []string
 }
 
 func (fake *bloemAdminFake) RecordSessionStart(context.Context, activity.SessionStart) error {
@@ -90,6 +92,14 @@ func (fake *bloemAdminFake) Insights(_ context.Context, query activity.InsightsQ
 	fake.listCalls++
 	fake.insightsQueries = append(fake.insightsQueries, query)
 	return fake.insights, fake.err
+}
+
+func (fake *bloemAdminFake) PersonDetail(_ context.Context, accountDigest string) (activity.PersonDetail, error) {
+	fake.mu.Lock()
+	defer fake.mu.Unlock()
+	fake.listCalls++
+	fake.personDigests = append(fake.personDigests, accountDigest)
+	return fake.person, fake.err
 }
 
 // bloemCountingAudit accepts every audit write and counts them.

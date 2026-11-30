@@ -8372,6 +8372,46 @@ paths:
         '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/bloem/admin/activity/accounts/{accountDigest}:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+      - name: accountDigest
+        in: path
+        required: true
+        description: An accountDigest from the accounts list (64 lowercase hexadecimal characters).
+        schema: { type: string, pattern: '^[0-9a-f]{64}$' }
+    get:
+      operationId: getBloemActivityPerson
+      tags: [Bloem]
+      summary: One person's activity in the play log (Bloem)
+      description: >
+        For administrators only (any other identity gets 403 command_forbidden). The account's totals over the whole
+        retained play log (viewings, watched time, completion rate, first and last viewing), its sessions playing now
+        (as the live list shows them), its last 20 viewings (as the history list shows them), and the devices and
+        client addresses it watched from, each with its number of viewings and when it was first and last seen.
+        400 invalid_request when accountDigest is not 64 lowercase hexadecimal characters; 404 person_not_found when
+        the digest has neither a profile nor a viewing. Not audited. Answers Cache-Control: no-store. 503
+        service_unavailable when the play log is not configured.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The person's activity.
+          content: { application/json: { schema: { $ref: '#/components/schemas/BloemActivityPerson' } } }
+        '400':
+          description: accountDigest is not 64 lowercase hexadecimal characters (`invalid_request`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '404':
+          description: No profile or viewing has this account digest (`person_not_found`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/v1/bloem/account-profile:
     parameters:
       - $ref: '#/components/parameters/APIVersionHeader'
@@ -16622,6 +16662,65 @@ components:
         libraryName: { type: string }
         plays: { type: integer }
         watchedMs: { type: integer, format: int64 }
+    BloemActivityPerson:
+      type: object
+      description: >
+        One account's activity over the whole retained play log. Names are empty strings when the account has pushed
+        no profile.
+      required: [accountDigest, displayName, email, plays, watchedMs, completionRate, firstPlayedAt, lastPlayedAt, live,
+        recent, devices, addresses]
+      properties:
+        accountDigest: { type: string }
+        displayName: { type: string }
+        email: { type: string }
+        plays: { type: integer, description: Viewings. }
+        watchedMs: { type: integer, format: int64 }
+        completionRate:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Completed viewings ÷ viewings with a known duration; 0 (never NaN) when no viewing has one.
+        firstPlayedAt: { type: [string, 'null'], format: date-time, description: The earliest viewing's start; null without viewings. }
+        lastPlayedAt: { type: [string, 'null'], format: date-time, description: The latest viewing's last activity; null without viewings. }
+        live:
+          type: array
+          description: The account's sessions playing now.
+          items: { $ref: '#/components/schemas/BloemLiveSession' }
+        recent:
+          type: array
+          description: The account's last 20 viewings, newest last activity first.
+          maxItems: 20
+          items: { $ref: '#/components/schemas/BloemPlayHistoryEntry' }
+        devices:
+          type: array
+          description: >
+            Device labels the account watched on, most recently seen first. Viewings without a known device (not
+            through the web gateway) are not listed.
+          items: { $ref: '#/components/schemas/BloemActivityPersonDevice' }
+        addresses:
+          type: array
+          description: >
+            Client addresses (an address or IPv6 /64) the account watched from, most recently seen first. Viewings
+            without a known address are not listed.
+          items: { $ref: '#/components/schemas/BloemActivityPersonAddress' }
+    BloemActivityPersonDevice:
+      type: object
+      description: One device label, e.g. "Firefox on Linux".
+      required: [label, plays, firstSeen, lastSeen]
+      properties:
+        label: { type: string }
+        plays: { type: integer }
+        firstSeen: { type: string, format: date-time, description: The start of the first viewing on it. }
+        lastSeen: { type: string, format: date-time, description: The last activity of the latest viewing on it. }
+    BloemActivityPersonAddress:
+      type: object
+      description: One client address as the web gateway saw it.
+      required: [ip, plays, firstSeen, lastSeen]
+      properties:
+        ip: { type: string }
+        plays: { type: integer }
+        firstSeen: { type: string, format: date-time, description: The start of the first viewing from it. }
+        lastSeen: { type: string, format: date-time, description: The last activity of the latest viewing from it. }
     BloemAccountProfile:
       type: object
       additionalProperties: false

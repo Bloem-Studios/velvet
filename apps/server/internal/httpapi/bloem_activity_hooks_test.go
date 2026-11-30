@@ -84,6 +84,10 @@ func (fake *bloemActivityFake) Insights(context.Context, activity.InsightsQuery)
 	return activity.Insights{}, fake.err
 }
 
+func (fake *bloemActivityFake) PersonDetail(context.Context, string) (activity.PersonDetail, error) {
+	return activity.PersonDetail{}, fake.err
+}
+
 // useBloemActivity installs a as the play log for one test.
 func useBloemActivity(t *testing.T, a httpapi.BloemActivity) {
 	t.Helper()

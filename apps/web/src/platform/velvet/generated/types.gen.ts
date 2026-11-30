@@ -5742,6 +5742,83 @@ export type BloemActivityInsightsLibrary = {
   watchedMs: number;
 };
 
+/**
+ * One account's activity over the whole retained play log. Names are empty strings when the account has pushed no profile.
+ *
+ */
+export type BloemActivityPerson = {
+  accountDigest: string;
+  displayName: string;
+  email: string;
+  /**
+   * Viewings.
+   */
+  plays: number;
+  watchedMs: number;
+  /**
+   * Completed viewings ÷ viewings with a known duration; 0 (never NaN) when no viewing has one.
+   */
+  completionRate: number;
+  /**
+   * The earliest viewing's start; null without viewings.
+   */
+  firstPlayedAt: string | null;
+  /**
+   * The latest viewing's last activity; null without viewings.
+   */
+  lastPlayedAt: string | null;
+  /**
+   * The account's sessions playing now.
+   */
+  live: Array<BloemLiveSession>;
+  /**
+   * The account's last 20 viewings, newest last activity first.
+   */
+  recent: Array<BloemPlayHistoryEntry>;
+  /**
+   * Device labels the account watched on, most recently seen first. Viewings without a known device (not through the web gateway) are not listed.
+   *
+   */
+  devices: Array<BloemActivityPersonDevice>;
+  /**
+   * Client addresses (an address or IPv6 /64) the account watched from, most recently seen first. Viewings without a known address are not listed.
+   *
+   */
+  addresses: Array<BloemActivityPersonAddress>;
+};
+
+/**
+ * One device label, e.g. "Firefox on Linux".
+ */
+export type BloemActivityPersonDevice = {
+  label: string;
+  plays: number;
+  /**
+   * The start of the first viewing on it.
+   */
+  firstSeen: string;
+  /**
+   * The last activity of the latest viewing on it.
+   */
+  lastSeen: string;
+};
+
+/**
+ * One client address as the web gateway saw it.
+ */
+export type BloemActivityPersonAddress = {
+  ip: string;
+  plays: number;
+  /**
+   * The start of the first viewing from it.
+   */
+  firstSeen: string;
+  /**
+   * The last activity of the latest viewing from it.
+   */
+  lastSeen: string;
+};
+
 export type BloemAccountProfile = {
   displayName?: string;
   email?: string;
@@ -25242,6 +25319,68 @@ export type GetBloemActivityInsightsResponses = {
 
 export type GetBloemActivityInsightsResponse =
   GetBloemActivityInsightsResponses[keyof GetBloemActivityInsightsResponses];
+
+export type GetBloemActivityPersonData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path: {
+    /**
+     * An accountDigest from the accounts list (64 lowercase hexadecimal characters).
+     */
+    accountDigest: string;
+  };
+  query?: never;
+  url: '/api/v1/bloem/admin/activity/accounts/{accountDigest}';
+};
+
+export type GetBloemActivityPersonErrors = {
+  /**
+   * accountDigest is not 64 lowercase hexadecimal characters (`invalid_request`).
+   */
+  400: ApiError;
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * No profile or viewing has this account digest (`person_not_found`).
+   */
+  404: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type GetBloemActivityPersonError =
+  GetBloemActivityPersonErrors[keyof GetBloemActivityPersonErrors];
+
+export type GetBloemActivityPersonResponses = {
+  /**
+   * The person's activity.
+   */
+  200: BloemActivityPerson;
+};
+
+export type GetBloemActivityPersonResponse =
+  GetBloemActivityPersonResponses[keyof GetBloemActivityPersonResponses];
 
 export type PutBloemAccountProfileData = {
   body: BloemAccountProfile;

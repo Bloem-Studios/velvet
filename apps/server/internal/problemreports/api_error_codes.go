@@ -182,6 +182,7 @@ var APIErrorCodes = []string{
 	"performer_refresh_too_large",
 	"performer_split_participant_merged",
 	"performer_stashdb_identity_conflict",
+	"person_not_found",
 	"personalization_pin_not_configured",
 	"personalization_pin_rate_limited",
 	"physical_operation_failed",

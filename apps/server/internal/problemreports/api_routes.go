@@ -59,6 +59,7 @@ var APIRoutes = []string{
 	"GET /api/v1/admin/recommendations/diagnostics",
 	"GET /api/v1/audit/events",
 	"GET /api/v1/bloem/admin/activity/accounts",
+	"GET /api/v1/bloem/admin/activity/accounts/{accountDigest}",
 	"GET /api/v1/bloem/admin/activity/history",
 	"GET /api/v1/bloem/admin/activity/insights",
 	"GET /api/v1/bloem/admin/activity/live",

@@ -276,6 +276,9 @@ import type {
   GetBloemActivityInsightsData,
   GetBloemActivityInsightsErrors,
   GetBloemActivityInsightsResponses,
+  GetBloemActivityPersonData,
+  GetBloemActivityPersonErrors,
+  GetBloemActivityPersonResponses,
   GetCanonicalSceneData,
   GetCanonicalSceneErrors,
   GetCanonicalSceneResponses,
@@ -7317,6 +7320,25 @@ export const getBloemActivityInsights = <ThrowOnError extends boolean = false>(
   >({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/bloem/admin/activity/insights',
+    ...options,
+  });
+
+/**
+ * One person's activity in the play log (Bloem)
+ *
+ * For administrators only (any other identity gets 403 command_forbidden). The account's totals over the whole retained play log (viewings, watched time, completion rate, first and last viewing), its sessions playing now (as the live list shows them), its last 20 viewings (as the history list shows them), and the devices and client addresses it watched from, each with its number of viewings and when it was first and last seen. 400 invalid_request when accountDigest is not 64 lowercase hexadecimal characters; 404 person_not_found when the digest has neither a profile nor a viewing. Not audited. Answers Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+ *
+ */
+export const getBloemActivityPerson = <ThrowOnError extends boolean = false>(
+  options: Options<GetBloemActivityPersonData, ThrowOnError>
+): RequestResult<GetBloemActivityPersonResponses, GetBloemActivityPersonErrors, ThrowOnError> =>
+  (options.client ?? client).get<
+    GetBloemActivityPersonResponses,
+    GetBloemActivityPersonErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/bloem/admin/activity/accounts/{accountDigest}',
     ...options,
   });
 

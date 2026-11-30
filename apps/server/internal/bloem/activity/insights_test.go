@@ -18,6 +18,7 @@ type viewing struct {
 	watched, duration       int64
 	completed               bool
 	intent, executor        string
+	device, ip              string
 }
 
 func insertViewings(t *testing.T, store *Store, viewings ...viewing) {
@@ -44,9 +45,10 @@ func insertViewings(t *testing.T, store *Store, viewings ...viewing) {
 		}
 		if _, err := store.db.ExecContext(context.Background(), `INSERT INTO bloem_play_log (id, account_digest,
 			library_id, scene_id, started_at, last_activity_at, ended_at, watched_ms, duration_ms, completed,
-			intent, executor) VALUES (gen_random_uuid()::text, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+			intent, executor, device_label, client_ip) VALUES (gen_random_uuid()::text, $1, $2, $3, $4, $5, $6, $7,
+			$8, $9, $10, $11, $12, $13)`,
 			v.account, v.library, v.scene, v.start, v.last, ended, v.watched, v.duration, v.completed, v.intent,
-			v.executor); err != nil {
+			v.executor, v.device, v.ip); err != nil {
 			t.Fatalf("insert viewing %+v: %v", v, err)
 		}
 	}
