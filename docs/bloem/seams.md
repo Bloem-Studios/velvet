@@ -55,3 +55,6 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/server/internal/scanner/bloem_workers_test.go` | `145167a` | Its test. |
 | `apps/server/internal/processing/bloem_budget.go` | `145167a` | New Bloem file in an upstream package: an `init` that raises the `high` budget when `VELVET_BLOEM_HIGH_PERMITS` (9-64) is set; hashing may take all of it (reserve 2), other kinds half, their reserves kept. |
 | `apps/server/internal/processing/bloem_budget_test.go` | `145167a` | Its test. |
+| `apps/server/internal/storage/database.go` | `2d72c7d` | `Open` runs `bloem/schema.Migrate` (the fork's own migration track: `bloem_` tables, history in `bloem_schema_migrations`, its own advisory lock) right after upstream's `migrate`, and on error closes the database and returns `bloem migrations: …`, as it does for upstream's. One import and five lines; upstream's registry and `schema_migrations` are untouched. |
+| `apps/server/internal/storage/bloem_hooks.go` | `2d72c7d` | New Bloem file in an upstream package: `(*Database).BloemSQL()` returns the pool so Bloem code (`internal/bloem/...`) can use its `bloem_` tables and read upstream tables it needs (e.g. `playback_sessions`). |
+| `apps/server/internal/storage/bloem_hooks_test.go` | `2d72c7d` | Its test: `storage.Open` on an empty database creates `bloem_play_log`. |
