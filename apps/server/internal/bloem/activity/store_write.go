@@ -174,7 +174,7 @@ func watchedDelta(lastKind string, lastPosition int64, lastAt time.Time, event A
 		return 0
 	}
 	rate := event.Rate
-	if rate <= 0 {
+	if !(rate > 0 && rate <= 16) { // upstream allows 0.25-4; anything else (incl. NaN) counts as 1x
 		rate = 1
 	}
 	elapsed := occurred.Sub(lastAt).Milliseconds()
@@ -277,7 +277,7 @@ func applyToPlayRow(ctx context.Context, tx *sql.Tx, playID string, event Activi
 		newest, event.PositionMS, endedAt); err != nil {
 		return fmt.Errorf("update bloem play row: %w", err)
 	}
-	if !hasContext {
+	if !hasContext || !newest { // an older session's late event must not overwrite the newer delivery
 		return nil
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE bloem_play_log SET intent = $2, executor = $3,
