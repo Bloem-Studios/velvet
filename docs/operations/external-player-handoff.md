@@ -18,9 +18,10 @@ capabilities and descriptors belong to independently installed plugins. The firs
    source management and download limits.
 4. Allow external playback and the requested theater/immersive mode for the viewer and the
    `protocol` device class. Browser policy also controls whether Web offers the action.
-5. Exclude `/api/v1/playback-grants/*` request URIs, query strings, response bodies and Referer
-   headers from reverse-proxy/CDN/APM access logs. Do not cache these routes. Core logs route
-   templates; Web proxies these narrow GET/HEAD routes before its logger/session middleware.
+5. Exclude `/api/v1/playback-grants/*` and `/api/v1/timed-action-links/*` request URIs, query
+   strings, response bodies and Referer headers from reverse-proxy/CDN/APM access logs. Do not
+   cache these routes. Core logs route templates; Web proxies these narrow GET/HEAD routes
+   without headers or credentials, before its logger/session middleware.
 6. From a compatible scene, choose **Play in DeoVR**, then **Open DeoVR**. The second click is
    intentional: a real user-initiated scheme link is more reliable than navigating after an
    asynchronous request.

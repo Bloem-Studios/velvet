@@ -67,7 +67,8 @@ DeoVR's JSON format is checked against two sources. Nothing that neither of them
   Referer header never carries a grant or a query credential elsewhere. Logs never show a grant:
   the gateway logger redacts every bearer path segment listed in
   `src/server/bearer-path-segments.js` (`/deovr/m/<grant>/`, Core's
-  `/api/v1/playback-grants/<grant>/` and `/api/v1/external-playback/<grantId>`), and query
+  `/api/v1/playback-grants/<grant>/`, `/api/v1/external-playback/<grantId>` and
+  `/api/v1/timed-action-links/<token>/`), and query
   credentials (`token`, `playSessionId`, `grant`); the Hub writes no request query to the console. Scene media
   (the original, HLS, scripts) lasts the scene's duration plus 30 minutes, at most 6 hours; artwork and preview
   grants last 6 hours. Every media request checks the credential with Velvet Server again and

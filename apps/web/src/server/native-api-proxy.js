@@ -9,6 +9,21 @@ const API_PATH = /^\/api\/v1(?:\/|\?|$)/;
 // Server validates these scene-scoped capabilities, not an anonymous API session.
 const PLAYBACK_GRANT_PATH =
   /^\/api\/v1\/playback-grants\/[A-Za-z0-9_-]{43}\/(?:video\.json|media\.mp4)$/;
+const DEVICE_LINK_PATH =
+  /^\/api\/v1\/timed-action-links\/[A-Za-z0-9_-]{43}\/script\.(?:funscript|csv)$/;
+// Each prefix, its exact path, and the 404 any other request under it gets.
+const CAPABILITY_PATHS = [
+  {
+    prefix: '/api/v1/playback-grants/',
+    path: PLAYBACK_GRANT_PATH,
+    message: 'Playback link unavailable.',
+  },
+  {
+    prefix: '/api/v1/timed-action-links/',
+    path: DEVICE_LINK_PATH,
+    message: 'The device link is unavailable.',
+  },
+];
 const HOP_HEADERS = [
   'connection',
   'keep-alive',
@@ -74,14 +89,18 @@ export const createNativeApiProxy = ({
 }) => {
   const origin = getVelvetServerOrigin(originValue);
   return (request, response, next) => {
+    const capability = CAPABILITY_PATHS.find(({ prefix }) =>
+      request.originalUrl.startsWith(prefix)
+    );
     const isGrant =
-      PLAYBACK_GRANT_PATH.test(request.originalUrl) && ['GET', 'HEAD'].includes(request.method);
+      Boolean(capability?.path.test(request.originalUrl)) &&
+      ['GET', 'HEAD'].includes(request.method);
     // Reserved capability paths must never reach Web request logging or login redirects.
-    if (request.originalUrl.startsWith('/api/v1/playback-grants/') && !isGrant) {
+    if (capability && !isGrant) {
       response.set('Cache-Control', 'private, no-store');
       return response
         .status(404)
-        .json({ error: { code: 'playback_not_found', message: 'Playback link unavailable.' } });
+        .json({ error: { code: 'playback_not_found', message: capability.message } });
     }
     if (
       !isGrant &&
@@ -183,7 +202,11 @@ export const createNativeApiProxy = ({
           .then(() => invalidateCatalog())
           .catch(() => {});
       }
-      response.writeHead(incoming.statusCode, forwardedHeaders(incoming.headers, true));
+      const responseHeaders = forwardedHeaders(incoming.headers, true);
+      // A device link is a bearer URL; nothing between here and the device may keep it.
+      if (DEVICE_LINK_PATH.test(requestTarget))
+        responseHeaders['cache-control'] = 'private, no-store';
+      response.writeHead(incoming.statusCode, responseHeaders);
       incoming.once('error', () => response.destroy());
       incoming.pipe(response);
     });
