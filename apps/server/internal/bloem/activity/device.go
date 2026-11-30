@@ -19,11 +19,11 @@ func DeviceLabel(userAgent string) string {
 	switch {
 	case strings.Contains(ua, "SamsungBrowser/"):
 		browser = "Samsung Internet"
-	case strings.Contains(ua, "Edg/"):
+	case strings.Contains(ua, "Edg/"), strings.Contains(ua, "EdgiOS/"):
 		browser = "Edge"
-	case strings.Contains(ua, "Firefox/"):
+	case strings.Contains(ua, "Firefox/"), strings.Contains(ua, "FxiOS/"):
 		browser = "Firefox"
-	case strings.Contains(ua, "Chrome/"):
+	case strings.Contains(ua, "Chrome/"), strings.Contains(ua, "CriOS/"):
 		browser = "Chrome"
 	case strings.Contains(ua, "Version/") && strings.Contains(ua, "Safari/"):
 		browser = "Safari"
