@@ -129,3 +129,6 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/platform/velvet/generated/sdk.gen.ts` | `8f5a99c` | Same regeneration, synced copy. |
 | `apps/web/src/platform/velvet/generated/types.gen.ts` | `8f5a99c` | Same regeneration, synced copy. |
 | `apps/web/src/server/velvet-gateway-routes.js` | `8f5a99c` | One Bloem entry after the insights route: `GET /api/v1/bloem/admin/activity/accounts/{accountDigest}` (`tier: 'admin'`, `noStore`). |
+| `apps/server/api/openapi.yaml` | `79750e9` | `BloemActivityPerson` devices and addresses: `maxItems: 25`, most recently seen. |
+| `apps/server/sdk/typescript/src/generated/types.gen.ts` | `79750e9` | Regenerated (description change). |
+| `apps/web/src/platform/velvet/generated/types.gen.ts` | `79750e9` | Regenerated copy. |
