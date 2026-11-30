@@ -42,8 +42,15 @@ export interface TimedActionPlaybackState {
 }
 
 const STREAM_TICK_MS = 50;
-// Output stops on each of these; play, playing and seeked resume it.
-const HOLD_EVENTS = ['pause', 'seeking', 'waiting', 'ended', 'error', 'emptied'];
+// Output stops on each of these; each held reason clears only on its own event.
+const PAUSE_EVENTS = ['pause', 'ended'];
+const HOLD_REASONS = {
+  seeking: 'seeking',
+  waiting: 'buffering',
+  error: 'error',
+  emptied: 'error',
+} as const;
+type HoldReason = (typeof HOLD_REASONS)[keyof typeof HOLD_REASONS];
 
 const playbackSessionId = (source: string): string | null => {
   const match = source.match(/\/api\/v1\/playback-sessions\/([A-Za-z0-9-]+)\/master\.m3u8(?:\?|$)/);
@@ -106,6 +113,10 @@ export const useTimedActionPlugin = (
     let resources: PlaybackTimedActionResource[] = [];
     const chosen: Partial<Record<TimedActionAxis, string>> = {};
     let tick: ReturnType<typeof setInterval> | null = null;
+    const held = new Set<HoldReason>();
+    // The device may move only while playback is visibly running.
+    const canMove = () =>
+      !document.hidden && !video.paused && !video.ended && !video.seeking && held.size === 0;
 
     const report = (next: TimedActionStatus) => {
       if (!abort.signal.aborted) setStatus(next);
@@ -144,7 +155,7 @@ export const useTimedActionPlugin = (
     const startTick = () => {
       stopTick();
       tick = setInterval(() => {
-        if (controller && !video.paused) guard(controller.sync(video.currentTime));
+        if (controller && canMove()) guard(controller.sync(video.currentTime));
       }, STREAM_TICK_MS);
     };
 
@@ -166,9 +177,9 @@ export const useTimedActionPlugin = (
       await next.setRate(video.playbackRate, video.currentTime);
       controller = next;
       if (!abort.signal.aborted) setVariants(variantChoices(resources, selected));
-      if (!video.paused && !video.ended) {
+      if (canMove()) {
         await next.seek(video.currentTime);
-        startTick();
+        if (controller === next && canMove()) startTick();
       }
       statusForController(next);
     };
@@ -239,7 +250,7 @@ export const useTimedActionPlugin = (
       });
     };
     const resume = () => {
-      if (!controller || video.paused || video.ended || document.hidden) return;
+      if (!controller || !canMove()) return;
       guard(controller.seek(video.currentTime));
       startTick();
       statusForController(controller);
@@ -248,8 +259,21 @@ export const useTimedActionPlugin = (
       stopTick();
       guard(controller?.pause());
     };
+    const holdFor = (event: Event) => {
+      held.add(HOLD_REASONS[event.type as keyof typeof HOLD_REASONS]);
+      hold();
+    };
+    const onSeeked = () => {
+      held.delete('seeking');
+      resume();
+    };
+    const onPlaying = () => {
+      held.delete('buffering');
+      held.delete('error');
+      resume();
+    };
     const onTimeUpdate = () => {
-      if (controller && !video.paused) guard(controller.sync(video.currentTime));
+      if (controller && canMove()) guard(controller.sync(video.currentTime));
     };
     const onRateChange = () => {
       const active = controller;
@@ -291,11 +315,12 @@ export const useTimedActionPlugin = (
     };
 
     video.addEventListener('play', resume);
-    video.addEventListener('playing', resume);
-    video.addEventListener('seeked', resume);
+    video.addEventListener('playing', onPlaying);
+    video.addEventListener('seeked', onSeeked);
     video.addEventListener('timeupdate', onTimeUpdate);
     video.addEventListener('ratechange', onRateChange);
-    for (const event of HOLD_EVENTS) video.addEventListener(event, hold);
+    for (const event of PAUSE_EVENTS) video.addEventListener(event, hold);
+    for (const event of Object.keys(HOLD_REASONS)) video.addEventListener(event, holdFor);
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', onEmergencyStop);
     window.addEventListener('velvet:interactive-connect', onConnect);
@@ -303,11 +328,12 @@ export const useTimedActionPlugin = (
     return () => {
       abort.abort();
       video.removeEventListener('play', resume);
-      video.removeEventListener('playing', resume);
-      video.removeEventListener('seeked', resume);
+      video.removeEventListener('playing', onPlaying);
+      video.removeEventListener('seeked', onSeeked);
       video.removeEventListener('timeupdate', onTimeUpdate);
       video.removeEventListener('ratechange', onRateChange);
-      for (const event of HOLD_EVENTS) video.removeEventListener(event, hold);
+      for (const event of PAUSE_EVENTS) video.removeEventListener(event, hold);
+      for (const event of Object.keys(HOLD_REASONS)) video.removeEventListener(event, holdFor);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onEmergencyStop);
       window.removeEventListener('velvet:interactive-connect', onConnect);

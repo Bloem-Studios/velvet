@@ -159,6 +159,8 @@ export class TimedActionPlaybackController {
   private playing = false;
   private lastResyncAt = 0;
   private loaded = false;
+  // Set by pause(); only a seek releases it.
+  private paused = false;
 
   constructor(driver: TimedActionDriver, tracks: TimedActionTrack[], deviceLeadMs = 0) {
     this.driver = driver;
@@ -213,6 +215,7 @@ export class TimedActionPlaybackController {
   sync(mediaTimeSeconds: number): Promise<void> {
     if (
       this.stopped ||
+      this.paused ||
       this.heldForRate ||
       !Number.isFinite(mediaTimeSeconds) ||
       mediaTimeSeconds < 0
@@ -250,6 +253,7 @@ export class TimedActionPlaybackController {
   seek(mediaTimeSeconds: number): Promise<void> {
     const { generation, signal } = this.invalidateOperations();
     this.lastPositions.clear();
+    this.paused = false;
     if (this.heldForRate) {
       this.playing = false;
       return this.enqueue(() => this.stopDriver(signal));
@@ -285,6 +289,7 @@ export class TimedActionPlaybackController {
   pause(): Promise<void> {
     const { signal } = this.invalidateOperations();
     this.playing = false;
+    this.paused = true;
     this.lastPositions.clear();
     return this.enqueue(() => this.stopDriver(signal));
   }

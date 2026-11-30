@@ -134,7 +134,7 @@ describe('interactive playback safety', () => {
     hook.unmount();
   });
 
-  it('stops on pause, seeking, buffering and a hidden tab, and resumes on play', async () => {
+  it('stops on pause, seeking, buffering and a hidden tab, and resumes once playing', async () => {
     const driver = fakeDriver();
     usePlugin(driver);
     const { video, setPaused } = playingVideo();
@@ -159,6 +159,7 @@ describe('interactive playback safety', () => {
     expect(driver.send).not.toHaveBeenCalled();
     setPaused(false);
     act(() => video.dispatchEvent(new Event('play')));
+    act(() => video.dispatchEvent(new Event('playing')));
     await waitFor(() => expect(driver.send).toHaveBeenCalled());
     hook.unmount();
   });
