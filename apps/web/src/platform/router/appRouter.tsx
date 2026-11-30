@@ -51,6 +51,7 @@ const SFWLabels = lazyRouteComponent(() => import('../../app/pages/sfw/SFWLabels
 const SFWFolders = lazyRouteComponent(() => import('../../app/pages/sfw/SFWFolders'));
 const SFWMailSettings = lazyRouteComponent(() => import('../../components/sfw/SFWMailSettings'));
 const Scenes = lazyRouteComponent(() => import('../../bloem/BloemScenesRoute'));
+const BloemSceneDetail = lazyRouteComponent(() => import('../../bloem/BloemSceneRoute'));
 const SceneDetail = lazyRouteComponent(() => import('../../app/pages/CanonicalSceneDetail'));
 const CanonicalEntities = lazyRouteComponent(() => import('../../app/pages/CanonicalEntities'));
 const CanonicalEntityDetail = lazyRouteComponent(
@@ -343,7 +344,7 @@ const createAppRouteTree = () => {
       loader: ({ context, params }) => {
         void loadSceneRoute(context.queryClient, params.id);
       },
-      component: SceneDetail,
+      component: BloemSceneDetail,
     }),
     createRoute({
       getParentRoute: () => mainShellRoute,

@@ -20,20 +20,24 @@ const fetchBloemConfig = async (signal?: AbortSignal): Promise<BloemConfig> => {
   return { movieLibraryIds: ids.filter((id): id is string => typeof id === 'string') };
 };
 
-export const useMovieLibraryIds = (): ReadonlySet<string> => {
-  const { data } = useQuery({
+/** The movie library ids, and whether the answer is still on its way (false once it failed). */
+export const useMovieLibraryConfig = (): { ids: ReadonlySet<string>; isPending: boolean } => {
+  const { data, isPending } = useQuery({
     queryKey: bloemConfigQueryKey,
     queryFn: ({ signal }) => fetchBloemConfig(signal),
     staleTime: 5 * 60_000,
     retry: false,
   });
   // Rebuilt only when the response changes, so consumers can depend on the set.
-  return useMemo(
+  const ids = useMemo(
     () =>
       data && data.movieLibraryIds.length > 0 ? new Set(data.movieLibraryIds) : NO_MOVIE_LIBRARIES,
     [data]
   );
+  return { ids, isPending };
 };
+
+export const useMovieLibraryIds = (): ReadonlySet<string> => useMovieLibraryConfig().ids;
 
 /** True when `libraryId` is one of `movieLibraryIds` (from useMovieLibraryIds). */
 export const isMovieLibrary = (
