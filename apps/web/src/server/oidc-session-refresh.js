@@ -84,7 +84,22 @@ export const endOidcSession = (request) =>
     session[method]((error) => (error ? reject(error) : resolve()));
   });
 
-export const createOidcSessionRenewal = ({ getOidcClient, settings, now = Date.now, logger }) => {
+export const createOidcSessionRenewal = ({
+  getOidcClient,
+  settings,
+  now = Date.now,
+  logger,
+  // Bloem: called with (user, accessToken) at sign-in and after a saved, subject-matched
+  // UserInfo refresh. Its result is ignored and a throw never affects the session.
+  onAccountProfile,
+}) => {
+  const reportAccountProfile = (user, accessToken) => {
+    try {
+      onAccountProfile?.(user, accessToken);
+    } catch {
+      // The profile push never affects the session.
+    }
+  };
   const pendingRenewals = new Map();
   let reportedMissingRefreshToken = false;
   let reportedShortRefreshLifetime = false;
@@ -218,6 +233,9 @@ export const createOidcSessionRenewal = ({ getOidcClient, settings, now = Date.n
         else recordCheckFailure(session);
       });
       if (!saved) return { tokens: null, ended: true };
+      if (profileFresh) {
+        reportAccountProfile(request.session.user, request.session.tokens.access_token);
+      }
       // Successful grants retain rotated credentials even when profile refresh fails. Only
       // subject-matched UserInfo renews the whole-session authorization grace window.
       return {
@@ -346,6 +364,7 @@ export const createOidcSessionRenewal = ({ getOidcClient, settings, now = Date.n
     session.oidcSession = { loginAt, checkedAt: loginAt };
     const hasRefreshToken = isNonEmptyString(tokens?.refresh_token);
     const mode = hasRefreshToken ? 'provider-recheck' : 'absolute-age';
+    reportAccountProfile(session.user, tokens?.access_token);
 
     logger?.info?.('OIDC browser session started', {
       mode,

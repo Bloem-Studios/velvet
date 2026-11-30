@@ -8,6 +8,7 @@ import {
   isCacheableCatalogRead,
 } from './velvet-api-cache.js';
 import { gatewayRouteFor } from './velvet-gateway-routes.js';
+import { setBloemClientHeaders } from './bloem/clientHeaders.js';
 
 const ALLOWED_METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']);
 const DEFAULT_GATEWAY_TIMEOUT_MS = 30_000;
@@ -108,6 +109,8 @@ export const createVelvetServerGatewayRequest = (
     headers.set('Velvet-Public-Host', request.hostname);
   }
   if (serverAuthorization) headers.set('Authorization', serverAuthorization);
+  // Bloem: the play log's client address and device, from the gateway's trusted view only.
+  if (route.bloemClient) setBloemClientHeaders(headers, request);
 
   const hasBody =
     request.method === 'POST' ||

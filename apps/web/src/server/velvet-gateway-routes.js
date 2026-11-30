@@ -26,6 +26,8 @@ import express from 'express';
 // - body: 'journeyTimings' or 'personalizationPin' parses the body with that bounded parser.
 // - publicHost: forwards the host the person reached Web at (req.hostname, which already applies
 //   the trusted-proxy rules) as Velvet-Public-Host, so Core can redact its own public name.
+// - bloemClient (Bloem): sends the trusted client address (req.ip) and the browser's User-Agent
+//   as Bloem-Client-IP and Bloem-Client-UA, for the play log (velvet-server-gateway.js).
 
 const OPAQUE_ID = '[A-Za-z0-9][A-Za-z0-9._-]{0,159}';
 const EXTENSION_NAME = '[a-z][a-z0-9.-]*';
@@ -291,6 +293,7 @@ export const GATEWAY_ROUTES = Object.freeze(
       tier: 'read',
       admission: 'playback',
       invalidates: false,
+      bloemClient: true,
     }),
     route('GET', '/api/v1/playback-sessions/{sessionId}', { tier: 'read', admission: 'playback' }),
     route('DELETE', '/api/v1/playback-sessions/{sessionId}', {
@@ -1035,6 +1038,18 @@ export const GATEWAY_ROUTES = Object.freeze(
       noStore: true,
       invalidates: false,
     }),
+
+    // Bloem: the play log (Now Playing, Play History). Polled reads are never stored; Stop
+    // changes no catalog read. The account-profile write is the gateway's own call to Core
+    // (bloem/accountProfile.js), never forwarded for a browser.
+    route('GET', '/api/v1/bloem/admin/activity/live', { tier: 'admin', noStore: true }),
+    route('DELETE', '/api/v1/bloem/admin/activity/live/{sessionId}', {
+      tier: 'admin',
+      invalidates: false,
+    }),
+    route('GET', '/api/v1/bloem/admin/activity/history', { tier: 'admin', noStore: true }),
+    route('GET', '/api/v1/bloem/admin/activity/accounts', { tier: 'admin', noStore: true }),
+    route('PUT', '/api/v1/bloem/account-profile', { tier: 'native' }),
   ].map((entry) => Object.freeze(normalizeRoute(entry)))
 );
 
@@ -1068,6 +1083,7 @@ function normalizeRoute(entry) {
     noStore: entry.noStore ?? false,
     body: entry.body ?? null,
     publicHost: entry.publicHost ?? false,
+    bloemClient: entry.bloemClient ?? false,
   };
   if (normalized.revalidate && normalized.cacheable) {
     // A gateway copy would serve its own body for Core's ETag.

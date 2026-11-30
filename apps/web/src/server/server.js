@@ -81,6 +81,7 @@ import { addressRateLimit } from './address-rate-limit.js';
 import { mountOwnBodyParsers } from './own-body-parsers.js';
 import { buildRuntimeConfig } from './runtime-config.js';
 import { createBloemConfigRouter } from './bloem/config.js';
+import { pushAccountProfile } from './bloem/accountProfile.js';
 import { CUSTOM_LOGO_ROUTE, createCustomLogoRoute, loadCustomLogo } from './custom-logo.js';
 import { createVelvetServerGateway, isVelvetAdministrator } from './velvet-server-gateway.js';
 import { createBrowserGatewayRoutes } from './velvet-gateway-routes.js';
@@ -435,6 +436,10 @@ const oidcSessionRenewal = createOidcSessionRenewal({
   getOidcClient: () => oidcClient,
   settings: oidcSessionSettings,
   logger,
+  // Bloem: names for the play log, pushed to Core as the user at sign-in (beginSession) and
+  // after each successful UserInfo re-check; never awaited.
+  onAccountProfile: (user, accessToken) =>
+    void pushAccountProfile({ baseUrl: VELVET_SERVER_URL, accessToken, user, logger }),
 });
 if (!AUTH_DISABLED) {
   app.use(createOidcSessionRecheckMiddleware({ renewal: oidcSessionRenewal, logger }));
