@@ -179,7 +179,7 @@ What was done, and what it taught us:
 - Done when: our images run on CT192 with the same health, GPU probes, sign-in and playback as today, and an
   upstream-merge-then-build drill has been done once.
 
-### Phase 2 — library switcher
+### Phase 2 — library switcher and Movies view
 
 - One "current library" store in the web app (module-level, persisted per browser in localStorage, readable
   outside React because `getDefaultLibraryId` is). `resolveLibraryId`/`getDefaultLibraryId` fall back to it before
@@ -188,9 +188,22 @@ What was done, and what it taught us:
   two or more libraries.
 - Every view follows it: home feed and rails, scenes, performers/studios/tags, search, favorites/collection,
   continue watching, recommendations, client policy. Query keys include the library ID so switching refetches.
-- Movies library pages label items as movies (e.g. "Movies" heading instead of "Scenes") where that is a
-  label-only change; no new "movie" entity.
-- Done when: each library's content appears only under its switcher entry, and switching changes every view.
+- **Movies view** (Jim, 2026-11-30: "They aren't scenes..these are movies", "it shouldn't be storing movies as
+  scenes"; he chose this option — "Movies as their own kind of item in the app" — over using Velvet's groups or a
+  new Movie data type). In a library marked as a movie library, items are presented and named as movies;
+  Velvet's scene record stays underneath, so scanning, playback and matching are unchanged and no schema changes:
+  - Browse: a 2:3 poster grid with title, year and runtime; sort by title, year, date added. The heading and
+    every label say "Movies"/"movie", never "scene".
+  - Movie page instead of the scene page: backdrop (fanart) behind title, year, runtime and rating; plot,
+    director and cast; Play; file details (quality, size).
+  - Artwork and text: TMDB first (exact-ID matching by the folders' Radarr `{tmdb-<id>}` tags is already live,
+    `infrastructure/velvet/match-tmdb-ids.sh`); the folder's `poster.jpg`/`fanart.jpg` and Kodi `.nfo` fill gaps.
+  - Which libraries are movie libraries is configuration, not schema (e.g. a list of library IDs the web app
+    reads at startup), so Phase 2 adds no database migration.
+  - Later, if wanted: Velvet groups (a film holding its individual scenes) can be added on top; nothing here
+    blocks it.
+- Done when: each library's content appears only under its switcher entry, switching changes every view, and
+  the Movies library shows posters, movie pages and movie wording throughout.
 
 ### Phase 3 — admin Activity and History
 
