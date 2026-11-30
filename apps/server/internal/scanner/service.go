@@ -824,7 +824,7 @@ func (service *Service) queueUnverifiedInventory(ctx context.Context, job storag
 		ListUnverifiedScanInventory(context.Context, string, string, int) (storage.ScanInventoryPage, error)
 	})
 	if !ok {
-		return errors.New("cancelled scan inventory cannot be listed")
+		return errors.New("canceled scan inventory cannot be listed")
 	}
 	sourceByID := make(map[string]storage.LibrarySource, len(sources))
 	for _, source := range sources {
@@ -1204,7 +1204,7 @@ func (service *Service) startHashWorkers(ctx context.Context, scanID, libraryID 
 			defer workers.Done()
 			for task := range tasks {
 				// The unchanged-file fast path needs no hash slot, but it still
-				// honours an administrator pause and cancellation before it
+				// honors an administrator pause and cancellation before it
 				// records anything.
 				gate, waitErr := service.processingControl.Wait(ctx, processing.Gate, nil)
 				if waitErr != nil {

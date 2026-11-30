@@ -1402,6 +1402,69 @@ paths:
         '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/playback-sessions/{sessionId}/resources/{resourceId}/device-link:
+    parameters:
+      - $ref: '#/components/parameters/PlaybackSessionID'
+      - $ref: '#/components/parameters/PlaybackResourceID'
+      - $ref: '#/components/parameters/APIVersionHeader'
+    post:
+      operationId: createTimedActionDeviceLink
+      summary: Mint a short-lived link a device can fetch one session script from
+      description: The link carries no account credential, expires after minutes, and closes when the session ends. It needs the server's public origin.
+      responses:
+        '201':
+          description: Device link. Private, no-store.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TimedActionDeviceLink' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '404': { $ref: '#/components/responses/PlaybackNotFound' }
+        '409':
+          description: Code device_link_unavailable means the server has no public origin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '429':
+          description: Code device_link_limit means too many links are open.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/timed-action-links/{token}/{file}:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        description: Secret random single-script capability, not an account credential.
+        schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      - name: file
+        in: path
+        required: true
+        schema: { type: string, enum: [script.funscript, script.csv] }
+    get:
+      operationId: getTimedActionDeviceLink
+      security: []
+      summary: Download one script through a device link
+      description: No cookies, account tokens, or API version header. The checksum is the ETag; never log the URL.
+      responses:
+        '200':
+          description: The script as funscript JSON or "at,pos" CSV rows.
+          content:
+            application/prs.funscript+json: { schema: { type: string, format: binary } }
+            text/csv: { schema: { type: string, format: binary } }
+        '304': { description: The script has not changed. }
+        '404': { $ref: '#/components/responses/PlaybackNotFound' }
+    head:
+      operationId: headTimedActionDeviceLink
+      security: []
+      summary: Check a device link without a response body
+      responses:
+        '200': { description: Script available. }
+        '304': { description: The script has not changed. }
+        '404': { $ref: '#/components/responses/PlaybackNotFound' }
   /api/v1/playback-sessions/{sessionId}/activity:
     parameters:
       - $ref: '#/components/parameters/PlaybackSessionID'
@@ -2304,6 +2367,11 @@ paths:
     delete:
       operationId: deleteRenditionTimedAction
       summary: Remove a shared rendition timed-action binding without deleting its content asset
+      parameters:
+        - name: variant
+          in: query
+          description: Remove only this variant. Without it every variant of the axis is removed.
+          schema: { $ref: '#/components/schemas/TimedActionVariant' }
       responses:
         '204': { description: Binding removed; content-addressed script evidence is retained. }
         '400': { $ref: '#/components/responses/InvalidRequest' }
@@ -3743,6 +3811,93 @@ paths:
         '503': { $ref: '#/components/responses/UserDataCollectionsUnavailable' }
         '409': { $ref: '#/components/responses/UserDataConflict' }
         '428': { $ref: '#/components/responses/ClearGenerationRequired' }
+  /api/v1/timed-action-choices/{sceneId}:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+      - name: sceneId
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9-]{0,63}$' }
+    get:
+      operationId: getTimedActionChoices
+      summary: List the script variants the caller picked for a scene
+      description: >
+        User data the user-data plugin stores (home-rails.v9); Core stores none of it. One choice per axis; an axis
+        without one plays its default variant. Use only when capabilities.userData.timedActionChoicesAvailable is true;
+        otherwise keep choices on the device. The scene must be one the caller can list.
+      responses:
+        '200':
+          description: The scene's choices, by axis.
+          headers: { Velvet-Clear-Generations: { $ref: '#/components/headers/VelvetClearGenerations' }, Velvet-Account: { $ref: '#/components/headers/VelvetAccount' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TimedActionChoiceList' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '404': { $ref: '#/components/responses/SceneNotFound' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/UserDataCollectionsUnavailable' }
+  /api/v1/timed-action-choices/{sceneId}/{axis}:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+      - name: sceneId
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9-]{0,63}$' }
+      - name: axis
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/TimedActionAxis' }
+    put:
+      operationId: putTimedActionChoice
+      summary: Save the script variant the caller picked for one axis of a scene
+      description: >
+        A setting: writes carry the settings clear generation, and clearing settings removes every choice. At most
+        2,000 choices; a new one past that replaces the least recently changed.
+      parameters:
+        - $ref: '#/components/parameters/ExpectedAccountWriteQuery'
+        - $ref: '#/components/parameters/ClearGenerationQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TimedActionChoiceInput' }
+      responses:
+        '200':
+          description: The stored choice.
+          headers: { Velvet-Clear-Generations: { $ref: '#/components/headers/VelvetClearGenerations' }, Velvet-Account: { $ref: '#/components/headers/VelvetAccount' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TimedActionChoice' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '404': { $ref: '#/components/responses/SceneNotFound' }
+        '409': { $ref: '#/components/responses/UserDataConflict' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '428': { $ref: '#/components/responses/ClearGenerationRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/UserDataCollectionsUnavailable' }
+    delete:
+      operationId: deleteTimedActionChoice
+      summary: Idempotently forget the caller's choice for one axis of a scene
+      parameters:
+        - $ref: '#/components/parameters/ClearGenerationQuery'
+        - $ref: '#/components/parameters/ExpectedAccountRemovalQuery'
+      responses:
+        '204':
+          description: Choice removed or was already absent
+          headers: { Velvet-Clear-Generations: { $ref: '#/components/headers/VelvetClearGenerations' }, Velvet-Account: { $ref: '#/components/headers/VelvetAccount' } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '409': { $ref: '#/components/responses/UserDataConflict' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '428': { $ref: '#/components/responses/ClearGenerationRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/UserDataCollectionsUnavailable' }
   /api/v1/history:
     parameters:
       - $ref: '#/components/parameters/APIVersionHeader'
@@ -4184,7 +4339,7 @@ paths:
       description: >-
         Administrator only. Starts one durable fingerprint_retry operation that walks the library in
         bounded batches and regenerates each failed fingerprint asset for a video still missing a
-        pHash, including cancelled ones and ones past the automatic attempt limit. While an operation
+        pHash, including canceled ones and ones past the automatic attempt limit. While an operation
         is already queued or running it is returned with 200 instead of starting another; each
         operation requeues an asset at most once, and requeued assets leave the failed set.
       security: [{ bearerAuth: [] }]
@@ -4384,7 +4539,7 @@ paths:
         Administrator only. Returns the library's latest VR reclassification dry run and apply, each null when none
         ran, so their progress can be watched. A run's result holds counts only; the run's own read adds example
         proposals, and its proposals list holds them all. Each run is also an operational job of type
-        vr_reclassification, listed, opened, and cancelled through the jobs endpoints like any job.
+        vr_reclassification, listed, opened, and canceled through the jobs endpoints like any job.
       security: [{ bearerAuth: [] }]
       responses:
         '200':
@@ -4468,7 +4623,7 @@ paths:
       operationId: cancelLibraryVRReclassification
       summary: Cancel a queued or running VR reclassification run
       description: >-
-        Administrator only. A queued run is cancelled at once; a running one records cancelling and stops between
+        Administrator only. A queued run is canceled at once; a running one records cancelling and stops between
         batches. An apply keeps the batches it already committed. A finished run is returned as it is.
       security: [{ bearerAuth: [] }]
       responses:
@@ -4481,7 +4636,7 @@ paths:
           description: The run does not exist in this library (vr_reclassification_not_found).
           content: { application/json: { schema: { $ref: '#/components/schemas/APIError' } } }
         '409':
-          description: The run's state changed while it was being cancelled (job_conflict); read it again.
+          description: The run's state changed while it was being canceled (job_conflict); read it again.
           content: { application/json: { schema: { $ref: '#/components/schemas/APIError' } } }
         '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -5086,7 +5241,7 @@ paths:
         at a time under background admission and never while playback streams, stores it per library and
         content type: nightly, after a large catalog change (scene link writes or scene count) and after a
         curation change. This operation reads the stored result (`computedAt`, null before the first one) and
-        applies the curation on top. A tile is a tag family: tags merged only by exact name normalisation
+        applies the curation on top. A tile is a tag family: tags merged only by exact name normalization
         (case, accents, punctuation, spaces, bracketed age ranges), a reviewed spelling and equivalence table,
         and provider aliases; never by parent links or by dropping words such as "Female" or "Sex". It is
         named by its most-used member (`tagId`, `name`) and lists up to 50 members with scenes in `tagIds`;
@@ -5558,7 +5713,7 @@ paths:
         records that the administrator saw it: for each provider ID with its current and proposed record, the
         fingerprint of the evidence the card showed, who, and when. The card then leaves the pending list and its
         counts while that evidence is unchanged, and comes back by itself when it changes. This is a review
-        acknowledgement only: it never moves, detaches or merges anything, decides nothing, and is never identity
+        acknowledgment only: it never moves, detaches or merges anything, decides nothing, and is never identity
         evidence. When the card is no longer such a card, or its evidence is no longer what fingerprint describes,
         nothing is recorded and the request is refused as out of date (metadata_match_stale).
       security: [{ bearerAuth: [] }]
@@ -6458,7 +6613,7 @@ paths:
         schema: { type: string, format: uuid }
     post:
       operationId: applyAssistedPreview
-      summary: Apply reviewed non-conflicting proposals through a durable cancellable job
+      summary: Apply reviewed non-conflicting proposals through a durable cancelable job
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -6499,19 +6654,54 @@ paths:
         '403': { $ref: '#/components/responses/CommandForbidden' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/v1/libraries/{libraryId}/webhooks/whisparr:
+  /api/v1/libraries/{libraryId}/webhooks/library-change:
     parameters:
       - $ref: '#/components/parameters/LibraryID'
+      - name: format
+        in: query
+        required: false
+        description: Body format. Omit for LibraryChangeWebhookRequest; `arr` accepts an *arr (Radarr, Sonarr and compatible) webhook body.
+        schema: { type: string, enum: [arr] }
     post:
-      operationId: receiveWhisparrWebhook
-      summary: Queue a selective scan for a path delivered by Whisparr
-      description: Requires the dedicated scan:trigger automation scope. The translated path must resolve inside an enabled filesystem source. This job inventories only the delivered file or directory and never marks unvisited library files missing; downstream inspection, fingerprinting, artwork, and metadata work continues asynchronously.
+      operationId: receiveLibraryChangeWebhook
+      summary: Queue selective scans for changed library paths
+      description: Requires the dedicated scan:trigger automation scope. Each path, after path mapping, must resolve inside an enabled filesystem source. Each queued job inventories only that file or directory and never marks unvisited library files missing. A `test` event scans nothing; a `deleted` path that no longer exists is skipped. The key is `idempotencyKey`, else the X-Webhook-ID header, else the event and file identity.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/WhisparrWebhookRequest' }
+            schema:
+              anyOf:
+                - $ref: '#/components/schemas/LibraryChangeWebhookRequest'
+                - $ref: '#/components/schemas/ArrWebhookRequest'
+      responses:
+        '200':
+          description: Nothing new to queue; existing idempotent jobs are listed.
+          content: { application/json: { schema: { $ref: '#/components/schemas/LibraryChangeWebhookResult' } } }
+        '202':
+          description: At least one durable path scan job accepted.
+          content: { application/json: { schema: { $ref: '#/components/schemas/LibraryChangeWebhookResult' } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '422': { $ref: '#/components/responses/InvalidRequest' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/libraries/{libraryId}/webhooks/whisparr:
+    parameters:
+      - $ref: '#/components/parameters/LibraryID'
+    post:
+      operationId: receiveWhisparrWebhook
+      deprecated: true
+      summary: Deprecated; use receiveLibraryChangeWebhook with format=arr
+      description: Deprecated alias, removed in the next API release. Takes an *arr webhook body and queues a scan of its first path only. Requires the dedicated scan:trigger automation scope. The translated path must resolve inside an enabled filesystem source. This job inventories only the delivered file or directory and never marks unvisited library files missing; downstream inspection, fingerprinting, artwork, and metadata work continues asynchronously.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ArrWebhookRequest' }
       responses:
         '200':
           description: Existing idempotent path scan job.
@@ -7013,7 +7203,7 @@ paths:
         schema: { type: string, format: uuid }
     post:
       operationId: retryExtensionOperationalJob
-      summary: Retry a failed or cancelled extension task as a new durable child job
+      summary: Retry a failed or canceled extension task as a new durable child job
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -8615,7 +8805,7 @@ components:
         The account the client removes these records for (see ExpectedAccount). A shared session can switch account after
         the client last checked it; when present, Core answers 409 account_mismatch for another account before the
         user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous
-        behaviour.
+        behavior.
       schema: { $ref: '#/components/schemas/ExpectedAccount' }
     ProblemReportExpectedAccountQuery:
       name: expectedAccount
@@ -8634,7 +8824,7 @@ components:
         The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the
         client last checked it; when present, Core answers 409 account_mismatch for another account, after the
         clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now
-        signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+        signed in. A malformed value answers 400. Omit it to keep the previous behavior.
       schema: { $ref: '#/components/schemas/ExpectedAccount' }
     ClearGenerationQuery:
       name: clearGeneration
@@ -9113,9 +9303,69 @@ components:
             provider's endpoint host and the image hosts an administrator approved for it.
         maxRequests: { type: integer, minimum: 1, maximum: 16 }
         maxRequestBytes: { type: integer, format: int64, minimum: 0, maximum: 1048576 }
-        maxResponseBytes: { type: integer, format: int64, minimum: 1, maximum: 8388608 }
+        maxResponseBytes:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 16777216
+          description: >-
+            The per-response HTTP budget. For a metadata provider it is separate from the connection's
+            result limit, which bounds the plugin's answer.
         timeoutSeconds: { type: integer, minimum: 1, maximum: 30 }
         maxRedirects: { type: integer, minimum: 0, maximum: 3 }
+        credentialPlacements:
+          type: array
+          maxItems: 8
+          description: >-
+            Metadata providers only. Where the broker sends the provider credential bound to one of the
+            extension's own credentialHandles: exactly one of a request header (with an optional value
+            prefix) or a query parameter. The handles provider-bearer, provider-api-key and
+            provider-query-api-key keep their fixed placements and cannot be listed.
+          items: { $ref: '#/components/schemas/ExtensionCredentialPlacement' }
+        requestPacing:
+          type: array
+          maxItems: 16
+          description: >-
+            The minimum interval between this extension's requests to a host, across every invocation.
+          items: { $ref: '#/components/schemas/ExtensionRequestPacing' }
+        administratorBaseUrl:
+          type: boolean
+          description: >-
+            The provider endpoint is a base URL an administrator enters for a self-hosted service. Requests
+            to its host must stay under its path and follow no redirects. Requires providerEndpointHosts and
+            maxRedirects 0. The URL must be https on the default port with a domain name, and every
+            connection is still checked for a public address, unless administratorBaseUrlLocalNetwork applies.
+        administratorBaseUrlLocalNetwork:
+          type: boolean
+          description: >-
+            Requires administratorBaseUrl. A connection whose administrator confirms localNetwork may use
+            http or https, any port, and an internal address, including loopback and link-local. Every
+            connection is checked when dialed: instance-metadata, unspecified, multicast and broadcast
+            addresses and Velvet's own ports on this host are refused.
+    ExtensionConnectionOption:
+      type: object
+      additionalProperties: false
+      required: [key, label]
+      properties:
+        key: { type: string, pattern: '^[a-z][A-Za-z0-9]{0,39}$' }
+        label: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 300 }
+    ExtensionCredentialPlacement:
+      type: object
+      additionalProperties: false
+      required: [handle]
+      properties:
+        handle: { type: string, pattern: '^[a-z][a-z0-9._-]{0,63}$' }
+        header: { type: string, minLength: 1, maxLength: 80, pattern: "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$" }
+        query: { type: string, pattern: '^[a-z][a-z0-9_]{0,31}$' }
+        prefix: { type: string, maxLength: 32, description: 'Header placements only: text sent before the credential.' }
+    ExtensionRequestPacing:
+      type: object
+      additionalProperties: false
+      required: [host, minIntervalMs]
+      properties:
+        host: { type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,118}[a-z0-9])$', maxLength: 120 }
+        minIntervalMs: { type: integer, minimum: 1, maximum: 60000 }
     ExtensionBrokerCapability:
       type: string
       enum: ['job:submit', 'media-sample:read', 'relationship-proposal:write', 'vector-store:own', 'face-inference:run', 'metadata-evidence:read']
@@ -9190,6 +9440,11 @@ components:
           uniqueItems: true
           maxItems: 4
           items: { type: string, minLength: 1, maxLength: 2048 }
+        connectionOptions:
+          type: array
+          maxItems: 8
+          description: Metadata providers only. Per-connection switches, off by default; Core sends the enabled keys to the plugin as provider.options.
+          items: { $ref: '#/components/schemas/ExtensionConnectionOption' }
         migrations:
           type: array
           maxItems: 1000
@@ -9674,6 +9929,9 @@ components:
         clipsAvailable:
           type: boolean
           description: Whether the personal provider stores saved clips (home-rails.v8). Missing or false means hide them.
+        timedActionChoicesAvailable:
+          type: boolean
+          description: Whether the personal provider stores timed-action variant choices (home-rails.v9). Missing or false means keep them on the device.
         syncAvailable:
           type: boolean
           description: Whether the explicitly server-storing user-data provider supports atomic revision/idempotency synchronization (home-rails.v6). Missing means unsupported; never queue device-only data for upload.
@@ -10868,6 +11126,23 @@ components:
             The scene's stable number for players that key state by a number (DeoVR's video id). Assigned on
             the first scene read, never reused or changed; resolve it with resolveSceneNumber. Absent on older
             servers.
+        credits:
+          type: array
+          maxItems: 200
+          description: >-
+            Cast and crew from the best-ranked provider that sends them, on scene reads. A credit links to a
+            performer only when its provider person ID is that performer's alias. Absent on older servers and
+            when the scene has none.
+          items: { $ref: '#/components/schemas/SceneCredit' }
+    SceneCredit:
+      type: object
+      additionalProperties: false
+      required: [role, name]
+      properties:
+        role: { type: string, enum: [cast, director, writer, producer] }
+        name: { type: string, minLength: 1, maxLength: 240 }
+        character: { type: string, maxLength: 240, description: Cast only. }
+        performerId: { type: string, format: uuid, description: The known performer this credit's provider person ID names. }
     ResumeInput:
       type: object
       additionalProperties: false
@@ -10965,7 +11240,7 @@ components:
         an OIDC user or `device` NUL id for a device token. When present, Core compares it with the authenticated principal before the
         user-data provider is invoked and answers 409 account_mismatch when they differ, so a change queued for one account is never
         applied to the account a shared session has since switched to. Issuer and subject are used exactly as they are, without
-        trimming. Omit it to keep the previous behaviour; a present value that is not 64 lowercase hex digits, including an empty
+        trimming. Omit it to keep the previous behavior; a present value that is not 64 lowercase hex digits, including an empty
         string or null, is invalid_request.
     UserSettings:
       type: object
@@ -11363,7 +11638,7 @@ components:
     StereoPreviewLayout:
       type: object
       additionalProperties: false
-      description: Layout of a stereo preview clip. The left eye fills the left half of the frame and the right eye the right half, each eyeWidth by eyeHeight. With crop centre (equirectangular and fisheye sources) each eye is the square centre of the source eye, cropDegrees across and down, measured against the lens's field of view. With crop full_eye (stereo 3D films) each eye is the whole source eye scaled to fit, keeping its aspect, and cropDegrees is absent. The clip is H.264 with no audio, sampled like the preview.
+      description: Layout of a stereo preview clip. The left eye fills the left half of the frame and the right eye the right half, each eyeWidth by eyeHeight. With crop centre (equirectangular and fisheye sources) each eye is the square center of the source eye, cropDegrees across and down, measured against the lens's field of view. With crop full_eye (stereo 3D films) each eye is the whole source eye scaled to fit, keeping its aspect, and cropDegrees is absent. The clip is H.264 with no audio, sampled like the preview.
       required: [packing, crop, eyeWidth, eyeHeight, sourceProjection, sourceStereoLayout]
       properties:
         packing: { type: string, enum: [side_by_side] }
@@ -11881,6 +12156,17 @@ components:
         bindingOffsetMs: { type: integer, format: int64 }
         parserVersion: { type: string, minLength: 1, maxLength: 40 }
         detectedVersion: { type: string, maxLength: 40 }
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
+        label: { type: string, maxLength: 64 }
+        isDefault: { type: boolean, description: The script a player picks for this axis unless the viewer chooses another. }
+    TimedActionDeviceLink:
+      type: object
+      additionalProperties: false
+      required: [url, csvUrl, expiresAt]
+      properties:
+        url: { type: string, format: uri, maxLength: 512 }
+        csvUrl: { type: string, format: uri, maxLength: 512 }
+        expiresAt: { type: string, format: date-time }
     PlaybackPresentation:
       type: object
       additionalProperties: false
@@ -12255,7 +12541,7 @@ components:
           type: object
           additionalProperties: false
           description: >-
-            The first video stream's inspected colour properties in FFprobe's names (for example primaries
+            The first video stream's inspected color properties in FFprobe's names (for example primaries
             bt2020, transfer smpte2084, matrix bt2020nc, range tv). Absent fields are unknown.
           properties:
             primaries: { type: string, maxLength: 24 }
@@ -12302,6 +12588,9 @@ components:
       properties:
         assetId: { type: string, format: uuid }
         axis: { $ref: '#/components/schemas/TimedActionAxis' }
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
+        label: { type: string, maxLength: 64 }
+        isDefault: { type: boolean }
         status:
           type: string
           enum: [playable, invalid]
@@ -12329,6 +12618,34 @@ components:
     TimedActionAxis:
       type: string
       enum: [stroke, surge, sway, twist, roll, pitch, vibrate, valve, suction, lubricate]
+    TimedActionVariant:
+      type: string
+      description: One of up to four scripts on an axis; a rendition holds at most ten in all. Empty is the unnamed script.
+      maxLength: 40
+      pattern: '^([a-z0-9][a-z0-9-]{0,39})?$'
+    TimedActionChoice:
+      type: object
+      additionalProperties: false
+      required: [axis, variant, updatedAt]
+      properties:
+        axis: { $ref: '#/components/schemas/TimedActionAxis' }
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
+        updatedAt: { type: string, format: date-time }
+    TimedActionChoiceList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/TimedActionChoice' }
+    TimedActionChoiceInput:
+      type: object
+      additionalProperties: false
+      required: [variant]
+      properties:
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
     RenditionTimedActionList:
       type: object
       additionalProperties: false
@@ -12346,6 +12663,9 @@ components:
         assetId: { type: string, format: uuid }
         axis: { $ref: '#/components/schemas/TimedActionAxis' }
         previousAxis: { $ref: '#/components/schemas/TimedActionAxis' }
+        variant: { $ref: '#/components/schemas/TimedActionVariant' }
+        label: { type: string, maxLength: 64 }
+        isDefault: { type: boolean, description: Make this the axis default. Omit to keep the current choice. }
         bindingOffsetMs:
           type: integer
           format: int64
@@ -13246,6 +13566,15 @@ components:
           description: End of the provider's active Provider Hold, set when the provider asked Core to wait; null when it is not held. No run is queued for a held provider until then, unless an administrator clears the hold.
           type: [string, 'null']
           format: date-time
+        localNetworkConfirmedAt:
+          type: string
+          format: date-time
+          description: When an administrator allowed this plugin connection's base URL on the local network. Absent otherwise.
+        connectionOptions:
+          type: array
+          maxItems: 8
+          description: The plugin connection options turned on. Absent on older servers.
+          items: { type: string, pattern: '^[a-z][A-Za-z0-9]{0,39}$' }
         attribution: { type: string, minLength: 1, maxLength: 500 }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
@@ -13371,14 +13700,32 @@ components:
       properties:
         provider:
           type: string
-          enum: [stashdb, theporndb, fansdb, tmdb, timestamp_trade, babepedia, boobpedia, javdb]
-          description: Every preset is plugin-backed. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
+          enum: [stashdb, theporndb, fansdb, tmdb, timestamp_trade, babepedia, boobpedia, javdb, plugin]
+          description: Every preset is plugin-backed. plugin connects the installed metadata provider plugin named by pluginId in this library only, following its manifest; its setup test checks that the plugin is ready and that the request matches what the manifest declares, without contacting the provider. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
         apiKey:
           type: string
           maxLength: 4096
           writeOnly: true
-          description: Required for stashdb, theporndb, fansdb, and tmdb. timestamp_trade, babepedia, boobpedia, and javdb need none and accept an empty value.
-        endpoint: { type: string, maxLength: 2048 }
+          description: Required for stashdb, theporndb, fansdb, and tmdb. timestamp_trade, babepedia, boobpedia, and javdb need none and accept an empty value. For plugin it is required exactly when the plugin's manifest declares credential handles.
+        pluginId:
+          type: string
+          maxLength: 160
+          pattern: '^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$'
+          description: Required for plugin and rejected for every other provider.
+        endpoint:
+          type: string
+          maxLength: 2048
+          description: For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment, unless localNetwork); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
+        localNetwork:
+          type: boolean
+          default: false
+          description: For plugin only, when the manifest declares administratorBaseUrlLocalNetwork. The administrator confirms that Velvet may connect to this base URL on the local network. Recorded with the connection.
+        connectionOptions:
+          type: array
+          maxItems: 8
+          uniqueItems: true
+          description: For plugin only. Connection options from the manifest to turn on; all are off by default.
+          items: { type: string, pattern: '^[a-z][A-Za-z0-9]{0,39}$' }
         acceptTerms: { type: boolean }
         includeImages: { type: boolean }
         includeFingerprints:
@@ -15219,7 +15566,7 @@ components:
           enum: [identifying, identified]
           description: >-
             identifying until the bounded identification finishes; then identified, with error set if any
-            command failed (what was learnt before the failure is kept, and flags it would have settled are
+            command failed (what was learned before the failure is kept, and flags it would have settled are
             null).
         error:
           type: string
@@ -15717,24 +16064,71 @@ components:
       properties:
         idempotencyKey: { type: string, minLength: 1, maxLength: 128 }
         parentJobId: { type: string, format: uuid }
-    WhisparrWebhookRequest:
+    LibraryChangeEvent:
+      type: string
+      description: What changed. For `renamed`, send the new paths.
+      enum: [added, upgraded, renamed, deleted, changed, test]
+    LibraryChangeWebhookRequest:
       type: object
-      description: Whisparr webhook payload. Velvet accepts a top-level path or the standard movieFile.path, movie.path, or movie.folderPath fields and ignores unrelated Whisparr fields.
+      description: Provider-neutral library-change webhook body.
+      additionalProperties: false
+      required: [event]
+      properties:
+        event: { $ref: '#/components/schemas/LibraryChangeEvent' }
+        paths:
+          type: array
+          description: Absolute changed file or directory paths in the sender's namespace. Required unless the event is `test`.
+          maxItems: 100
+          items: { type: string, minLength: 1, maxLength: 4096 }
+        idempotencyKey: { type: string, minLength: 1, maxLength: 96 }
+    LibraryChangeWebhookResult:
+      type: object
+      additionalProperties: false
+      required: [accepted, event, jobs, skippedPaths]
+      properties:
+        accepted: { type: boolean }
+        event: { $ref: '#/components/schemas/LibraryChangeEvent' }
+        jobs:
+          type: array
+          description: One path scan job per scanned path.
+          items: { $ref: '#/components/schemas/OperationalJob' }
+        skippedPaths:
+          type: integer
+          minimum: 0
+          description: Paths of a `deleted` event that no longer exist.
+    ArrWebhookRequest:
+      type: object
+      description: >-
+        *arr webhook body. Core scans the top-level path, movieFile.path, episodeFile.path,
+        episodeFiles[].path and renamed file paths; with none, the movie or series folder.
+        eventType Test is a connection test; Download is added (upgraded with isUpgrade);
+        Rename is renamed; any *Delete event is deleted. Other fields are ignored.
       additionalProperties: true
       properties:
         eventType: { type: string, maxLength: 80 }
+        isUpgrade: { type: boolean }
         path: { type: string, maxLength: 4096 }
-        movieFile:
-          type: object
-          additionalProperties: true
-          properties:
-            path: { type: string, maxLength: 4096 }
+        movieFile: { $ref: '#/components/schemas/ArrWebhookFile' }
+        episodeFile: { $ref: '#/components/schemas/ArrWebhookFile' }
+        episodeFiles: { type: array, items: { $ref: '#/components/schemas/ArrWebhookFile' } }
+        renamedMovieFiles: { type: array, items: { $ref: '#/components/schemas/ArrWebhookFile' } }
+        renamedEpisodeFiles: { type: array, items: { $ref: '#/components/schemas/ArrWebhookFile' } }
         movie:
           type: object
           additionalProperties: true
           properties:
             path: { type: string, maxLength: 4096 }
             folderPath: { type: string, maxLength: 4096 }
+        series:
+          type: object
+          additionalProperties: true
+          properties:
+            path: { type: string, maxLength: 4096 }
+    ArrWebhookFile:
+      type: object
+      additionalProperties: true
+      properties:
+        path: { type: string, maxLength: 4096 }
     OperationalJobEvent:
       type: object
       additionalProperties: false

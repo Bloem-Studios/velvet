@@ -576,7 +576,7 @@ class AccountSyncOutbox(scope: OfflineScope, private val storage: OfflineDocumen
         }
     }
     /** Sends due operations in order. Authority is checked before each claim and again
-     * immediately before each transport call. Cancelling [cancellation] or interrupting
+     * immediately before each transport call. Canceling [cancellation] or interrupting
      * the calling thread cancels the in-flight request and stops before the next
      * operation, throwing [java.util.concurrent.CancellationException]; the interrupted
      * operation stays pending under the same identity. [onAcknowledged] runs after each
@@ -604,7 +604,7 @@ class AccountSyncOutbox(scope: OfflineScope, private val storage: OfflineDocumen
      * [adoptConfirmedLowerGeneration] (also [pendingLowerRefusals]); the category's epoch rises and its
      * server values and conflict copies go. Each claim records the epochs: the answer to a send whose
      * category's epoch moved meanwhile teaches nothing about it and stores nothing (no conflict copy, no
-     * receipt, no acknowledgement); the operation goes back to the queue. Applied and conflict answers adopt
+     * receipt, no acknowledgment); the operation goes back to the queue. Applied and conflict answers adopt
      * greater generations the same way. */
     fun flush(transport: (AccountSyncMutation,AccountSyncCancellation)->AccountSyncResult, authority: ()->AccountSyncAuthority,
         clock: ()->Long = System::currentTimeMillis, maximum: Int = 100, cancellation: AccountSyncCancellation = AccountSyncCancellation(),
@@ -649,7 +649,7 @@ class AccountSyncOutbox(scope: OfflineScope, private val storage: OfflineDocumen
             val lease=requireNotNull(entry.leaseOwner)
             // The claim waited on storage. Admit again immediately before sending, so a
             // policy that expired or stopped allowing offline storage meanwhile, or a
-            // cancelled caller, never sends under the earlier admission.
+            // canceled caller, never sends under the earlier admission.
             val sendAt=clock();val sending=authority()
             try {
                 stopIfCancelled(cancellation);admit(sending,sendAt)
@@ -686,7 +686,7 @@ class AccountSyncOutbox(scope: OfflineScope, private val storage: OfflineDocumen
                 // An interrupted thread can't take FileOfflineStorage's channel lock, so the
                 // release runs with the flag cleared; a failure is thrown, not hidden.
                 if(!retired) releaseUninterrupted(entry.id,lease,true,clock())
-                stopIfCancelled(cancellation);throw java.util.concurrent.CancellationException("Account sync flush cancelled")
+                stopIfCancelled(cancellation);throw java.util.concurrent.CancellationException("Account sync flush canceled")
             }
             if(failure?.code=="withheld") {
                 if(gate.sent) {
@@ -794,7 +794,7 @@ class AccountSyncOutbox(scope: OfflineScope, private val storage: OfflineDocumen
         }
     }
     private fun stopIfCancelled(cancellation: AccountSyncCancellation) {
-        if(cancellation.isCancelled || Thread.currentThread().isInterrupted) throw java.util.concurrent.CancellationException("Account sync flush cancelled")
+        if(cancellation.isCancelled || Thread.currentThread().isInterrupted) throw java.util.concurrent.CancellationException("Account sync flush canceled")
     }
     /** [release] with the thread's interrupt flag cleared, restoring it afterwards. */
     private fun releaseUninterrupted(id: String, lease: String, sent: Boolean, now: Long) {

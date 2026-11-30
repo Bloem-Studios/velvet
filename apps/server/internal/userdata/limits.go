@@ -53,7 +53,7 @@ func decodeLimitRefusal(payload json.RawMessage, contract string, request Reques
 	}
 	invalid := errors.New("user-data limit refusal is outside the contract")
 	category, maximum := limitOf(request)
-	if contract != ContractV8 || category == "" || answer.Category == nil || *answer.Category != category ||
+	if (contract != ContractV8 && contract != ContractV9) || category == "" || answer.Category == nil || *answer.Category != category ||
 		generations == nil {
 		return invalid
 	}

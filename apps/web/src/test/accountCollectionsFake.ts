@@ -3,7 +3,7 @@
 //
 //   vi.mock('<path>/platform/velvet/accountCollectionsSdk', () => import('<path>/test/accountCollectionsFake'));
 //
-// It mirrors the documented Core behaviour (idempotent favorites keeping the earliest time,
+// It mirrors the documented Core behavior (idempotent favorites keeping the earliest time,
 // whole settings documents, playlists keeping creation and item times, history counting plays).
 // Scenes in `hiddenScenes` are outside the caller's Account Scope: their playlist entries answer
 // as Unavailable Entries, and an entry sent back by its id alone keeps its stored scene.

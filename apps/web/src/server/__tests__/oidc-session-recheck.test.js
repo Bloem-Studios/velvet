@@ -277,7 +277,7 @@ describe('OIDC session provider re-check', () => {
     expect(refreshTokenGrant).not.toHaveBeenCalled();
   });
 
-  it('honours a custom absolute session age', async () => {
+  it('honors a custom absolute session age', async () => {
     const store = createSessionStore({
       s1: recheckSession({ tokens: { access_token: 'access-1' } }),
     });

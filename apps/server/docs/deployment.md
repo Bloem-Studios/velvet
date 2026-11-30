@@ -1,17 +1,27 @@
 # Self-hosted deployment
 
-Velvet Server does not require a Velvet-operated cloud service. The supplied Compose deployment
-runs the server with PostgreSQL, ephemeral Valkey, one persistent Velvet directory, and one
-read-only parent media mount.
+Velvet Server does not require a Velvet-operated cloud service. This page covers the Server-only
+Compose file in `apps/server` (`compose.yaml`): the server with PostgreSQL, ephemeral Valkey, one
+persistent Velvet directory, and one read-only parent media mount. To run Velvet with the Web app,
+use the [root install guide](../../../README.md#install) and [`deploy/compose`](../../../deploy/compose/README.md).
 
 ## Start and verify
+
+From `apps/server`:
 
 ```sh
 cp .env.example .env
 # Edit .env and set VELVET_MEDIA_PATH and VELVET_POSTGRES_PASSWORD first.
-docker compose up -d --build
+docker compose build --build-arg BUNDLED_PLUGINS=optional
+docker compose up -d
 docker compose ps
 ```
+
+The production image must bundle the first-party plugins from a `velvet-plugins` checkout
+(`docker build --build-context velvet-plugins=<checkout> .`). `BUNDLED_PLUGINS=optional` builds
+without them for a local image that is never released; its migrated providers then report their
+plugin as not installed. To run a published image instead, set `VELVET_SERVER_IMAGE` in `.env` and
+use `docker compose pull`.
 
 Before starting the deployment, set `VELVET_MEDIA_PATH` in `.env` to an existing highest safe
 common parent of the media folders. Compose fails instead of creating an empty source directory
@@ -35,13 +45,13 @@ Local storage remains the default; the optional Compose overlay affects only new
 Compose fixes the container listen address and uses the private PostgreSQL service by default.
 Set `VELVET_POSTGRES_PASSWORD` through the local `.env` file or an operator-owned secret mechanism;
 never commit a production password or DSN. `PUID` and `PGID` select the non-root host identity that
-writes `./data`; the short-lived initialization container creates and assigns the four persistent
+writes `./data`; the short-lived initialization container creates and assigns its persistent
 subdirectories before the server starts. Operators can also set `VELVET_LOG_LEVEL` and
 `VELVET_SHUTDOWN_TIMEOUT`.
 
-Valkey is intentionally ephemeral and stores no customer media or durable catalog state. It is the
-deployment boundary for hot coordination and caching as those integrations land; losing it must
-never lose a library. PostgreSQL remains the durable structured source of truth.
+In this Server-only Compose file Valkey is ephemeral (`--appendonly no`) and the server gets no
+`VELVET_REDIS_URL`. The `deploy/compose` stack persists Valkey and uses it for caches and sessions.
+Losing Valkey never loses a library: PostgreSQL holds the durable state.
 
 Service images: `.env.example` names the PostgreSQL, Valkey and initialization images
 (`VELVET_POSTGRES_IMAGE`, `VELVET_VALKEY_IMAGE`, `VELVET_INIT_IMAGE`) by the same tag and digest as
@@ -100,7 +110,8 @@ Jellyfin/Emby players and DeoVR sign in with a username and a 12-character code 
 account creates under Settings → Devices (`createDeviceCredential`). Core owns them:
 
 - **Configuration.** Set `VELVET_DEVICE_CREDENTIAL_KEY` to a base64-encoded 32-byte key
-  (`openssl rand -base64 32`) and `VELVET_PROTOCOL_SERVICE_TOKEN` in both Core and the Web gateway.
+  (`openssl rand -base64 32`) on Core, and the same `VELVET_PROTOCOL_SERVICE_TOKEN` on Core and the
+  Web gateway.
   Without the key the credential operations answer `503 device_credentials_unavailable` and no
   credential is accepted. Demo mode rejects the key. `VELVET_DEVICE_OWNER_REVALIDATE_DAYS` (1 to
   365, default 30) is how long credentials keep working after their owner's last request to Core
@@ -149,7 +160,7 @@ account creates under Settings → Devices (`createDeviceCredential`). Core owns
   from the protocol service. Each exhausted budget is audited once per window as
   `device_credential.authenticate` / `failure_burst` with an opaque key; creation and revocation are
   audited with the credential id. Codes are never stored, logged or audited.
-- **Paired players** (Jellyfin plan piece 2). A player can also be paired instead of
+- **Paired players.** A player can also be paired instead of
   typing a username and code made in Settings: with a one-time **pairing code** the signed-in user
   makes under Settings → Devices → *Pair a device* (`createDevicePairingCode`; 12 characters
   grouped in fours, redeemable once within 15 minutes, at most five unused per account), or by
@@ -207,8 +218,9 @@ account creates under Settings → Devices (`createDeviceCredential`). Core owns
   holds no client secret, so HS256 logout tokens are refused and the gateway answers the provider
   `400`). Without OIDC or `VELVET_DEVICE_CREDENTIAL_KEY` the operation answers `503`. With the
   setting off the gateway never calls it.
-- **What a player cannot do.** Core never treats a player credential as download authority: the
-  Jellyfin adapter refuses original downloads to players (`403`).
+- **Downloads.** Core lets a player download an original only while the owner's client policy
+  allows downloads and original media. The Web Jellyfin adapter answers `403` to a player's
+  download request even with `JELLYFIN_ENABLE_DOWNLOADS=true`.
 - **Device class.** Player calls carry `Velvet-Device-Class: protocol`, so a `protocol` device-class
   rule in the client policy applies to them.
 
@@ -225,8 +237,10 @@ sampled per direct client address; Velvet does not trust forwarded-address heade
 
 ### VR playback
 
-VR playback works through the DeoVR app with no extra setup: sign in from DeoVR with a `deovr`
-media player credential (above). Velvet Web has no in-browser VR player.
+VR playback goes through the DeoVR app. The DeoVR adapter is off in the standard stack: set
+`VR_ENABLED=true` and `VELVET_SERVER_CATALOG_TOKEN` on Web (for example in a Compose override), then
+sign in from DeoVR with a `deovr` media player credential (above). Velvet Web has no in-browser VR
+player.
 
 ### Personalization PIN
 
@@ -252,7 +266,7 @@ once per budget and window. Neither the log nor the audit event carries the PIN 
 Behind the Web gateway every browser reaches the server from the gateway's address, so a few signed-in
 people spending their own budgets would empty that one address budget for everyone. Name the gateway in
 `VELVET_WEB_GATEWAY_PEERS` (IP addresses, CIDR prefixes or DNS names such as the Compose service
-`velvet-web`, which the compose stack in `deploy/rc` sets by default; names are re-resolved every 30
+`velvet-web`, which the compose stack in `deploy/compose` sets by default; names are re-resolved every 30
 seconds). Requests from it are then not charged to the server's address budget; the gateway limits verify
 attempts per client address (30 per 15 minutes) for browsers and for native clients it proxies. Only the
 direct TCP peer is compared by the server, and forwarded-address headers are never trusted there. The
@@ -261,7 +275,7 @@ gateway keys its budget on its own direct peer too, never on hop-count `trust pr
 then the reverse proxy, so Web's port must be reachable only by the proxy) or Web's `VELVET_WEB_TRUSTED_PROXIES` (listed addresses; with behind-proxy, a CDN's
 egress ranges). With `VELVET_WEB_PROXY_SECRET_FILE`, the proxy must also prove each hop with a
 shared value in one request header, which Web strips before forwarding; requests without it are keyed on
-the direct peer. All are unset by default; see `deploy/rc/README.md`. Native API paths in a non-canonical
+the direct peer. All are unset by default; see `deploy/compose/README.md`. Native API paths in a non-canonical
 spelling (an encoded unreserved character or separator, a dot or empty segment) are refused before any
 budget is checked. Native clients that reach the server directly keep the server's per-address cap.
 
@@ -311,8 +325,9 @@ and `go tool pprof -http=: heap.pprof`. The server's 30-second write timeout rej
 `trace` requests at or above 30 seconds, so pass an explicit shorter window such as `?seconds=20`
 (and keep it below any reverse-proxy timeout). Turn pprof off again after diagnosis.
 
-Metadata provider credentials must be supplied as environment secrets whose names begin with
-`VELVET_METADATA_`; provider records store only that environment-variable reference. Creating a
+Metadata provider API keys saved in Velvet are encrypted with `VELVET_METADATA_CREDENTIAL_KEY`; a
+provider can instead reference an environment variable whose name begins with `VELVET_METADATA_`.
+The API never returns key values. Creating a
 provider never enables outbound traffic. An administrator must explicitly enable outbound access,
 and must separately opt into draft or fingerprint transfer. Runs enforce the configured HTTPS
 endpoint, field allowlist, timeout, retry count, and decompressed result-size limit; redirects are
@@ -325,13 +340,23 @@ The supplied image ships BtbN FFmpeg-Builds' static GPL build of upstream FFmpeg
 architecture by SHA-256 as recorded in `internal/buildinfo/ffmpeg.lock.json`; FFmpeg is not compiled
 in the image, and no distribution FFmpeg package is installed. It links only glibc and libgcc.
 
+The media and runtime layers come from velvet-base
+([Velvet-Project/velvet-base](https://github.com/Velvet-Project/velvet-base),
+`ghcr.io/velvet-project/velvet-base`), built and published from its own repository with dated tags.
+`apps/server/Dockerfile` starts from it pinned by tag and index digest, so a server build only adds
+the server's static binaries and license texts. The server build fails unless the base's
+`/usr/share/velvet/ffmpeg.lock.json` carries the same pins as `internal/buildinfo/ffmpeg.lock.json`
+(its Stash parity records aside), so a base bump cannot change FFmpeg without the matching lock
+change here; the image then ships the server's lock. Everything below this paragraph describes what
+the base holds, unless it names the server.
+
 The image is distroless: its base is `gcr.io/distroless/cc-debian13`, pinned by digest (Debian 13's
 glibc, libgcc, libstdc++, OpenSSL, CA certificates and time zones, and the `nonroot` user 65532 that
 owns `/data`), and it has no shell, package manager or coreutils. Onto it the build copies the GPU
 runtimes the packaged FFmpeg opens when a device is present. Debian trixie's `mesa-va-drivers` (AMD
 and other Mesa VAAPI devices) comes on every architecture. On amd64 Intel's media stack comes too,
-built from pinned upstream source in the image build rather than taken from Debian
-(`docs/intel-media-stack.md`): the iHD VAAPI driver 26.3.5 in its free-kernel build, gmmlib, libva and
+built from pinned upstream source in the base's build rather than taken from Debian
+(velvet-base's `docs/intel-media-stack.md`): the iHD VAAPI driver 26.3.5 in its free-kernel build, gmmlib, libva and
 the VPL GPU runtime for QSV (Intel Tiger Lake and newer; Broadwell to Ice Lake use VAAPI through iHD;
 Intel GPUs older than Broadwell would need `i965-va-driver`, which is not installed, and use
 software). It installs under `/opt/velvet-media`. Mesa and the Intel stack are copied with every
@@ -341,19 +366,24 @@ copied alone, for idle-priority pHash frame grabs. Every copied package and its 
 `/usr/share/velvet/runtime-packages.txt`, so an image can be traced to the GPU userspace it ships;
 each one's copyright notice is installed at `/usr/share/doc/<package>/copyright` and its dpkg record
 in `/var/lib/dpkg/status.d/`, beside the base's own, so image scanners see it.
-`scripts/runtime-rootfs.sh` does the copying, and the build checks the result from a Debian stage
-that holds the image's root filesystem: it runs the image's own dynamic linker in a chroot on every
-ELF file in it and fails on any library or symbol version it cannot find, fails if a shell, apt or
-dpkg is present, and runs the FFmpeg contract checks on the image's FFmpeg as its user. The image
-copies that stage's output (the linker cache, and `/usr/share/velvet/runtime-closure.txt`, the list
-of files checked), so no build of it skips the checks.
+velvet-base's `scripts/runtime-rootfs.sh` does the copying, and its build checks the result from a
+Debian stage that holds the base's root filesystem: it runs the base's own dynamic linker in a chroot
+on every ELF file in it and fails on any library or symbol version it cannot find, fails if a shell,
+apt or dpkg is present, and runs the FFmpeg contract checks (the lock's version, no nonfree parts,
+every codec, filter and hardware path Velvet uses, an H.264 encode read back) on the base's FFmpeg as
+its user. The server build checks its own root filesystem again the same way
+(`scripts/check-rootfs.sh`: every ELF file, the Velvet binaries included, through the base's linker
+cache; no shell, apt or dpkg; every recorded package with its notice), and runs the base's FFmpeg as
+the image's user. Each image copies its check stage's output
+(`/usr/share/velvet/runtime-closure.txt`, the list of files checked), so no build skips the checks.
 
-Security fixes reach the two halves differently. A rebuild upgrades the copied GPU packages to
-Debian's current versions (recorded in `runtime-packages.txt`, so two builds can be compared). The
-base's own packages (glibc, OpenSSL, the CA bundle, tzdata) change only when its pinned digest
-changes, so every release bumps the `gcr.io/distroless/cc-debian13` and `debian:trixie-slim` digests
-in the Dockerfile together; the build's linker check then fails if a copied library needs a newer
-glibc than the base has.
+Security fixes reach the two halves differently. Each velvet-base publish (weekly, and whenever its
+inputs change) upgrades the copied GPU packages to Debian's current versions (recorded in
+`runtime-packages.txt`, so two builds can be compared); the distroless packages (glibc, OpenSSL, the
+CA bundle, tzdata) change only when velvet-base bumps its pinned `gcr.io/distroless/cc-debian13`
+digest, and its linker check fails if a copied library needs a newer glibc than that has. The server
+picks either up only by moving its pinned velvet-base digest (in `apps/server/Dockerfile` and
+`scripts/deps/third-party-images.txt` together), so every release bumps it to the latest base.
 
 With no shell, `docker exec <container> sh` does not work. Run the image's binaries directly
 (`docker exec <container> /velvet-server healthcheck http://127.0.0.1:8080/readyz`, or
@@ -380,7 +410,7 @@ Any other argument prints usage to stderr and exits 2; it never starts a server.
 VAAPI picks each render node's own driver (no fixed `LIBVA_DRIVER_NAME`) from one directory,
 `LIBVA_DRIVERS_PATH=/opt/velvet-media/dri`: the built iHD driver and links to Mesa's. NVIDIA's
 libraries come from the host's driver through the NVIDIA container toolkit, which adds them to the
-image's linker configuration (`/etc/ld.so.conf.d`); see `docs/intel-media-stack.md` for why the
+image's linker configuration (`/etc/ld.so.conf.d`); see velvet-base's `docs/intel-media-stack.md` for why the
 distroless base does not get in its way. `scripts/media/hw-smoke.sh` checks VAAPI and QSV decodes of
 an image on a GPU host without a shell in it.
 Hardware video is vendor-neutral: NVIDIA (CUDA/NVENC), Intel and AMD on Linux (VAAPI),
@@ -433,7 +463,7 @@ never counts. See `docs/operations/background-admission.md`.
 `VELVET_HARDWARE_DEVICES` lists the devices the server may use (empty: all sensed) and
 `VELVET_BACKGROUND_HARDWARE_DEVICE` pins background decodes to one of them, or to `software`;
 playback prefers the strongest healthy encoder (NVIDIA, AMF, QSV, VAAPI, VideoToolbox, v4l2m2m).
-Background work (previews, sprites, stereo previews, seek videos, pHashes) uses a device's GPU only
+Background work (previews, sprites, stereo previews, seek videos) uses a device's GPU only
 where it is faster there: the first job of each source class (codec, bit depth, size) on a device
 times the operation's own graph on its source, on the GPU and in software (three alternated rounds,
 fastest of each), and the GPU is used only when it takes under 90% of software's time; a tie runs
@@ -459,15 +489,8 @@ Every device, its health and its graph per operation are listed at
 `/api/v1/system/media-devices` and on the Web admin Processing page. `scripts/gpu-smoke.sh` runs
 every operation on every device of a host and reports per-backend timing.
 
-Fingerprint frames are resized on the CPU on every backend: the GPU only decodes, and the frame is
-copied off in its own surface layout (VAAPI) or repacked without loss into the software decoder's
-pixel format (every other backend), so the shared CPU scale reads the same pixels. Each device's
-first pHash after a start is also computed in software: a device whose hash differs is not used
-for fingerprints again until the server restarts, and a device whose one-frame probe frame is not
-byte-identical to software's is never used for them. Two fingerprint jobs run at once while a GPU
-decodes them; one runs in software.
-The Intel media driver loaded at runtime is iHD 26.3.5, built from source in the image's free-kernel
-configuration (`docs/intel-media-stack.md`).
+The Intel media driver loaded at runtime is iHD 26.3.5, built from source in velvet-base's
+free-kernel configuration (velvet-base's `docs/intel-media-stack.md`).
 The build enables the redistributable GPL-compatible profile and rejects nonfree configuration.
 Generated thumbnails, scene/gallery covers, image thumbnails, and marker frames are written under
 `/data/generated`. Operators may tune the bounded
@@ -661,25 +684,10 @@ contract, preserving stable Core identifiers while allowing explicit source and 
 is also how an SQLite installation moves to PostgreSQL. Core runs on PostgreSQL only;
 `VELVET_DATABASE_DRIVER=sqlite` or `mysql` fails at startup.
 
-Extensions are not installed or enabled by default. The production image bundles recommended
-first-party plugins under `VELVET_BUNDLED_PLUGINS_DIR=/usr/share/velvet/plugins`, offered by
-first-run setup without network access; they install only after the administrator confirms.
-Once installed, a bundled plugin is upgraded on start to the newer version a later image ships when
-that version asks for nothing beyond its current grants (a newer generation of a contract it already
-declares counts as within them), and staged for review beside the running version when it asks for
-more; `VELVET_PLUGIN_AUTO_UPGRADE_BUNDLED=false` turns this off.
-Administrators manage plugin sources, choose an exact version, and review permissions before
-activation. The official source can be disabled but
-not deleted; override its URL with `VELVET_PLUGIN_OFFICIAL_SOURCE_URL`. Sources require HTTPS and
-public addresses. `VELVET_PLUGIN_ALLOW_LOOPBACK_HTTP=true` is only for loopback development servers.
-Source downloads verify the index SHA-256 and package envelope digest. Manual uploads require
-`acknowledgeUnlistedSource: true`. Legacy signing settings are ignored with one startup warning.
-See [extensions.md](extensions.md) for the source API, download limits and permission boundary.
-Each installed
-extension receives only its own directory; timestamp migration receipts and optional user data stay
-outside the Core PostgreSQL schema. Uninstall can retain that namespace for a later reinstall or
-explicitly delete it. Extension exports include owned data and migration receipts, never package
-binaries or runtime credentials.
+Restored extensions need review before activation. Each extension's owned data stays in its own
+directory, outside the Core schema; uninstall can keep it for a later reinstall or delete it.
+[Extensions](extensions.md) covers plugin sources, bundled plugins and their automatic upgrades,
+manual uploads, and owned-data exports.
 
 ## Upgrade and rollback
 
@@ -703,7 +711,7 @@ and no longer serves `POST /api/verify-pin`. Before upgrading, move the value to
 `VELVET_PERSONALIZATION_PIN` (or `VELVET_PERSONALIZATION_PIN_FILE`) and remove `STEALTH_PIN` from Web's
 environment; an unmoved PIN simply stops being asked for, and Web logs a startup error naming the
 leftover `STEALTH_PIN` (never its value). Verifying now needs a signed-in session and no longer accepts
-any input when no PIN is configured. Set `VELVET_WEB_GATEWAY_PEERS` to the gateway (the `deploy/rc`
+any input when no PIN is configured. Set `VELVET_WEB_GATEWAY_PEERS` to the gateway (the `deploy/compose`
 profile defaults to `velvet-web`). See [Personalization PIN](#personalization-pin).
 
 Schema migrations are embedded in the Velvet Server binary, run automatically, and are
@@ -773,7 +781,8 @@ GPU runtimes listed above, and VAAPI drivers are found through the image's `LIBV
 (`libfdk_aac`), which upstream FFmpeg treats as nonfree and incompatible with the GPL, so those builds
 cannot be redistributed under the GPL. Velvet therefore never downloads, copies or redistributes
 jellyfin-ffmpeg, in the image, CI artifacts or any Compose file (a contract test checks that nothing
-tracked fetches it); you obtain it yourself, under its licence. See `media/NOTICE.md`.
+tracked fetches it); you obtain it yourself, under its license. See the image's
+`/usr/share/licenses/velvet-server/NOTICE.md` (velvet-base's `media/NOTICE.md`).
 
 **What Velvet does with it.** Nothing is blocked: capability and GPU probes sense what the build
 offers, as they do for the packaged one. At start the server identifies the build once, in the
@@ -788,43 +797,13 @@ same as `ffmpeg`: both paths, version, build configuration, `packaged`, `supplie
 `stashParity` (`verified` only for the packaged build on an architecture whose
 Stash parity goldens CI runs against the image's own binaries, amd64 and arm64; `unverified` for any
 other build, because Velvet cannot know which build it is), `state` (`identifying` until identification
-finishes) and `error` when any identification command failed, with what was learnt before it kept. The public `GET /api/v1/system/info` keeps
+finishes) and `error` when any identification command failed, with what was learned before it kept. The public `GET /api/v1/system/info` keeps
 describing only the packaged build.
 
-**Stash parity.** pHashes must match Stash's for identification to work, and only the packaged
-build is verified, on both architectures. On amd64, CI's server-parity job runs the Stash parity
-goldens on every server change against the runtime image's own binaries. On both amd64 and arm64,
-the release workflow (`.github/workflows/release-container.yml`) runs them on a native runner
-(`ubuntu-24.04-arm` for arm64, no emulation) inside the very server image it then scans and
-publishes; the publish job needs both legs, so no image of either architecture is published unless
-its fingerprints matched Stash's. jellyfin-ffmpeg `8.1.3-Jellyfin` (portable linux64) was tested
-on 2026-11-18 by running the Stash parity goldens inside the image with it mounted as above: every
-fixture passed (oshash, MD5 and pHash of the nine video fixtures, Stash's refusal of the eight-byte
-file, and the lossless pHash fixture), and its
-stored fingerprints, sprite frames and ffprobe output were byte-identical to the packaged build's.
-That build is compatible. Another version or build may decode differently; Velvet keeps reporting it
-as `unverified`, and its pHashes may not match Stash's.
-
-**The arm64 golden job.** The release workflow's `container` job runs once per architecture. On
-arm64 it:
-
-- runs on GitHub's hosted `ubuntu-24.04-arm` runner, so the image builds and runs natively;
-- runs every step in the same digest-pinned Debian container as the amd64 jobs;
-- runs the goldens inside the release server image with `scripts/test-in-runtime-image.sh`, against
-  the image's own `/opt/velvet-media/bin/ffmpeg` and `ffprobe`, with a throwaway test PostgreSQL
-  for the two goldens that store fingerprints: `./internal/stashparity`, `./internal/fingerprint`
-  and `TestStashPHashCompatibilityFixture` in `./internal/generatedassets`;
-- requires every golden and each manifest fixture to pass, with no skip
-  (`scripts/check-parity-goldens.mjs`), as the amd64 job does.
-
-`artifacts.arm64.stashParity.verified` in `ffmpeg.lock.json` is true, and its `by` names that step.
-The deployment contract (`parityGoldensRunOn`, over `ci.yml` and `release-container.yml`) holds
-each architecture's flag to the workflows: a job on that architecture's runner that runs the goldens
-inside the image is required while the flag is true, and the flag must be false without one.
-Removing the arm64 leg therefore fails `make check` until the flag goes back to false.
-
-The same goldens passed inside a locally built arm64 runtime image on 2026-11-18 and again on
-2026-11-28 (9 tests and 20 fixture subtests: OSHash, MD5 and pHash of every manifest fixture).
+**Stash parity.** pHashes must match Stash's for identification to work. Only the packaged FFmpeg
+is verified: CI and the release workflow run the Stash parity goldens inside the release image on
+amd64 and arm64, and no image is published unless they pass. Velvet reports any other build as
+`unverified`; its pHashes may not match Stash's.
 
 ### Release evidence and diagnostics
 
@@ -844,21 +823,10 @@ evidence. Source builds and Docker-save bundles report that evidence as unavaila
 health. These are separate deliberately: image contents are reproducible, while device visibility
 and driver health are properties of the running host.
 
-The release conformance workflow boots the immutable-root image with `--network=none`, a read-only
-media mount, writable `/data`, and tmpfs scratch, against a PostgreSQL that also has no network and
-is reached only through its socket volume; upgrades the previous release fixture; waits for
-readiness; restarts it against the same database; refuses a newer schema without changing the
-database; validates offline Compose; and assembles the complete image bundle published with the release.
-
-The same gate runs the complete private server workflow from the production image on a Docker
-`--internal` network with no external gateway: real local OIDC setup and authorization, scanning
-and local identification, canonical browse, opaque HLS playback, generated artwork, backup and
-restore with a configured encryption key, and an upgrade from the previous release fixture.
-`strace -e trace=network` records connect, send, and receive operations for both the serving process
-and the isolated backup/restore CLI processes. The release fails if either attempts an IPv4 or IPv6
-destination outside the isolated server/OIDC network. CI publishes only a sanitized
-destination-count summary, never raw traces or catalog identifiers.
-Optional metadata providers, gallery downloads, Stash migration, submissions, telemetry, remote
+Release CI boots the image with no network, upgrades the previous release, and runs the full
+private workflow (sign-in, scan, browse, playback, artwork, encrypted backup and restore) on an
+isolated network; the release fails if the server or the backup CLI tries to reach any other
+address. Optional metadata providers, gallery downloads, Stash migration, submissions, telemetry, remote
 backup, and synchronization remain inactive unless an administrator separately configures and
 invokes the corresponding integration.
 

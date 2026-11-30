@@ -99,13 +99,13 @@ const formatScanStatus = (
     case 'running':
       return t`Scanning ${libraryName}`;
     case 'cancelling':
-      return t`Cancelling ${libraryName} scan`;
+      return t`Canceling ${libraryName} scan`;
     case 'completed':
       return t`${libraryName} scan completed`;
     case 'failed':
       return t`${libraryName} scan completed with errors`;
     case 'cancelled':
-      return t`${libraryName} scan cancelled`;
+      return t`${libraryName} scan canceled`;
   }
 };
 

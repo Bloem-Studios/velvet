@@ -75,13 +75,13 @@ const PeopleIdentificationAdmin: React.FC = () => {
       case 'running':
         return t`Running`;
       case 'cancelling':
-        return t`Cancelling`;
+        return t`Canceling`;
       case 'succeeded':
         return t`Succeeded`;
       case 'failed':
         return t`Failed`;
       case 'cancelled':
-        return t`Cancelled`;
+        return t`Canceled`;
       case 'review_proposed':
         return t`Review proposed`;
       case 'building':

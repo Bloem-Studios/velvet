@@ -91,7 +91,7 @@ func (database *Database) loadScanPresenceTx(ctx context.Context, tx *sql.Tx, sc
 }
 
 // discardUnresumableScanPresenceTx removes a terminal scan's presence unless the
-// scan was cancelled during verification, which a later scan may resume.
+// scan was canceled during verification, which a later scan may resume.
 func (database *Database) discardUnresumableScanPresenceTx(ctx context.Context, executor scanJobExecer, scanID string) error {
 	if _, err := executor.ExecContext(ctx, database.bind(`DELETE FROM scan_presence_batches WHERE scan_id=?
 		AND NOT EXISTS (SELECT 1 FROM scan_jobs WHERE id=? AND status=? AND phase IN (?,?))`),
@@ -158,7 +158,7 @@ func (database *Database) markUnobservedMissingTx(ctx context.Context, tx *sql.T
 	return marked, nil
 }
 
-// carryScanPresenceTx gives a resumed scan the presence of the cancelled scans it
+// carryScanPresenceTx gives a resumed scan the presence of the canceled scans it
 // resumes and returns how many recorded paths are verified and not already
 // claimed through a stamped inventory row.
 func (database *Database) carryScanPresenceTx(ctx context.Context, tx *sql.Tx, newScanID string, priorScanIDs []string) (int64, error) {
@@ -171,14 +171,14 @@ func (database *Database) carryScanPresenceTx(ctx context.Context, tx *sql.Tx, n
 		WHERE last_scan_id IN (`+placeholders+`) AND blob_id IS NOT NULL AND verified_at IS NOT NULL`),
 		appendStringArguments(priorScanIDs)...)
 	if err != nil {
-		return 0, fmt.Errorf("list stamped cancelled scan inventory: %w", err)
+		return 0, fmt.Errorf("list stamped canceled scan inventory: %w", err)
 	}
 	stamped := scanPresence{}
 	for rows.Next() {
 		var sourceID, pathHash string
 		if err := rows.Scan(&sourceID, &pathHash); err != nil {
 			_ = rows.Close()
-			return 0, fmt.Errorf("scan stamped cancelled scan inventory: %w", err)
+			return 0, fmt.Errorf("scan stamped canceled scan inventory: %w", err)
 		}
 		if stamped[sourceID] == nil {
 			stamped[sourceID] = map[string]struct{}{}
@@ -187,7 +187,7 @@ func (database *Database) carryScanPresenceTx(ctx context.Context, tx *sql.Tx, n
 	}
 	if err := rows.Err(); err != nil {
 		_ = rows.Close()
-		return 0, fmt.Errorf("iterate stamped cancelled scan inventory: %w", err)
+		return 0, fmt.Errorf("iterate stamped canceled scan inventory: %w", err)
 	}
 	_ = rows.Close()
 	var carried int64

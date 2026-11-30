@@ -26,7 +26,7 @@ func TestOfflineAuthorizationKeyFailureKeepsCoreReadyAndDeniesOfflineIssuance(t 
 	if err := os.WriteFile(filepath.Join(assets, ".authorization"), []byte("occupied"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	app, err := application.NewWithOptions(context.Background(), config.Config{HTTPAddress: ":0", ShutdownTimeout: time.Second,
+	app, err := application.NewWithOptions(context.Background(), config.Config{HTTPAddress: ":8080", ShutdownTimeout: time.Second,
 		DatabaseDriver: "postgres", DatabaseDSN: storagetest.DSN(t), GeneratedAssetRoot: assets, LogLevel: "info",
 	}, buildinfo.Info{Version: "offline-conformance"}, application.Options{IdentityResolver: adminIdentityResolver{}})
 	if err != nil {

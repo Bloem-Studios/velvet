@@ -178,10 +178,10 @@ func TestDurableJobCancellationIsAcknowledgedThroughPublicSeam(t *testing.T) {
 	job, _, err := database.CreateJob(ctx, storage.CreateJobParams{LibraryID: library.ID,
 		Type: storage.JobTypeSyntheticMedia, IdempotencyKey: "cancel-http", MaxAttempts: 2, ProgressTotal: 1})
 	if err != nil {
-		t.Fatalf("create cancellable HTTP job: %v", err)
+		t.Fatalf("create cancelable HTTP job: %v", err)
 	}
 	if _, err := database.ClaimJob(ctx, job.ID, "external-worker", time.Minute); err != nil {
-		t.Fatalf("claim cancellable HTTP job: %v", err)
+		t.Fatalf("claim cancelable HTTP job: %v", err)
 	}
 	service, err := jobservice.New(database)
 	if err != nil {

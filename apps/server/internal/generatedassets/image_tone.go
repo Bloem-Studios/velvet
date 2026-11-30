@@ -30,7 +30,7 @@ import (
 //     black, and under 2.4:1 against white).
 //   - The image is dark when at least toneMajority of its visible pixels
 //     are dark, light when that share of them are light, and mixed otherwise
-//     (a coloured mark, two-tone lettering, mid greys).
+//     (a colored mark, two-tone lettering, mid grays).
 const (
 	toneVisibleAlpha     = 128
 	toneTransparentShare = 0.01
@@ -63,7 +63,7 @@ func imageTone(decoded image.Image) string {
 	visible, dark, light := 0, 0, 0
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			// Straight (not premultiplied) colour: an edge pixel's own colour.
+			// Straight (not premultiplied) color: an edge pixel's own color.
 			pixel := color.NRGBAModel.Convert(decoded.At(x, y)).(color.NRGBA)
 			if pixel.A < toneVisibleAlpha {
 				continue

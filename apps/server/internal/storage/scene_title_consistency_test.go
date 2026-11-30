@@ -791,10 +791,10 @@ func sceneTitleBackfillIsResumableAndIdempotent(t *testing.T, database *storage.
 		stop()
 	})
 	if _, err := database.ReconcileUntouchedSceneProviderTitles(stopped, 2); err == nil {
-		t.Fatal("a cancelled pass must report that it stopped")
+		t.Fatal("a canceled pass must report that it stopped")
 	}
 	if len(batches) != 1 || batches[0].from != "" || batches[0].to == "" {
-		t.Fatalf("the cancelled pass must stop after its first committed batch: %#v", batches)
+		t.Fatalf("the canceled pass must stop after its first committed batch: %#v", batches)
 	}
 	firstStop := batches[0].to
 	batches = nil

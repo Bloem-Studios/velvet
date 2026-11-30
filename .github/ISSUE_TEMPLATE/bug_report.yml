@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing Velvet. Leave out anything that identifies your setup: media file
+        Leave out anything that identifies your setup: media file
         names and paths, library metadata, credentials, tokens and server addresses. Use
         placeholders. Security problems go to the private report form, not here.
   - type: input
@@ -21,7 +21,7 @@ body:
     attributes:
       label: How you run Velvet
       options:
-        - Compose stack in deploy/rc
+        - Compose stack in deploy/compose
         - Offline bundle
         - Direct install (systemd)
         - Built from source
@@ -50,7 +50,7 @@ body:
     id: what
     attributes:
       label: What happened
-      description: What you did, what you expected and what happened instead.
+      description: What you expected and what happened instead.
     validations:
       required: true
   - type: textarea

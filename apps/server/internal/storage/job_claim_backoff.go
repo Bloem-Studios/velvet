@@ -42,7 +42,7 @@ func (deferred *ClaimDeferredError) Unwrap() error { return deferred.Cause }
 // DeferJobClaim records that jobID's claim was deferred for cause and starts
 // its next backoff. It always returns a *ClaimDeferredError; when the backoff
 // cannot be written (the database being what failed, say), its RetryAt is
-// the base backoff from now, for the scheduler to honour by itself.
+// the base backoff from now, for the scheduler to honor by itself.
 func (database *Database) DeferJobClaim(ctx context.Context, jobID string, cause error) error {
 	now := time.Now().UTC()
 	deferred := &ClaimDeferredError{RetryAt: now.Add(claimBackoffBase), Deferrals: 1, Cause: cause}
@@ -61,7 +61,7 @@ func (database *Database) DeferJobClaim(ctx context.Context, jobID string, cause
 	return deferred
 }
 
-// statementTimedOut is true for a statement PostgreSQL cancelled for its
+// statementTimedOut is true for a statement PostgreSQL canceled for its
 // statement_timeout (SQLSTATE 57014).
 func statementTimedOut(err error) bool {
 	var pgError *pgconn.PgError

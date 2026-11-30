@@ -9,6 +9,8 @@ import MetadataProvidersAdmin from '../MetadataProvidersAdmin';
 
 // The lookup backlog section has its own test (MetadataLookupBacklog.test.tsx).
 vi.mock('../MetadataLookupBacklog', () => ({ default: () => null }));
+// The plugin connection form has its own test (PluginConnectionSetup.test.tsx).
+vi.mock('../PluginConnectionSetup', () => ({ default: () => null }));
 
 const renderPage = () => {
   if (!i18n.locale) {
@@ -1331,7 +1333,7 @@ describe('MetadataProvidersAdmin', () => {
       }
     );
 
-    it('saves nothing when the question is cancelled', async () => {
+    it('saves nothing when the question is canceled', async () => {
       const setupBodies = stubSetup();
       renderPage();
       fireEvent.click(await screen.findByRole('button', { name: 'Add provider' }));

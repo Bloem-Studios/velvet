@@ -85,6 +85,10 @@ func main() {
 			handle = "provider-query-api-key"
 		}
 	}
+	// "placed" fetches with a handle whose placement the manifest declares.
+	if call.Entity.Name == "placed" && call.Provider.CredentialBound {
+		handle, call.Entity.Name = "provider-key", "fetch"
+	}
 	base := strings.TrimRight(call.Provider.Endpoint, "/")
 	if call.Operation == "candidate_images" {
 		candidateImages(call, input.BrokerResult, base, handle, reply, get)

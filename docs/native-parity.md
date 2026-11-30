@@ -1,14 +1,14 @@
 # Native parity with Velvet Web
 
 Use this checklist for Android phone, Android XR, Android TV and Quest, and for iPhone, iPad,
-Mac, Apple TV and Apple Vision Pro. Apply each behaviour in the platform's own navigation,
+Mac, Apple TV and Apple Vision Pro. Apply each behavior in the platform's own navigation,
 input and accessibility idiom. Device-specific adoption is tracked in each native repository.
 All endpoint paths below start with `/api/v1`. The [OpenAPI contract](../apps/server/api/openapi.yaml)
 is the source for operation names, request parameters, scopes and response fields.
 
 ## Scene cards
 
-- **Behaviour.** Show quality and VR badges, duration, up to two lines of cast, a localised
+- **Behavior.** Show quality and VR badges, duration, up to two lines of cast, a localized
   month and year from the release date, and progress on unfinished scenes with valid positions
   and durations. Announce the watched percentage. Show the recommendation reason on hover or
   focus and make it reachable by touch or remote. Reveal the bookmark on hover or focus and
@@ -17,7 +17,7 @@ is the source for operation names, request parameters, scopes and response field
 - **Contract and decisions.** `GET /libraries/{libraryId}/scenes` and `GET /scenes/summaries?ids=…`
   return `CanonicalSceneListItem`. Prefer `cardRendition.qualityClass` and `projection`.
   Older data can use measured `width`, `height`, `isVr` and preview or scrubber projection.
-  Show a 4K badge where applicable. Prefer artwork, then the authorised `backupStillUrl` if
+  Show a 4K badge where applicable. Prefer artwork, then the authorized `backupStillUrl` if
   available, then a neutral placeholder. Use `performers`, `releaseDate`, `durationMs`,
   and `organized` for cast, date, duration and the neutral Details pending mark.
   Continue records supply `positionSeconds` and `durationSeconds`. Use
@@ -35,7 +35,7 @@ is the source for operation names, request parameters, scopes and response field
 
 ### Saved searches
 
-- **Behaviour and decisions.** Make Saved searches a counted tab. Save the Scenes or Performers
+- **Behavior and decisions.** Make Saved searches a counted tab. Save the Scenes or Performers
   page's current query, sort and filters. Reopen with the saved values and allow rename and delete.
   Gate the tab and save action on Core storage support. Respect current access and the filter state
   the current client supports.
@@ -51,22 +51,22 @@ is the source for operation names, request parameters, scopes and response field
 
 ### Clips
 
-- **Behaviour and decisions.** Make Clips a counted tab and allow saving a named range from
+- **Behavior and decisions.** Make Clips a counted tab and allow saving a named range from
   the player's A–B controls when Core stores clips. Playback seeks to the start and loops the
-  saved range. A clip stores a reference and timestamps and uses the current authorised playback
+  saved range. A clip stores a reference and timestamps and uses the current authorized playback
   session. Keep clip names out of playback links.
 - **Contract.** `GET /clips` and `PUT/DELETE /clips/{clipId}` use `id`, `sceneId`,
   `startMs`, `endMs`, `name`, `createdAt` and `updatedAt`. A merged scene resolves to its
   canonical ID. Use `/scenes/summaries` for scene presentation.
 - **Tests.** Validate range ordering and current duration, restore a saved range, rename and remove,
-  handle account capacity and a clip whose scene cannot be opened, and verify end-of-range behaviour.
+  handle account capacity and a clip whose scene cannot be opened, and verify end-of-range behavior.
   [Clips tab](../apps/web/src/components/ClipsSection.tsx),
   [save dialog](../apps/web/src/components/SaveClipDialog.tsx),
   [scene clips](../apps/web/src/components/SceneClips.tsx).
 
 ### Viewing history
 
-- **Behaviour and decisions.** Hydrate history from today's catalogue. Use live titles, art, cast
+- **Behavior and decisions.** Hydrate history from today's catalog. Use live titles, art, cast
   and relationships. Hide unavailable, out-of-scope and currently filtered scenes, including
   old records with a saved title or thumbnail. Resolve redirects, deduplicate and keep most
   recent view first. Track active watching separately from seek position where supported.
@@ -84,23 +84,23 @@ is the source for operation names, request parameters, scopes and response field
 
 ## Home banner and playback rails
 
-- **Behaviour and decisions.** Put the most recently updated eligible resume in the Home banner,
+- **Behavior and decisions.** Put the most recently updated eligible resume in the Home banner,
   with Resume, Details, progress and time remaining. Show the remaining eligible items in Continue
   watching, with up to 20 including the banner. Eligibility starts at the earlier of 60 seconds
-  and 2% of known duration, using the catalogue duration if needed. With unknown duration, use
+  and 2% of known duration, using the catalog duration if needed. With unknown duration, use
   60 seconds. Keep the general resume API usable for positions below the Home threshold.
   Allow the banner's background motion only when artwork policy, the motion setting and Discreet
   Mode allow it.
-- **Watch again.** Show finished history newest first, hydrated from the current catalogue and
+- **Watch again.** Show finished history newest first, hydrated from the current catalog and
   filtered by category, VR and blocked entities, with up to 20 items. Exclude every unfinished resume, including
   those below the Home minimum or beyond its cap. Synced history finishes with under five
   seconds remaining on a known duration. Browser history uses the 90% playback threshold.
   History tracks the latest view and furthest position, so its ordering uses `viewedAt`.
-  Personalisation off and Ghost suppress these rails.
+  Personalization off and Ghost suppress these rails.
 - **Contract.** `GET /continue`, `GET /libraries/{libraryId}/continue` and the per-scene
   `/libraries/{libraryId}/scenes/{sceneId}/resume` expose `sceneId`, `positionSeconds`,
   `durationSeconds` and `updatedAt`. `GET /history` and `GET /scenes/summaries` supply
-  history and current presentation. Use current catalogue dimensions and a known duration
+  history and current presentation. Use current catalog dimensions and a known duration
   from the scene for fallback presentation.
 - **Tests.** Exercise both sides of the exact 60-second and 2% boundaries, unknown duration,
   banner/rail deduplication, cap, a previously finished scene just restarted below threshold,
@@ -115,7 +115,7 @@ is the source for operation names, request parameters, scopes and response field
 
 ### Motion
 
-- **Behaviour and decisions.** Settings → Accessibility → Motion offers Match my device
+- **Behavior and decisions.** Settings → Accessibility → Motion offers Match my device
   (default), Reduce motion and Allow motion. Observe OS changes live in device mode. Reduce
   motion suppresses decorative motion, smooth scrolling and automatic video previews on
   hover or focus. Manual scrub thumbnails and explicit playback stay available. Preserve
@@ -131,7 +131,7 @@ is the source for operation names, request parameters, scopes and response field
 
 ### RTL and locale
 
-- **Behaviour and decisions.** Arabic (`ar`), Persian (`fa`) and Hebrew (`he`) are RTL on
+- **Behavior and decisions.** Arabic (`ar`), Persian (`fa`) and Hebrew (`he`) are RTL on
   first layout and after a change. Mirror navigation, row order, logical badges and passive
   progress. Keep time increasing from the physical left on scrubbers and seek bars. Preserve
   physical artwork coordinates, stereo eye order, play and seek conventions. Announce
@@ -151,21 +151,21 @@ is the source for operation names, request parameters, scopes and response field
 
 ### Discreet Mode
 
-- **Behaviour and decisions.** Provide a device-local switch, default off. Cover sensitive
+- **Behavior and decisions.** Provide a device-local switch, default off. Cover sensitive
   UI and pause media as the app loses focus or enters the background. Use a neutral app
   switcher presentation, retain the cover while the app is inactive, and use platform
   screenshot or capture protection where available. Suppress Home banner motion and
   prevent automatic playback as the interface is revealed.
 - **Contract.** Local device state only. Web stores `velvet.discreetMode`. No user-data field.
 - **Tests.** Check background and foreground transitions, screen recording and app switcher
-  behaviour, a playback session in progress, and persistence after reopening.
+  behavior, a playback session in progress, and persistence after reopening.
   [Web setting](../apps/web/src/components/settings/DiscreetModeSettings.tsx),
   [cover and pause](../apps/web/src/modules/discreet/DiscreetModeGuard.tsx),
   [Web tests](../apps/web/src/modules/discreet/__tests__/DiscreetModeGuard.test.tsx).
 
 ## Account safety
 
-- **Behaviour and decisions.** Choose browser/device or Core storage through the current
+- **Behavior and decisions.** Choose browser/device or Core storage through the current
   account's user-data capability and activation. Bind every user-data operation to the
   originating account and generation. Retire caches, views and pending publication as
   soon as a switch is observed. Reverify ambiguous session changes and coalesce in-flight
@@ -195,11 +195,11 @@ is the source for operation names, request parameters, scopes and response field
 
 ## Generated previews
 
-- **Behaviour and decisions.** Play the current authorised preview asset. Core generates
+- **Behavior and decisions.** Play the current authorized preview asset. Core generates
   it from disjoint excerpts inside the intro and outro boundaries. Keep full-scene seek
-  thumbnails independent. Use the published URL and refresh when the catalogue publishes a
+  thumbnails independent. Use the published URL and refresh when the catalog publishes a
   replacement. The client can show a still or placeholder while no ready asset exists.
-- **Contract.** Catalogue scenes expose `previewState`, `previewUrl`, `previewSource`,
+- **Contract.** Catalog scenes expose `previewState`, `previewUrl`, `previewSource`,
   `stereoPreviewState`, `stereoPreviewUrl`, `stereoPreview`, `scrubberState`, `scrubberUrl`
   and `scrubberSource`. Flat displays can use one eye of a packed preview, and stereo
   displays can use the stereo asset and its layout. The admin `/processing` contract carries
@@ -215,7 +215,7 @@ is the source for operation names, request parameters, scopes and response field
 
 ## Performer identity review, conditional on native admin
 
-- **Behaviour and decisions.** The existing native scope is consumer-only. For a future
+- **Behavior and decisions.** The existing native scope is consumer-only. For a future
   admin surface, show Possible same performers with server priority, filters, counts,
   pagination and retry. Show evidence and contradictions, allow a merge only when
   `mergeable` permits it, and keep undecided name-only proposals awaiting review.
@@ -234,26 +234,23 @@ is the source for operation names, request parameters, scopes and response field
   [proposal API](../apps/web/src/platform/admin/performerProposalsApi.ts),
   [performer editor](../apps/web/src/app/pages/CanonicalPerformerEdit.tsx).
 
-## Open and partial items carried from the platform inventories
+## Open and partial items
 
-The table carries forward the open and partial items in the platform inventories. Verify current
-adoption in `velvet-android/docs/web-parity-20261110.md` and
-`velvet-ios/docs/web-parity-20261110.md` before planning a release. Completed work can serve as a
-reference across form factors. The consumer implementations use platform-native controls.
+Check adoption in each native repository before planning a release.
 
-| Behaviour and decisions | Contract | Web reference | Test expectations |
+| Behavior and decisions | Contract | Web reference | Test expectations |
 | --- | --- | --- | --- |
 | Home category and format. Send the selected category and video type for feeds, studio/performer directories where supported and recommendation candidates. Surface featured tag tiles with curated or representative artwork or a glyph. Carry exposure memory per account. | Scene, entity and recommendation lists use the documented `category` and `video` parameters. `GET /libraries/{libraryId}/featured-categories` supplies tag tiles and artwork. Exposure memory is local. | [Home composition](../apps/web/src/modules/homepage/homeFeed.ts) | Switch category and video during requests. Verify filtered personal rows, valid and distinct artwork, glyph fallback and account-safe exposure history. |
-| Recommendation reasons and choices (Like, Dislike, Undo, Reset and Export). Show the related reason on the card. Restore local choices where Core storage is unavailable. | `GET/PUT /account/recommendation-feedback`, `/libraries/{libraryId}/recommendations` and `/account-recommendations` under that library. Retain choice action and scene/library identifiers. | [Reason chip](../apps/web/src/components/FeedReasonChip.tsx), [feedback](../apps/web/src/modules/user-data/recommendationFeedback.ts) | Test undo, reset and export, unauthorised or failed reads, and consistent ranking and failure notices. |
+| Recommendation reasons and choices (Like, Dislike, Undo, Reset and Export). Show the related reason on the card. Restore local choices where Core storage is unavailable. | `GET/PUT /account/recommendation-feedback`, `/libraries/{libraryId}/recommendations` and `/account-recommendations` under that library. Retain choice action and scene/library identifiers. | [Reason chip](../apps/web/src/components/FeedReasonChip.tsx), [feedback](../apps/web/src/modules/user-data/recommendationFeedback.ts) | Test undo, reset and export, unauthorized or failed reads, and consistent ranking and failure notices. |
 | Search filters and recent searches. Keep group tabs, exact or descriptive matching, sort and page state. Store recents using the account's device storage. Use the Saved searches tab above for durable saved browse views. | `GET /libraries/{libraryId}/search` with `q` and the documented filters. Recent queries are device state. | [Search](../apps/web/src/app/pages/Search.tsx), [search contracts](../apps/web/src/modules/search/searchContracts.ts) | Test 300 ms and two-character suggestions, type and sort changes, clear recents, and canonical-link routing and isolation. |
 | Lists and playlist continuation. Add reorder as applicable. From an opened list, Previous and Next use the order captured at open, skip unavailable rows and return focus to the last shown card. | `/playlists` and `/playlists/{playlistId}`. Keep `items[].id` and omit `sceneId` when resubmitting an unavailable entry. | [Playlists](../apps/web/src/app/pages/Playlists.tsx), [detail and reorder](../apps/web/src/app/pages/PlaylistDetail.tsx), [continuation](../apps/web/src/modules/playback/playlistContinuation.ts) | Reorder with an unavailable item, check Play All and both direction boundaries, and return correct remote focus after the list scrolls. |
-| Clear All in Collection clears the active account's favourites after confirmation. | Read scene and entity favourites from `/favorites` and `/favorites/{kind}`. Send account-bound scoped removals through the user-data contract. | [Collection](../apps/web/src/app/pages/Favorites.tsx), [favourites storage](../apps/web/src/utils/favorites.ts) | Verify confirmation, all favourite kinds and an account switch while the removal is pending. |
-| Scene/profile details. Fill missing cast, tags, relationships, studio code, director, URLs, sub-studios or galleries on the form factors still marked partial. | `GET /scenes/{sceneId}`, `GET /scenes/{sceneId}/relationships/{kind}`, catalogue lists and the library's entities and galleries. Use declared metadata and relationship fields. | [Scene detail](../apps/web/src/app/pages/CanonicalSceneDetail.tsx), [entity detail](../apps/web/src/app/pages/CanonicalEntityDetail.tsx) | Check empty fields, multi-value details, accessible focus, canonical tag deep links and related scene failure/retry. |
+| Clear All in Collection clears the active account's favorites after confirmation. | Read scene and entity favorites from `/favorites` and `/favorites/{kind}`. Send account-bound scoped removals through the user-data contract. | [Collection](../apps/web/src/app/pages/Favorites.tsx), [favorites storage](../apps/web/src/utils/favorites.ts) | Verify confirmation, all favorite kinds and an account switch while the removal is pending. |
+| Scene/profile details. Fill missing cast, tags, relationships, studio code, director, URLs, sub-studios or galleries on the form factors still marked partial. | `GET /scenes/{sceneId}`, `GET /scenes/{sceneId}/relationships/{kind}`, catalog lists and the library's entities and galleries. Use declared metadata and relationship fields. | [Scene detail](../apps/web/src/app/pages/CanonicalSceneDetail.tsx), [entity detail](../apps/web/src/app/pages/CanonicalEntityDetail.tsx) | Check empty fields, multi-value details, accessible focus, canonical tag deep links and related scene failure/retry. |
 | Playback controls. Provide player seek and marker thumbnails, edition/rendition selection, A–B loop and platform picture-in-picture where supported. Keep any mini-player handoff anchored to the current playback session. | Scene `editions`, `renditions`, `scrubberUrl` and `/scenes/{sceneId}/markers`. Use `/scenes/{sceneId}/playback-plans`, playback targets and sessions. PiP and loop state are client-side. | [Player](../apps/web/src/components/VidstackVideoPlayer.tsx), [scene metadata and picker](../apps/web/src/app/pages/sceneDetailSections.tsx), [mini-player continuity](../apps/web/src/utils/miniPlayerContinuity.ts) | Exercise remote seek focus, one-eye thumbnails for packed VR where needed, version switch position, loop clear and PiP restore. |
 | Playback loading and retry. Name Preparing, Starting conversion, Connecting or Buffering from measured player and session signals. Show Connecting and Buffering after one second. At twelve seconds offer retry and give old unheld sessions up to three seconds to revoke. | `/scenes/{sceneId}/playback-plans`, `/playback-sessions/{sessionId}/master.m3u8` and `/playback-sessions/{sessionId}`. Starting conversion requires a `transcode` plan and `425 playback_preparing`. | [Loading stage](../apps/web/src/modules/playback/loadingStage.ts), [player](../apps/web/src/components/VidstackVideoPlayer.tsx) | Exercise slow and failed starts, mid-play buffering, revocation before retry and autoplay intent. |
-| Original downloads. Show when allowed by client policy and download scope. Reuse the SDK download and offline-grant lifecycle. | `/client-policy`, `/scenes/{sceneId}/renditions/{renditionId}/original`, `offline-authorization` and `/offline-playback-grants`. Keep media digest, rendition and account bindings. | [Scene detail download](../apps/web/src/app/pages/CanonicalSceneDetail.tsx), [offline helpers](../apps/web/src/platform/velvet/offline) | Verify permission gating, grant expiry, revocation or denial, sign-out and retry with the same authorised media identity. |
+| Original downloads. Show when allowed by client policy and download scope. Reuse the SDK download and offline-grant lifecycle. | `/client-policy`, `/scenes/{sceneId}/renditions/{renditionId}/original`, `offline-authorization` and `/offline-playback-grants`. Keep media digest, rendition and account bindings. | [Scene detail download](../apps/web/src/app/pages/CanonicalSceneDetail.tsx), [offline helpers](../apps/web/src/platform/velvet/offline) | Verify permission gating, grant expiry, revocation or denial, sign-out and retry with the same authorized media identity. |
 | Releases. Carry New, Wanted, Ignored and All with follow, unfollow, local or synced views, export and clear. | `/account/release-following` and `/release-sources/javdb/performers/{actorId}`. Use available release/check status and account preference data. | [New releases](../apps/web/src/app/pages/NewReleases.tsx), [release state](../apps/web/src/modules/user-data/releaseFollowing.ts) | Test tab counts, unavailable provider, persisted choices, export and scoped clear. |
-| Display and Discovery. Use the OS or account preference for previews, image blur, thumbnail sizing, watched visibility, blocked entities and recommendation mode. Apply PIN and personalisation authority when required. | `/user-settings/visual` and `/user-settings/preferences`, `/account-sync/apply`, `/account/personalization-pin` and `/account/personalization-pin/verify`. Fields are owned by the client settings schema. | [Settings](../apps/web/src/app/pages/Settings.tsx), [settings owner](../apps/web/src/app/context/SettingsProvider.tsx) | Test live filter propagation, removing a blocked entity, PIN retry, turning personalisation off mid-request and device-only defaults. |
+| Display and Discovery. Use the OS or account preference for previews, image blur, thumbnail sizing, watched visibility, blocked entities and recommendation mode. Apply PIN and personalization authority when required. | `/user-settings/visual` and `/user-settings/preferences`, `/account-sync/apply`, `/account/personalization-pin` and `/account/personalization-pin/verify`. Fields are owned by the client settings schema. | [Settings](../apps/web/src/app/pages/Settings.tsx), [settings owner](../apps/web/src/app/context/SettingsProvider.tsx) | Test live filter propagation, removing a blocked entity, PIN retry, turning personalization off mid-request and device-only defaults. |
 | Interactive output is a platform capability gap where device drivers are missing. Respect policy and use existing native device integrations. | `/libraries/{libraryId}/renditions/{renditionId}/timed-actions` supplies axis data. Web uses its own integrations for vendor devices. | [Web timed actions](../apps/web/src/modules/interactive) | Validate policy denial and safe stopping on disconnect, source change and sign-out on platforms that offer output. |
 
 ## Playback progress and out-of-range seeking

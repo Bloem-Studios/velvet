@@ -181,7 +181,7 @@ class OfflineDownloadManager(scope: OfflineScope, private val storage: OfflineDo
     private val droppedGrants=ConcurrentHashMap<String,Long>()
     private val pendingDrops=ConcurrentHashMap<String,String>()
     /** Revoked grant ids (to expiry ms), set with [revokedJobs]: any job holding one is denied,
-     * whichever job the answer was about (a job cancelled and re-added under the same grant). */
+     * whichever job the answer was about (a job canceled and re-added under the same grant). */
     private val revokedGrantIds=ConcurrentHashMap<String,Long>()
     /** This manager's fence owner id, decided inside the write that adds an entry. Its own entries
      * stay playable here while its request is out; [unvalidated] is every entry another owner wrote. */
@@ -281,7 +281,7 @@ class OfflineDownloadManager(scope: OfflineScope, private val storage: OfflineDo
     /** Ids, state and progress. The catalog snapshot (`scene`: title, library, renditions)
      * is included while [authority] gives a fresh policy for the job's library that allows
      * offline storage, or while the job holds an unexpired playback grant (the grant
-     * authorises playing that one rendition, and the player needs its geometry); else null. */
+     * authorizes playing that one rendition, and the player needs its geometry); else null. */
     fun list(authority: OfflineDownloadAuthority? = null): List<OfflineDownloadStatus> = grantOperation {
         writeRevocations();sweep(authority);val now=clock()
         document().jobs.map {
@@ -363,7 +363,7 @@ class OfflineDownloadManager(scope: OfflineScope, private val storage: OfflineDo
                 writeRevocations();sweep(authority)
                 val installation=currentInstallation()
                 // Grants under another owner's fence are asked about too: only an answer lifts it. So
-                // are fenced grants no job holds any more (cancelled, replaced): their answer is owed.
+                // are fenced grants no job holds any more (canceled, replaced): their answer is owed.
                 val snapshot=document()
                 val held=snapshot.jobs.filter {!isRevoked(it) && it.grantId!=null && !revokedGrantIds.containsKey(it.grantId) && !droppedGrants.containsKey(it.grantId)}
                     .map {job->Asked(job.id,requireNotNull(job.grantId),job.grantExpiresAt ?: 0L,false)}
@@ -634,7 +634,7 @@ class OfflineDownloadManager(scope: OfflineScope, private val storage: OfflineDo
             // An expired playback grant goes; the bytes stay for a new grant.
             doc.jobs.filter {!holdsGrant(it,time)}.forEach {it.dropGrant()}
             // Without a fresh policy, what was read from the server goes (the catalog snapshot)
-            // unless the job holds a playback grant, which authorises playing that rendition
+            // unless the job holds a playback grant, which authorizes playing that rendition
             // and needs its geometry. Identity, state, grants and chunks stay; the app passes
             // the scene to add again under a fresh policy.
             // No authority at all (a plain list()) is no fresh policy.

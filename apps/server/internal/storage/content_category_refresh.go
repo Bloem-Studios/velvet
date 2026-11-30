@@ -386,7 +386,7 @@ func boundUTF8(value string, limit int) string {
 	return value[:cut]
 }
 
-// storedContentGender is a resolved gender as it is stored: normalised, valid UTF-8, and at most
+// storedContentGender is a resolved gender as it is stored: normalized, valid UTF-8, and at most
 // contentGenderStoredSize bytes, cut at a character (a byte cut split a
 // character, PostgreSQL refused the batch, and the same row failed on every tick).
 func storedContentGender(value string) string {

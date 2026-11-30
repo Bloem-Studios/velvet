@@ -9,9 +9,9 @@ import { describe, expect, it } from 'vitest';
 
 import tailwindConfig from '../../../tailwind.config.js';
 
-// A colour class naming a family or shade the Tailwind theme does not define generates no CSS,
-// so it silently renders nothing: plum-* buttons had no fill, and an unknown border colour
-// falls back to the preflight default, a light grey. The velvet plum accent is the
+// A color class naming a family or shade the Tailwind theme does not define generates no CSS,
+// so it silently renders nothing: plum-* buttons had no fill, and an unknown border color
+// falls back to the preflight default, a light gray. The velvet plum accent is the
 // crimson family; noir and pearl have only the shades the theme lists.
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const sourceRoot = path.join(webRoot, 'src');
@@ -28,7 +28,7 @@ const themeColours = (): Set<string> => {
   return known;
 };
 
-// Every Tailwind utility that takes a colour, with any variant before it and any opacity after.
+// Every Tailwind utility that takes a color, with any variant before it and any opacity after.
 const colourClass =
   /(?<![\w-])(?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|from|via|to|divide|outline|decoration|accent|caret|fill|stroke|placeholder|shadow)-([a-z]+)-(\d{2,3})(?![\w-])/g;
 
@@ -52,10 +52,10 @@ const sourceFiles = (dir: string): string[] =>
     return /\.(tsx?|jsx?|css)$/.test(entry.name) && entryPath !== thisFile ? [entryPath] : [];
   });
 
-describe('theme colours', () => {
+describe('theme colors', () => {
   const known = themeColours();
 
-  it('recognises theme colours and rejects colours the theme does not define', () => {
+  it('recognizes theme colors and rejects colors the theme does not define', () => {
     expect(
       unknownColourClasses(
         'bg-crimson-600 hover:text-pearl-100 border-noir-700 text-emerald-300 bg-black/80 ' +
@@ -81,7 +81,7 @@ describe('theme colours', () => {
   });
 
   it(
-    'uses only colours the Tailwind theme defines',
+    'uses only colors the Tailwind theme defines',
     () => {
       // One pass over each whole file; a line number is worked out only for an offender.
       const offenders = sourceFiles(sourceRoot).flatMap((file) => {

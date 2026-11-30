@@ -12,7 +12,7 @@ vi.mock('../../../modules/search/searchClient', () => ({
 }));
 
 describe('search query options', () => {
-  it('uses the route search state for a cancellable, cacheable full-search request', async () => {
+  it('uses the route search state for a cancelable, cacheable full-search request', async () => {
     const { fetchSearchResults } = await import('../../../modules/search/searchClient');
     const { searchResultsQueryOptions } = await import('../searchQueryOptions');
     const options = searchResultsQueryOptions({ query: 'room', tab: 'performers', page: 3 });

@@ -53,7 +53,7 @@ func newMetadataFixture(t *testing.T, manifest Manifest, grants []Permission) *m
 	if err != nil {
 		t.Fatalf("create credential store: %v", err)
 	}
-	broker, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: extensionBrokerAudit{},
+	broker, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: extensionBrokerAudit{},
 		RoundTripper: extensionBrokerRoundTrip(func(request *http.Request) (*http.Response, error) {
 			fixture.mu.Lock()
 			fixture.requests = append(fixture.requests, request)

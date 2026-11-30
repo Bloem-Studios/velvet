@@ -47,7 +47,7 @@ func TestPlanCentreCropsEachEye(t *testing.T) {
 }
 
 // Each known fisheye lens is cropped against its own field of view: the
-// centre 90 degrees of an equidistant image circle filling a 2000 px eye is
+// center 90 degrees of an equidistant image circle filling a 2000 px eye is
 // 2000·90/fov pixels across.
 func TestPlanCropsFisheyeByTheLensFieldOfView(t *testing.T) {
 	for _, lens := range []struct {
@@ -75,7 +75,7 @@ func TestPlanCropsFisheyeByTheLensFieldOfView(t *testing.T) {
 				t.Fatalf("%s crop = %+v, want about %d px across", lens.profile, layout, want)
 			}
 			if centre := float64(layout.Left.X) + float64(layout.Left.Width)/2; math.Abs(centre-1000) > 2 {
-				t.Fatalf("%s left crop is centred at %.1f, want 1000", lens.profile, centre)
+				t.Fatalf("%s left crop is centered at %.1f, want 1000", lens.profile, centre)
 			}
 		})
 	}
@@ -175,7 +175,7 @@ func TestPlanUsesTheConfiguredEyeSizeAndAngle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 120 of 180 degrees of a 2048 eye is 1365.3, centred on 1024, rounded
+	// 120 of 180 degrees of a 2048 eye is 1365.3, centered on 1024, rounded
 	// inward: 342 to 1706.
 	if layout.EyeWidth != 640 || layout.CropDegrees != 120 || layout.Left.X != 342 || layout.Left.Width != 1364 ||
 		layout.SourceStereoLayout != "side_by_side" {

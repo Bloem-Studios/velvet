@@ -14,7 +14,7 @@ import (
 // background walk still queues one for every rendition, and the policy says
 // how much of that backlog runs on its own:
 //
-//   - background: all of it, as fast as the lanes allow (the behaviour before
+//   - background: all of it, as fast as the lanes allow (the behavior before
 //     the policy existed);
 //   - trickle (the default): at most TricklePerHour starts an hour of each
 //     asset type, in software unless BackgroundGPU is set;

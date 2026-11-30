@@ -49,12 +49,12 @@ var (
 		}
 		return color.RGBA{4, 4, 4, 255}
 	})
-	// A blurred frame: broad contrast and colour, but no fine detail.
+	// A blurred frame: broad contrast and color, but no fine detail.
 	blurred = tile(func(x, y int) color.RGBA {
 		wave := 60 * math.Sin(float64(x)/25) * math.Cos(float64(y)/20)
 		return color.RGBA{clamp(120 + wave), clamp(110 + wave*0.8), clamp(100 + wave*0.3), 255}
 	})
-	// A title card on a grey field.
+	// A title card on a gray field.
 	greyTitleCard = tile(func(x, y int) color.RGBA {
 		if y >= 40 && y < 46 && x >= 50 && x < 110 && (x/3)%2 == 0 {
 			return color.RGBA{250, 250, 250, 255}
@@ -91,7 +91,7 @@ func TestTheGoldenTilesRankAsExpected(t *testing.T) {
 		dropped []string
 	}{
 		"black": {black, []string{"dark"}}, "white": {white, []string{"bright"}},
-		"title card": {titleCard, []string{"dark", "clipped"}}, "grey title card": {greyTitleCard, []string{"flat"}},
+		"title card": {titleCard, []string{"dark", "clipped"}}, "gray title card": {greyTitleCard, []string{"flat"}},
 	} {
 		if got := Assess(want.img, 0.5); !slices.Contains(want.dropped, got.Dropped) {
 			t.Errorf("%s = %+v; want dropped as one of %q", name, got, want.dropped)

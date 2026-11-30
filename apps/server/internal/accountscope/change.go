@@ -35,6 +35,12 @@ var changeRules = map[string]func(Scope, context.Context, userdata.Request, Curr
 		}
 		return scope.requireScenes(ctx, []string{command.Clip.SceneID})
 	},
+	userdata.OpGetTimedActionChoices: func(scope Scope, ctx context.Context, command userdata.Request, _ CurrentPlaylist) error {
+		return scope.requireScenes(ctx, []string{command.SceneID})
+	},
+	userdata.OpPutTimedActionChoice: func(scope Scope, ctx context.Context, command userdata.Request, _ CurrentPlaylist) error {
+		return scope.requireScenes(ctx, []string{command.SceneID})
+	},
 	userdata.OpPutEntityFavorite: func(scope Scope, ctx context.Context, command userdata.Request, _ CurrentPlaylist) error {
 		inScope, err := scope.entities(ctx, []string{command.EntityID})
 		if err != nil {

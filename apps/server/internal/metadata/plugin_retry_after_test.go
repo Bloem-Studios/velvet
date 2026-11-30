@@ -68,7 +68,7 @@ func TestBrokerObservedRetryAfterHoldsAPluginProvider(t *testing.T) {
 		if err != nil {
 			t.Fatalf("create credential store: %v", err)
 		}
-		broker, err := extensionbroker.New(extensionbroker.Config{Credentials: credentials, Audit: brokerAuditDiscard{},
+		broker, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: credentials, Audit: brokerAuditDiscard{},
 			RoundTripper: brokerRoundTrip(func(request *http.Request) (*http.Response, error) {
 				mu.Lock()
 				outbound++

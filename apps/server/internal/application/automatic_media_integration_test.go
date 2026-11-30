@@ -41,7 +41,7 @@ func TestAutomaticScannedThumbnailsSurviveRestartAndUnchangedRescan(t *testing.T
 	if err := os.WriteFile(blockedFFmpeg, []byte(wrapper), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	cfg := config.Config{HTTPAddress: ":0", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: storagetest.DSN(t), LogLevel: "error",
+	cfg := config.Config{HTTPAddress: ":8080", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: storagetest.DSN(t), LogLevel: "error",
 		FFprobePath: ffprobe, FFprobeConcurrency: 1, FFprobeTimeout: 10 * time.Second,
 		FFmpegPath: blockedFFmpeg, GeneratedAssetRoot: t.TempDir(), RuntimeRoot: t.TempDir(), GeneratedAssetTimeout: 30 * time.Second,
 		BackgroundStallPercent: 100, BackgroundMemoryPercent: 100,

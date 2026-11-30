@@ -114,7 +114,7 @@ function ReadySceneCardScrubber({
                 className="pointer-events-none absolute inset-0 h-full w-full bg-noir-950"
               >
                 {/* The viewBox only scales the cell: around a narrower cell (one eye of a
-                    side-by-side sprite) the neighbouring pixels would show, so draw only the cell. */}
+                    side-by-side sprite) the neighboring pixels would show, so draw only the cell. */}
                 <clipPath id={clipId}>
                   <rect x={cell.x} y={cell.y} width={cell.width} height={cell.height} />
                 </clipPath>

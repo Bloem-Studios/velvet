@@ -254,7 +254,7 @@ func TestScanJobTransitionsMirrorCancellation(t *testing.T) {
 			// cancellation was requested, as any other job does.
 			if shared.Progress != (storage.JobProgress{Current: 4, Unit: "files"}) || shared.CancellationRequestedAt == nil ||
 				!shared.CancellationRequestedAt.Equal(shared.UpdatedAt) {
-				t.Fatalf("cancelling shared scan: %#v", shared)
+				t.Fatalf("canceling shared scan: %#v", shared)
 			}
 			requireMirroredScan(t, "cancelling", cancelling, shared)
 			if again, err := fixture.database.RequestScanCancellation(fixture.ctx, fixture.libraryID, scan.ID); err != nil ||
@@ -268,10 +268,10 @@ func TestScanJobTransitionsMirrorCancellation(t *testing.T) {
 			cancelled := fixture.job(t, scan.ID)
 			if cancelled.Error != (storage.JobError{}) || cancelled.CompletedAt == nil ||
 				cancelled.CancellationRequestedAt == nil || !cancelled.CancellationRequestedAt.Equal(*shared.CancellationRequestedAt) {
-				t.Fatalf("cancelled shared scan: %#v", cancelled)
+				t.Fatalf("canceled shared scan: %#v", cancelled)
 			}
 			requireMirroredScan(t, "cancelled", fixture.scan(t, scan.ID), cancelled)
-			requireEvents(t, "cancelled scan", fixture.events(t, scan.ID),
+			requireEvents(t, "canceled scan", fixture.events(t, scan.ID),
 				wantEvent{"queued", storage.JobQueued, `{}`}, wantEvent{"started", storage.JobRunning, `{}`},
 				wantEvent{"progress", storage.JobRunning, scanProgressDetail},
 				wantEvent{"cancellation_requested", storage.JobCancelling, `{}`},
@@ -281,7 +281,7 @@ func TestScanJobTransitionsMirrorCancellation(t *testing.T) {
 				t.Fatalf("cancel a finished scan: %#v %v", again, err)
 			}
 			if events := fixture.events(t, scan.ID); len(events) != 5 {
-				t.Fatalf("cancelling a finished scan appended events: %s", describeEvents(events))
+				t.Fatalf("canceling a finished scan appended events: %s", describeEvents(events))
 			}
 		})
 		t.Run("queued", func(t *testing.T) {
@@ -291,15 +291,15 @@ func TestScanJobTransitionsMirrorCancellation(t *testing.T) {
 			}
 			shared := fixture.job(t, scan.ID)
 			if shared.Attempt != 0 || shared.StartedAt != nil || shared.CancellationRequestedAt == nil {
-				t.Fatalf("cancelling queued shared scan: %#v", shared)
+				t.Fatalf("canceling queued shared scan: %#v", shared)
 			}
-			requireMirroredScan(t, "queued cancelling", fixture.scan(t, scan.ID), shared)
+			requireMirroredScan(t, "queued canceling", fixture.scan(t, scan.ID), shared)
 			if err := fixture.database.FinishScanJob(fixture.ctx, scan.ID, storage.ScanJobCancelled,
 				storage.ScanCounters{}, ""); err != nil {
 				t.Fatal(err)
 			}
-			requireMirroredScan(t, "queued cancelled", fixture.scan(t, scan.ID), fixture.job(t, scan.ID))
-			requireEvents(t, "queued cancelled scan", fixture.events(t, scan.ID),
+			requireMirroredScan(t, "queued canceled", fixture.scan(t, scan.ID), fixture.job(t, scan.ID))
+			requireEvents(t, "queued canceled scan", fixture.events(t, scan.ID),
 				wantEvent{"queued", storage.JobQueued, `{}`},
 				wantEvent{"cancellation_requested", storage.JobCancelling, `{}`},
 				wantEvent{"cancelled", storage.JobCancelled, ""})
@@ -307,7 +307,7 @@ func TestScanJobTransitionsMirrorCancellation(t *testing.T) {
 		t.Run("progress after the request", func(t *testing.T) {
 			// A batch already in flight publishes its progress after the
 			// request. The shared job records the progress but stays
-			// cancelling with the ScanJob; it never moves back to running.
+			// canceling with the ScanJob; it never moves back to running.
 			scan := fixture.startScan(t)
 			if err := fixture.database.MarkScanJobRunning(fixture.ctx, scan.ID); err != nil {
 				t.Fatal(err)
@@ -324,12 +324,12 @@ func TestScanJobTransitionsMirrorCancellation(t *testing.T) {
 				requested == nil || shared.CancellationRequestedAt == nil || !shared.CancellationRequestedAt.Equal(*requested) {
 				t.Fatalf("progress after cancellation request: %#v", shared)
 			}
-			requireMirroredScan(t, "late progress cancelling", fixture.scan(t, scan.ID), shared)
+			requireMirroredScan(t, "late progress canceling", fixture.scan(t, scan.ID), shared)
 			if err := fixture.database.FinishScanJob(fixture.ctx, scan.ID, storage.ScanJobCancelled,
 				scanTransitionCounters, ""); err != nil {
 				t.Fatal(err)
 			}
-			requireMirroredScan(t, "late progress cancelled", fixture.scan(t, scan.ID), fixture.job(t, scan.ID))
+			requireMirroredScan(t, "late progress canceled", fixture.scan(t, scan.ID), fixture.job(t, scan.ID))
 			requireEvents(t, "late progress", fixture.events(t, scan.ID),
 				wantEvent{"queued", storage.JobQueued, `{}`}, wantEvent{"started", storage.JobRunning, `{}`},
 				wantEvent{"cancellation_requested", storage.JobCancelling, `{}`},
@@ -339,8 +339,8 @@ func TestScanJobTransitionsMirrorCancellation(t *testing.T) {
 	})
 }
 
-// A library scan's shared job is cancelled through the ScanJob that owns it.
-// The general job cancellation refuses it rather than cancelling the shared
+// A library scan's shared job is canceled through the ScanJob that owns it.
+// The general job cancellation refuses it rather than canceling the shared
 // job alone, which the scan's next step would silently overwrite.
 func TestGeneralJobCancellationRefusesASharedScanJob(t *testing.T) {
 	withScanTransitionDatabase(t, func(t *testing.T, fixture scanTransitionFixture) {
@@ -606,7 +606,7 @@ func TestReconciliationCancelsSeekJobsWhoseSourceChanged(t *testing.T) {
 		if cancelled := fixture.job(t, cancellingJob.ID); cancelled.Status != storage.JobCancelled ||
 			cancelled.Error != (storage.JobError{Code: "input_changed", Message: message}) ||
 			cancelled.LeaseOwner != "" || cancelled.CompletedAt == nil || cancelled.CancellationRequestedAt == nil {
-			t.Fatalf("cancelling seek job: %#v", cancelled)
+			t.Fatalf("canceling seek job: %#v", cancelled)
 		}
 		requireEvents(t, "queued seek job", fixture.events(t, queuedJob.ID),
 			wantEvent{"queued", storage.JobQueued, `{}`},
@@ -616,7 +616,7 @@ func TestReconciliationCancelsSeekJobsWhoseSourceChanged(t *testing.T) {
 				wantEvent{"queued", storage.JobQueued, `{}`}, wantEvent{"started", storage.JobRunning, `{}`},
 				wantEvent{"cancelled", storage.JobCancelled, `{"reason":"input_changed"}`})
 		}
-		requireEvents(t, "cancelling seek job", fixture.events(t, cancellingJob.ID),
+		requireEvents(t, "canceling seek job", fixture.events(t, cancellingJob.ID),
 			wantEvent{"queued", storage.JobQueued, `{}`}, wantEvent{"started", storage.JobRunning, `{}`},
 			wantEvent{"cancellation_requested", storage.JobCancelling, `{}`},
 			wantEvent{"cancelled", storage.JobCancelled, `{"reason":"input_changed"}`})
@@ -633,14 +633,14 @@ func TestReconciliationCancelsSeekJobsWhoseSourceChanged(t *testing.T) {
 		}
 
 		// The worker that lost its job finds a terminal job and cannot
-		// overwrite it, and lease recovery leaves the cancelled job alone.
+		// overwrite it, and lease recovery leaves the canceled job alone.
 		if _, err := fixture.database.FinishJob(fixture.ctx, runningJob.ID, storage.FinishJobParams{
 			WorkerID: "worker-" + runningJob.ID, Status: storage.JobSucceeded, EventType: "succeeded"}); err == nil {
-			t.Fatal("worker finished a cancelled seek job")
+			t.Fatal("worker finished a canceled seek job")
 		}
 		if recovered, err := fixture.database.RecoverAbandonedJobs(fixture.ctx, time.Now().Add(time.Hour), 100); err != nil ||
 			len(recovered) != 0 {
-			t.Fatalf("lease recovery touched cancelled seek jobs: %#v %v", recovered, err)
+			t.Fatalf("lease recovery touched canceled seek jobs: %#v %v", recovered, err)
 		}
 		requireCancelledJob(t, "after recovery", fixture.job(t, expiredJob.ID), "input_changed", message)
 

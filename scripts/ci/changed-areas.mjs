@@ -11,7 +11,7 @@
 // path that no rule below knows. Only documentation runs nothing.
 //
 // The base of a push to main is the head of this workflow's last successful
-// push run on main, not the previous push: a run cancelled by a newer push or
+// push run on main, not the previous push: a run canceled by a newer push or
 // one that failed leaves its changes to the next run. Every area of a
 // successful run's head was either checked by that run or unchanged since an
 // earlier successful run's head, so nothing goes unchecked between them. A

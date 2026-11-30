@@ -88,6 +88,66 @@ describe('native API on the Velvet origin', () => {
     ).not.toBe(206);
     expect(observed).toHaveLength(2);
   });
+  it('streams device-link GET/HEAD without credentials and refuses other link requests', async () => {
+    const observed = [];
+    const upstream = await listen((req, res) => {
+      observed.push({ url: req.url, method: req.method, headers: req.headers });
+      res.writeHead(200, { 'Content-Type': 'text/csv', 'Cache-Control': 'public, max-age=60' });
+      res.end(req.method === 'HEAD' ? undefined : 'at,pos');
+    });
+    const admitted = [];
+    let fellThrough = false;
+    const app = express();
+    app.use(
+      createNativeApiProxy({
+        origin: upstream,
+        admission: (req, _res, next) => {
+          admitted.push(req.originalUrl);
+          next();
+        },
+      })
+    );
+    app.use((_req, res) => {
+      fellThrough = true;
+      res.status(401).end('web login');
+    });
+    const origin = await listen(app);
+    const token = 'B'.repeat(43);
+    for (const [method, file] of [
+      ['GET', 'script.csv'],
+      ['HEAD', 'script.funscript'],
+    ]) {
+      const response = await fetch(`${origin}/api/v1/timed-action-links/${token}/${file}`, {
+        method,
+        headers: { Cookie: 'private=session', Authorization: 'Bearer private-account' },
+      });
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toBe('private, no-store');
+      expect(await response.text()).toBe(method === 'HEAD' ? '' : 'at,pos');
+    }
+    expect(observed.map((request) => request.method)).toEqual(['GET', 'HEAD']);
+    for (const request of observed) {
+      expect(request.headers.cookie).toBeUndefined();
+      expect(request.headers.authorization).toBeUndefined();
+    }
+    expect(admitted).toEqual([]);
+    for (const [method, path] of [
+      ['POST', `/api/v1/timed-action-links/${token}/script.csv`],
+      ['GET', `/api/v1/timed-action-links/${token}/script.csv?x=1`],
+      ['GET', `/api/v1/timed-action-links/${token}/other.txt`],
+      ['GET', `/api/v1/timed-action-links/short/script.csv`],
+    ]) {
+      const response = await fetch(`${origin}${path}`, {
+        method,
+        headers: { 'Velvet-API-Version': 'v1' },
+      });
+      expect(response.status).toBe(404);
+      expect(response.headers.get('cache-control')).toBe('private, no-store');
+      expect(await response.text()).not.toContain(token);
+    }
+    expect(observed).toHaveLength(2);
+    expect(fellThrough).toBe(false);
+  });
   it('strips Connection-nominated headers in both directions', async () => {
     const upstream = await listen((req, res) => {
       res.writeHead(200, {

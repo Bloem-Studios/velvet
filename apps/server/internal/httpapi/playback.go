@@ -189,11 +189,18 @@ type playbackTimedActionResourceResponse struct {
 	BindingOffsetMS int64  `json:"bindingOffsetMs"`
 	ParserVersion   string `json:"parserVersion"`
 	DetectedVersion string `json:"detectedVersion"`
+	Variant         string `json:"variant"`
+	Label           string `json:"label"`
+	IsDefault       bool   `json:"isDefault"`
 }
 
 type playbackTimedActionMetadata struct {
-	AssetID         string `json:"assetId"`
-	Axis            string `json:"axis"`
+	AssetID string `json:"assetId"`
+	Axis    string `json:"axis"`
+	Variant string `json:"variant"`
+	Label   string `json:"label"`
+	// Older sessions omit IsDefault and have one script per axis.
+	IsDefault       *bool  `json:"isDefault"`
 	BindingOffsetMS int64  `json:"bindingOffsetMs"`
 	ParserVersion   string `json:"parserVersion"`
 	DetectedVersion string `json:"detectedVersion"`
@@ -432,7 +439,8 @@ func (handler *Handler) getPlaybackSessionManifest(response http.ResponseWriter,
 				continue
 			}
 			result.TimedActions = append(result.TimedActions, playbackTimedActionResourceResponse{
-				AssetID: metadata.AssetID, Axis: metadata.Axis,
+				AssetID: metadata.AssetID, Axis: metadata.Axis, Variant: metadata.Variant, Label: metadata.Label,
+				IsDefault:   metadata.IsDefault == nil || *metadata.IsDefault,
 				URL:         "/api/v1/playback-sessions/" + session.ID + "/resources/" + resource.ID,
 				ContentType: resource.ContentType, ChecksumSHA256: resource.ChecksumSHA256,
 				SizeBytes: resource.SizeBytes, BindingOffsetMS: metadata.BindingOffsetMS,
@@ -727,7 +735,7 @@ func (handler *Handler) servePlaybackResource(response http.ResponseWriter, requ
 			return
 		}
 	}
-	handler.serveMedia(func() { handler.serveResolvedPlaybackResource(response, request, resource) })
+	handler.serveMedia(func() { handler.serveResolvedPlaybackResource(response, request, resource, "") })
 	if resource.Kind == "segment" && request.Method == http.MethodGet {
 		handler.performance.playbackStartup.FirstSegmentServed(session.ID)
 		if handler.performance.playbackDemand != nil {
@@ -740,14 +748,18 @@ func (handler *Handler) servePlaybackResource(response http.ResponseWriter, requ
 	}
 }
 
+// cacheControl overrides the default policy when set.
 func (handler *Handler) serveResolvedPlaybackResource(response http.ResponseWriter, request *http.Request,
-	resource storage.PlaybackResource) {
+	resource storage.PlaybackResource, cacheControl string) {
 	response.Header().Set("Content-Type", resource.ContentType)
 	response.Header().Set("ETag", `"`+resource.ChecksumSHA256+`"`)
 	response.Header().Set("X-Content-Type-Options", "nosniff")
-	if resource.Kind == "master" || resource.Kind == "media" {
+	switch {
+	case cacheControl != "":
+		response.Header().Set("Cache-Control", cacheControl)
+	case resource.Kind == "master" || resource.Kind == "media" || resource.Kind == "iframe_manifest":
 		response.Header().Set("Cache-Control", "private, no-cache")
-	} else {
+	default:
 		response.Header().Set("Cache-Control", "private, max-age=3600, immutable")
 	}
 	if etagMatches(request.Header.Get("If-None-Match"), response.Header().Get("ETag")) {
@@ -772,6 +784,7 @@ func (handler *Handler) revokePlaybackSession(response http.ResponseWriter, requ
 		return
 	}
 	handler.playbackCancellation.Cancel(request.PathValue("sessionId"))
+	handler.timedActionLinks.revokeSession(request.PathValue("sessionId"))
 	handler.bloemSessionRevoked(request, request.PathValue("sessionId")) // Bloem: play log
 	response.WriteHeader(http.StatusNoContent)
 }

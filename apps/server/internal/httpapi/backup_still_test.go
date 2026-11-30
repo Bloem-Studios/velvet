@@ -43,7 +43,7 @@ func holdSceneCovers(t *testing.T, database *storage.Database, libraryID string)
 
 // spriteSheet is a 4x2 sheet of 160x90 tiles, one every 10 s of the
 // fixture's 60 s video: only the tile at 20 s is a usable picture; the rest
-// are black, flat grey, or past the end.
+// are black, flat gray, or past the end.
 func spriteSheet(t *testing.T) []byte {
 	t.Helper()
 	sheet := image.NewRGBA(image.Rect(0, 0, 640, 180))
@@ -54,7 +54,7 @@ func spriteSheet(t *testing.T) []byte {
 	}
 	for y := 0; y < 90; y++ {
 		for x := 0; x < 160; x++ {
-			// Tile 2 (20 s): fine detail in varied hues. Tile 3 (30 s): flat grey.
+			// Tile 2 (20 s): fine detail in varied hues. Tile 3 (30 s): flat gray.
 			detail := uint8((x*37 + y*91 + (x*y)%53) % 70)
 			sheet.Set(320+x, y, color.RGBA{60 + detail, 120 + detail/2, 180 - detail, 255})
 			if x < 80 {

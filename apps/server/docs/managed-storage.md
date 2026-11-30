@@ -12,11 +12,11 @@ library. Managed storage is separate from the media locations that scanners walk
 
 Provider claims, titles, tags, relationships, job state and storage references remain in SQL.
 Original scanned videos, playback-session segments, processing scratch, backups, exports and
-plugin-owned models/evidence retain their existing storage. S3 scanning and backup uploads are
-not part of this feature.
+plugin-owned models/evidence retain their existing storage. Velvet does not scan S3 or upload
+backups to it.
 
-There is no new Web credential form: this first implementation is server-configured. Web and
-native clients keep their existing authenticated Velvet URLs. Objects are streamed through
+Storage is configured on the server only. Web and native clients keep their existing authenticated
+Velvet URLs. Objects are streamed through
 Velvet, not exposed through public buckets or long-lived presigned links.
 
 ## Configuration
@@ -87,8 +87,8 @@ checksums, object metadata, `HeadObject`, `HeadBucket`, and ETag-pinned ranged `
 before enabling it on a production server. The automated tests use an in-process S3 HTTP fixture,
 not a live AWS or vendor certification run.
 
-This slice uses single-object uploads: generated objects above **5 GiB** fail explicitly and
-are not marked ready. Multipart uploads are future work. Provider-image downloads/materialization
+Uploads use one object: generated objects above **5 GiB** fail explicitly and are not marked
+ready. Provider-image downloads/materialization
 are bounded to at most **64 MiB** (the existing import default is 16 MiB). Processing uses the
 existing worker limits and job deadlines. Size the runtime volume for configured concurrency;
 temporary materializations are removed on success, failure and cancellation.
@@ -98,8 +98,7 @@ temporary materializations are removed on success, failure and cancellation.
 Uploads use immutable digest-based keys, server-validated SHA-256 checksums, and a verification
 HEAD before committing a ready SQL record. Retries reuse a verified object; conditional writes
 handle competing workers. A failed SQL commit never deletes published remote bytes, since the
-commit may have succeeded despite a lost response. Unreferenced objects are retained; there is
-no automatic garbage collection in this slice.
+commit may have succeeded despite a lost response. Velvet retains unreferenced objects.
 
 Reads preserve existing authorization, private caching, range requests and conditional responses.
 Network/credential/bucket errors return a retryable delivery-unavailable response without

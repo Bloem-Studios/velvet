@@ -31,7 +31,8 @@ func decodeResult(spec operation, request Request, contract string, payload json
 	// Every v6 to v8 answer carries the account's generations. Core's
 	// handoff import, under whatever contract, may answer a refusal naming one
 	// of the categories it was prepared under.
-	if contract == ContractV6 || contract == ContractV7 || contract == ContractV8 || request.Operation == OpImport {
+	if contract == ContractV6 || contract == ContractV7 || contract == ContractV8 || contract == ContractV9 ||
+		request.Operation == OpImport {
 		generations, err := decodeClearAnswer(payload, contract, request.Operation != OpImport, refusable(request))
 		if err != nil {
 			return Result{}, err
@@ -192,6 +193,24 @@ func decodeCollections(request Request, raw map[string]json.RawMessage, result *
 	case OpPutClip:
 		if !hasItem || json.Unmarshal(item, &result.Clip) != nil || result.Clip == nil ||
 			!validClip(*result.Clip, request.ClipID) {
+			return invalid
+		}
+	case OpGetTimedActionChoices:
+		if json.Unmarshal(raw["items"], &result.TimedActionChoices) != nil || result.TimedActionChoices == nil ||
+			len(result.TimedActionChoices) > len(TimedActionAxes) {
+			return invalid
+		}
+		seen := map[string]bool{}
+		for _, choice := range result.TimedActionChoices {
+			if !ValidTimedActionChoice(choice, request.SceneID) || seen[choice.Axis] {
+				return invalid
+			}
+			seen[choice.Axis] = true
+		}
+	case OpPutTimedActionChoice:
+		if !hasItem || json.Unmarshal(item, &result.TimedActionChoice) != nil || result.TimedActionChoice == nil ||
+			!ValidTimedActionChoice(*result.TimedActionChoice, request.SceneID) ||
+			result.TimedActionChoice.Axis != request.Axis || result.TimedActionChoice.Variant != *request.Variant {
 			return invalid
 		}
 	}

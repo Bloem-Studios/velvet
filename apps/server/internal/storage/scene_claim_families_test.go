@@ -468,7 +468,7 @@ func characterizeSceneTitleClaims(t *testing.T, database *storage.Database) {
 		t.Fatalf("a new scene must start untouched: %#v", row)
 	}
 
-	// Empty, blank and over-long titles are skipped in favour of the next
+	// Empty, blank and over-long titles are skipped in favor of the next
 	// ranked claim, which is published into the untouched scene.
 	fixture.claim(alpha, scene, sceneClaim{"title", `""`, 90, 1, at(0)},
 		sceneClaim{"title", jsonString(strings.Repeat("x", 501)), 80, 1, at(0)})

@@ -209,7 +209,7 @@ func countHLSSegments(path string) int {
 
 // superviseFFmpeg runs FFmpeg with arguments in watch.outputRoot. Every
 // 250 ms it publishes the growing package, when there is a publisher, and
-// checks a hardware run for a stall. A stalled or cancelled run is killed
+// checks a hardware run for a stall. A stalled or canceled run is killed
 // and waited for at most twice hardwarestall.KillGrace.
 func (service *DeliveryService) superviseFFmpeg(ctx context.Context, arguments []string, watch ffmpegWatch) error {
 	commandCtx, cancel := context.WithCancelCause(ctx)

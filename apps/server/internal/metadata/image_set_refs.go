@@ -108,7 +108,8 @@ func (service *Service) followImageSetRefs(ctx context.Context, provider storage
 		refRequest.Entity.Cursor = ""
 		result, err := service.plugins.InvokeMetadataProvider(callContext, provider.PluginID, extensions.MetadataProviderCall{
 			Request: pluginFetchRequest(provider, refRequest), Credential: secret, ApprovedHosts: approvedPluginHosts(provider),
-			MaxRequests: provider.RequestBudget, MaxResponseBytes: provider.MaxResultBytes})
+			MaxRequests: provider.RequestBudget, MaxResultBytes: provider.MaxResultBytes,
+			LocalNetwork: provider.Connection.LocalNetwork()})
 		cancel()
 		now = time.Now().UTC()
 		walk.requests += result.Requests

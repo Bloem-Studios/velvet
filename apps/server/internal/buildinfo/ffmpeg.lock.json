@@ -468,7 +468,7 @@
     },
     {
       "name": "libaom",
-      "license": "BSD-2-Clause (with the AOM patent licence 1.0)",
+      "license": "BSD-2-Clause (with the AOM patent license 1.0)",
       "repository": "https://aomedia.googlesource.com/aom",
       "revision": "9ace39e02a34992b83fc7f7f2bfbbd2e79348c74",
       "recipe": "scripts.d/50-aom.sh"
@@ -819,7 +819,7 @@
     },
     {
       "name": "rav1e",
-      "license": "BSD-2-Clause (with the AOM patent licence 1.0)",
+      "license": "BSD-2-Clause (with the AOM patent license 1.0)",
       "repository": "https://github.com/xiph/rav1e.git",
       "revision": "31435de9d76fddd38f6dcc31d4014574cebb2092",
       "recipe": "scripts.d/50-rav1e.sh"
@@ -861,7 +861,7 @@
     },
     {
       "name": "SVT-AV1",
-      "license": "BSD-3-Clause-Clear (with the AOM patent licence 1.0)",
+      "license": "BSD-3-Clause-Clear (with the AOM patent license 1.0)",
       "repository": "https://gitlab.com/AOMediaCodec/SVT-AV1.git",
       "revision": "f2c3fb78611d542b12b11c6d10d3744b31b754a0",
       "recipe": "scripts.d/50-svtav1.sh"
@@ -2898,6 +2898,6 @@
       "use": "linked"
     }
   ],
-  "librariesNote": "Every library the build recipe enables for this target, with the revision it pins. 'build-only' and 'headers' entries are not linked code; 'not-linked' are built for libcurl, which this variant disables. Licences are the upstream projects' own; confirm them against each repository at its pinned revision before a release. Sub-dependencies the recipes fetch themselves (second repositories, initialised submodules, shaderc's DEPS) and the Rust crates rav1e and librsvg link (from their Cargo.lock, pinned by .crate SHA-256) are listed as their own entries.",
+  "librariesNote": "Every library the build recipe enables for this target, with the revision it pins. 'build-only' and 'headers' entries are not linked code; 'not-linked' are built for libcurl, which this variant disables. Licenses are the upstream projects' own; confirm them against each repository at its pinned revision before a release. Sub-dependencies the recipes fetch themselves (second repositories, initialized submodules, shaderc's DEPS) and the Rust crates rav1e and librsvg link (from their Cargo.lock, pinned by .crate SHA-256) are listed as their own entries.",
   "binariesNote": "SHA-256 of bin/ffmpeg and bin/ffprobe inside each artifact, installed byte for byte at /opt/velvet-media/bin. The server compares the FFmpeg it is configured with against them: anything else is an operator-supplied FFmpeg."
 }

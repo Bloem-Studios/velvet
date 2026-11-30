@@ -21,7 +21,7 @@ import (
 // A probe that misses its timeout spends an attempt, so a one-second bound
 // counted two attempts when a loaded host was slow to start the fixture.
 func TestPendingInspectionResumesAfterRestartAndSourceReenabledWithoutAnotherScan(t *testing.T) {
-	cfg := config.Config{HTTPAddress: ":0", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: storagetest.DSN(t), LogLevel: "error",
+	cfg := config.Config{HTTPAddress: ":8080", ShutdownTimeout: time.Second, DatabaseDriver: "postgres", DatabaseDSN: storagetest.DSN(t), LogLevel: "error",
 		FFprobeConcurrency: 1, FFprobeTimeout: 30 * time.Second, BootstrapDeviceToken: testAdminDeviceToken, BootstrapDeviceScopes: []string{"catalog:read", "catalog:write"}}
 	var app *application.Application
 	start := func() {

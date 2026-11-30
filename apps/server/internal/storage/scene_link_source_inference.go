@@ -46,7 +46,7 @@ var sceneLinkInferenceBeforeBatch func()
 func (database *Database) RunSceneLinkSourceInference(ctx context.Context) error {
 	// A batch is bounded and always runs to its commit or rollback: stopping
 	// cancels ctx, which is checked between batches, never inside one. A
-	// transaction cancelled mid-write is rolled back on another goroutine,
+	// transaction canceled mid-write is rolled back on another goroutine,
 	// which can still hold its locks after the server's Close returns.
 	work := context.WithoutCancel(ctx)
 	for {

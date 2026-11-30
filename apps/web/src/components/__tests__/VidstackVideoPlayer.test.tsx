@@ -1061,7 +1061,7 @@ describe('VidstackVideoPlayer', () => {
     expect(sliderValue.textContent).toBe('');
   });
 
-  it('offers "Play converted" on a direct plan, and the colour fix only for HDR sent as is', () => {
+  it('offers "Play converted" on a direct plan, and the color fix only for HDR sent as is', () => {
     const onPlayConverted = vi.fn();
     const { rerender } = render(
       <VidstackVideoPlayer

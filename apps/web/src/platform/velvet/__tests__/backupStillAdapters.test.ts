@@ -37,7 +37,7 @@ const listItem = {
 
 // Every adapter carries the backup
 // still to the card, and none puts it where a cover belongs (artworkUrl, a
-// favourite's or continue watching's screenshot).
+// favorite's or continue watching's screenshot).
 describe('backup still adapters', () => {
   it('Home keeps the backup still beside an empty screenshot', () => {
     const scene = toRecommendationScene(listItem);

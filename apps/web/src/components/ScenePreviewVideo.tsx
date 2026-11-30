@@ -7,7 +7,7 @@ interface Props {
   hls?: boolean;
   initialPosition?: number;
   presentation?: { stereoLayout: string; eyeOrder?: string; flatEyeMode?: string };
-  /** Shows one eye of a stereo-packed clip, centred and covering the card. */
+  /** Shows one eye of a stereo-packed clip, centered and covering the card. */
   eye?: PreviewEye;
 }
 const ScenePreviewVideo: React.FC<Props> = ({

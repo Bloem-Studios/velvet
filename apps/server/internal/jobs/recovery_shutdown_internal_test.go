@@ -20,7 +20,7 @@ func TestCancelledByShutdownKeepsRealRecoveryFailures(t *testing.T) {
 		err  error
 		want bool
 	}{
-		{"Close cancelled the pass", closed, cancelledPass, true},
+		{"Close canceled the pass", closed, cancelledPass, true},
 		{"cancellation while the loop is live", live, cancelledPass, false},
 		{"real failure during shutdown", closed, failure, false},
 		{"deadline during shutdown", closed, context.DeadlineExceeded, false},

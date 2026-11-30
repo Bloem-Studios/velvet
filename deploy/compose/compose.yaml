@@ -1,0 +1,272 @@
+# The self-hosting stack: Velvet Server, the Web app and gateway, PostgreSQL and Valkey. It runs
+# the published images (VELVET_VERSION, below) software-only; README.md has the quick start.
+# Optional overlays, selected through COMPOSE_FILE in .env: compose.proxy.yaml or
+# compose.loopback.yaml (how a reverse proxy or the host reaches Web) and compose.gpu.yaml (a
+# GPU render node for hardware decoding and encoding).
+name: velvet
+
+services:
+  postgres:
+    # JIT off for every client of this PostgreSQL, not only Velvet's sessions (which already send
+    # jit=off): JIT compilation only slows the short indexed queries Velvet and its tools run. Set on
+    # the command line, not with ALTER SYSTEM, so it lives in this file rather than in the data directory.
+    command: ["postgres", "-c", "jit=off"]
+    image: "${VELVET_POSTGRES_IMAGE:-postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73}"
+    shm_size: "1gb"
+    pull_policy: missing
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: velvet
+      POSTGRES_USER: velvet
+      POSTGRES_PASSWORD: "${VELVET_POSTGRES_PASSWORD:?Set VELVET_POSTGRES_PASSWORD (run scripts/generate-secrets.sh)}"
+    volumes:
+      - type: bind
+        source: "${VELVET_DATA_PATH:-./data}/postgres"
+        target: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U velvet -d velvet"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    security_opt: ["no-new-privileges:true"]
+    networks: [velvet-private]
+
+  valkey:
+    image: "${VELVET_VALKEY_IMAGE:-valkey/valkey:8-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc}"
+    pull_policy: missing
+    restart: unless-stopped
+    user: "999:1000"
+    # Sessions live here alongside caches. Persist with AOF and evict only keys that carry a TTL
+    # (caches, sessions).
+    command: ["valkey-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    volumes:
+      - type: bind
+        source: "${VELVET_DATA_PATH:-./data}/valkey"
+        target: /data
+    depends_on:
+      data-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    networks: [velvet-private]
+
+  data-init:
+    image: "${VELVET_INIT_IMAGE:-alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf}"
+    pull_policy: missing
+    user: "0:0"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+    command:
+      - sh
+      - -ec
+      - |
+        case "$$PUID:$$PGID" in *[!0-9:]*) exit 1;; esac
+        test "$$PUID" -gt 0 && test "$$PGID" -gt 0
+        mkdir -p /data/postgres /data/generated /data/backups /data/exports /data/extensions /data/instance /data/velvet /data/web
+        chown -R "$$PUID:$$PGID" /data/generated /data/backups /data/exports /data/extensions /data/instance /data/velvet /data/web
+        chmod 0750 /data/generated /data/backups /data/exports /data/extensions /data/instance /data/velvet /data/web
+        mkdir -p /data/valkey
+        chown -R 999:1000 /data/valkey
+        chmod 0700 /data/valkey
+    volumes:
+      - type: bind
+        source: "${VELVET_DATA_PATH:-./data}"
+        target: /data
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "DAC_OVERRIDE", "FOWNER"]
+    networks: [velvet-private]
+
+  velvet-server:
+    # The published image for VELVET_VERSION; build-local-images.sh sets VELVET_SERVER_IMAGE (in
+    # release.env) to a locally built one instead.
+    image: "${VELVET_SERVER_IMAGE:-ghcr.io/velvet-project/velvet-server:${VELVET_VERSION:-v0.1.0-beta.1}}"
+    pull_policy: missing
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      VELVET_HTTP_ADDR: ":8080"
+      VELVET_DATABASE_DRIVER: postgres
+      VELVET_DATABASE_DSN: "host=postgres port=5432 user=velvet dbname=velvet sslmode=disable"
+      VELVET_REDIS_URL: redis://valkey:6379
+      PGPASSWORD: "${VELVET_POSTGRES_PASSWORD:?Set VELVET_POSTGRES_PASSWORD (run scripts/generate-secrets.sh)}"
+      VELVET_BOOTSTRAP_DEVICE_TOKEN: "${VELVET_BOOTSTRAP_DEVICE_TOKEN:?Set VELVET_BOOTSTRAP_DEVICE_TOKEN (run scripts/generate-secrets.sh)}"
+      VELVET_BOOTSTRAP_DEVICE_TOKEN_SCOPES: server:admin
+      VELVET_OIDC_ISSUER: "${VELVET_OIDC_ISSUER:-}"
+      VELVET_EXTERNAL_PLAYBACK_PUBLIC_ORIGIN: "${VELVET_EXTERNAL_PLAYBACK_PUBLIC_ORIGIN:-}"
+      VELVET_OIDC_CLIENT_ID: "${VELVET_OIDC_CLIENT_ID:-}"
+      VELVET_OIDC_ADDITIONAL_CLIENTS: '${VELVET_OIDC_ADDITIONAL_CLIENTS:-[]}'
+      VELVET_AUTOMATION_DEVICE_TOKEN: "${VELVET_AUTOMATION_DEVICE_TOKEN:-}"
+      VELVET_WEBHOOK_PATH_MAPPINGS: "${VELVET_WEBHOOK_PATH_MAPPINGS:-}"
+      # Deprecated; read only when VELVET_WEBHOOK_PATH_MAPPINGS is empty.
+      VELVET_WHISPARR_PATH_MAPPINGS: "${VELVET_WHISPARR_PATH_MAPPINGS:-}"
+      # Prefer the file form (for example /data/secrets/personalization-pin, mode 0400); Core
+      # removes the plain variable from its environment once read. Set only one of the two.
+      VELVET_PERSONALIZATION_PIN_FILE: "${VELVET_PERSONALIZATION_PIN_FILE:-}"
+      VELVET_PERSONALIZATION_PIN: "${VELVET_PERSONALIZATION_PIN:-}"
+      # The Web gateway as Core sees it: its requests are not charged to Core's per-address PIN
+      # budget, because Web budgets each browser address itself.
+      VELVET_WEB_GATEWAY_PEERS: "${VELVET_WEB_GATEWAY_PEERS:-velvet-web}"
+      VELVET_METADATA_CREDENTIAL_KEY: "${VELVET_METADATA_CREDENTIAL_KEY:?Set VELVET_METADATA_CREDENTIAL_KEY (run scripts/generate-secrets.sh)}"
+      # Media player credentials (Settings → Devices) and device pairing: empty turns them off (503).
+      VELVET_DEVICE_CREDENTIAL_KEY: "${VELVET_DEVICE_CREDENTIAL_KEY:-}"
+      # The Web gateway's protocol adapters (media player credentials, DeoVR) call Core with it.
+      VELVET_PROTOCOL_SERVICE_TOKEN: "${VELVET_PROTOCOL_SERVICE_TOKEN:-}"
+      # Encrypts backups made with `backup create --encrypt`; keep a copy outside the data directory.
+      VELVET_BACKUP_ENCRYPTION_KEY: "${VELVET_BACKUP_ENCRYPTION_KEY:-}"
+      VELVET_FFPROBE_PATH: /opt/velvet-media/bin/ffprobe
+      VELVET_FFMPEG_PATH: /opt/velvet-media/bin/ffmpeg
+      VELVET_GENERATED_ASSET_DIR: /data/generated
+      VELVET_RUNTIME_DIR: /run/velvet
+      VELVET_PLAYBACK_RUNTIME_DIR: /data/generated/.playback-runtime
+      VELVET_EXTENSION_DIR: /data/extensions
+      VELVET_BACKUP_DIR: /data/backups
+      VELVET_MANAGED_MEDIA_ROOT: /data/velvet
+      VELVET_WRITABLE_MEDIA_ROOTS: /data/velvet
+      VELVET_SOURCE_BROWSE_ROOTS: /media
+      VELVET_METADATA_IMAGE_IMPORTS: "true"
+      VELVET_MEDIA_MD5_ENABLED: "${VELVET_MEDIA_MD5_ENABLED:-false}"
+      VELVET_BACKGROUND_STALL_PERCENT: "${VELVET_BACKGROUND_STALL_PERCENT:-20}"
+      VELVET_BACKGROUND_MEMORY_PERCENT: "${VELVET_BACKGROUND_MEMORY_PERCENT:-90}"
+      VELVET_FINGERPRINT_WORKERS: "${VELVET_FINGERPRINT_WORKERS:-2}"
+      VELVET_SOFTWARE_FINGERPRINT_WORKERS: "${VELVET_SOFTWARE_FINGERPRINT_WORKERS:-1}"
+      VELVET_FINGERPRINT_LOW_PRIORITY: "${VELVET_FINGERPRINT_LOW_PRIORITY:-true}"
+      VELVET_FINGERPRINT_SLOW_SEEK_BUDGET: "${VELVET_FINGERPRINT_SLOW_SEEK_BUDGET:-10m}"
+      VELVET_GENERATED_ASSET_WORKERS: "${VELVET_GENERATED_ASSET_WORKERS:-4}"
+      VELVET_SPRITE_WORKERS: "${VELVET_SPRITE_WORKERS:-2}"
+      VELVET_SEEK_VIDEO_WORKERS: "${VELVET_SEEK_VIDEO_WORKERS:-1}"
+      VELVET_HARDWARE_DEVICES: "${VELVET_HARDWARE_DEVICES:-}"
+      VELVET_BACKGROUND_HARDWARE_DEVICE: "${VELVET_BACKGROUND_HARDWARE_DEVICE:-}"
+      VELVET_PHASH_BACKFILL_WORKERS: "${VELVET_PHASH_BACKFILL_WORKERS:-4}"
+      VELVET_PHASH_BACKFILL_STREAMING_WORKERS: "${VELVET_PHASH_BACKFILL_STREAMING_WORKERS:-1}"
+      VELVET_PHASH_BACKFILL_DISCOVERY_INTERVAL: "${VELVET_PHASH_BACKFILL_DISCOVERY_INTERVAL:-30s}"
+      VELVET_METADATA_WORKERS: "${VELVET_METADATA_WORKERS:-2}"
+      VELVET_PEOPLE_METADATA_WORKERS: "${VELVET_PEOPLE_METADATA_WORKERS:-2}"
+      VELVET_JOB_RETENTION_DAYS: "${VELVET_JOB_RETENTION_DAYS:-30}"
+      VELVET_GENERATED_ASSET_TIMEOUT: "${VELVET_GENERATED_ASSET_TIMEOUT:-30s}"
+      TMPDIR: /run/velvet
+    volumes:
+      - type: bind
+        source: "${VELVET_DATA_PATH:-./data}"
+        target: /data
+      - type: bind
+        source: "${VELVET_MEDIA_PATH:?Set VELVET_MEDIA_PATH to your media directory}"
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      data-init: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    read_only: true
+    tmpfs: ["/run/velvet:size=256m,mode=1777"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD", "/velvet-server", "healthcheck", "http://127.0.0.1:8080/readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    networks: [velvet-private, velvet-egress]
+
+  velvet-web:
+    image: "${VELVET_WEB_IMAGE:-ghcr.io/velvet-project/velvet-web:${VELVET_VERSION:-v0.1.0-beta.1}}"
+    pull_policy: missing
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    # No host port. A reverse proxy reaches Web on port 3000 over its own Docker network
+    # (compose.proxy.yaml), or on the host's loopback (compose.loopback.yaml, for nginx on the
+    # host or setup without a proxy). With VELVET_WEB_BEHIND_PROXY=true every peer that can reach
+    # Web's port is trusted as the proxy, Velvet's own services on velvet-private included.
+    environment:
+      # Web's listen address: all interfaces by default. Leave VELVET_WEB_HOST empty with the
+      # tracked overlays: Docker may give Web a new address on each recreate. Set it only to an
+      # address pinned with ipv4_address in an untracked compose.override.yaml (README.md),
+      # never the velvet-private address.
+      HOST: "${VELVET_WEB_HOST:-0.0.0.0}"
+      PORT: "3000"
+      NODE_ENV: production
+      # Sign-in (OIDC, below) is on unless the operator turns it off. Disabling it is
+      # an explicit opt-in for a trusted local box only: VELVET_DISABLE_AUTH=true together with
+      # VELVET_ALLOW_INSECURE_DEV_AUTH=true, without which Web refuses to start in production
+      # (src/server/auth-mode.js). The disposable smoke fixture (run-smoke.sh) sets both.
+      VITE_DISABLE_AUTH: "${VELVET_DISABLE_AUTH:-false}"
+      VELVET_ALLOW_INSECURE_DEV_AUTH: "${VELVET_ALLOW_INSECURE_DEV_AUTH:-false}"
+      VITE_OIDC_AUTHORITY: "${VELVET_OIDC_ISSUER:-}"
+      VITE_OIDC_CLIENT_ID: "${VELVET_OIDC_CLIENT_ID:-}"
+      OIDC_CLIENT_SECRET: "${VELVET_OIDC_CLIENT_SECRET:-}"
+      VELVET_OIDC_GROUPS_SCOPE: "${VELVET_OIDC_GROUPS_SCOPE:-true}"
+      VELVET_OIDC_OFFLINE_ACCESS: "${VELVET_OIDC_OFFLINE_ACCESS:-true}"
+      VELVET_OIDC_RECHECK_MINUTES: "${VELVET_OIDC_RECHECK_MINUTES:-30}"
+      VELVET_SESSION_MAX_AGE_HOURS: "${VELVET_SESSION_MAX_AGE_HOURS:-12}"
+      SESSION_SECRET: "${VELVET_WEB_SESSION_SECRET:-}"
+      USER_DATA_ENCRYPTION_KEY: "${VELVET_WEB_ENCRYPTION_KEY:-}"
+      VELVET_SERVER_URL: http://velvet-server:8080
+      VELVET_SERVER_GATEWAY_TOKEN: ${VELVET_BOOTSTRAP_DEVICE_TOKEN:?Set VELVET_BOOTSTRAP_DEVICE_TOKEN (run scripts/generate-secrets.sh)}
+      VELVET_PROTOCOL_SERVICE_TOKEN: "${VELVET_PROTOCOL_SERVICE_TOKEN:-}"
+      REDIS_URL: redis://valkey:6379
+      # Keys the DeoVR adapter's short-lived media URLs. Player credentials live in Velvet Server.
+      VELVET_DEVICE_TOKEN_SECRET: "${VELVET_DEVICE_TOKEN_SECRET:?Set VELVET_DEVICE_TOKEN_SECRET (run scripts/generate-secrets.sh)}"
+      VELVET_API_CACHE_TTL_SECONDS: "${VELVET_API_CACHE_TTL_SECONDS:-15}"
+      USER_DATA_PLUGIN_ENABLED: "false"
+      VELVET_ENABLE_PLUGINS: "false"
+      VELVET_STASH_MIGRATION_BRIDGE_ENABLED: "false"
+      VR_ENABLED: "false"
+      # Only while Web's port is reachable only by the proxy: true behind Traefik or nginx makes
+      # every direct peer the trusted reverse proxy, and its rightmost X-Forwarded-For/-Proto/-Host
+      # are believed. Unset: no forwarded header is trusted.
+      VELVET_WEB_BEHIND_PROXY: "${VELVET_WEB_BEHIND_PROXY:-}"
+      # Optional, for a CDN in front of the proxy: its egress ranges, walked past in
+      # X-Forwarded-For. PUBLIC_URL below must be the public https origin. See README.md,
+      # "Client addresses behind a proxy or CDN".
+      VELVET_WEB_TRUSTED_PROXIES: "${VELVET_WEB_TRUSTED_PROXIES:-}"
+      # Optional, for a proxy that reaches Web over a network other containers share: the proxy
+      # sets one request header to a value only it and Web know, overwriting any client value,
+      # and Web believes forwarded headers only on requests carrying it (README.md, "Authenticate
+      # the proxy hop"). Mount the value as a file (secrets: in your compose.override.yaml) and
+      # name its path here. Empty: off, and the settings above apply exactly as before.
+      VELVET_WEB_PROXY_SECRET_FILE: "${VELVET_WEB_PROXY_SECRET_FILE:-}"
+      # The header name; empty for X-Velvet-Proxy-Secret.
+      VELVET_WEB_PROXY_SECRET_HEADER: "${VELVET_WEB_PROXY_SECRET_HEADER:-}"
+      PUBLIC_URL: "${VELVET_PUBLIC_URL:-http://127.0.0.1:${VELVET_WEB_PORT:-13000}}"
+    volumes:
+      - type: bind
+        source: "${VELVET_DATA_PATH:-./data}/web"
+        target: /app/data
+      - type: bind
+        source: ./smoke.mjs
+        target: /opt/velvet-smoke/smoke.mjs
+        read_only: true
+    depends_on:
+      velvet-server: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      # Each check starts a fresh node process, which takes several seconds on a
+      # host busy with media work, so a 5s timeout flaps between healthy and not.
+      # It requests /healthz on Web's listen address (HOST), loopback for the default.
+      test: ["CMD", "node", "src/server/healthcheck.js"]
+      interval: 15s
+      timeout: 20s
+      retries: 12
+      start_period: 30s
+    networks: [velvet-private, velvet-edge]
+
+networks:
+  velvet-private:
+    internal: true
+  velvet-edge:
+    driver: bridge
+  velvet-egress:
+    driver: bridge

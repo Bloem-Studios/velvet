@@ -1,8 +1,7 @@
 # Jellyfin/Emby golden fixtures
 
-These files are the contract for the `protocol-jellyfin` plugin. They were recorded from the
-Node adapter (`../../server/jellyfin-routes.js`) before the protocol untangle (piece 1) changed
-anything. The plugin's `go test` loads them, answers its broker calls from `core-dataset.json`
+These files are the contract for the `protocol-jellyfin` plugin, recorded from the Node adapter
+(`../../server/jellyfin-routes.js`). The plugin's `go test` loads them, answers its broker calls from `core-dataset.json`
 with a fake broker, and must produce the same response for every case. Each difference is either
 fixed or listed as intended.
 
@@ -211,14 +210,14 @@ The cases live in `../../server/__tests__/jellyfin-golden-cases.js`, the recorde
 
 The route-coverage check reads the live Express router's stack, and the stacks of any routers it
 mounts under their mount paths, so RegExp routes and array paths count too (RegExp routes are
-labelled in the harness, for example `/Videos/:itemId/stream.:format`). It fails when:
+labeled in the harness, for example `/Videos/:itemId/stream.:format`). It fails when:
 
-- the router serves a `METHOD path` no case is labelled with. `GET /_stats` is excluded by
+- the router serves a `METHOD path` no case is labeled with. `GET /_stats` is excluded by
   design, as the route object that answers `GET /_stats` (which must be a route of its own, not
   the catch-all); root-level dispatch lives in `src/server/server.js`, outside this router;
 - a route uses `all()` alongside other methods;
 - a case's `route` is not the route that answered its recorded request (placeholders filled from
   the dependencies' recorded answers), the first match in the router's stack as Express picks it.
-  `playlists/image` is the one listed exception: it must be labelled
+  `playlists/image` is the one listed exception: it must be labeled
   `GET /Items/playlist-:playlistId/Images/:imageType`, and the earlier generic image route
   answers it, which its `knownBroken` reason and `intended` answer record.

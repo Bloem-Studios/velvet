@@ -7,9 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"path/filepath"
 	goruntime "runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -98,6 +100,10 @@ func newApplication(ctx context.Context, configuration config.Config, info build
 
 func startApplication(ctx context.Context, configuration config.Config, info buildinfo.Info,
 	options Options, life *lifetimes) (*Application, error) {
+	selfPorts, err := listenPorts(configuration.HTTPAddress)
+	if err != nil {
+		return nil, err
+	}
 	deployment, err := resolveDeploymentInfo(ctx, configuration)
 	if err != nil {
 		return nil, err
@@ -194,7 +200,7 @@ func startApplication(ctx context.Context, configuration config.Config, info bui
 	}
 	extensionBroker, err := start(life, "extension HTTP broker", func() (*extensionbroker.Service, error) {
 		broker, err := extensionbroker.New(extensionbroker.Config{Credentials: credentialStore, Audit: database,
-			MaxConcurrentRequests: 8})
+			MaxConcurrentRequests: 8, SelfPorts: selfPorts})
 		if err != nil {
 			return nil, fmt.Errorf("initialize extension broker: %w", err)
 		}
@@ -246,7 +252,7 @@ func startApplication(ctx context.Context, configuration config.Config, info bui
 	}
 	scanService, err := start(life, "scanner", func() (*scanner.Service, error) {
 		scanService := scanner.NewWithOptions(database, scanner.Options{CompatibilityMD5: configuration.MediaMD5Enabled,
-			PathMappings: configuration.WhisparrPathMappings})
+			PathMappings: configuration.WebhookPathMappings})
 		scanService.SetInspectionNotifier(inspectionService)
 		return scanService, nil
 	}, (*scanner.Service).Close)
@@ -831,7 +837,7 @@ func startApplication(ctx context.Context, configuration config.Config, info bui
 	}
 	// Dolby Vision files inspected before profiles were stored have their
 	// profile read in the background at the lowest priority, behind the
-	// resource admission and honouring a pause; until then a plan reads it
+	// resource admission and honoring a pause; until then a plan reads it
 	// at play time, or tone-maps.
 	if configuration.FFprobePath != "" {
 		backfill := playback.NewDolbyVisionBackfill(database, playback.FFprobeDolbyVision(configuration.FFprobePath),
@@ -1159,7 +1165,7 @@ func (application *Application) dispatchCatalogEvents(ctx context.Context) {
 // absolutizeSourceLocators handles filesystem library sources whose locator is
 // not an absolute local path. Nothing
 // guesses where a relative one pointed. Every enabled one is disabled first, a
-// state every reader honours, with the reason unresolved_locator. With
+// state every reader honors, with the reason unresolved_locator. With
 // VELVET_LEGACY_SOURCE_BASE set, each relative one Velvet disabled so (never
 // one an administrator disabled) is then made absolute against it, as written,
 // at WARN, enabled again and its waiting work queued. One WARN names those
@@ -1199,4 +1205,15 @@ func absolutizeSourceLocators(ctx context.Context, database *storage.Database, b
 		"one (or VELVET_LEGACY_SOURCE_BASE names the directory relative ones were relative to)",
 		"count", len(ids), "sources", strings.Join(ids, ","))
 	return nil
+}
+
+// listenPorts is the TCP port of a listen address, for the broker's
+// local-network rules.
+func listenPorts(address string) ([]int, error) {
+	_, text, err := net.SplitHostPort(address)
+	port, convErr := strconv.Atoi(text)
+	if err != nil || convErr != nil || port < 1 || port > 65535 {
+		return nil, fmt.Errorf("VELVET_HTTP_ADDR must name a numeric port from 1 to 65535")
+	}
+	return []int{port}, nil
 }

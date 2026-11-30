@@ -136,7 +136,7 @@ var nameMatchKeyPhases = []nameMatchKeyPhase{
 // namekey.Version, walking each table by primary key in batches of batch rows.
 // Each batch is one transaction that also records how far it got, so an
 // interrupted pass, even across a restart, resumes after the last committed
-// batch. It then records the version as ready and returns true; a cancelled
+// batch. It then records the version as ready and returns true; a canceled
 // context stops it between batches.
 func (database *Database) BackfillNameMatchKeys(ctx context.Context, batch int) (bool, error) {
 	if batch < 1 {
@@ -147,7 +147,7 @@ func (database *Database) BackfillNameMatchKeys(ctx context.Context, batch int) 
 	}
 	// A batch is short and always runs to its commit or rollback: stopping
 	// cancels ctx, which is checked between batches, never inside one. A
-	// transaction cancelled mid-write is rolled back on another goroutine,
+	// transaction canceled mid-write is rolled back on another goroutine,
 	// which can still hold its locks after the server's Close returns.
 	work := context.WithoutCancel(ctx)
 	for _, phase := range nameMatchKeyPhases {

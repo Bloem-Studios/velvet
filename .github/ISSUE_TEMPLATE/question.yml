@@ -1,5 +1,5 @@
 name: Question
-description: Ask for help with setup or use. Chat is coming soon; until then, ask here.
+description: Ask about setup or use.
 labels: [question]
 body:
   - type: textarea

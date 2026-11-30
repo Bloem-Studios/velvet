@@ -252,7 +252,7 @@ class AccountSyncOutboxFixtureTest : StringSpec({
             (runCatching { AccountSyncOutbox(scope,storage).pending(authority,3004) }.exceptionOrNull() as? AccountSyncException)?.code shouldBe "closed"
         } finally {root.deleteRecursively()}
     }
-    "durable observations fence passive reads after offline edits and acknowledgements" {
+    "durable observations fence passive reads after offline edits and acknowledgments" {
         val root=Files.createTempDirectory("velvet-outbox-observations").toFile()
         val executor=Executors.newSingleThreadExecutor()
         try {
@@ -348,7 +348,7 @@ class AccountSyncOutboxFixtureTest : StringSpec({
         }
     }
 
-    // Cancelling the caller's signal, or interrupting the waiting thread,
+    // Canceling the caller's signal, or interrupting the waiting thread,
     // cancels the OkHttp call on the wire and stops the replay between operations.
     "cancellation and interruption cancel the in-flight call and stop the replay" {
         val requests=AtomicInteger();val closed=LinkedBlockingQueue<Boolean>()
@@ -356,7 +356,7 @@ class AccountSyncOutboxFixtureTest : StringSpec({
         server.createContext("/") {exchange->
             exchange.requestBody.readBytes();requests.incrementAndGet()
             exchange.sendResponseHeaders(200,1000)
-            // A slow, incomplete body: only a cancelled client closes the connection early.
+            // A slow, incomplete body: only a canceled client closes the connection early.
             try {repeat(250) {exchange.responseBody.write(32);exchange.responseBody.flush();Thread.sleep(20)};closed.add(false)}
             catch(_: IOException) {closed.add(true)} finally {runCatching {exchange.close()}}
         }
@@ -399,9 +399,9 @@ class AccountSyncOutboxFixtureTest : StringSpec({
         } finally {executor.shutdownNow();server.stop(0);(server.executor as java.util.concurrent.ExecutorService).shutdownNow();client.connectionPool.evictAll();client.dispatcher.executorService.shutdownNow()}
     }
 
-    // The outbox owns no list projection; an acknowledgement tells the
+    // The outbox owns no list projection; an acknowledgment tells the
     // app, which invalidates the cached list it keeps.
-    "an acknowledgement lets the app invalidate its projection" {
+    "an acknowledgment lets the app invalidate its projection" {
         val authority=grant();val account=OfflineAccountSession(scope,MemoryOfflineStorage(),accountId=sessionAccount)
         val lists=OfflineCacheKey("_account","playlists")
         account.cache.put(lists,OfflineCacheKind.METADATA,"[{\"id\":\"list-a\",\"name\":\"Old\"}]".toByteArray(),authority.policy,1000,10000,10000)
@@ -413,7 +413,7 @@ class AccountSyncOutboxFixtureTest : StringSpec({
             if(input.target.kind==AccountSyncTarget.Kind.playlist) AccountSyncResult(emptyMap(),AccountSyncResult.Status.applied,revision("2"))
             else AccountSyncResult(emptyMap(),AccountSyncResult.Status.conflict,revision("3"),mapOf("favorite" to false))
         },{authority},{1003},onAcknowledged={ack->acknowledged+=ack;if(ack.target.kind==AccountSyncTarget.Kind.playlist) account.cache.remove(lists,OfflineCacheKind.METADATA)}) shouldBe 1
-        acknowledged.size shouldBe 1 // A conflict is not an acknowledgement.
+        acknowledged.size shouldBe 1 // A conflict is not an acknowledgment.
         acknowledged.single().operationId shouldBe operation
         acknowledged.single().revision shouldBe revision("2")
         acknowledged.single().value shouldBe renamed
@@ -1472,7 +1472,7 @@ class AccountSyncOutboxFixtureTest : StringSpec({
 
     // The round-3 interleaving, on one document: the sender's applied answer has read the journal and stops before
     // its write; another helper records a lower refusal (one write). The sender's compare-and-set fails, its retry
-    // reads the moved epoch and commits nothing: no acknowledgement, the operation pending under its identity with
+    // reads the moved epoch and commits nothing: no acknowledgment, the operation pending under its identity with
     // its attempt kept, no receipt revision, also after a restart.
     "an applied answer racing a lower refusal from another helper is not committed" {
         val auth=grant();val executor=Executors.newCachedThreadPool();val shared=MemoryOfflineStorage()
@@ -1560,7 +1560,7 @@ class AccountSyncOutboxFixtureTest : StringSpec({
     // The round-4 overlapping changes: helper B forgets and learns again at 5; helper A (with the epochs read after
     // that) has read the journal for a lower refusal and stops before its write; B edits and sends. During B's send A
     // lands (its compare-and-set fails once, B's claim moved the journal; its retry records the refusal against 5 and
-    // raises the epoch past B's claim). B's applied answer is then not committed: no acknowledgement, the edit
+    // raises the epoch past B's claim). B's applied answer is then not committed: no acknowledgment, the edit
     // pending, the refusal recorded.
     "overlapping changes never let an answer commit past an epoch change" {
         val auth=grant();val shared=MemoryOfflineStorage();val paused=InterleavingStorage(shared);val executor=Executors.newCachedThreadPool()

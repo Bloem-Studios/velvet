@@ -147,7 +147,7 @@ it('retries failed fingerprints after a confirm that states the count, and repor
   fireEvent.click(await screen.findByRole('button', { name: 'Retry failed' }));
   expect(
     screen.getByText(
-      'Requeue 1 failed fingerprint job, including cancelled ones and ones past the automatic retry limit?'
+      'Requeue 1 failed fingerprint job, including canceled ones and ones past the automatic retry limit?'
     )
   ).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));

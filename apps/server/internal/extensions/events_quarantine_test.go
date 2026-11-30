@@ -109,7 +109,7 @@ func TestFullEventSubscriberKeepsHealthyFanoutMoving(t *testing.T) {
 		t.Fatalf("quarantined subscriber was invoked: %d %v", delivered, err)
 	}
 	if _, err := restarted.ResolveEventQueueGap(context.Background(), stalled, gap.FirstEventDigest, false); err == nil {
-		t.Fatal("event gap cleared without explicit acknowledgement")
+		t.Fatal("event gap cleared without explicit acknowledgment")
 	}
 	resolved, err := restarted.ResolveEventQueueGap(context.Background(), stalled, gap.FirstEventDigest, true)
 	if err != nil || resolved.EventQueueGap == nil || resolved.EventQueueGap.ResolvedAt == nil {

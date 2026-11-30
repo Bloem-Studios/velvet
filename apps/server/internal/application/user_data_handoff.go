@@ -78,7 +78,7 @@ func (handoff *userDataHandoff) start(ctx context.Context) error {
 	return nil
 }
 
-// bind starts the reconciler on the application's lifetime. Cancelling the
+// bind starts the reconciler on the application's lifetime. Canceling the
 // context, or Close, stops the scheduler and an in-flight handoff.
 func (handoff *userDataHandoff) bind(ctx context.Context) {
 	handoff.mu.Lock()
@@ -98,7 +98,7 @@ func (handoff *userDataHandoff) bind(ctx context.Context) {
 }
 
 // Signal asks the reconciler to run the handoff without waiting for it.
-// Enable uses this so a cancelled request cannot roll the import back.
+// Enable uses this so a canceled request cannot roll the import back.
 func (handoff *userDataHandoff) Signal() {
 	handoff.kick()
 }

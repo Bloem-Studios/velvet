@@ -45,7 +45,7 @@ func TestIdentifiesThePinnedBuildByItsBinaries(t *testing.T) {
 	pinned := Pinned{FFmpegSHA256: fileDigest(t, ffmpeg), FFprobeSHA256: fileDigest(t, ffprobe), ParityVerified: true}
 	identity := Identify(context.Background(), ffmpeg, ffprobe, pinned)
 	if !identity.Packaged || identity.SuppliedByOperator || identity.StashParity != StashParityVerified {
-		t.Fatalf("pinned build not recognised: %#v", identity)
+		t.Fatalf("pinned build not recognized: %#v", identity)
 	}
 	if identity.Version != "n8.1.3-27-g8dca1586f4-20261031" || is(identity.Nonfree, true) || is(identity.FDKAAC, true) || identity.Nonfree == nil || identity.FDKAAC == nil {
 		t.Fatalf("pinned build misread: %#v", identity)

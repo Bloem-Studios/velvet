@@ -34,7 +34,7 @@ func (err *ProviderHeldError) Is(target error) bool { return target == ErrProvid
 const maximumProviderHold = 365 * 24 * time.Hour
 
 // providerHoldTimeout bounds a hold read or write, which outlives a
-// cancelled run so a throttle seen at the end of one is still recorded.
+// canceled run so a throttle seen at the end of one is still recorded.
 const providerHoldTimeout = 2 * time.Second
 
 // providerHold is the end of the provider's hold, or the zero time. A hold

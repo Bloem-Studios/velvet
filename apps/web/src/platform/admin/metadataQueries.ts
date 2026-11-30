@@ -508,7 +508,7 @@ export const useMetadataWorkflow = ({ libraryId, entityId, entityKind }: Metadat
             await refreshMetadata(client, target, [providerId], false);
           }
         }).catch((error) => {
-          // The outer deadline settles immediately, before an uncancellable import
+          // The outer deadline settles immediately, before an uncancelable import
           // response returns. Preserve the already-durable identity outcome here too.
           if (identitySaved && error?.name === 'TimeoutError')
             throw new MetadataImportError(t`Check Activity for the import result before retrying.`);

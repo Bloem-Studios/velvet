@@ -153,14 +153,14 @@ func TestCancelledWaiterLeavesNoSlotAndPolicyFailureWaits(t *testing.T) {
 	select {
 	case err := <-result:
 		if !errors.Is(err, context.Canceled) {
-			t.Fatalf("cancelled wait = %v", err)
+			t.Fatalf("canceled wait = %v", err)
 		}
 	case <-time.After(time.Second):
-		t.Fatal("cancelled waiter did not return")
+		t.Fatal("canceled waiter did not return")
 	}
 	held()
 	if control.inUse() != 0 {
-		t.Fatalf("cancelled waiter left %d active slots", control.inUse())
+		t.Fatalf("canceled waiter left %d active slots", control.inUse())
 	}
 
 	store.set(storage.ProcessingPolicy{}, errors.New("database unavailable"))

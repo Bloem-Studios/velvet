@@ -1,23 +1,51 @@
 import type { PlaybackTimedActionResource, TimedActionAxis } from '../../platform/velvet/generated';
+import type { TimedActionPoint, TimedActionTrack } from './timedActionScripts';
 
-export interface TimedActionPoint {
-  at: number;
-  pos: number;
+// Script-only consumers can import timedActionScripts directly.
+export {
+  loadTimedActionTracks,
+  parseTimedActionPayload,
+  selectTimedActionResources,
+  timedActionVariantKey,
+} from './timedActionScripts';
+export type { TimedActionPoint, TimedActionTrack } from './timedActionScripts';
+
+export interface TimedActionDeviceLink {
+  url: string;
+  csvUrl: string;
+  expiresAt: string;
 }
 
-export interface TimedActionTrack {
-  axis: TimedActionAxis;
-  offsetMs: number;
-  actions: TimedActionPoint[];
+export interface TimedActionDriverContext {
+  settings: Readonly<Record<string, string>>;
+  mintDeviceLink(
+    resource: PlaybackTimedActionResource,
+    signal: AbortSignal
+  ): Promise<TimedActionDeviceLink>;
+}
+
+export interface TimedActionMove {
+  // Time to target, scaled by playback rate.
+  durationMs: number;
 }
 
 export interface TimedActionDriver {
   readonly id: string;
   connect(signal: AbortSignal): Promise<void>;
   capabilities(): TimedActionDriverCapabilities;
-  send(axis: TimedActionAxis, position: number, signal: AbortSignal): Promise<void>;
+  // Send the current position or the next target with timedMoves.
+  send(
+    axis: TimedActionAxis,
+    position: number,
+    signal: AbortSignal,
+    move?: TimedActionMove
+  ): Promise<void>;
   stop(): Promise<void>;
   disconnect(): Promise<void>;
+  // Scheduled drivers receive the full, limited script before playback.
+  load?(tracks: TimedActionTrack[], signal: AbortSignal): Promise<void>;
+  play?(timelineMs: number, rate: number, signal: AbortSignal): Promise<void>;
+  resync?(timelineMs: number, rate: number, signal: AbortSignal): Promise<void>;
 }
 
 export interface TimedActionDriverCapabilities {
@@ -25,6 +53,19 @@ export interface TimedActionDriverCapabilities {
   minimumPosition: number;
   maximumPosition: number;
   maximumPositionChangePerSecond: number;
+  // Defaults to stream.
+  mode?: 'stream' | 'schedule';
+  rateScaling?: boolean;
+  timedMoves?: boolean;
+}
+
+export interface TimedActionSettingField {
+  key: string;
+  label: () => string;
+  kind: 'text' | 'secret' | 'select';
+  options?: { value: string; label: () => string }[];
+  placeholder?: string;
+  help?: () => string;
 }
 
 export interface TimedActionPluginDescriptor {
@@ -32,61 +73,70 @@ export interface TimedActionPluginDescriptor {
   name: string;
   included: boolean;
   defaultEnabled: boolean;
-  createDriver(): TimedActionDriver;
+  // Shown before connecting.
+  notice?: () => string;
+  settings?: TimedActionSettingField[];
+  createDriver(context: TimedActionDriverContext): TimedActionDriver;
 }
 
-const MAX_ACTIONS = 200_000;
-const MAX_BYTES = 8 << 20;
+export const ACKNOWLEDGMENT_TIMEOUT_MS = 1_000;
+export const SETUP_TIMEOUT_MS = 15_000;
+const SCHEDULE_RESYNC_MS = 5_000;
 
-const isPoint = (value: unknown): value is TimedActionPoint => {
-  if (!value || typeof value !== 'object') return false;
-  const point = value as { at?: unknown; pos?: unknown };
-  return (
-    Number.isSafeInteger(point.at) &&
-    Number(point.at) >= 0 &&
-    Number.isInteger(point.pos) &&
-    Number(point.pos) >= 0 &&
-    Number(point.pos) <= 100
-  );
+export class TimedActionAcknowledgmentError extends Error {
+  constructor() {
+    super('The interactive device did not acknowledge a command in time.');
+    this.name = 'TimedActionAcknowledgmentError';
+  }
+}
+
+// Abort the operation on timeout.
+export const acknowledged = <T>(
+  operation: (signal: AbortSignal) => Promise<T>,
+  parent: AbortSignal,
+  timeoutMs = ACKNOWLEDGMENT_TIMEOUT_MS
+): Promise<T> => {
+  const abort = new AbortController();
+  const onParentAbort = () => abort.abort(parent.reason);
+  if (parent.aborted) abort.abort(parent.reason);
+  else parent.addEventListener('abort', onParentAbort, { once: true });
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      abort.abort();
+      reject(new TimedActionAcknowledgmentError());
+    }, timeoutMs);
+    operation(abort.signal).then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  }).finally(() => parent.removeEventListener('abort', onParentAbort));
 };
 
-export const parseTimedActionPayload = (payload: unknown): TimedActionPoint[] => {
-  if (!payload || typeof payload !== 'object') throw new Error('Interactive actions are invalid.');
-  const actions = (payload as { actions?: unknown }).actions;
-  if (!Array.isArray(actions) || actions.length === 0 || actions.length > MAX_ACTIONS) {
-    throw new Error('Interactive actions are outside the supported bounds.');
-  }
-  if (!actions.every(isPoint)) throw new Error('Interactive actions contain an invalid command.');
-  return actions.slice().sort((left, right) => left.at - right.at);
-};
-
-export const loadTimedActionTracks = async (
-  resources: PlaybackTimedActionResource[],
-  signal: AbortSignal,
-  fetchImpl: typeof fetch = fetch
-): Promise<TimedActionTrack[]> => {
-  const tracks: TimedActionTrack[] = [];
-  for (const resource of resources) {
-    const response = await fetchImpl(resource.url, {
-      credentials: 'include',
-      headers: { Accept: resource.contentType },
-      signal,
-    });
-    const declaredSize = Number(response.headers.get('content-length'));
-    if (!response.ok || (Number.isFinite(declaredSize) && declaredSize > MAX_BYTES)) {
-      throw new Error('Interactive actions could not be loaded.');
+// Apply range and speed limits before scheduling.
+export const limitTimedActionScript = (
+  actions: TimedActionPoint[],
+  capabilities: TimedActionDriverCapabilities
+): TimedActionPoint[] => {
+  const limited: TimedActionPoint[] = [];
+  for (const action of actions) {
+    let position = Math.min(
+      capabilities.maximumPosition,
+      Math.max(capabilities.minimumPosition, action.pos)
+    );
+    const prior = limited[limited.length - 1];
+    if (prior) {
+      const change = (capabilities.maximumPositionChangePerSecond * (action.at - prior.at)) / 1000;
+      position = Math.min(prior.pos + change, Math.max(prior.pos - change, position));
     }
-    const text = await response.text();
-    if (new TextEncoder().encode(text).byteLength > MAX_BYTES) {
-      throw new Error('Interactive actions are outside the supported bounds.');
-    }
-    tracks.push({
-      axis: resource.axis,
-      offsetMs: resource.bindingOffsetMs,
-      actions: parseTimedActionPayload(JSON.parse(text)),
-    });
+    limited.push({ at: action.at, pos: Math.round(position) });
   }
-  return tracks;
+  return limited;
 };
 
 export class TimedActionPlaybackController {
@@ -101,6 +151,12 @@ export class TimedActionPlaybackController {
   private readonly lastPositions = new Map<TimedActionAxis, { position: number; at: number }>();
   private pendingSyncTime: number | null = null;
   private syncDrain: Promise<void> | null = null;
+  private rate = 1;
+  private playing = false;
+  private lastResyncAt = 0;
+  private loaded = false;
+  // Only seek() releases the pause hold.
+  private paused = false;
 
   constructor(driver: TimedActionDriver, tracks: TimedActionTrack[], deviceLeadMs = 0) {
     this.driver = driver;
@@ -109,9 +165,58 @@ export class TimedActionPlaybackController {
     for (const track of tracks) this.indexes.set(track.axis, 0);
   }
 
+  private get scheduled(): boolean {
+    return this.driver.capabilities().mode === 'schedule';
+  }
+
+  get heldForRate(): boolean {
+    return this.rate !== 1 && !this.driver.capabilities().rateScaling;
+  }
+
+  // Load the limited script once per controller.
+  prepare(signal: AbortSignal): Promise<void> {
+    if (!this.scheduled || this.loaded) return Promise.resolve();
+    const capabilities = this.driver.capabilities();
+    const limited = this.tracks
+      .filter((track) => capabilities.axes.has(track.axis))
+      .map((track) => {
+        const actions = limitTimedActionScript(track.actions, capabilities);
+        const unchanged = actions.every((action, index) => action.pos === track.actions[index].pos);
+        // A link would bypass any changes made by the limiter.
+        return { ...track, actions, resource: unchanged ? track.resource : undefined };
+      });
+    if (!this.driver.load) return Promise.reject(new Error('The driver cannot load scripts.'));
+    const load = this.driver.load.bind(this.driver);
+    return acknowledged((child) => load(limited, child), signal, SETUP_TIMEOUT_MS).then(() => {
+      this.loaded = true;
+    });
+  }
+
+  setRate(rate: number, mediaTimeSeconds: number): Promise<void> {
+    if (!Number.isFinite(rate) || rate <= 0 || rate === this.rate) return Promise.resolve();
+    this.rate = rate;
+    if (this.heldForRate) return this.pause();
+    return this.playing ? this.seek(mediaTimeSeconds) : Promise.resolve();
+  }
+
+  private timeline(mediaTimeSeconds: number, track?: TimedActionTrack): number {
+    return (
+      mediaTimeSeconds * 1000 +
+      (track?.offsetMs ?? this.tracks[0]?.offsetMs ?? 0) +
+      this.deviceLeadMs
+    );
+  }
+
   sync(mediaTimeSeconds: number): Promise<void> {
-    if (this.stopped || !Number.isFinite(mediaTimeSeconds) || mediaTimeSeconds < 0)
+    if (
+      this.stopped ||
+      this.paused ||
+      this.heldForRate ||
+      !Number.isFinite(mediaTimeSeconds) ||
+      mediaTimeSeconds < 0
+    )
       return Promise.resolve();
+    if (this.scheduled) return this.resyncScheduled(mediaTimeSeconds);
     this.pendingSyncTime = mediaTimeSeconds;
     if (this.syncDrain) return this.syncDrain;
     this.syncDrain = this.enqueue(async () => {
@@ -124,16 +229,11 @@ export class TimedActionPlaybackController {
         const capabilities = this.driver.capabilities();
         for (const track of this.tracks) {
           if (!capabilities.axes.has(track.axis) || this.invalidated(generation, signal)) continue;
-          const timelineMS = latestMediaTime * 1000 + track.offsetMs + this.deviceLeadMs;
+          const timelineMS = this.timeline(latestMediaTime, track);
           let index = this.indexes.get(track.axis) ?? 0;
           while (index < track.actions.length && track.actions[index].at <= timelineMS) index++;
           if (index > (this.indexes.get(track.axis) ?? 0)) {
-            const position = this.limitPosition(
-              track.axis,
-              track.actions[index - 1].pos,
-              capabilities
-            );
-            await this.driver.send(track.axis, position, signal);
+            await this.dispatch(track, index, timelineMS, capabilities, signal);
             if (this.invalidated(generation, signal)) return;
           }
           this.indexes.set(track.axis, index);
@@ -148,22 +248,33 @@ export class TimedActionPlaybackController {
   seek(mediaTimeSeconds: number): Promise<void> {
     const { generation, signal } = this.invalidateOperations();
     this.lastPositions.clear();
+    this.paused = false;
+    if (this.heldForRate) {
+      this.playing = false;
+      return this.enqueue(() => this.stopDriver(signal));
+    }
+    this.playing = true;
     return this.enqueue(async () => {
-      await this.driver.stop();
+      await this.stopDriver(signal);
       if (this.invalidated(generation, signal)) return;
+      if (this.scheduled) {
+        const play = this.driver.play?.bind(this.driver);
+        if (!play) throw new Error('The driver cannot play scripts.');
+        await acknowledged(
+          (child) => play(this.timeline(mediaTimeSeconds), this.rate, child),
+          signal
+        );
+        this.lastResyncAt = Date.now();
+        return;
+      }
       const capabilities = this.driver.capabilities();
       for (const track of this.tracks) {
-        const timelineMS = mediaTimeSeconds * 1000 + track.offsetMs + this.deviceLeadMs;
+        const timelineMS = this.timeline(mediaTimeSeconds, track);
         const index = track.actions.findIndex((action) => action.at > timelineMS);
         const nextIndex = index < 0 ? track.actions.length : index;
         this.indexes.set(track.axis, nextIndex);
         if (nextIndex > 0 && capabilities.axes.has(track.axis)) {
-          const position = this.limitPosition(
-            track.axis,
-            track.actions[nextIndex - 1].pos,
-            capabilities
-          );
-          await this.driver.send(track.axis, position, signal);
+          await this.dispatch(track, nextIndex, timelineMS, capabilities, signal);
           if (this.invalidated(generation, signal)) return;
         }
       }
@@ -171,16 +282,62 @@ export class TimedActionPlaybackController {
   }
 
   pause(): Promise<void> {
-    this.invalidateOperations();
+    const { signal } = this.invalidateOperations();
+    this.playing = false;
+    this.paused = true;
     this.lastPositions.clear();
-    return this.enqueue(() => this.driver.stop());
+    return this.enqueue(() => this.stopDriver(signal));
   }
 
   stop(): Promise<void> {
     this.stopped = true;
-    this.invalidateOperations();
+    this.playing = false;
+    const { signal } = this.invalidateOperations();
     this.lastPositions.clear();
-    return this.enqueue(() => this.driver.stop());
+    return this.enqueue(() => this.stopDriver(signal));
+  }
+
+  private stopDriver(signal: AbortSignal): Promise<void> {
+    // Send Stop even if the superseded operation was canceled.
+    const parent = signal.aborted ? new AbortController().signal : signal;
+    return acknowledged(() => this.driver.stop(), parent);
+  }
+
+  private resyncScheduled(mediaTimeSeconds: number): Promise<void> {
+    const resync = this.driver.resync?.bind(this.driver);
+    if (!this.playing || !resync || Date.now() - this.lastResyncAt < SCHEDULE_RESYNC_MS) {
+      return Promise.resolve();
+    }
+    this.lastResyncAt = Date.now();
+    const generation = this.generation;
+    const signal = this.operationAbort.signal;
+    return this.enqueue(async () => {
+      if (this.invalidated(generation, signal)) return;
+      await acknowledged(
+        (child) => resync(this.timeline(mediaTimeSeconds), this.rate, child),
+        signal
+      );
+    });
+  }
+
+  private async dispatch(
+    track: TimedActionTrack,
+    index: number,
+    timelineMS: number,
+    capabilities: TimedActionDriverCapabilities,
+    signal: AbortSignal
+  ): Promise<void> {
+    const send = this.driver.send.bind(this.driver);
+    if (capabilities.timedMoves) {
+      const next = track.actions[index];
+      if (!next) return;
+      const durationMs = Math.max(1, (next.at - timelineMS) / this.rate);
+      const position = this.limitPosition(track.axis, next.pos, capabilities, durationMs);
+      await acknowledged((child) => send(track.axis, position, child, { durationMs }), signal);
+      return;
+    }
+    const position = this.limitPosition(track.axis, track.actions[index - 1].pos, capabilities);
+    await acknowledged((child) => send(track.axis, position, child), signal);
   }
 
   private enqueue(operation: () => Promise<void>): Promise<void> {
@@ -204,7 +361,8 @@ export class TimedActionPlaybackController {
   private limitPosition(
     axis: TimedActionAxis,
     requested: number,
-    capabilities: TimedActionDriverCapabilities
+    capabilities: TimedActionDriverCapabilities,
+    moveDurationMs?: number
   ): number {
     let position = Math.min(
       capabilities.maximumPosition,
@@ -213,7 +371,10 @@ export class TimedActionPlaybackController {
     const prior = this.lastPositions.get(axis);
     const dispatchTime = globalThis.performance?.now() ?? Date.now();
     if (prior) {
-      const elapsedSeconds = Math.max(0, dispatchTime - prior.at) / 1000;
+      const elapsedSeconds =
+        moveDurationMs !== undefined
+          ? moveDurationMs / 1000
+          : Math.max(0, dispatchTime - prior.at) / 1000;
       const maximumChange = capabilities.maximumPositionChangePerSecond * elapsedSeconds;
       position = Math.min(
         prior.position + maximumChange,
@@ -229,7 +390,7 @@ class IncludedPreviewDriver implements TimedActionDriver {
   readonly id = 'app.velvet.interactive.preview';
 
   async connect(signal: AbortSignal): Promise<void> {
-    if (signal.aborted) throw new DOMException('Connection cancelled.', 'AbortError');
+    if (signal.aborted) throw new DOMException('Connection canceled.', 'AbortError');
   }
 
   capabilities(): TimedActionDriverCapabilities {
@@ -249,11 +410,12 @@ class IncludedPreviewDriver implements TimedActionDriver {
       minimumPosition: 0,
       maximumPosition: 100,
       maximumPositionChangePerSecond: 100,
+      rateScaling: true,
     };
   }
 
   async send(axis: TimedActionAxis, position: number, signal: AbortSignal): Promise<void> {
-    if (signal.aborted) throw new DOMException('Command cancelled.', 'AbortError');
+    if (signal.aborted) throw new DOMException('Command canceled.', 'AbortError');
     window.dispatchEvent(
       new CustomEvent('velvet:interactive-preview', { detail: { axis, position } })
     );
@@ -268,19 +430,21 @@ class IncludedPreviewDriver implements TimedActionDriver {
   }
 }
 
-export const includedTimedActionPlugins: TimedActionPluginDescriptor[] = [
-  {
-    id: 'app.velvet.interactive.preview',
-    name: 'Interactive preview',
-    included: true,
-    defaultEnabled: false,
-    createDriver: () => new IncludedPreviewDriver(),
-  },
-];
+export const previewTimedActionPlugin: TimedActionPluginDescriptor = {
+  id: 'app.velvet.interactive.preview',
+  name: 'Interactive preview',
+  included: true,
+  defaultEnabled: false,
+  createDriver: () => new IncludedPreviewDriver(),
+};
 
-const timedActionPluginRegistry = new Map(
-  includedTimedActionPlugins.map((plugin) => [plugin.id, plugin])
-);
+const timedActionPluginRegistry = new Map<string, TimedActionPluginDescriptor>([
+  [previewTimedActionPlugin.id, previewTimedActionPlugin],
+]);
+
+export const registerIncludedTimedActionPlugin = (plugin: TimedActionPluginDescriptor): void => {
+  if (!timedActionPluginRegistry.has(plugin.id)) timedActionPluginRegistry.set(plugin.id, plugin);
+};
 
 export const registerTimedActionPlugin = (plugin: TimedActionPluginDescriptor): (() => void) => {
   if (!/^app\.[a-z0-9.-]+$/.test(plugin.id) || timedActionPluginRegistry.has(plugin.id)) {
@@ -293,9 +457,11 @@ export const registerTimedActionPlugin = (plugin: TimedActionPluginDescriptor): 
 export const listTimedActionPlugins = (): TimedActionPluginDescriptor[] =>
   Array.from(timedActionPluginRegistry.values());
 
+export const TIMED_ACTION_PLUGIN_STORAGE_KEY = 'velvet.interactive.plugin';
+
 export const selectedTimedActionPlugin = (): TimedActionPluginDescriptor | undefined => {
   try {
-    const selected = window.localStorage.getItem('velvet.interactive.plugin');
+    const selected = window.localStorage.getItem(TIMED_ACTION_PLUGIN_STORAGE_KEY);
     return selected ? timedActionPluginRegistry.get(selected) : undefined;
   } catch {
     return undefined;

@@ -167,7 +167,7 @@ describe('personalization PIN through the Web gateway', () => {
 });
 
 describe('the personalization PIN client address', () => {
-  it('normalises IPv4-mapped addresses and folds IPv6 to its /64', () => {
+  it('normalizes IPv4-mapped addresses and folds IPv6 to its /64', () => {
     expect(pinBudgetAddress('::ffff:192.0.2.7')).toBe('192.0.2.7');
     expect(pinBudgetAddress('192.0.2.7')).toBe('192.0.2.7');
     expect(pinBudgetAddress('2001:db8:1:2:aaaa::1')).toBe('2001:db8:1:2::/64');

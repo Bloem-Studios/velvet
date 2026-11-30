@@ -95,7 +95,7 @@ func (reads failingAssetReads) GetGeneratedAsset(context.Context, string, string
 	return storage.GeneratedAsset{}, reads.err
 }
 
-// A cancelled or failed read of an outstanding seek
+// A canceled or failed read of an outstanding seek
 // video keeps its reservation; only a terminal status or a missing asset
 // releases it.
 func TestSeekVideoQuotaKeepsReservationsWhenTheReadFails(t *testing.T) {

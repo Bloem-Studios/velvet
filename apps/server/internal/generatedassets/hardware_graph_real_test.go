@@ -173,7 +173,7 @@ func relabelHEVCMain10(t *testing.T, ctx context.Context, ffmpeg, annexB, output
 		}
 	}
 	if patched < 2 {
-		t.Fatalf("relabelled %d parameter sets; want a VPS and an SPS", patched)
+		t.Fatalf("relabeled %d parameter sets; want a VPS and an SPS", patched)
 	}
 	relabelled := annexB + ".main10"
 	if err := os.WriteFile(relabelled, data, 0o600); err != nil {
@@ -181,7 +181,7 @@ func relabelHEVCMain10(t *testing.T, ctx context.Context, ffmpeg, annexB, output
 	}
 	if out, err := exec.CommandContext(ctx, ffmpeg, "-nostdin", "-v", "error", "-r", "30", "-f", "hevc", "-i", relabelled,
 		"-c", "copy", "-tag:v", "hvc1", "-y", output).CombinedOutput(); err != nil {
-		t.Fatalf("remux the relabelled stream: %v %s", err, out)
+		t.Fatalf("remux the relabeled stream: %v %s", err, out)
 	}
 }
 

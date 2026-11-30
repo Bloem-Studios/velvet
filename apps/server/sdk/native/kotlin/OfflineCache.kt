@@ -214,7 +214,7 @@ class OfflineCache(scope: OfflineScope, private val storage: OfflineCacheStorage
             entry.retainUntil <= now || current == null || !allowed(current, entry.kind, now)
         } }
     }
-    /** Drops one entry, for example a list projection a sync acknowledgement made stale. */
+    /** Drops one entry, for example a list projection a sync acknowledgment made stale. */
     fun remove(key: OfflineCacheKey, kind: OfflineCacheKind) { open();val id=key(key,kind);mutate { entries -> entries.removeAll { it.key == id } } }
     fun usage(): OfflineCacheUsage = mutate { OfflineCacheUsage(it.sumOf { entry -> entry.size }, it.size) }
     fun clear() { mutate { it.clear() } }

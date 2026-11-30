@@ -11,6 +11,9 @@ type setTimedActionBindingRequest struct {
 	AssetID         string `json:"assetId"`
 	Axis            string `json:"axis"`
 	PreviousAxis    string `json:"previousAxis"`
+	Variant         string `json:"variant"`
+	Label           string `json:"label"`
+	IsDefault       *bool  `json:"isDefault"`
 	BindingOffsetMS int64  `json:"bindingOffsetMs"`
 	Enabled         bool   `json:"enabled"`
 }
@@ -46,7 +49,8 @@ func (handler *Handler) setTimedActionBinding(response http.ResponseWriter, requ
 	}
 	track, err := handler.timedActions.SetTimedActionBinding(request.Context(), request.PathValue("libraryId"),
 		request.PathValue("renditionId"), storage.SetTimedActionBindingParams{AssetID: input.AssetID, Axis: input.Axis,
-			PreviousAxis: input.PreviousAxis, BindingOffsetMS: input.BindingOffsetMS, Enabled: input.Enabled})
+			PreviousAxis: input.PreviousAxis, Variant: input.Variant, Label: input.Label, Default: input.IsDefault,
+			BindingOffsetMS: input.BindingOffsetMS, Enabled: input.Enabled})
 	if err != nil {
 		writeTimedActionError(response, request, err)
 		return
@@ -55,8 +59,17 @@ func (handler *Handler) setTimedActionBinding(response http.ResponseWriter, requ
 }
 
 func (handler *Handler) deleteTimedActionBinding(response http.ResponseWriter, request *http.Request) {
+	// An omitted variant deletes the axis. An empty variant names its unnamed script.
+	var variant *string
+	if values, ok := request.URL.Query()["variant"]; ok {
+		if len(values) != 1 {
+			writeAPIError(response, request, http.StatusBadRequest, "invalid_request", "The timed-action request is not valid.")
+			return
+		}
+		variant = &values[0]
+	}
 	if err := handler.timedActions.DeleteTimedActionBinding(request.Context(), request.PathValue("libraryId"),
-		request.PathValue("renditionId"), request.PathValue("axis")); err != nil {
+		request.PathValue("renditionId"), request.PathValue("axis"), variant); err != nil {
 		writeTimedActionError(response, request, err)
 		return
 	}
@@ -64,7 +77,8 @@ func (handler *Handler) deleteTimedActionBinding(response http.ResponseWriter, r
 }
 
 func toRenditionTimedActionResponse(track storage.TimedActionTrack) renditionTimedActionResponse {
-	return renditionTimedActionResponse{AssetID: track.AssetID, Axis: track.Axis, Status: track.ParseStatus,
+	return renditionTimedActionResponse{AssetID: track.AssetID, Axis: track.Axis, Variant: track.Variant,
+		Label: track.Label, IsDefault: track.IsDefault, Status: track.ParseStatus,
 		DiagnosticCode: track.DiagnosticCode, ParserVersion: track.ParserVersion,
 		DetectedVersion: track.DetectedVersion, ActionCount: track.ActionCount,
 		BindingOffsetMS: track.BindingOffsetMS, Enabled: track.Enabled, Confidence: track.Confidence,

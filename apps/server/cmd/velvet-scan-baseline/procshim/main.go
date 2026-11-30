@@ -101,7 +101,7 @@ func appendLog(path, line string) {
 
 // classify names what a launch was for, from its arguments alone. The
 // patterns follow internal/generatedassets and internal/inspector; anything
-// unrecognised is reported as "other" rather than guessed.
+// unrecognized is reported as "other" rather than guessed.
 func classify(tool string, args []string) string {
 	joined := strings.Join(args, " ")
 	switch {

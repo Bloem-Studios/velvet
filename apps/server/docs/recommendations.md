@@ -150,7 +150,7 @@ A gender is lower-cased with each space or hyphen read as `_` and compared exact
 
 Core stores every value the rule derives, so a category or VR choice is an indexed predicate and
 no read resolves a gender: each tag's categories (`catalog_entities.content_category_tags`), each
-performer's normalised resolved gender, each scene's categories (a bit mask, with whether its
+performer's normalized resolved gender, each scene's categories (a bit mask, with whether its
 genders were mixed and whether they decided) and video formats, and each performer's scene count
 under every category and format (`performer_content_memberships`, with a bit per choice on the
 performer's row). Statement triggers queue every write that can change them (gender claims and
@@ -238,8 +238,7 @@ and a retry control; related-scene failures have their own retry and empty state
 `home-rails.v5` adds `activeWatchSeconds` and recommendation feedback. Inspect the system-info
 `UserDataCapabilities` flags `measuredHistoryAvailable` and `recommendationFeedbackAvailable`;
 missing flags mean unsupported. An already opted-in installation needs a local upgrade of its
-user-data plugin to use these optional server features. This change does not install, publish,
-deploy, enable, or grant permissions to a plugin.
+user-data plugin to use these optional server features.
 
 `activeWatchSeconds` measures observed playback progress independently of the resume position.
 The attached-media Playback Trust runtime samples advancing, ready, nonpaused playback, accounts

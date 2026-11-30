@@ -3,13 +3,13 @@
 # give every empty secret an independent random value. A value that is already set is never
 # changed, so running it again is safe. The file is written with mode 600.
 #
-#   scripts/generate-secrets.sh [stack directory]   (default: deploy/rc beside this script)
+#   scripts/generate-secrets.sh [stack directory]   (default: deploy/compose beside this script)
 #
 # Needs openssl, or /dev/urandom with od and base64.
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-STACK_DIR=${1:-$SCRIPT_DIR/../deploy/rc}
+STACK_DIR=${1:-$SCRIPT_DIR/../deploy/compose}
 test -d "$STACK_DIR" || { echo "No stack directory at $STACK_DIR" >&2; exit 1; }
 STACK_DIR=$(CDPATH= cd -- "$STACK_DIR" && pwd)
 ENV_FILE="$STACK_DIR/.env"

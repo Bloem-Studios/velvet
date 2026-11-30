@@ -38,7 +38,7 @@ import { shouldShowContinueWatching } from '../../platform/discovery/personaliza
 
 /** Cards revealed per feed page. */
 export const HOMEPAGE_FEED_PAGE_SIZE = 40;
-/** Newest viewing-history entries that personalise the feed. */
+/** Newest viewing-history entries that personalize the feed. */
 export const HOMEPAGE_HISTORY_WINDOW = 50;
 /** Newest viewing-history entries that can resolve a continue-watching scene. */
 export const CONTINUE_WATCHING_HISTORY_WINDOW = 6;
@@ -114,7 +114,7 @@ export function latestViewingHistory<T extends Pick<ViewingHistory, 'viewedAt'>>
 }
 
 /**
- * The history that personalises the feed: none when recommendations are off; otherwise the latest
+ * The history that personalizes the feed: none when recommendations are off; otherwise the latest
  * entries filtered by the browser's copy of Core's content category rule and the VR filter.
  * History is device- or account-local, so Core never filtered it.
  */

@@ -7,7 +7,7 @@
  * The size limits below are the decoders' published ceilings (XR2 Gen 1 and Gen 2, Apple M2,
  * desktop GPUs). H.264 stays at 4096 wide everywhere (level 5.2).
  *
- * An unrecognised User-Agent gets the conservative profile: H.264 and HEVC, no AV1, 5.7K.
+ * An unrecognized User-Agent gets the conservative profile: H.264 and HEVC, no AV1, 5.7K.
  * The profile decides which originals the video JSON offers and what each HLS rung asks Core
  * for.
  */

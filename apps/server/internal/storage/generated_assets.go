@@ -194,7 +194,7 @@ const (
 	SeekAssetFingerprint SeekAssetKind = "perceptual_fingerprint"
 	SeekAssetHeatmap     SeekAssetKind = "heatmap"
 	// SeekAssetStereoPreview is the 3D preview of a stereo VR rendition:
-	// each eye's centre, side by side. It is not one of the
+	// each eye's center, side by side. It is not one of the
 	// rendition seek slots a scene reports; browse reports it next to the
 	// preview.
 	SeekAssetStereoPreview SeekAssetKind = "preview_stereo"
@@ -1073,7 +1073,7 @@ func (database *Database) CountActiveSceneOpenAssetJobsForAccount(ctx context.Co
 
 // ErrStereoPreviewUnavailable is the error of a stereo preview request for a
 // rendition whose presentation is mono, flat, or a projection without a
-// centre region.
+// center region.
 var ErrStereoPreviewUnavailable = fmt.Errorf("%w: rendition has no stereo preview", ErrGeneratedAssetInvalid)
 
 // planStereoPreview plans the stereo preview of a rendition from its frame
@@ -1396,7 +1396,7 @@ func (database *Database) cancelReprioritizedJobTx(ctx context.Context, tx *sql.
 }
 
 // cancelQueuedAssetJobsTx cancels each job that is still queued and marks its
-// asset stale as superseded, returning how many it cancelled. A job that
+// asset stale as superseded, returning how many it canceled. A job that
 // started meanwhile is left to finish.
 func (database *Database) cancelQueuedAssetJobsTx(ctx context.Context, tx *sql.Tx, items []queuedAssetJob,
 	message string, detail json.RawMessage, now time.Time) (int64, error) {
@@ -1465,7 +1465,7 @@ func supersededGeneratorClause() (string, []any) {
 
 // PruneSupersededGeneratedAssets retires up to limit assets requested with a
 // generator version that is no longer current. Their queued jobs are
-// cancelled, and failed or stale ones, which never stored output, are
+// canceled, and failed or stale ones, which never stored output, are
 // deleted, so the count is of deleted assets. Running jobs finish, and ready
 // assets keep serving until replaced.
 func (database *Database) PruneSupersededGeneratedAssets(ctx context.Context, now time.Time, limit int) (int64, error) {
@@ -2609,7 +2609,7 @@ func (database *Database) FailGeneratedAsset(ctx context.Context, assetID, jobID
 	switch code {
 	case FingerprintDeferredSlowSeek:
 		// A deferred pHash backs off long before its next repair, and stays
-		// marked deferred through a cancelled or abandoned run.
+		// marked deferred through a canceled or abandoned run.
 		var repairs int64
 		if err := tx.QueryRowContext(ctx, database.bind(`SELECT repair_count FROM generated_assets WHERE id=?`),
 			assetID).Scan(&repairs); err != nil {
@@ -2629,7 +2629,7 @@ func (database *Database) FailGeneratedAsset(ctx context.Context, assetID, jobID
 			return fmt.Errorf("count fingerprint fallback starvation: %w", err)
 		}
 	case "cancelled", "worker_abandoned":
-		// Not an outcome of the run: a cancelled or abandoned run keeps both
+		// Not an outcome of the run: a canceled or abandoned run keeps both
 		// (they normally arrive through CancelGeneratedAsset and
 		// recoverGeneratedAssetTx, which leave them alone too).
 	default:
@@ -2665,7 +2665,7 @@ func (database *Database) CancelGeneratedAsset(ctx context.Context, assetID, job
 	}
 	defer func() { _ = tx.Rollback() }()
 	result, err := tx.ExecContext(ctx, database.bind(`UPDATE generated_assets SET status=?,error_code=?,error_message=?,updated_at=?
-		WHERE id=? AND job_id=? AND status IN (?,?)`), GeneratedAssetFailed, "cancelled", "Generation was cancelled.",
+		WHERE id=? AND job_id=? AND status IN (?,?)`), GeneratedAssetFailed, "cancelled", "Generation was canceled.",
 		formatTime(now), assetID, jobID, GeneratedAssetPending, GeneratedAssetRunning)
 	if err != nil {
 		return fmt.Errorf("cancel generated asset: %w", err)
@@ -2674,7 +2674,7 @@ func (database *Database) CancelGeneratedAsset(ctx context.Context, assetID, job
 		return err
 	}
 	if _, err = tx.ExecContext(ctx, database.bind(`UPDATE generated_asset_attempts SET status=?,error_code=?,error_message=?,completed_at=?
-		WHERE asset_id=? AND job_id=? AND status=?`), "cancelled", "cancelled", "Generation was cancelled.",
+		WHERE asset_id=? AND job_id=? AND status=?`), "cancelled", "cancelled", "Generation was canceled.",
 		formatTime(now), assetID, jobID, GeneratedAssetRunning); err != nil {
 		return fmt.Errorf("record generated asset cancellation: %w", err)
 	}
@@ -2733,12 +2733,12 @@ func (database *Database) cancelGeneratedAssetForJobTx(ctx context.Context, tx *
 		return fmt.Errorf("decode generated asset cancellation request: %w", ErrGeneratedAssetInvalid)
 	}
 	if _, err := tx.ExecContext(ctx, database.bind(`UPDATE generated_assets SET status=?,error_code=?,error_message=?,updated_at=?
-		WHERE id=? AND job_id=? AND status IN (?,?)`), GeneratedAssetFailed, "cancelled", "Generation was cancelled.",
+		WHERE id=? AND job_id=? AND status IN (?,?)`), GeneratedAssetFailed, "cancelled", "Generation was canceled.",
 		formatTime(now), request.AssetID, job.ID, GeneratedAssetPending, GeneratedAssetRunning); err != nil {
 		return fmt.Errorf("cancel generated asset for queued job: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, database.bind(`UPDATE generated_asset_attempts SET status=?,error_code=?,error_message=?,completed_at=?
-		WHERE asset_id=? AND job_id=? AND status=?`), "cancelled", "cancelled", "Generation was cancelled.",
+		WHERE asset_id=? AND job_id=? AND status=?`), "cancelled", "cancelled", "Generation was canceled.",
 		formatTime(now), request.AssetID, job.ID, GeneratedAssetRunning); err != nil {
 		return fmt.Errorf("cancel generated asset attempt for queued job: %w", err)
 	}
@@ -2777,7 +2777,7 @@ func (database *Database) recoverGeneratedAssetTx(ctx context.Context, tx *sql.T
 		assetStatus = GeneratedAssetFailed
 		attemptStatus = "cancelled"
 		errorCode = "cancelled"
-		errorMessage = "Generation was cancelled."
+		errorMessage = "Generation was canceled."
 	}
 	if _, err := tx.ExecContext(ctx, database.bind(`UPDATE generated_assets SET status=?,error_code=?,error_message=?,updated_at=?
 		WHERE job_id=? AND status IN (?,?)`), assetStatus, errorCode, errorMessage, formatTime(now), job.ID,

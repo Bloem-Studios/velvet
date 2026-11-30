@@ -165,7 +165,7 @@ func requireNoSoftwareRetries(t *testing.T, service *Service, when string) {
 
 // TestSoftwareRetryRequestsEndWithTheJob: a software retry request is
 // consumed when the job is claimed, kept by a run that ends before that, and
-// dropped when the job fails terminally or is cancelled.
+// dropped when the job fails terminally or is canceled.
 func TestSoftwareRetryRequestsEndWithTheJob(t *testing.T) {
 	ctx := context.Background()
 	fixture := newBackfillFixture(t)
@@ -233,13 +233,13 @@ func TestSoftwareRetryRequestsEndWithTheJob(t *testing.T) {
 		t.Fatal("a run that ended before claiming the job dropped its software retry request")
 	}
 
-	// Cancelling the queued job drops it.
+	// Canceling the queued job drops it.
 	if _, err := service.Cancel(ctx, fixture.library.ID, job.ID); err != nil {
 		t.Fatal(err)
 	}
 	requireNoSoftwareRetries(t, service, "after a cancellation")
 
-	// A request registered after the job was cancelled, when the cancel
+	// A request registered after the job was canceled, when the cancel
 	// had already dropped the entry, is dropped by the run that then loses
 	// its claim.
 	_, job = request("orphan.mp4", 'o')
@@ -248,7 +248,7 @@ func TestSoftwareRetryRequestsEndWithTheJob(t *testing.T) {
 	}
 	service.requestSoftwareRetry(job.ID)
 	service.launch(job)
-	requireNoSoftwareRetries(t, service, "after a run lost its claim on a cancelled job")
+	requireNoSoftwareRetries(t, service, "after a run lost its claim on a canceled job")
 }
 
 // TestStalledBackfillPHashIsRetriedAtOnce ends a pHash backfill attempt on

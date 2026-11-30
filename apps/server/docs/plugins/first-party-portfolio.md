@@ -1,7 +1,7 @@
 # First-party plugin portfolio
 
-This policy defines what Velvet intends to publish as first-party plugins, who owns each problem,
-and what must be true before an entry becomes installable. The machine-readable planning registry is
+Which first-party plugins exist, who owns each problem, and what must be true before an entry
+becomes installable. The machine-readable planning registry is
 [`first-party-portfolio.json`](first-party-portfolio.json), validated by
 [`first-party-portfolio.schema.json`](first-party-portfolio.schema.json).
 
@@ -11,12 +11,12 @@ and what must be true before an entry becomes installable. The machine-readable 
 grant. Core ships with zero plugins installed or enabled. An administrator must select an exact
 source and exact package version, verify its checksum, install it, and then review its permissions
 and data lifecycle before activation. Recommended means “the project expects many installations to find this
-useful”; it never means bundled, installed, enabled, or consented by default.
+useful”; it never means installed, enabled, or consented by default. The production image bundles
+some first-party plugins (see [Bundled plugins](../extensions.md#bundled-plugins)); first-run setup
+offers them, and they install only after the administrator confirms.
 
-No planned entry is installable. The planning registry deliberately sets `installable`,
-`defaultInstalled`, and `defaultEnabled` to false. A future live catalog may contain an entry only
-after every publication gate passes and an immutable release exists. Planning metadata must
-never be interpreted as a package URL or install instruction.
+No planned entry is installable: the planning registry sets `installable`, `defaultInstalled`, and
+`defaultEnabled` to false. Planning metadata must never be interpreted as a package URL or install instruction.
 
 ## Portfolio taxonomy
 
@@ -37,11 +37,11 @@ private and cannot enter the public catalog accidentally.
 
 ## Repository and package identity
 
-First-party plugin source will live in the `Velvet-Project/velvet-plugins` monorepo. Each plugin has a
+First-party plugin source lives in the `Velvet-Project/velvet-plugins` monorepo. Each plugin has a
 stable reverse-domain package ID and a unique `plugins/<package>` source directory. Renaming a
 product does not change its package ID. Splitting or merging packages requires an explicit migration,
 replacement IDs, and deprecation record. The extension SDK, OpenAPI, and examples remain in
-`velvet-server` under Apache-2.0; production first-party plugin code is AGPL-3.0-or-later.
+`velvet-server` under Apache-2.0; production first-party plugin code is AGPL-3.0-only.
 
 The official source is maintained by `org.velvet-project`. Its release index names exact package
 versions and SHA-256 checksums. Core checks the index schema, network destinations, checksum,
@@ -81,7 +81,7 @@ ambient network, server credential, or customer path.
 | Package | Class | Owned problem | Publication posture |
 | --- | --- | --- | --- |
 | `app.velvet.user-data` | Recommended | Profiles, favorites, history, playlists, ratings, and recommendation state outside Core | First stable priority; explicit install only |
-| `app.velvet.metadata.stashdb` | Optional | StashDB identity resolution, metadata, and performer galleries | Exact-host broker and signed release required |
+| `app.velvet.metadata.stashdb` | Optional | StashDB identity resolution, metadata, and performer galleries | Exact-host broker and immutable release required |
 | `app.velvet.metadata.theporndb` | Optional | ThePornDB metadata and marker proposals | Markers implemented over `metadata-provider.v1`; unreleased |
 | `app.velvet.metadata.tmdb` | Optional | Normal-film and television metadata | Implemented over `metadata-provider.v1` and bundled with the server, replacing Core's retired `tmdb` adapter; release needs provider attribution UI |
 | `app.velvet.metadata.babepedia` | Experimental | Babepedia performer metadata and galleries | Implemented over `metadata-provider.v1`; unreleased |
@@ -99,8 +99,7 @@ generic arbitrary-host gallery scraper in the first-party portfolio.
 
 People Identification owns embeddings, profiles, clusters, model artifacts, and vector indexes.
 Core owns authentication, canonical relationships, provider provenance, durable job lifecycle,
-audit, and manual authority. PostgreSQL with pgvector is recommended; SQLite with sqlite-vec is
-supported. The plugin has no network access and cannot upload biometric-
+audit, and manual authority. It requires PostgreSQL with pgvector. The plugin has no network access and cannot upload biometric-
 derived data. Disabling it stops analysis while accepted Core tags remain. Uninstall provides an
 explicit retain-private-state or permanently-destroy choice.
 
@@ -122,15 +121,12 @@ images or accepted Core metadata. A removed upstream object retains provenance a
 unavailable through Core's retention model. Manual relationships, manual metadata, rejections,
 identity corrections, and safety choices remain authoritative over plugin proposals and reruns.
 
-Network access is deny-by-default. Provider connectors use a future broker with exact hosts and
-separately Core-owned credentials represented only by scoped handles. Credentials are never
-plugin-owned, exported by a plugin, or mounted into its namespace. Wildcards and arbitrary redirects
-are forbidden. Hosts returned by a provider response are not implicitly trusted: artwork/gallery
-downloads stay blocked until their asset hosts are enumerated and reviewed. TMDB's planned list
-includes both `api.themoviedb.org` and `image.tmdb.org`; other connectors retain an explicit
-`reviewed asset-host allowlist` publication blocker. People
-Identification and User Data have no network permission. Local interactive drivers and a future
-DLNA adapter are explicitly constrained to their local boundary, not general outbound access.
+Network access is deny-by-default. Outbound HTTP uses the `http-fetch:allowlist` broker
+([Extension capability brokers](../extension-brokers.md)) with exact hosts; wildcards and arbitrary
+redirects are forbidden. Credentials stay Core-owned and reach a plugin only as scoped handles. A
+host returned in a provider response is not trusted until it is on the reviewed allowlist. People
+Identification and User Data have no network permission; local interactive drivers and a future
+DLNA adapter stay within their local boundary.
 
 ## Support and deprecation
 
@@ -155,12 +151,12 @@ The machine-readable registry is authoritative for these mappings:
   because arbitrary hosts defeat permission and terms review.
 - StashDB Performer Gallery and Stash Matched Performer Scrape are one StashDB connector workflow.
 - The Porn DB Markers belongs to the ThePornDB connector; imported markers are proposals. Core's
-  built-in `tpdb_markers` adapter is retired in favour of that plugin.
+  built-in `tpdb_markers` adapter is retired in favor of that plugin.
 - timestamp.trade remains a narrow experimental source connector. Core's built-in `timestamp_trade`
-  adapter is retired in favour of that plugin.
+  adapter is retired in favor of that plugin.
 - stash-box GraphQL metadata (StashDB, ThePornDB, FansDB, administrator-approved custom endpoints)
   comes from `app.velvet.metadata.stashbox`, bundled with the server; Core's built-in `stash_box`
-  adapter is retired in favour of that plugin, as the `tmdb` adapter is for
+  adapter is retired in favor of that plugin, as the `tmdb` adapter is for
   `app.velvet.metadata.tmdb`. The planned StashDB gallery connector entry is not yet reconciled
   with it.
 - Stash User Data becomes the optional User Data plugin and is never installed by default.

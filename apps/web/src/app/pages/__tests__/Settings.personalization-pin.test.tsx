@@ -49,10 +49,6 @@ vi.mock('../../../components/DevicePairingPanel', () => ({
   default: () => <div data-testid="device-pairing-panel" />,
 }));
 
-vi.mock('../../../modules/haptics/components/HapticSettings', () => ({
-  default: () => <div data-testid="haptic-settings" />,
-}));
-
 vi.mock('../../../platform/velvet/catalogViewModels', () => ({
   getDefaultVelvetLibraryId: vi.fn().mockResolvedValue('library-1'),
 }));

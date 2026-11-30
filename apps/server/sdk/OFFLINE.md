@@ -84,7 +84,7 @@ and throws it, and the app ends the sign-in. Replay of that outbox stays suspend
 throws it) until `resume` once the account is signed in again. The native helpers' `enqueue` takes
 the category's clear generation and an optional admission, and their journals adopt clear generations
 from answers, refusals and `adoptClearGenerations` (`docs/sdk.md`, "Clear generations in the native
-helpers"). Use `flush`'s acknowledgement callback to update or invalidate any list
+helpers"). Use `flush`'s acknowledgment callback to update or invalidate any list
 projection the app caches. The callback is not durable; on startup, compare `pending()` with the
 operation IDs the projections last reflected and invalidate the targets whose IDs are gone.
 

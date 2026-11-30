@@ -92,7 +92,7 @@ type hardwareDecodeBreaker struct {
 // take when playback asked for the device's slot first (the decode, stopped
 // for playback, is never blamed), or when the decode had already printed a GPU
 // error (that error is classified by its own tier, never recorded as a stall
-// timeout). A decode whose job was cancelled or ran out of time and that is
+// timeout). A decode whose job was canceled or ran out of time and that is
 // still running when the timer fires is still a stall: the driver is holding
 // it. The GPU error is compared by identity, since it also Is a stall.
 func (breaker *hardwareDecodeBreaker) publishStall(decodeCtx context.Context, cancel context.CancelCauseFunc) bool {
@@ -393,7 +393,7 @@ func (watch decodeWatch) refusedAfterSlot(ctx context.Context) error {
 	return nil
 }
 
-// yieldedFor reports whether decodeCtx was cancelled so that playback could
+// yieldedFor reports whether decodeCtx was canceled so that playback could
 // have the device's slot. The first cancellation cause sticks, so a decode
 // that printed a GPU error or stalled before playback asked keeps its blame,
 // and one stopped for playback is never blamed for what its kill printed or

@@ -460,7 +460,7 @@ final class AccountSyncOutboxFixtureTests: XCTestCase {
             XCTAssertEqual(rows.first?.id, id); XCTAssertEqual(rows.first?.state, .pending, change); XCTAssertEqual(rows.first?.attempts, 0, change)
         }
     }
-    // Cancelling the flushing task cancels the in-flight request and
+    // Canceling the flushing task cancels the in-flight request and
     // stops before the next operation; the interrupted one replays under its identity.
     func testCancellingAFlushStopsTheRequestAndTheReplay() async throws {
         let auth = try authority(), box = try AccountSyncOutbox(scope: scope, storage: OfflineFixtureDocumentStorage())
@@ -474,7 +474,7 @@ final class AccountSyncOutboxFixtureTests: XCTestCase {
         }
         for _ in 0..<300 { if await started.all().count >= 1 { break }; try await Task.sleep(for: .milliseconds(10)) }
         flush.cancel()
-        do { _ = try await flush.value; XCTFail("A cancelled flush finished") } catch { XCTAssertTrue(error is CancellationError, "\(error)") }
+        do { _ = try await flush.value; XCTFail("A canceled flush finished") } catch { XCTAssertTrue(error is CancellationError, "\(error)") }
         let startedCount = await started.all().count; XCTAssertEqual(startedCount, 1)
         let rows = try await box.pending(authority: auth, now: 1003)
         XCTAssertEqual(rows.count, 2); XCTAssertEqual(rows.first?.id, first)
@@ -483,7 +483,7 @@ final class AccountSyncOutboxFixtureTests: XCTestCase {
         XCTAssertEqual(applied, 2)
         let replay = await replayed.all(); XCTAssertEqual(replay.first?.operationId, first)
     }
-    // The outbox owns no list projection; an acknowledgement tells the
+    // The outbox owns no list projection; an acknowledgment tells the
     // app, which invalidates the cached list it keeps.
     func testAcknowledgementLetsTheAppInvalidateItsProjection() async throws {
         let auth = try authority(), account = try await OfflineAccountSession(scope: scope, storage: OfflineFixtureDocumentStorage(), accountId: sessionAccount)
@@ -501,7 +501,7 @@ final class AccountSyncOutboxFixtureTests: XCTestCase {
         })
         XCTAssertEqual(applied, 1)
         let values = await acknowledged.all()
-        XCTAssertEqual(values.count, 1, "A conflict is not an acknowledgement")
+        XCTAssertEqual(values.count, 1, "A conflict is not an acknowledgment")
         XCTAssertEqual(values.first?.operationId, operation); XCTAssertEqual(values.first?.target.id, "list-a")
         XCTAssertEqual(values.first?.revision, two); XCTAssertEqual(values.first?.value, renamed)
         let cached = try await cache.get(key: lists, kind: .metadata, policy: auth.policy, now: 1004); XCTAssertNil(cached)
@@ -1754,7 +1754,7 @@ extension AccountSyncOutboxFixtureTests {
 
     // The round-3 interleaving, on one document: the sender's applied answer has read the journal and stops
     // before its write; another helper records a lower refusal (one write). The sender's compare-and-set fails,
-    // its retry reads the moved epoch and commits nothing: no acknowledgement, the operation pending under its
+    // its retry reads the moved epoch and commits nothing: no acknowledgment, the operation pending under its
     // identity with its attempt kept, no receipt revision, also after a restart.
     func testAnAppliedAnswerRacingALowerRefusalFromAnotherHelperIsNotCommitted() async throws {
         let auth = try authority(), one = revision("1"), three = revision("3"), shared = OfflineFixtureDocumentStorage()
@@ -1839,7 +1839,7 @@ extension AccountSyncOutboxFixtureTests {
     // after that) has read the journal for a lower refusal and stops before its write; B edits and sends. During
     // B's send A lands (its compare-and-set fails once, B's claim moved the journal; its retry records the refusal
     // against 5 and raises the epoch past B's claim). B's applied answer is then not committed: no
-    // acknowledgement, the edit pending, the refusal recorded.
+    // acknowledgment, the edit pending, the refusal recorded.
     func testOverlappingChangesNeverLetAnAnswerCommitPastAnEpochChange() async throws {
         let auth = try authority(), shared = OfflineFixtureDocumentStorage(), paused = InterleavingStorage(shared), acknowledgements = CallCounter()
         let box = try AccountSyncOutbox(scope: scope, storage: shared), refuser = try AccountSyncOutbox(scope: scope, storage: paused), three = revision("3")

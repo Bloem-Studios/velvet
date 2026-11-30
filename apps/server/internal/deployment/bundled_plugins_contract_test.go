@@ -33,7 +33,7 @@ func TestReleaseAndProductionImagesBundleTheFirstPartyPlugins(t *testing.T) {
 			`"$container:/usr/share/velvet/plugins/."`,
 			"/usr/local/share/velvet/plugins/index.json",
 		},
-		"../../../../deploy/rc/build-local-images.sh": {
+		"../../../../deploy/compose/build-local-images.sh": {
 			`VELVET_PLUGINS_REPO=${VELVET_PLUGINS_REPO:-$REPO_ROOT/../velvet-plugins}`,
 			`--build-context velvet-plugins="$BUILD_ROOT/velvet-plugins"`,
 		},

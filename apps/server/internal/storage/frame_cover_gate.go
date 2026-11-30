@@ -169,7 +169,7 @@ func (database *Database) HoldAwaitedSceneCover(ctx context.Context, jobID strin
 }
 
 // ErrSceneCoverAwaited is a claim of an automatic frame-cover job the gate
-// held (ClaimJob): the job was cancelled.
+// held (ClaimJob): the job was canceled.
 var ErrSceneCoverAwaited = errors.New("scene cover awaits an agent's")
 
 // holdAwaitedSceneCoverTx is HoldAwaitedSceneCover in tx.
@@ -420,7 +420,7 @@ type discoveryRunQuerier interface {
 }
 
 // reconcileSceneDiscoveryRuns records a run for every scene discovery job
-// queued, running or cancelling without one: an older
+// queued, running or canceling without one: an older
 // server's, whose scheduler cleared the target without recording it, and, in
 // migration, those the old scheduler left. An older job names its purpose
 // only in its actor. A request that is not a JSON document is skipped and

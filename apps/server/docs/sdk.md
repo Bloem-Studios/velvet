@@ -12,11 +12,9 @@ backward-compatible fields and operations can remain in the current API version.
 breaking change requires a new versioned API path, an explicit migration plan, and a new reviewed
 baseline tag.
 
-The product-approved 0.2.0 migration retains the existing `/api/v1/extensions` upload path while
-replacing publisher signing with plugin sources. Upload clients must now send
-`acknowledgeUnlistedSource: true`; clients should use `/api/v1/plugins/install` with an explicit
-source ID and version for listed packages. Signing fields in legacy envelopes are ignored.
-The approved baseline is committed as `api/baselines/api-v0.3.0.yaml`, the 0.3.0 contract exactly as it
+Uploads to `/api/v1/extensions` must send `acknowledgeUnlistedSource: true`; install listed
+packages with `/api/v1/plugins/install` and an explicit source ID and version. Signing fields in
+legacy envelopes are ignored. The approved baseline is committed as `api/baselines/api-v0.3.0.yaml`, the 0.3.0 contract exactly as it
 was approved; the check reads `api/baselines/<tag>.yaml` and falls back to the contract at a Git tag of
 that name. To review against another baseline, set `API_BASELINE_TAG` when running the check.
 
@@ -28,26 +26,31 @@ under `api/baselines/`, the script's default moves to it, and the file's lines a
 
 ### Contract notes
 
-**Cross-provider duplicate performers** (2026-11-18). One breaking change, pending owner
-approval as the earlier one was: the backfill runs show in the jobs list, so `OperationalJobType` gains
-`performer_identity_backfill`. oasdiff reports it once per response that carries an
-`OperationalJob` (38 errors), acknowledged in `api/acknowledged-breaking-changes.txt`. Clients that
-decode the job type as a closed enum must accept the new value. Everything else is additive.
+**Library-change webhook**. Additive; no break is acknowledged.
 
-- `POST /api/v1/libraries/{libraryId}/performer-identity-backfills` with `{"mode":"dry_run"|"apply"}`
-  starts the run; its counts (`examined`, `merged`, `proposed`, `repointed`, `skipped` by reason) are
-  the job's `result`.
+- `receiveLibraryChangeWebhook` (`POST /api/v1/libraries/{libraryId}/webhooks/library-change`) takes
+  `{event, paths, idempotencyKey}`, or an *arr webhook body with `?format=arr`, and answers
+  `LibraryChangeWebhookResult` with one job per path.
+- `receiveWhisparrWebhook` (`…/webhooks/whisparr`) is deprecated and is removed in the next API
+  release. It keeps its single-job response. Its request schema is now `ArrWebhookRequest`.
+- `VELVET_WHISPARR_PATH_MAPPINGS` is deprecated in favor of `VELVET_WEBHOOK_PATH_MAPPINGS`.
+
+**Cross-provider duplicate performers**. Accepted breaking change (acknowledged in
+`api/acknowledged-breaking-changes.txt`): `OperationalJobType` gains `performer_identity_backfill`.
+Clients that decode the job type as a closed enum must accept it. Everything else is additive.
+
+- The backfill is a maintenance operation: run `velvet-performer-identity` with Core stopped, as
+  [the backfill runbook](../../../docs/operations/performer-identity-backfill.md) describes.
+  `POST /api/v1/libraries/{libraryId}/performer-identity-backfills` answers
+  `409 performer_identity_backfill_maintenance`.
 - Match Review lists a new linking kind, `performer_identity`: two performers from different providers
   that may be one person. Its decisions are `merge` and `keep_separate`; keep_separate is permanent.
 - Automatic merges are ordinary entity merges, listed by `GET /entities/{id}/merges` and reversed by
   `POST /entities/{id}/unmerge`; an unmerged pair is never merged automatically again.
 
-**VR detection: the VR library setting and VR reclassification runs** (2026-11-13). One
-accepted breaking change: by design, reclassification runs show in the jobs
-list, so `OperationalJobType` gains `vr_reclassification`. oasdiff reports it once per response that
-carries an `OperationalJob` (38 errors against `api-v0.3.0`); they are acknowledged in
-`api/acknowledged-breaking-changes.txt`. Clients that decode the job type as a closed enum must accept
-the new value. Everything else is additive.
+**VR detection: the VR library setting and VR reclassification runs**. Accepted breaking change
+(acknowledged): `OperationalJobType` gains `vr_reclassification`. Clients that decode the job type
+as a closed enum must accept it. Everything else is additive.
 
 - `LibrarySource.vrLibrary` (required in responses, false by default) and the optional `vrLibrary` on
   `CreateLibrarySourceRequest` and `UpdateLibrarySourceRequest`.
@@ -74,11 +77,8 @@ the new value. Everything else is additive.
   resets the presentation's rendering metadata to the defaults of the new layout. No Web page shows
   presentation projections yet, so Web has no control for them.
 
-**API 0.4.0: clear generations — a deliberate breaking change** (2026-11-12).
-`info.version` is 0.4.0. Approved as breaking on purpose (writes without a generation are refused
-from the start, with no compatibility switch, because the apps are unreleased). oasdiff reports 12
-breaking errors against `api-v0.3.0`, every one a new required `clearGeneration`; they are acknowledged in
-`api/acknowledged-breaking-changes.txt`. Core needs the user-data plugin's `home-rails.v6` and
+**API 0.4.0: clear generations** (breaking, acknowledged). `info.version` is 0.4.0. Writes
+without the new required `clearGeneration` are refused. Core needs the user-data plugin's `home-rails.v6` and
 `release-following.v2` for every user-data operation (0.4.0 of the plugin); without them every user-data
 operation, reads included, answers 503 `user_data_upgrade_required` (release following:
 `release_following_unavailable`). Web's writes and the native apps must send the parameter before
@@ -103,9 +103,15 @@ Scope is left out, and a put naming one answers 404 `scene_not_found`. A put of 
 `saved_search_limit_reached`, over home-rails.v8; neither means user data is unavailable. Playing a clip plays its scene from
 `startMs` and loops the range. A v7 plugin's maps carry the other eleven categories.
 
+**Timed-action choices** use `GET /api/v1/timed-action-choices/{sceneId}` and `PUT` or `DELETE` on
+`/api/v1/timed-action-choices/{sceneId}/{axis}`. Send `{variant}` on PUT, using `""` for the unnamed
+script. Sync only if `capabilities.userData.timedActionChoicesAvailable` is true. Writes use the
+`settings` generation. Reads and puts outside Account Scope return `scene_not_found` (404).
+
 - Categories (`ClearGenerationCategory`, canonical order): `resume`, `scene_favorites`,
   `entity_favorites.performers`, `entity_favorites.studios`, `entity_favorites.tags`, `playlists`,
-  `history`, `settings`, `recommendation_feedback`, `release_following`. `ClearGenerations` maps each to a
+  `history`, `settings`, `recommendation_feedback`, `release_following`, `saved_searches` (home-rails.v7),
+  `clips` (home-rails.v8). `ClearGenerations` maps each the provider serves to a
   `ClearGeneration` (integer 0 to 999,999,999,999,999); clients ignore keys they do not know.
 - Required query parameter `clearGeneration` (`ClearGenerationQuery`), the generation of the write's own
   category, on `putSceneResume`, `deleteSceneResume`, `putSceneFavorite`, `deleteSceneFavorite`,
@@ -155,10 +161,8 @@ Scope is left out, and a put naming one answers 404 `scene_not_found`. A put of 
 - Client rules (category mapping, header parsing and serializing, adoption, effects) are the shared fixture
   `api/fixtures/clear-generation-cases.json`, synced to Web and the native fixture suites.
 
-**Problem reports** (2026-11-20). These changes are additive; oasdiff finds no breaking change
-against `api-v0.3.0`. A person sends one report, on purpose, to the server they are signed in to. Core
-never forwards it, and only administrators read it. The design is the monorepo's
-`design/2026-11-19-client-bug-reports.md`; how reports are stored, linked, kept and backed up is in
+**Problem reports**. Additive. A person sends one report, on purpose, to the server they are signed in to. Core
+never forwards it, and only administrators read it. How reports are stored, linked, kept and backed up is in
 [`problem-reports.md`](problem-reports.md).
 
 - **Discovery.** `getProblemReportStatus` (`GET /api/v1/problem-reports/status`). Show **Report a
@@ -454,32 +458,28 @@ never forwards it, and only administrators read it. The design is the monorepo's
   can still link a report to its sender in records that hold them; see
   [`problem-reports.md`](problem-reports.md).
 
-**API 0.4.0: stereo previews — `preview_stereo` asset type** (accepted break, 2026-11-13).
+**API 0.4.0: stereo previews — `preview_stereo` asset type**.
 `GeneratedAsset.type` gains `preview_stereo`, the 3D preview of a stereo scene. Without it, one stereo row
 made the generated Swift `GeneratedAsset.ModelType` and Kotlin `GeneratedAsset.Type` fail to decode the
-whole admin asset list, the single read and regenerate. oasdiff reports each response that embeds a
-`GeneratedAsset` (18 errors, `response-property-enum-value-added`); they are acknowledged in
-`api/acknowledged-breaking-changes.txt` with the 0.4.0 lines. Scene lists gain, additively,
+whole admin asset list, the single read and regenerate (acknowledged). Scene lists gain, additively,
 `previewSource`, `stereoPreviewState`, `stereoPreviewUrl` and `stereoPreview` (`StereoPreviewLayout`,
 `crop` `centre` or `full_eye`). The public seek request does not accept the new type.
 
-**Studio square marks — the `mark` artwork role** (2026-11-19).
+**Studio square marks — the `mark` artwork role**.
 `CatalogEntity` and `CatalogEntitySummary` gain, additively, `markUrl` and `markTone` beside
 `artworkUrl` and `artworkTone`: a studio's ready square mark and how a transparent one reads (the logo's
 tone rule; set a `dark` one on a light plate). Both are absent when the studio has no mark, and Core never
 stands an image in for one: a client shows the mark, else a monogram from the name below about 48 px, else
 the letterboxed logo on a square tile of about 96 px or more, and keeps the wide logo in headers.
 `ArtworkRole` gains `mark`, so a studio's mark reads, selects, uploads and resets through the artwork
-operations; oasdiff reports the six responses that carry `role` (`response-property-enum-value-added`),
-acknowledged in `api/acknowledged-breaking-changes.txt` with the studio mark lines. A response carries `mark`
+operations (acknowledged enum addition). A response carries `mark`
 only for a request of that role. `CatalogArtwork.cropRejected` (a studio's mark only) and the
 administrator operations `PUT` and `DELETE
 /api/v1/libraries/{libraryId}/artwork/studio/{studioId}/mark/crop-rejection` (`rejectStudioMarkCrop`,
 `undoStudioMarkCropRejection`) reject, and undo the rejection of, the emblem Core cut from a studio's
 logo; a rejection holds for the studio until it is undone.
 
-**Personalization PIN** (2026-11-12). Additive; oasdiff reports no breaking change against
-`api-v0.3.0`.
+**Personalization PIN**. Additive.
 
 - `GET /api/v1/account/personalization-pin` (`getPersonalizationPinStatus`, catalog:read): `{required}`,
   whether the deployment-wide PIN is configured. Clients skip the prompt when it is not.
@@ -498,8 +498,7 @@ logo; a rejection holds for the studio until it is undone.
   configuration: `VELVET_PERSONALIZATION_PIN` or `VELVET_PERSONALIZATION_PIN_FILE` (see
   [deployment](deployment.md#personalization-pin)).
 
-**Content category** (2026-11-12). Additive; oasdiff reports no breaking change against
-`api-v0.3.0`.
+**Content category**. Additive.
 
 - New optional query parameter `category` (`ContentCategory`: `straight`, `gay` or `trans`; omit for
   all) on `listCanonicalScenes`, `listRecommendationCandidates`, `listAccountRecommendationCandidates`,
@@ -509,8 +508,7 @@ logo; a rejection holds for the studio until it is undone.
   answers 400. `listRelatedScenes` and search take no category. No response schema or enum changed.
   The rule and its fixture: [recommendations](recommendations.md#content-category).
 
-**Featured categories** (2026-11-12). Additive; oasdiff reports no breaking change against
-`api-v0.3.0`.
+**Featured categories**. Additive.
 
 - `GET /api/v1/libraries/{libraryId}/featured-categories` (`listFeaturedCategories`, catalog read, optional
   `category`) returns `{items: [{tagId, name, tagIds, sceneCount, studioCount, pinned, cover: {sceneId,
@@ -521,7 +519,7 @@ logo; a rejection holds for the studio until it is undone.
     pressure lasts, so a forced run makes progress without competing at full speed. It runs when a library has no result, nightly, after a large change (scene link writes since
     the snapshot, or a move in the scene count, of 5 % and at least 500) and after any curation change.
     `computedAt` is null before the first run.
-  - A tile is a tag family. Tags merge only by exact normalisation (case, accents, punctuation, spaces,
+  - A tile is a tag family. Tags merge only by exact normalization (case, accents, punctuation, spaces,
     bracketed age ranges), a reviewed spelling and equivalence table, and provider aliases; never by parent
     links or by dropping words.
   - Only genre-type families qualify (StashDB category, else a reviewed fallback list and word rules).
@@ -556,8 +554,7 @@ logo; a rejection holds for the studio until it is undone.
   Core stores them as the tag's `aliases` and `category` claims.
 - The recalculation records no operational job, because `OperationalJobType` is a published enum.
 
-**Performer recommendations** (2026-11-12). Additive; oasdiff reports no breaking change
-against `api-v0.3.0`.
+**Performer recommendations**. Additive.
 
 - `GET /api/v1/libraries/{libraryId}/entities/{entityId}/recommendations` (`listEntityRecommendations`,
   catalog read) returns a `RecommendationPage` of scenes related to a performer. It takes the same `seed`,
@@ -570,8 +567,7 @@ against `api-v0.3.0`.
   caller; account exclusions and recommendation feedback stay with the client. See
   [recommendations](recommendations.md).
 
-**Media player credentials** (2026-11-12). Additive; oasdiff reports no breaking change
-against `api-v0.3.0`. Every answer is `Cache-Control: no-store`.
+**Media player credentials**. Additive. Every answer is `Cache-Control: no-store`.
 
 - `GET /api/v1/account/device-credentials` (`listDeviceCredentials`) returns `{items}` of
   `DeviceCredential` (`id`, `deviceName`, `purpose` `general` or `deovr`, `createdAt`, `lastUsedAt`
@@ -608,7 +604,7 @@ against `api-v0.3.0`. Every answer is `Cache-Control: no-store`.
   `{revoked}`, `400 invalid_logout_token`, `409 logout_token_replayed`, `503
   logout_revocation_unavailable`. New optional server setting `VELVET_OIDC_LOGOUT_CLIENT_ID`.
 
-**Paired media players** (2026-11-28). Additive. Every answer is
+**Paired media players**. Additive. Every answer is
 `Cache-Control: no-store`; OIDC users only (`403 device_credential_forbidden` for devices) unless
 noted.
 
@@ -629,8 +625,7 @@ noted.
 - `downloadRenditionOriginal`: a player acting for its owner may download only while the owner's
   effective client policy allows downloads and original media. Offline grants refuse players.
 
-**Offline playback grants and the policy account id** (2026-11-11). Additive; oasdiff
-reports no breaking change against `api-v0.3.0`.
+**Offline playback grants and the policy account id**. Additive.
 
 - `EffectiveClientPolicy.accountId` (optional): the caller's account, the same value as the offline
   authorization context `subject`. Absent from the administrator preview.
@@ -649,10 +644,8 @@ reports no breaking change against `api-v0.3.0`.
 - `AuthorizationAuditEvent.target` (optional): what an audited action applied to, as opaque ids and
   a count (grant revocations record the account, installation and number revoked).
 
-**API 0.3.0: Account Scope for account sync, and the 0.2.x behaviour changes** (2026-11-08).
-These changes are deliberate. The minor version marks
-a behaviour change that existing clients can observe. The API stays on `/api/v1`, and oasdiff reports no
-breaking schema change, so the `api-v0.2.0` baseline is unchanged.
+**API 0.3.0: Account Scope for account sync, and the 0.2.x behavior changes**.
+Behavior changes existing clients can observe; no breaking schema change, still `/api/v1`.
 
 - `/account-sync` and `/account-sync/apply` are Account Scope checked. A `resume`, `scene_favorite`,
   `history` or `entity_favorite` value for an item the caller can no longer see comes back as
@@ -668,8 +661,8 @@ breaking schema change, so the `api-v0.2.0` baseline is unchanged.
 - `SceneMetadataMatchEvidence.folderPaths` is documented correctly: it holds source-relative file paths,
   including filenames. The endpoint has always returned them.
 
-**API 0.3.0 addition: the operator chooses when existing scenes are searched** (2026-11-09).
-Additive; `info.version` stays 0.3.0 and the `api-v0.3.0` baseline is unchanged.
+**API 0.3.0 addition: the operator chooses when existing scenes are searched**.
+Additive.
 
 - Discovery follows the provider's declared scene discovery, reported as `MetadataProvider.sceneDiscovery`,
   not its key. A stash-box or TMDB provider under a custom key is now searched like a preset.
@@ -688,8 +681,7 @@ Additive; `info.version` stays 0.3.0 and the `api-v0.3.0` baseline is unchanged.
   namespace of its endpoint). `metadataLookupCount` reports the new enrolments.
 - A provider whose refresh policy is `on_interest` still runs its discovery searches.
 
-**API 0.3.0 addition: scene-data linking in Match Review** (2026-11-09). Additive;
-`info.version` stays 0.3.0 and the `api-v0.3.0` baseline is unchanged.
+**API 0.3.0 addition: scene-data linking in Match Review**. Additive.
 
 - Applying a scene's provider claims no longer drops a provider studio that differs from the scene's
   studio, or a studio or performer whose name two or more local entities share. Each becomes a Match
@@ -709,7 +701,7 @@ Additive; `info.version` stays 0.3.0 and the `api-v0.3.0` baseline is unchanged.
   studios share the provider studio's name, and 409 `metadata_match_stale` when the scene's studio
   changed since the conflict was recorded (the item then lists the current studio).
 - `listCanonicalScenes` takes `review=linking` for scenes with a pending linking item.
-- Behaviour changes with no schema change: names and local AKAs match on one shared match key (
+- Behavior changes with no schema change: names and local AKAs match on one shared match key (
   NFKC, a full Unicode case fold, one quote and one dash style, collapsed spaces, no trailing
   `. , ! ? ; :`, then a standalone `&` reads `and`; apostrophes, inner dots and accents count), for
   studios, performers and tags, in the website match, and in the exact studio search, which no
@@ -721,8 +713,7 @@ Additive; `info.version` stays 0.3.0 and the `api-v0.3.0` baseline is unchanged.
   (its studio search is then exact); and accepting a scene candidate always queues the run that
   applies its claims, not only with `autoGalleryPull`.
 
-**API 0.3.0 addition: link provenance** (2026-11-09). Additive; `info.version` stays 0.3.0
-and the `api-v0.3.0` baseline is unchanged.
+**API 0.3.0 addition: link provenance**. Additive.
 
 - `CatalogEntity.linkSource` (`SceneLinkSource`: `kind` `manual` or `provider`, `providerId`,
   `providerKey`, `providerName`, `noLongerReturned`) is set on each performer, studio and tag that
@@ -738,7 +729,7 @@ and the `api-v0.3.0` baseline is unchanged.
   `keep_separate` (remembered). Core never merges entities by itself.
 - `PortableCatalogSnapshot.relationshipRemovals` (omitted when empty) lists manual removals, and
   relationship records may carry `sourceProviderKey` and `noLongerReturned`.
-- Behaviour changes with no schema change: links are never removed automatically. A link a provider no
+- Behavior changes with no schema change: links are never removed automatically. A link a provider no
   longer returns is kept and marked `noLongerReturned`. A link removed through `setSceneCatalogEntities`
   is remembered, and no apply, refresh, import or scene combine adds it again until it is added back
   through `setSceneCatalogEntities`. A provider's new studio replaces the scene's studio when that same
@@ -751,17 +742,13 @@ and the `api-v0.3.0` baseline is unchanged.
   the surviving ID, with manual removals carried over; a pair kept separate moves nothing again. Existing links get their source inferred in the background after the upgrade; until that
   finishes they read as `manual`.
 
-**API 0.2.2: match evidence is the run's request**. This change
-is deliberate. The `SceneMetadataMatchEvidence` schema is
-unchanged, so the `api-v0.2.0` baseline is unchanged.
+**API 0.2.2: match evidence is the run's request**. No schema change.
 
 - `getSceneMetadataMatchEvidence` now returns the title and studio hints a stash-box run would send.
   A scene with a linked studio lists that studio as its studio hint instead of its folder name, and
   filename hints are parsed with the scene's duration instead of none.
 
-**API 0.2.1: manual claim provenance**. This change is
-deliberate. It stays on `/api/v1` and changes no schema
-in a breaking way, so the `api-v0.2.0` baseline is unchanged.
+**API 0.2.1: manual claim provenance**. No breaking schema change.
 
 - `createCatalogEntity` and `bulkCreateCatalogEntities` now answer 400 `invalid_catalog_request`
   when a `metadataClaims` entry names the key of a metadata provider configured in the library.
@@ -806,7 +793,7 @@ This keeps large 2D and VR media bytes out of SDK memory and lets each client us
 outbox, managed downloads) that the Apple and Android apps copy verbatim through their SDK drift
 scripts. Both languages behave the same and are tested by the fixtures in `sdk/fixtures/{swift,kotlin}`.
 `sdk/OFFLINE.md` describes the runtime; the rules below are the server-authority contract the apps
-rely on (2026-11-10, 2026-11-11).
+rely on.
 
 **Effective client policy is server authority; downloads play under an offline playback grant.**
 A missing or expired policy fails closed for caches, sync and transfers.
@@ -879,8 +866,8 @@ A missing or expired policy fails closed for caches, sync and transfers.
   per-store calls.
 - Sealed data is protected by admission, not encryption: it is plaintext in the app's protected
   storage (complete file protection on Apple platforms, the app-private directory on Android), and
-  every read refuses it without a fresh policy. Keeping it through a lapsed policy is by design
-  (2026-11-10). The switch stays: `enforcePolicy(keepUnsentEdits:)` defaults to the session constant
+  every read refuses it without a fresh policy. Keeping it through a lapsed policy is by design.
+  The switch stays: `enforcePolicy(keepUnsentEdits:)` defaults to the session constant
   (`keepsUnsentEditsWhenPolicyLapses` in Swift, `KEEPS_UNSENT_EDITS_WHEN_POLICY_LAPSES` in Kotlin, both
   `true`); false makes a lapsed policy purge the whole journal.
 - Account boundary: an outbox, and the storage key derived from its `OfflineScope`, belongs to one
@@ -899,7 +886,7 @@ A missing or expired policy fails closed for caches, sync and transfers.
   policy or one naming no account. `enforcePolicy` enforces only a policy `admit` returned: any other
   (stale, another environment, malformed, another account's) is no policy, so it never deletes
   downloads or the pinned context; another account's policy also throws `accountMismatch` afterwards.
-  Stores constructed on their own (tests) keep the lenient behaviour.
+  Stores constructed on their own (tests) keep the lenient behavior.
 
 **Settings documents (`/user-settings/{document}`, account-sync `setting` targets).**
 
@@ -919,7 +906,7 @@ A missing or expired policy fails closed for caches, sync and transfers.
   sends nothing. The claimed operation goes back to the queue unsent. Authority lost while the request
   is out (the policy expires, or server storage becomes unavailable) puts the operation back as
   `pending` under the same operation ID, its attempt counted, for a later replay.
-- Cancellation reaches the request. Swift: cancelling the flushing task cancels the URLSession task.
+- Cancellation reaches the request. Swift: canceling the flushing task cancels the URLSession task.
   Kotlin: pass an `AccountSyncCancellation` to `flush` and cancel it when the job or worker stops
   (`coroutineContext.job.invokeOnCompletion { signal.cancel() }`), or interrupt the flushing thread
   (`runInterruptible`); either cancels the OkHttp call. The replay stops before the next operation and
@@ -978,7 +965,7 @@ A missing or expired policy fails closed for caches, sync and transfers.
   `discard` removes the record without touching the item's observation, so a newer applied value
   stays. Older journals, which kept expired records chained, are migrated the same way
   when they are loaded.
-- Kotlin: a flush cancelled by thread interruption releases its operation with the interrupt flag
+- Kotlin: a flush canceled by thread interruption releases its operation with the interrupt flag
   cleared (the file storage lock is interruptible) and restores the flag afterwards.
 - When releasing an operation fails, nothing is hidden. After an authority refusal (before or after
   the send) the refusal is thrown; Kotlin attaches the release failure as a suppressed exception and
@@ -989,7 +976,8 @@ A missing or expired policy fails closed for caches, sync and transfers.
 `api/fixtures/clear-generation-cases.json`, which both fixture suites run).
 
 - `AccountSyncCategory` (Swift `resume`, `sceneFavorites`, …; Kotlin `RESUME`, `SCENE_FAVORITES`, …
-  with `key`) lists the ten categories in canonical order. `AccountSyncCategory(target:)` / `.of(target)`
+  with `key`) lists the twelve categories in canonical order, including `saved_searches` and `clips`;
+  provider capabilities decide which are available. `AccountSyncCategory(target:)` / `.of(target)`
   maps a sync target (an entity favorite by its `entityKind`); `(operationId:kind:action:operation:)` /
   `.ofOperation(...)` maps a direct REST write, nil/null for reads and clears.
 - `AccountSyncClearGenerations`: `parse` and `serialize` for `Velvet-Clear-Generations` (nil/null is an
@@ -1006,7 +994,7 @@ A missing or expired policy fails closed for caches, sync and transfers.
   `adoptConfirmedLowerGeneration` in the same write as the change, never lowered or removed. Every request
   records the epochs it read (a claim, a read ticket; for the app's own requests, `clearEpochs()` read
   immediately before sending); its answer teaches a category, or stores anything of it (a read value, a
-  conflict copy, a write receipt or acknowledgement), only while that category's epoch is exactly the
+  conflict copy, a write receipt or acknowledgment), only while that category's epoch is exactly the
   recorded one. A send answered under a moved epoch goes back to the queue under its identity,
   unacknowledged, and its target's read value goes. So an answer to a request made before a forget or a
   lowering can never raise the category back or store pre-clear data, also after it was learned again.
@@ -1058,8 +1046,8 @@ A missing or expired policy fails closed for caches, sync and transfers.
   back: the version 2 helpers decode a journal leniently and would rewrite it without its revision, so they
   must refuse it, and they do (they accept only version 2; Kotlin also decodes strictly). Their `close()`
   writes a fresh retired version 2 journal, which this helper reads as closed, as below.
-- Downgrade fails closed, with one exception: `close()`. Earlier helpers (up to `ee8e33fb`, and the
-  unreleased round 1 to 3 builds of this branch) accept only journal version 1, so every entry point but
+- Downgrade fails closed, with one exception: `close()`. Earlier helpers (up to `ee8e33fb`) accept only
+  journal version 1, so every entry point but
   `close()` refuses a version 2 journal as `corrupt` before writing anything (and the Kotlin ones also
   decode strictly); they refuse the tombstone sidecar too. Their `close()` (a downgraded app signing out)
   does not read the journal: it writes an empty, retired version 1 journal over it, so the scope's queued

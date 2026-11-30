@@ -13,11 +13,11 @@ import (
 // PostgreSQL sets it on the server's command line instead, never through ALTER SYSTEM.
 func TestShippedComposePostgresRunsWithJITOff(t *testing.T) {
 	services := map[string]string{
-		"../../../../deploy/rc/compose.yaml": "postgres",
-		"../../compose.yaml":                 "postgres",
-		"../../compose.offline.yaml":         "postgres",
-		"../../compose.rootless.yaml":        "postgres",
-		"../../demo/compose.yaml":            "postgres-demo",
+		"../../../../deploy/compose/compose.yaml": "postgres",
+		"../../compose.yaml":                      "postgres",
+		"../../compose.offline.yaml":              "postgres",
+		"../../compose.rootless.yaml":             "postgres",
+		"../../demo/compose.yaml":                 "postgres-demo",
 	}
 	for path, service := range services {
 		payload, err := os.ReadFile(path)

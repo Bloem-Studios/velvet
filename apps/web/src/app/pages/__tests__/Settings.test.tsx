@@ -71,18 +71,6 @@ vi.mock('../../context/SessionAuthProvider', () => ({
   useSessionAuth: () => ({ isAuthenticated: true, user: mockUser }),
 }));
 
-vi.mock('../../context/HapticProvider', () => ({
-  useHaptics: () => ({
-    state: {
-      handy: { connected: false, state: 'disconnected' },
-      lovense: { connected: false, state: 'disconnected', toys: [] },
-    },
-    connectHandy: vi.fn(),
-    connectLovense: vi.fn(),
-    disconnectAll: vi.fn(),
-  }),
-}));
-
 vi.mock('../../../i18n/LinguiAppProvider', () => ({
   useAppLocale: () => ({
     locale: 'en',
@@ -225,15 +213,10 @@ describe('Settings page', () => {
     renderSettings({ showModuleAvailability: true });
     await screen.findByRole('region', { name: 'Playback' });
 
-    // Playback: player, hover previews, haptic devices, timed-action driver.
     const playback = section('Playback');
     expect(within(playback).getByRole('button', { name: 'Vidstack' })).toBeTruthy();
     expect(within(playback).getByRole('button', { name: 'Native' })).toBeTruthy();
     expect(within(playback).getByRole('switch', { name: 'Toggle video preview' })).toBeTruthy();
-    expect(within(playback).getByRole('heading', { name: 'Haptic devices' })).toBeTruthy();
-    expect(within(playback).getByLabelText('Handy connection key')).toBeTruthy();
-    expect(within(playback).getByLabelText('Lovense local address')).toBeTruthy();
-    expect(within(playback).getByLabelText('Lovense HTTPS port')).toBeTruthy();
     expect(within(playback).getByRole('heading', { name: 'Interactive playback' })).toBeTruthy();
     expect(within(playback).getByRole('combobox', { name: 'Driver' })).toBeTruthy();
 

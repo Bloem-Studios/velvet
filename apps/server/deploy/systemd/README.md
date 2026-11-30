@@ -7,7 +7,7 @@ and systemd. It never downloads dependencies at service startup.
 2. Install `velvet-server` as `/usr/local/bin/velvet-server`, the bundled `ffmpeg`/`ffprobe`
    executables under `/usr/local/lib/velvet-media`, the archive's `share/velvet/plugins` directory
    (the first-party plugins) as `/usr/local/share/velvet/plugins`, and its `share/licenses`
-   directory, read-only, as `/usr/share/licenses/velvet-server`: it holds the licence texts and
+   directory, read-only, as `/usr/share/licenses/velvet-server`: it holds the license texts and
    copyright notices that must accompany the bundled FFmpeg, under `ffmpeg/<library>/`. The bundled
    `ffmpeg` is statically linked and needs only glibc 2.28 or newer (the newest glibc symbol the
    amd64 build uses); for hardware transcoding install a VAAPI driver such as `mesa-va-drivers` or
@@ -23,7 +23,7 @@ Migrations are embedded and run before readiness on every start. Back up before 
 binary. Rollback across a schema change requires restoring the matching pre-upgrade installation
 backup; running an older binary against a newer schema is intentionally rejected.
 
-The base unit is software-only because `PrivateDevices=true`. Hardware acceleration is an explicit
-operator choice: create a systemd drop-in that sets `PrivateDevices=false`, grants only the required
+The base unit is software-only (`PrivateDevices=true`). For hardware acceleration, create a systemd
+drop-in that sets `PrivateDevices=false`, grants only the required
 `DeviceAllow=` entries, and adds the service account to the host's render/video group. Never grant
 blanket device access.

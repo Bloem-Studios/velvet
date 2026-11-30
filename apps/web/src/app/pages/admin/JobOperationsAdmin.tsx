@@ -30,10 +30,10 @@ import { librariesQueryOptions } from '../../../platform/velvet/librarySelection
 const statusLabels = (): Record<OperationalJobStatus, string> => ({
   queued: t`Queued`,
   running: t`Running`,
-  cancelling: t`Cancelling`,
+  cancelling: t`Canceling`,
   succeeded: t`Succeeded`,
   failed: t`Failed`,
-  cancelled: t`Cancelled`,
+  cancelled: t`Canceled`,
 });
 const typeLabels = (): Record<OperationalJobType, string> => ({
   library_scan: t`Library scan`,

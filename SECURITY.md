@@ -37,7 +37,7 @@ In scope:
   playback grants and the plugin sandbox's boundaries;
 - the published container images `ghcr.io/velvet-project/velvet-server` and
   `ghcr.io/velvet-project/velvet-web`;
-- the compose stack and scripts in `deploy/rc/`, where their defaults are unsafe;
+- the compose stack and scripts in `deploy/compose/`, where their defaults are unsafe;
 - the SDKs (`apps/server/sdk`) and the API specification (`apps/server/api`).
 
 Out of scope:

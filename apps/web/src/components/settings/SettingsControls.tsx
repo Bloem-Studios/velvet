@@ -148,7 +148,7 @@ interface SettingsChoiceGroupProps<T extends string> {
 }
 
 /**
- * A labelled set of mutually exclusive buttons (content type, thumbnail size, player). The
+ * A labeled set of mutually exclusive buttons (content type, thumbnail size, player). The
  * pressed button is the current value; pressing another applies it at once.
  */
 export const SettingsChoiceGroup = <T extends string>({

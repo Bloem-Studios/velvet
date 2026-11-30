@@ -343,7 +343,7 @@ func TestPortableImportKeepsTheSourceDiscoveryState(t *testing.T) {
 		}
 		targets, err := storage.MetadataRefreshTargetsForTest(database, library.ID, "discovery")
 		if err != nil || len(targets) != 0 {
-			t.Fatalf("portable import invented discovery enrolment %v, %v", targets, err)
+			t.Fatalf("portable import invented discovery enrollment %v, %v", targets, err)
 		}
 		queued, err := storage.MetadataRefreshBackfillsForTest(database, library.ID)
 		if err != nil || len(queued["discovery"]) != 0 {

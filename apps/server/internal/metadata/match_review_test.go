@@ -89,7 +89,7 @@ func TestMatchReviewCandidatesHideProviderImageURLsInBothEvidenceShapes(t *testi
 		t.Fatalf("public candidate lost its fields: %#v", candidates[0])
 	}
 	if !strings.Contains(string(store.candidates[0].EvidenceJSON), "images.example") {
-		t.Fatal("sanitising rewrote the stored candidate")
+		t.Fatal("sanitizing rewrote the stored candidate")
 	}
 }
 

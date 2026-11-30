@@ -11,7 +11,7 @@
 //     small ("resident"), when the backend has a GPU scaler and this FFmpeg
 //     build has it. Otherwise the decoded frames are copied off and the scale
 //     runs on the CPU, and the graph's Notes say why.
-//   - Crop (stereo eyes, seek video eyes) on the GPU where the scaler honours
+//   - Crop (stereo eyes, seek video eyes) on the GPU where the scaler honors
 //     a crop, else on the CPU after the GPU downscale, on the small frame.
 //   - Encode playback on the backend's hardware H.264 encoder; small
 //     generated assets (previews, sprites, covers, seek video) encode on the
@@ -541,7 +541,7 @@ type Rect struct{ X, Y, Width, Height int64 }
 // EyeCrop is the chain that takes one decoded frame of a resident graph to
 // the region crop scaled to exactly width x height, in memory; "" on a graph
 // that scales on the CPU (crop then scale there). The crop runs on the GPU
-// where the scaler honours it (VAAPI, VideoToolbox) or crops itself
+// where the scaler honors it (VAAPI, VideoToolbox) or crops itself
 // (vpp_qsv). Elsewhere the whole frame is shrunk on the GPU so that the
 // region becomes width x height, copied off, and the region is cropped on
 // the CPU from the small frame: that needs the source's size.

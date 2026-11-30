@@ -13,7 +13,6 @@ import DeviceTokenManager from '../../components/DeviceTokenManager';
 import DevicePairingPanel from '../../components/DevicePairingPanel';
 import PersonalizationPinPrompt from '../../components/PersonalizationPinPrompt';
 import { usePersonalizationToggle } from '../../hooks/usePersonalizationToggle';
-import HapticSettings from '../../modules/haptics/components/HapticSettings';
 import TimedActionPluginSettings from '../../modules/interactive/TimedActionPluginSettings';
 import AccountSyncSettings from '../../components/settings/AccountSyncSettings';
 import ModuleAvailabilitySettings from '../../components/settings/ModuleAvailabilitySettings';
@@ -236,7 +235,6 @@ const Settings: React.FC<SettingsProps> = ({ showModuleAvailability = true }) =>
                   switchLabel={t`Toggle video preview`}
                 />
               </SettingsCard>
-              <HapticSettings />
               <TimedActionPluginSettings />
             </SettingsSection>
 

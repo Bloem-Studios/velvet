@@ -352,7 +352,7 @@ describe('PerformerReviewQueue', () => {
     );
   });
 
-  it('marks the fields that differ in text and colour, and only those', async () => {
+  it('marks the fields that differ in text and color, and only those', async () => {
     renderQueue();
     await screen.findByText('1 of 2');
     // Both Bea records are from CZ: nothing differs.

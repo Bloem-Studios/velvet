@@ -40,6 +40,7 @@ import {
 import { availablePluginsQuery } from '../../../platform/admin/pluginSourcesQueries';
 import { librariesQueryOptions } from '../../../platform/velvet/librarySelection';
 import MetadataLookupBacklog from './MetadataLookupBacklog';
+import PluginConnectionSetup from './PluginConnectionSetup';
 
 /**
  * The presets the setup form offers. sceneDiscovery marks a preset whose provider declares scene
@@ -403,7 +404,7 @@ const ProviderSearchExistingScenes: React.FC<{
 
 /**
  * Asked when an administrator connects a provider that declares scene discovery: search the
- * library's existing scenes now, or leave them to future scans. Cancelling saves nothing.
+ * library's existing scenes now, or leave them to future scans. Canceling saves nothing.
  */
 const SearchExistingScenesDialog: React.FC<{
   providerName: string;
@@ -1353,6 +1354,8 @@ const MetadataProvidersAdmin: React.FC = () => {
           ) : null}
         </div>
       </div>
+
+      <PluginConnectionSetup libraries={libraries.data ?? []} />
 
       <MetadataLookupBacklog libraries={libraries.data ?? []} />
 

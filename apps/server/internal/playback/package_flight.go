@@ -130,6 +130,7 @@ func (f *packageFlight) publish(ctx context.Context, producer *packagePublisher,
 		p.joining = producer.started
 		// This callback serializes subscribers; immutable checksums can be shared.
 		p.checksums = producer.checksums
+		p.iframes = producer.iframes
 		err := client.ctx.Err()
 		if err == nil {
 			err = p.publish(client.ctx, final)

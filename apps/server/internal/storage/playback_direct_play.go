@@ -17,7 +17,7 @@ import (
 const DirectPlayFailureLifetime = 30 * 24 * time.Hour
 
 // EncoderMemoryLifetime is how long a hardware encoder's confirmed bitrate
-// overshoot is remembered: a hint about encoder behaviour (drivers change),
+// overshoot is remembered: a hint about encoder behavior (drivers change),
 // not a device capability, so it expires sooner.
 const EncoderMemoryLifetime = 7 * 24 * time.Hour
 

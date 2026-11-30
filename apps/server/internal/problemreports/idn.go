@@ -3,7 +3,7 @@ package problemreports
 import "strings"
 
 // Punycode (RFC 3492) for host labels, so a server named in Unicode is also
-// recognised in its ASCII form and the reverse. The same codec,
+// recognized in its ASCII form and the reverse. The same codec,
 // step for step, is Web's src/modules/diagnostics/idn.ts.
 
 const (

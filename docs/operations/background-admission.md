@@ -93,7 +93,7 @@ gateway makes for a player with its own service credential, it names the player'
 one `Velvet-Acting-Account` request header value: the owner's principal digest, exactly as Core
 reports it in `accountId` from `GET /api/v1/account/device-credentials/current` (64 lowercase hex
 characters), sent unchanged; never a hash of the gateway's 32-hex Jellyfin-shaped `userId`. Core
-honours it only from the gateway's service credentials, device-token principals with subject
+honors it only from the gateway's service credentials, device-token principals with subject
 `protocol-service` (the protocol service token) or `bootstrap-device` (the bootstrap device
 token). From any other caller, as more than one value, or as any other value, it is ignored and
 the caller's own digest is used. The native API proxy drops it from client requests. In Core,
@@ -125,11 +125,12 @@ An Intel iGPU (i915) can wedge its video engine, typically after a GPU hang and 
 kernel log. A hardware decode then waits in the kernel (`i915_request_wait_timeout`) with no CPU
 time and no bytes read, and the kernel counts that wait as iowait. While one is stuck, the server
 cgroup's io PSI stays high (around 90%) although no disk is busy, so admission defers
-every background job: sprites, thumbnails and the pHash backfill all starve.
+every background job: sprites, thumbnails and the pHash backfill all starve. pHash frame grabs
+themselves always decode on the CPU, so they never hold a GPU.
 
 Two bounds stop this:
 
-- **Stall timeout.** A GPU-decoded pHash frame grab with a fast seek, sprite tile, preview or
+- **Stall timeout.** A GPU-decoded sprite tile, preview or
   thumbnail that is still running `VELVET_HARDWARE_DECODE_STALL_TIMEOUT` after it started
   (default `90s`, valid `10s` to `10m`, and shorter than both
   `VELVET_GENERATED_FINGERPRINT_TIMEOUT` and `VELVET_GENERATED_SEEK_TIMEOUT`) is killed. The timer
@@ -180,17 +181,11 @@ Two bounds stop this:
   never retried tile by tile: software redoes the sprite. Progress that arrives just as the timer
   fires still counts: the timer re-arms for the rest of a timeout from that tile instead of
   tripping the breaker. New tiles are noticed by polling (at most every second), so a tile
-  written in the last poll before a full timeout of silence can still be missed. A
-  stalled pHash attempt ends as `hardware_decode_stalled`: nothing is stored,
-  and no software frame is ever mixed into a GPU pass. The job is retried at once through normal
-  admission (a stall uses one of the job's three attempts; with all three used, the fingerprint
-  repair pass takes over with its usual backoff). A stalled sprite, preview or thumbnail attempt
+  written in the last poll before a full timeout of silence can still be missed. A stalled sprite, preview or thumbnail attempt
   fails as `hardware_decode_stalled` and the software executor redoes it in the same job. A stall
-  is never `media_damaged` or `media_undecodable`, never retires a stored pHash, and is not
+  is never `media_damaged` or `media_undecodable` and is not
   counted against the device's executor health; nor is a GPU decode that runs into the job's
-  deadline or a cancellation, which the breaker judges instead. An accurate-seek pHash grab, which
-  decodes from the start of the file, has no fixed bound on the GPU: it keeps the job's deadline,
-  and trips the breaker if that kills it. In software the whole accurate-seek fallback of a pHash
+  deadline or a cancellation, which the breaker judges instead. The whole accurate-seek fallback of a pHash
   is bounded by `VELVET_FINGERPRINT_SLOW_SEEK_BUDGET` and deferred as
   `fingerprint_deferred_slow_seek` when it runs out, and every software pHash decode runs at nice 19
   (`VELVET_FINGERPRINT_LOW_PRIORITY`), so it yields the CPU to playback when the container has a CPU
@@ -199,9 +194,8 @@ Two bounds stop this:
 - **Breaker.** The first stall on a GPU device pauses that device for 30 minutes. The breaker
   is one per process, shared with playback (see *Playback on a wedged GPU* below), and keyed by
   device: a render node, a CUDA device index, or VideoToolbox. A stall on one GPU never pauses
-  another. While the sensed device is paused, fingerprints, sprites, previews
-  and thumbnails decode in software, no hardware thumbnail probe runs on it, and fingerprint jobs are admitted to the software fingerprint slots
-  (`VELVET_SOFTWARE_FINGERPRINT_WORKERS`). In every fingerprint lane, a pHash attempt never runs
+  another. While the sensed device is paused, sprites, previews
+  and thumbnails decode in software and no hardware thumbnail probe runs on it. In every fingerprint lane, a pHash attempt never runs
   the software executor after a GPU attempt, and a job admitted to the GPU (without a software
   slot) never runs it at all. Whenever it would, the attempt ends instead, retryable, and the
   job's retry decodes in software only, never on the GPU, whatever the GPU's state by then; in the
@@ -217,14 +211,11 @@ Two bounds stop this:
   which is shorter than the budget, and none of them stalled. An accurate-seek grab killed that
   way does trip it, as above. Neither outcome counts against the device's executor health. The
   request for a software-only retry is kept in the server process until a run of the job claims
-  it, and is dropped when the job fails terminally, is cancelled or replaced. It is not stored:
+  it, and is dropped when the job fails terminally, is canceled or replaced. It is not stored:
   a restart drops it, like the breaker, and the recovered attempt plans normally, on the GPU if
   one is offered. A GPU failure that comes quickly asks for the software retry again. A 4K or VR
   pass that runs until the job's deadline costs one more such deadline before the next attempt
-  is software only. The job's attempt limit and the fingerprint repair backoff bound this. (A job that does run on the
-  GPU still confirms its pHash with a software pass while the device's parity is unproven, and on
-  every VR source, as it did before. That confirmation is part of the GPU attempt, not a
-  fallback, and runs in the job's GPU admission, outside the software slots.) A sprite
+  is software only. The job's attempt limit and the fingerprint repair backoff bound this. A sprite
   pass already running stops within about a second and is redone in software, as it does when
   its file is quarantined meanwhile. Then the GPU is tried
   again; if it is still wedged, the next stall pauses it again. The server logs one WARN
@@ -322,13 +313,13 @@ it fails, or limps on, printing errors. Three rules follow:
 ## Playback on a wedged GPU
 
 A wedged GPU never fails a playback transcode; it just never writes a segment, and the viewer
-polls `master.m3u8` and gets 425 "preparing" until it gives up (every VAAPI
-session of an 8K VR scene can stay at position 0). Playback judges a hardware transcode only by its
+would poll `master.m3u8` and get 425 "preparing" until it gave up (every VAAPI
+session of an 8K VR scene can stay at position 0); the first-output watchdog below prevents that. Playback judges a hardware transcode only by its
 output, whatever the vendor (NVIDIA, Intel or AMD VAAPI/QSV, Apple VideoToolbox), and never reads
 a driver's signals:
 
 - **First output.** A hardware playback transcode with no published segment
-  `VELVET_PLAYBACK_FIRST_OUTPUT_DEADLINE` after FFmpeg started (default `20s`, valid `5s`-`5m`) is
+  `VELVET_PLAYBACK_FIRST_OUTPUT_DEADLINE` after FFmpeg started (default `10s`, valid `5s`-`5m`) is
   killed. The same session restarts in software: the client keeps getting 425 and then 200, no
   error. If that software run fails too, the session ends as `playback_restart_required` (below).
 - **Progress.** After its first segment, a hardware transcode that writes no new segment for
@@ -372,7 +363,7 @@ make-up gain, latency compensated) catches the rare peaks where the two add up p
 Every layout is checked channel by channel, with levels, with the real FFmpeg (8.1.2 and 9.0.2).
 The bitrate is at most a quarter of the effective bitrate limit (the client's, lowered to the
 policy's), with the video taking the rest. The layout comes from the source's inspection; an
-unspecified eight-channel layout is taken as 7.1 (a known limitation: an unlabelled 5.1.2 would
+unspecified eight-channel layout is taken as 7.1 (a known limitation: an unlabeled 5.1.2 would
 play its heights from the side speakers). When the client lists no AAC, the source has not been
 inspected, or its layout has no verified conversion (6.1(front), octagonal, an unspecified twelve
 channels, ...), the session starts at 0 instead and the client seeks. The media playlist stays on scene time:

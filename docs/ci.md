@@ -63,17 +63,12 @@ gate's third-party image list (`scripts/deps/third-party-images.txt`) name. A di
 is stale when its tag now points at a rebuilt image, usually one with base-image security fixes.
 Dependencies pinned the same way in several files are one row listing every file.
 
-It runs Renovate, pinned with its whole dependency tree (`scripts/deps/renovate/package-lock.json`),
-in a small image built from the pinned Debian Node image (`scripts/deps/Dockerfile`), on the local
-platform in lookup-only dry-run mode. Renovate reads the checkout, mounted read-only, and asks
-public registries for newer releases. It is given no token and writes nowhere but the report: the
-local platform has no remote, so there is no branch, pull request or issue to open. Without a token
-the GitHub Actions lookups are skipped, and the report lists them as not checked. Renovate's cache
-is the shared volume `velvet-dev-check-renovate`. On the Mac's Apple `container` runtime that volume
-is a disk image capped at 4 GB (`VELVET_DEPS_RENOVATE_CACHE_SIZE`); other Docker engines create it
-uncapped. A run takes about two minutes. It only reports, and fails only
-when Renovate produced no report. Untracked files are not read, so commit a new manifest before
-checking it.
+It runs a pinned Renovate (`scripts/deps/renovate/package-lock.json`) in lookup-only mode against
+the read-only checkout, with read-only registry lookups and no token, so GitHub Actions
+dependencies are reported as not checked. Its cache volume is `velvet-dev-check-renovate` (capped at
+4 GB on the Apple `container` runtime, `VELVET_DEPS_RENOVATE_CACHE_SIZE`). It fails only when
+Renovate produced no report. Untracked files are not read, so commit a new manifest before checking
+it.
 
 To bump Renovate itself, change the version in `scripts/deps/renovate/package.json` and regenerate
 the lockfile with `npm install --package-lock-only --ignore-scripts` in that directory.
@@ -82,11 +77,13 @@ the lockfile with `npm install --package-lock-only --ignore-scripts` in that dir
 
 `make scan-images` fails on any fixable HIGH or CRITICAL vulnerability in the server and Web
 images, in the apps' lockfiles (`go.mod`, the npm lockfiles' production dependencies), in the
-third-party images the releases ship, and in the CycloneDX SBOM of the server image's source-built
-Intel media stack (`apps/server/media/intel-media-stack.cdx.json`, scanned with `trivy sbom`;
-Trivy has no advisories for those components yet, so each version bump also checks Intel's
-advisories by hand, see `apps/server/docs/intel-media-stack.md`). It prints Trivy's table for each target. By default it scans
-the images `deploy/rc/build-local-images.sh` tags for HEAD; `IMAGES="<server-image> <web-image>"`
+third-party images the releases ship (velvet-base, the server image's base, among them), and in the
+CycloneDX SBOM of the Intel media stack velvet-base builds from source, as the amd64 server image
+ships it (`/usr/share/velvet/intel-media-stack.cdx.json`, scanned with `trivy sbom`; `scan-images.sh`
+copies it out of the image, and the release workflow passes it as `VELVET_SCAN_INTEL_SBOM`). Trivy
+has no advisories for those components yet, so each version bump also checks Intel's advisories by
+hand (velvet-base's `docs/intel-media-stack.md`). It prints Trivy's table for each target. By default it scans
+the images `deploy/compose/build-local-images.sh` tags for HEAD; `IMAGES="<server-image> <web-image>"`
 names others. `scripts/deps/scan-images.sh` also takes `--archives <server.tar> <web.tar>` (OCI
 layout or `docker image save` archives), `--rootfs <directory>` (an unpacked tree, with the
 server's exceptions) and `--third-party` (the third-party images alone, say after bumping a pin:
@@ -95,7 +92,9 @@ to update to yet.
 
 - **Third-party images.** `scripts/deps/third-party-images.txt` lists every image the releases
   run beside ours, as `name:tag@sha256:<index digest>`: PostgreSQL, Valkey, the Alpine data-init
-  helper, and the Valkey in the Web's development Compose file. The image and archive runs scan
+  helper, the Valkey in the Web's development Compose file, and velvet-base, which ships inside
+  the server image (its `FROM` in `apps/server/Dockerfile`; exceptions in
+  `trivyignore/ghcr.io/velvet-project/velvet-base.yaml`). The image and archive runs scan
   each one as pinned, read by digest from its registry for `VELVET_SCAN_PLATFORM` (default
   `linux/amd64`; `build-local-images.sh` passes its target platform and the release workflow its
   runner's), each with only its own exceptions file, `scripts/deps/trivyignore/<repository>.yaml`
@@ -108,10 +107,10 @@ to update to yet.
   exit 2 before Trivy runs when it is missing or lists nothing, or when a line (comments aside) is
   not exactly one `name:tag@sha256:<64 hex>` reference with its own exceptions file, so a
   moving tag is never scanned in place of a pin. Each line also records its image's major version
-  (`# major 17`).
+  (`# major 17`), or `# base` for velvet-base, whose tags are dates.
 
   What is pulled and bundled is held to the list where it happens, not only by the static check
-  below: `deploy/rc/build-local-images.sh`, `apps/server/scripts/create-offline-bundle.sh` and the
+  below: `deploy/compose/build-local-images.sh`, `apps/server/scripts/create-offline-bundle.sh` and the
   release workflow's pull steps run `scripts/deps/require-listed-images.sh` on the
   `VELVET_POSTGRES_IMAGE`, `VELVET_VALKEY_IMAGE` and `VELVET_INIT_IMAGE` they resolved, before they
   build, pull or save. Each must be exactly a listed reference in its own role (Postgres, the
@@ -122,11 +121,12 @@ to update to yet.
 
   `node scripts/deps/third-party-images.mjs`, run by `node --test scripts/deps/` (so by `make
   check` and CI's `monorepo` job on every push), fails unless the list is exactly the third-party
-  images the release path references. It reads every Compose file in `deploy/rc/`, `apps/server/`,
+  images the release path references. It reads every Compose file in `deploy/compose/`, `apps/server/`,
   its `deploy/compose/` examples and demo, and `apps/web/docker-compose.yml`. It also reads the
   example env files the docs tell operators to copy to `.env` (which override the Compose
   defaults, so they pin the same digests), `build-local-images.sh`, `create-offline-bundle.sh`,
-  every script the release workflow runs, and the release workflow. It reads each file line by
+  every script the release workflow runs, the release workflow, and the `FROM` lines of
+  `apps/server/Dockerfile` that name a published Velvet image (velvet-base). It reads each file line by
   line rather than by its YAML structure, so an image is found in any env block (workflow, job or
   step), run block, container or action input. It finds `image:` keys, image variables (named
   `*IMAGE`, `image=` options, or any variable set to something that looks like an image),
@@ -145,7 +145,7 @@ to update to yet.
   reason, and a script the release path runs that it neither reads nor excludes. The search for
   Compose files covers everything except `.git`, `node_modules`, `refs/`, vendored trees, test
   fixtures and scratch output. `apps/web/docker-compose.plugins.example.yml`, a developer example no release ships, is
-  excluded, but the checker still fails if an image in it is not pinned by digest. Not listed: our own `velvet-*` images; images the operator must
+  excluded, but the checker still fails if an image in it is not pinned by digest. Not listed: our own `velvet-*` images other than velvet-base; images the operator must
   supply (`${VAR:?...}`, and the variables the checker names as operator-supplied); and the
   release job's own digest-pinned tooling (its Debian container, BuildKit, the proofs' throwaway
   PostgreSQL 18), which the checker names with the files allowed to use it and which
@@ -155,7 +155,7 @@ to update to yet.
   recorded major deliberately, which is a maintainer decision.
   A maintainer checks a new database image before it is deployed.
 
-- **Where it blocks.** It gates releases and deploys, not every edit. `deploy/rc/build-local-images.sh`
+- **Where it blocks.** It gates releases and deploys, not every edit. `deploy/compose/build-local-images.sh`
   runs it after building and writes `release.env` only once it passes, so a natively built image
   that fails cannot be pinned for a deploy. The release-container workflow (tags, and pull
   requests that touch its paths) exports each image once to the OCI archive it uploads, with the
@@ -167,8 +167,9 @@ to update to yet.
   `ubuntu-24.04-arm`, both native), each leg also running the Stash parity goldens inside its server
   image. On a `v*` tag only, the publish job, which needs both legs and the rootless proof, checks
   each archive against the sums the gate wrote once it passed, pushes those archives unchanged to
-  `ghcr.io/velvet-project/velvet-server` and `velvet-web` (one index per image, `latest` only for a
-  tag without a pre-release part) with the workflow's own token, and creates the GitHub Release
+  `ghcr.io/velvet-project/velvet-server` and `velvet-web` (one index per image; `latest` moves to the newest
+  stable release and `beta` to the newest beta, rc or stable one, never backwards:
+  `scripts/release/channel-tags.sh`) with the workflow's own token, and creates the GitHub Release
   with the bundles, archives, SBOMs and `SHA256SUMS`. No job runs it on every push: CI's per-push
   container jobs keep their critical-only check.
 - **Exceptions.** `apps/server/.trivyignore.yaml`, `apps/web/.trivyignore.yaml` and, for each
@@ -187,12 +188,10 @@ to update to yet.
   someone renews it with a fresh reason or removes it.
 - **Network.** Trivy fetches its vulnerability database when the cached copy is stale. If it can't,
   the gate prints `DID NOT RUN` and exits 3. It never passes a scan that did not run.
-- **Where it runs.** `scripts/trivy.sh`'s pinned, checksum-verified Trivy release, in the tools image
-  `make deps-report` uses, reading each image from a `docker image save` archive; the exception
-  check runs in the digest-pinned Debian Go image. Trivy and its database live in the shared volume
-  `velvet-dev-check-trivy`. On the Mac's Apple `container` runtime that volume is a disk image
-  capped at 4 GB (`VELVET_TRIVY_CACHE_SIZE`); other Docker engines create it uncapped. In CI's
-  Debian job containers both run in place (`VELVET_SCAN_DIRECT=1`).
+- **Where it runs.** `scripts/trivy.sh`'s pinned, checksum-verified Trivy release. Its database
+  cache is the shared volume `velvet-dev-check-trivy` (capped at 4 GB on the Apple `container`
+  runtime, `VELVET_TRIVY_CACHE_SIZE`). CI scans in its Debian job container
+  (`VELVET_SCAN_DIRECT=1`).
 
 When a finding is fixable, update the package, or bump the base image digest (`make deps-report`
 lists the stale ones, the third-party list's included), and rebuild.
@@ -223,10 +222,10 @@ every push.
   area. The filter never fails closed.
 - **The base is the last successful run, not the previous push.** A newer push to the same branch
   cancels the run it supersedes (`concurrency` with `cancel-in-progress`), and a run can fail; either
-  way the next run still compares with the last commit that passed, so the cancelled or failed
+  way the next run still compares with the last commit that passed, so the canceled or failed
   changes are checked then. Every area of a successful run's head was either checked by that run or
   unchanged since an earlier successful run's head. A manual full run has a concurrency group of its
-  own and is never cancelled, so a push to `main` cannot cut it short.
+  own and is never canceled, so a push to `main` cannot cut it short.
 - **A moved file counts on both sides.** The diff ignores rename detection (`--no-renames`), so a
   file moved out of `apps/web/` into `docs/` still checks the Web.
 - **One required check per workflow that cannot be skipped into green.** `CI result` and
@@ -242,57 +241,29 @@ every push.
   rules, the base, and every fall-back to everything.
 
 The Native SDKs workflow publishes only on a push that changes what its generator reads (its
-`paths`); a started publication is never cancelled, and its `paths` are held to every file the
+`paths`); a started publication is never canceled, and its `paths` are held to every file the
 generator reads by `internal/deployment`'s tests. Release container runs on
 tags and is not filtered.
 
-## What runs cost
+## The server image's base: velvet-base
 
-Billed minutes per job, the median of the recent successful runs before this change (GitHub bills
-each job rounded up to the minute):
+The server image starts from `ghcr.io/velvet-project/velvet-base`, built and published from
+[Velvet-Project/velvet-base](https://github.com/Velvet-Project/velvet-base): distroless Debian 13,
+the pinned FFmpeg, the GPU runtimes (Intel's media stack built from source on amd64) and their
+notices. No workflow here builds those layers, so a server image build only compiles Go and copies
+it onto the base. `apps/server/Dockerfile` pins the base by tag and index digest, and
+`scripts/deps/third-party-images.txt` lists the same pin, so the release gate scans it. The build
+fails unless the base's FFmpeg lock matches `internal/buildinfo/ffmpeg.lock.json`, then checks the
+final root filesystem's closure again (`apps/server/scripts/check-rootfs.sh`); the Stash parity
+goldens still run in the final server image.
 
-| Workflow / job | Median duration | Billed |
-| --- | ---: | ---: |
-| CI / server-tests | 12.5 min | 13 |
-| CI / web | 8.7 min | 10 |
-| CI / server-parity | 8.0 min | 8 |
-| CI / native-sdk | 7.8 min | 8 |
-| CI / server-image | 3.2 min | 4 |
-| CI / server-checks | 2.9 min | 3 |
-| CI / web-container-security | 2.6 min | 3 |
-| CI / server-static | 2.5 min | 3 |
-| CI / workflows | 0.7 min | 1 |
-| CI / monorepo | 0.5 min | 1 |
-| **CI, every push** | | **54** |
-| Performance / headset frame job (since removed) | 5.0 min | 6 |
-| Performance / web-bundle-and-renders | 2.2 min | 2 |
-| Performance / server-allocations | 1.9 min | 2 |
-| **Performance, every push** | | **10** |
-| Native SDKs / publish, when its paths change | 1.1 min | 2 |
+To move to a new base, set its tag and digest in both files in one change; CI and the release
+workflow then build, check and scan on it. A local build on an unpublished base passes it as a
+BuildKit named context: `--build-context velvet-base=docker-image://velvet-base:local`, or
+`oci-layout://<dir>` on a `docker-container` builder (`deploy/compose/build-local-images.sh` reads
+`VELVET_BASE_CONTEXT`).
 
-So every push to `main` cost about 64 billed minutes, 66 when the native SDKs changed. `changes` and
-`result` add about one billed minute each per workflow.
+## Cost
 
-Expected billed minutes per push with the filter (estimates from the medians above; not yet measured
-in Actions):
-
-| Push | Before | After | Saved |
-| --- | ---: | ---: | ---: |
-| Web only (`apps/web/`) | 64 | 27 | 37 (58%) |
-| Server code only (`apps/server/internal/`, `cmd/`) | 64 | 39 | 25 (39%) |
-| Server and Web, API unchanged | 64 | 60 | 4 |
-| API, SDK or shared fixtures (every area) | 66 | 70 | −4 |
-| Documentation only | 64 | 6 | 58 |
-| A workflow or a root script (every area) | 64 | 68 | −4 |
-
-A superseded run cancelled by a newer push saves whatever it had left to run.
-
-## Not done, and why
-
-- **No PostgreSQL matrix to trim.** CI runs only PostgreSQL 18, the production default. PostgreSQL 17
-  is checked locally before landings that touch storage or migrations (above). A PostgreSQL 17 job
-  would cost about 13 more minutes a run; if wanted, it belongs on a manual or release run, not every
-  push.
-- **`server-parity` on every Server push.** Stash parity and the conformance evidence run on every
-  Server change. Filtering them more finely (to the media code) would save about eight minutes on
-  most Server pushes, at the cost of coverage; not done.
+A documentation-only push runs only the always-on jobs. Storage and migration changes are also
+checked locally on PostgreSQL 17, since CI runs only PostgreSQL 18.

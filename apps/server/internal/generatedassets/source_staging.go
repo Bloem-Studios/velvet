@@ -44,7 +44,7 @@ const (
 	stagingOrphanGrace = time.Hour
 )
 
-// stagingAbandonGrace is how long a cancelled proof waits for its copy to
+// stagingAbandonGrace is how long a canceled proof waits for its copy to
 // stop before it calls the read stuck. A copy that is still progressing
 // stops at its next read, well within it, and cleans up as any failed proof
 // does; only a read that is truly blocked is abandoned.
@@ -346,7 +346,7 @@ func (service *Service) stageVerifiedSnapshot(ctx context.Context, input, expect
 		closeSource()
 		select {
 		case <-done:
-			// The copy stopped: a timed-out or cancelled proof leaves nothing.
+			// The copy stopped: a timed-out or canceled proof leaves nothing.
 			discard()
 		case <-time.After(stagingAbandonGrace):
 			// The read is blocked. Free the partial copy at once (emptied and

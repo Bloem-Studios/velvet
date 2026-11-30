@@ -14,7 +14,7 @@ permissions:
 # A newer push to the same branch, or to the same pull request, cancels the run it supersedes. Its
 # changes are not lost: the next run compares with the last successful run, not the previous push
 # (scripts/ci/changed-areas.mjs; docs/ci.md). A manual full run has a group of its own and is never
-# cancelled: a push to main must not cancel it.
+# canceled: a push to main must not cancel it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -70,8 +70,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.server == 'true'
     # Builds the production image and runtime-base once per run, cached in one GitHub cache scope
-    # with every stage (mode=max), so FFmpeg compiles only when its stage changes, and hands both to
-    # the server jobs as one artifact. Orchestrates only: the builds run in BuildKit.
+    # with every stage (mode=max), and hands both to the server jobs as one artifact. The media
+    # stack is not built here: it is velvet-base (Velvet-Project/velvet-base), pulled by the digest
+    # apps/server/Dockerfile pins. Orchestrates only: the builds run in BuildKit.
     container:
       image: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
     defaults:
@@ -104,9 +105,9 @@ jobs:
           build-args: BUNDLED_PLUGINS=optional
           tags: velvet-server:test
           load: true
-          # One cache scope with every stage (mode=max: FFmpeg's build stage is not in the final
-          # image, and runtime-base's COPY of its output keys on that output); runtime-base is a
-          # stage of this build, so it needs no scope of its own (GitHub's cache holds 10 GB).
+          # One cache scope with every stage (mode=max: the Go build and check stages are not in the
+          # final image); runtime-base is a stage of this build, so it needs no scope of its own
+          # (GitHub's cache holds 10 GB).
           cache-from: type=gha,scope=velvet-server
           cache-to: type=gha,scope=velvet-server,mode=max
       - name: Build the runtime image for the tests
@@ -557,6 +558,10 @@ jobs:
         # token-free (scripts/deps/). Under a second.
         if: ${{ !cancelled() }}
         run: node --test scripts/deps/
+      - name: Test the release channel tags
+        # Which moving tags (latest, beta) a release gets (scripts/release/). Under a second.
+        if: ${{ !cancelled() }}
+        run: node --test scripts/release/
 
   web-container-security:
     runs-on: ubuntu-latest

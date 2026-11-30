@@ -27,11 +27,11 @@ msgstr " (پیش‌فرض)"
 msgid ", {0}, opens in a new tab"
 msgstr "، {0}، در زبانهٔ جدید باز می‌شود"
 
-#: src/app/pages/sceneDetailSections.tsx:148
+#: src/app/pages/sceneDetailSections.tsx:149
 msgid ", choose a version"
 msgstr "، انتخاب نسخه"
 
-#: src/app/pages/sceneDetailSections.tsx:222
+#: src/app/pages/sceneDetailSections.tsx:223
 msgid ", jump to {time}"
 msgstr "، پرش به {time}"
 
@@ -47,7 +47,7 @@ msgstr "· ب:"
 msgid "”? This action cannot be undone."
 msgstr "» را حذف کنید؟ این عمل قابل بازگشت نیست."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:708
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:709
 #: src/components/problemReports/ProblemReportDialog.tsx:307
 msgid "(optional)"
 msgstr "(اختیاری)"
@@ -57,7 +57,7 @@ msgid "(quarantined)"
 msgstr "(در قرنطینه)"
 
 #. placeholder {0}: track.actionCount
-#: src/app/pages/CanonicalSceneDetail.tsx:506
+#: src/app/pages/CanonicalSceneDetail.tsx:510
 msgid "{0, plural, one {# action} other {# actions}}"
 msgstr "{0, plural, one {# اقدام} other {# اقدام}}"
 
@@ -191,7 +191,7 @@ msgstr "{0, plural, one {یک کار اثر انگشت برای # ویدیویی
 
 #. placeholder {0}: data?.failed ?? 0
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:64
-msgid "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
+msgid "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
 msgstr "{0, plural, one {# کار اثر انگشت ناموفق، از جمله موارد لغوشده و مواردی که از سقف تلاش خودکار گذشته‌اند، دوباره در صف قرار گیرد؟} other {# کار اثر انگشت ناموفق، از جمله موارد لغوشده و مواردی که از سقف تلاش خودکار گذشته‌اند، دوباره در صف قرار گیرند؟}}"
 
 #. placeholder {0}: detail.serverRedactions
@@ -200,12 +200,12 @@ msgid "{0, plural, one {The server removed # item the app should have removed: a
 msgstr "{0, plural, one {سرور # موردی را حذف کرد که برنامه باید حذف می‌کرد: اشکالی در کلاینت که باید رفع شود.} other {سرور # موردی را حذف کرد که برنامه باید حذف می‌کرد: اشکالی در کلاینت که باید رفع شود.}}"
 
 #. placeholder {0}: scene.title
-#: src/app/pages/CanonicalSceneDetail.tsx:1595
+#: src/app/pages/CanonicalSceneDetail.tsx:1602
 msgid "{0} artwork hidden"
 msgstr "تصویر هنری {0} پنهان شده است"
 
 #. placeholder {0}: scene.title
-#: src/app/pages/CanonicalSceneDetail.tsx:1596
+#: src/app/pages/CanonicalSceneDetail.tsx:1603
 msgid "{0} artwork unavailable"
 msgstr "تصویر هنری {0} در دسترس نیست"
 
@@ -226,7 +226,7 @@ msgstr "{0} فصل"
 #: src/app/pages/CanonicalEntityDetail.tsx:602
 #: src/app/pages/CanonicalEntityDetail.tsx:609
 #: src/app/pages/CanonicalEntityDetail.tsx:621
-#: src/app/pages/CanonicalSceneDetail.tsx:1607
+#: src/app/pages/CanonicalSceneDetail.tsx:1614
 #: src/components/CanonicalSceneCard.tsx:277
 msgid "{0} cover"
 msgstr "جلد {0}"
@@ -348,7 +348,7 @@ msgid "{0} selected"
 msgstr "{0} انتخاب‌شده"
 
 #. placeholder {0}: scene.title
-#: src/app/pages/CanonicalSceneDetail.tsx:1608
+#: src/app/pages/CanonicalSceneDetail.tsx:1615
 #: src/components/CanonicalSceneCard.tsx:277
 msgid "{0} still"
 msgstr "نمای ثابت {0}"
@@ -457,15 +457,7 @@ msgstr "{failed} مورد ناموفق بود و از اینجا دوباره ت
 msgid "{failedCount} failed in the last 24 hours"
 msgstr "{failedCount} مورد در 24 ساعت گذشته ناموفق بود"
 
-#: src/modules/haptics/components/HapticSettings.tsx:57
-msgid "{HANDY_DEVICE_NAME} connected."
-msgstr "{HANDY_DEVICE_NAME} متصل شد."
-
-#: src/modules/haptics/components/HapticSettings.tsx:114
-msgid "{HANDY_DEVICE_NAME} connection key"
-msgstr "کلید اتصال {HANDY_DEVICE_NAME}"
-
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:147
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:148
 msgid "{held, plural, one {{name} holds # scene cover until its plugin is ready.} other {{name} holds # scene covers until its plugin is ready.}}"
 msgstr "{held, plural, one {{name} تا آماده شدن افزونه‌اش # جلد صحنه را نگه می‌دارد.} other {{name} تا آماده شدن افزونه‌اش # جلد صحنه را نگه می‌دارد.}}"
 
@@ -515,7 +507,7 @@ msgid "{label}: matches the proposed record ({value})"
 msgstr "{label}: با رکورد پیشنهادی مطابقت دارد ({value})"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:108
-msgid "{libraryName} scan cancelled"
+msgid "{libraryName} scan canceled"
 msgstr "اسکن {libraryName} لغو شد"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:104
@@ -529,22 +521,6 @@ msgstr "اسکن {libraryName} با خطا کامل شد"
 #: src/app/pages/admin/LibraryScanAdmin.tsx:98
 msgid "{libraryName} scan queued"
 msgstr "اسکن {libraryName} در صف است"
-
-#: src/modules/haptics/components/HapticSettings.tsx:77
-msgid "{LOVENSE_DEVICE_NAME} connected."
-msgstr "{LOVENSE_DEVICE_NAME} متصل شد."
-
-#: src/modules/haptics/components/HapticSettings.tsx:148
-msgid "{LOVENSE_DEVICE_NAME} HTTPS port"
-msgstr "درگاه HTTPS {LOVENSE_DEVICE_NAME}"
-
-#: src/modules/haptics/components/HapticSettings.tsx:137
-msgid "{LOVENSE_DEVICE_NAME} local address"
-msgstr "آدرس محلی {LOVENSE_DEVICE_NAME}"
-
-#: src/modules/haptics/components/HapticSettings.tsx:164
-msgid "{LOVENSE_DEVICE_NAME} toys"
-msgstr "اسباب بازی های {LOVENSE_DEVICE_NAME}"
 
 #: src/platform/admin/metadataRefreshReasons.ts:55
 msgid "{minutes, plural, one {{providerName} is limiting requests. Try again in # minute.} other {{providerName} is limiting requests. Try again in # minutes.}}"
@@ -626,7 +602,7 @@ msgstr "شناسهٔ {provider} پیشنهادشده برای جابه‌جای�
 msgid "{provider} person"
 msgstr "شخص در {provider}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:433
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:434
 msgid "{providerName} can search your existing scenes for matches now, or leave it to future scans."
 msgstr "{providerName} می‌تواند همین حالا صحنه‌های موجود شما را برای یافتن تطابق جستجو کند، یا می‌توانید آن را به اسکن‌های بعدی بسپارید."
 
@@ -687,19 +663,19 @@ msgstr "{remainingDuration} باقی‌مانده از {totalDuration}"
 msgid "{remainingMinutes} min remaining of {totalDuration}"
 msgstr "{remainingMinutes} دقیقه از {totalDuration} باقی مانده است"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:175
 msgid "{role} · approved"
 msgstr "{role} · تأییدشده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:176
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:177
 msgid "{role} · approved by {approver}"
 msgstr "{role} · تأییدشده توسط {approver}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
 msgid "{role} · not approved"
 msgstr "{role} · تأیید نشده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
 msgid "{role} · partially approved"
 msgstr "{role} · تأییدشدهٔ جزئی"
 
@@ -1020,7 +996,7 @@ msgstr "حدود {minutes} دقیقه با سرعت فعلی"
 msgid "About this performer"
 msgstr "دربارهٔ این اجراکننده"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1789
+#: src/app/pages/CanonicalSceneDetail.tsx:1798
 msgid "About this scene"
 msgstr "دربارهٔ این صحنه"
 
@@ -1163,7 +1139,7 @@ msgstr "افزودن گروه"
 msgid "Add performer"
 msgstr "افزودن اجراکننده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1213
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1214
 msgid "Add provider"
 msgstr "افزودن ارائه‌دهنده"
 
@@ -1291,8 +1267,8 @@ msgstr "نام‌های مستعار"
 #: src/app/pages/NewReleases.tsx:148
 #: src/app/pages/NewReleases.tsx:151
 #: src/app/pages/Search.tsx:323
-#: src/app/pages/Settings.tsx:127
-#: src/app/pages/Settings.tsx:133
+#: src/app/pages/Settings.tsx:126
+#: src/app/pages/Settings.tsx:132
 #: src/components/ContentCategoryDropdown.tsx:15
 #: src/components/ContentCategoryDropdown.tsx:75
 #: src/components/VideoTypeDropdown.tsx:14
@@ -1356,6 +1332,10 @@ msgstr "همهٔ زمان‌ها"
 msgid "All, {0}"
 msgstr "همه، {0}"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:173
+msgid "Allow a server on my local network"
+msgstr "Allow a server on my local network"
+
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:46
 msgid "Allow camera passthrough"
 msgstr "اجازهٔ عبور تصویر دوربین (passthrough)"
@@ -1393,7 +1373,7 @@ msgstr "اجازهٔ دستگاه‌های تعاملی محلی"
 msgid "Allow mixed reality"
 msgstr "اجازهٔ واقعیت ترکیبی"
 
-#: src/app/pages/Settings.tsx:301
+#: src/app/pages/Settings.tsx:299
 msgid "Allow motion"
 msgstr "اجازهٔ حرکت"
 
@@ -1495,11 +1475,12 @@ msgstr "هر کدام"
 msgid "Any length"
 msgstr "هر مدتی"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
+#: src/app/pages/admin/PluginConnectionSetup.tsx:210
 msgid "API key"
 msgstr "کلید API"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
 msgid "API Key or API Read Access Token"
 msgstr "کلید API یا توکن دسترسی خواندن API"
 
@@ -1519,6 +1500,10 @@ msgstr "برنامه آماده است"
 #: src/app/pages/admin/MediaDevicesAdmin.tsx:19
 msgid "Apple VideoToolbox"
 msgstr "Apple VideoToolbox"
+
+#: src/modules/interactive/drivers/descriptors.ts:19
+msgid "Application ID"
+msgstr "شناسه برنامه"
 
 #: src/app/pages/CanonicalEntities.tsx:618
 #: src/app/pages/CanonicalScenes.tsx:683
@@ -1541,17 +1526,17 @@ msgstr "اعمال عملیات"
 msgid "Applying…"
 msgstr "در حال اعمال…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
 #: src/components/DevicePairingPanel.tsx:187
 msgid "Approve"
 msgstr "تأیید"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Approve {0}"
 msgstr "تأیید {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:189
 msgid "Approve {host} for {libraryName}"
 msgstr "تأیید {host} برای {libraryName}"
 
@@ -1614,7 +1599,7 @@ msgstr "کادربندی تصویر هنری"
 msgid "Artwork framing preview"
 msgstr "پیش‌نمایش کادربندی تصویر هنری"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1600
+#: src/app/pages/CanonicalSceneDetail.tsx:1607
 msgid "Artwork hidden"
 msgstr "تصویر هنری پنهان است"
 
@@ -1629,6 +1614,11 @@ msgstr "تصویر هنری در صف قرار گرفت. جلد انتخاب‌�
 #: src/components/ArtworkFramingEditor.tsx:267
 msgid "Artwork updated. A new crop appears when processing finishes."
 msgstr "تصویر هنری به‌روز شد. پس از پایان پردازش، برش جدید نمایش داده می‌شود."
+
+#. placeholder {0}: credit.character
+#: src/app/pages/sceneDetailSections.tsx:349
+msgid "as {0}"
+msgstr "as {0}"
 
 #: src/app/pages/admin/PreviewGenerationAdmin.tsx:73
 msgid "As fast as the processing lanes allow."
@@ -1761,13 +1751,13 @@ msgstr "برچسب‌گذاری خودکار، تطابق‌های با اطمی
 msgid "Automatic tagging requested"
 msgstr "برچسب‌گذاری خودکار درخواست شد"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:789
+#: src/app/pages/CanonicalSceneDetail.tsx:793
 msgid "available"
 msgstr "در دسترس"
 
 #: src/app/pages/admin/PluginsAdmin.tsx:516
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:160
-#: src/app/pages/CanonicalSceneDetail.tsx:756
+#: src/app/pages/CanonicalSceneDetail.tsx:760
 msgid "Available"
 msgstr "در دسترس"
 
@@ -1784,7 +1774,7 @@ msgstr "میانگین {rate} {unit}/دقیقه برای این کار"
 msgid "Awaiting review"
 msgstr "در انتظار بررسی"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:625
+#: src/app/pages/CanonicalSceneDetail.tsx:629
 msgid "Axis"
 msgstr "محور"
 
@@ -1794,8 +1784,8 @@ msgstr "محور"
 msgid "Back"
 msgstr "برگشت"
 
-#: src/components/VidstackVideoPlayer.tsx:1475
-#: src/components/VidstackVideoPlayer.tsx:1476
+#: src/components/VidstackVideoPlayer.tsx:1480
+#: src/components/VidstackVideoPlayer.tsx:1481
 msgid "Back 10 seconds"
 msgstr "10 ثانیه عقب"
 
@@ -1817,7 +1807,7 @@ msgstr "بازگشت به علاقه‌مندی‌ها"
 msgid "Back to galleries"
 msgstr "بازگشت به گالری‌ها"
 
-#: src/app/pages/Settings.tsx:203
+#: src/app/pages/Settings.tsx:202
 #: src/components/RouteBoundaryStates.tsx:46
 msgid "Back to home"
 msgstr "بازگشت به خانه"
@@ -1865,8 +1855,8 @@ msgstr "بازگشت به انتشارها"
 msgid "Back to scene"
 msgstr "بازگشت به صحنه"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1274
-#: src/app/pages/CanonicalSceneDetail.tsx:1312
+#: src/app/pages/CanonicalSceneDetail.tsx:1278
+#: src/app/pages/CanonicalSceneDetail.tsx:1316
 #: src/platform/router/backOriginLabel.ts:14
 msgid "Back to scenes"
 msgstr "بازگشت به صحنه‌ها"
@@ -1963,6 +1953,10 @@ msgstr "طاس"
 msgid "Band"
 msgstr "دور زیر سینه"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:140
+msgid "Base URL"
+msgstr "Base URL"
+
 #: src/modules/homepage/components/HomepageFeed.tsx:59
 msgid "Based on What You Watched"
 msgstr "بر اساس آنچه شما تماشا کردید"
@@ -1998,11 +1992,11 @@ msgstr "شروع ساخت ایزوله"
 msgid "Below inbox"
 msgstr "زیر اینباکس"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:669
+#: src/app/pages/CanonicalSceneDetail.tsx:673
 msgid "Bind to rendition"
 msgstr "اتصال به نسخهٔ تبدیل‌شده"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:534
+#: src/app/pages/CanonicalSceneDetail.tsx:538
 msgid "Binding offset in milliseconds"
 msgstr "آفست اتصال به میلی‌ثانیه"
 
@@ -2020,7 +2014,7 @@ msgstr "نرخ بیت بالاتر از حد کلاینت"
 msgid "Bitrate above the server policy"
 msgstr "نرخ بیت بالاتر از سیاست سرور"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:780
+#: src/app/pages/CanonicalSceneDetail.tsx:784
 msgid "Bitrate unknown"
 msgstr "نرخ بیت نامشخص"
 
@@ -2081,12 +2075,12 @@ msgid "Blue"
 msgstr "آبی"
 
 #: src/app/context/SettingsProvider.tsx:257
-#: src/app/pages/Settings.tsx:314
+#: src/app/pages/Settings.tsx:312
 #: src/components/QuickSettingsDropdown.tsx:74
 msgid "Blur images"
 msgstr "تار کردن تصاویر"
 
-#: src/app/pages/Settings.tsx:315
+#: src/app/pages/Settings.tsx:313
 msgid "Blur thumbnails and preview imagery until you choose to reveal them."
 msgstr "تصاویر بندانگشتی و تصاویر پیش‌نمایش را تا زمانی که خودتان آن‌ها را نمایش دهید تار کنید."
 
@@ -2202,7 +2196,7 @@ msgstr "در حال محاسبه…"
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:558
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:684
 #: src/app/pages/admin/MediaPlayersAdmin.tsx:129
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:465
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:466
 #: src/app/pages/admin/PluginsAdmin.tsx:614
 #: src/app/pages/admin/PluginsAdmin.tsx:652
 #: src/app/pages/PlaylistDetail.tsx:99
@@ -2250,23 +2244,23 @@ msgstr "لغو کار"
 msgid "Cancel upload"
 msgstr "لغو بارگذاری"
 
-#: src/app/pages/admin/JobOperationsAdmin.tsx:374
-msgid "Cancellation requested"
-msgstr "لغو درخواست شد"
-
 #: src/app/pages/admin/JobOperationsAdmin.tsx:36
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:84
-msgid "Cancelled"
+msgid "Canceled"
 msgstr "لغو شد"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:33
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:78
-msgid "Cancelling"
+msgid "Canceling"
 msgstr "در حال لغو"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:102
-msgid "Cancelling {libraryName} scan"
+msgid "Canceling {libraryName} scan"
 msgstr "در حال لغو اسکن {libraryName}"
+
+#: src/app/pages/admin/JobOperationsAdmin.tsx:374
+msgid "Cancellation requested"
+msgstr "لغو درخواست شد"
 
 #: src/app/pages/Images.tsx:240
 msgid "Captured at"
@@ -2288,6 +2282,14 @@ msgstr "طول شغلی"
 #: src/components/PerformerBodyFields.tsx:44
 msgid "Career start"
 msgstr "شروع فعالیت حرفه‌ای"
+
+#: src/app/pages/sceneDetailSections.tsx:295
+msgid "Cast"
+msgstr "Cast"
+
+#: src/app/pages/sceneDetailSections.tsx:318
+msgid "Cast and crew"
+msgstr "Cast and crew"
 
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:22
 msgid "Catalog"
@@ -2375,8 +2377,9 @@ msgstr "پیش از تلاش دوباره، نتیجهٔ درون‌ریزی ر�
 msgid "Check GPU access, driver health, and the Media devices status below."
 msgstr "دسترسی به پردازندهٔ گرافیکی، سلامت درایور و وضعیت دستگاه‌های رسانه‌ای را در پایین بررسی کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:938
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/PluginConnectionSetup.tsx:252
 msgid "Check plugin"
 msgstr "بررسی افزونه"
 
@@ -2423,13 +2426,13 @@ msgstr "در حال بررسی…"
 msgid "Chip"
 msgstr "تراشه"
 
+#: src/modules/interactive/TimedActionPluginSettings.tsx:161
+msgid "Choose a device here, then use Connect in the player. Nothing connects until you tap Connect."
+msgstr "اینجا یک دستگاه انتخاب کنید، سپس در پخش‌کننده «اتصال» را بزنید. تا «اتصال» را نزنید چیزی وصل نمی‌شود."
+
 #: src/components/sfw/SFWMailSettings.tsx:214
 msgid "Choose a display mode to switch to."
 msgstr "یک حالت نمایش را برای تغییر انتخاب کنید."
-
-#: src/modules/interactive/TimedActionPluginSettings.tsx:31
-msgid "Choose a driver here, then use Connect in the player to activate it. Device-specific drivers can be installed separately."
-msgstr "یک درایور را اینجا انتخاب کنید، سپس برای فعال‌سازی آن از گزینهٔ اتصال در پخش‌کننده استفاده کنید. درایورهای مخصوص دستگاه را می‌توان جداگانه نصب کرد."
 
 #: src/components/SceneAdvancedGeneration.tsx:176
 msgid "Choose a marker"
@@ -2455,7 +2458,7 @@ msgstr "انتخاب فایل تصویر جلد"
 msgid "Choose group"
 msgstr "انتخاب گروه"
 
-#: src/app/pages/Settings.tsx:271
+#: src/app/pages/Settings.tsx:269
 msgid "Choose how compact scene grids and recommendation feeds should feel."
 msgstr "انتخاب کنید شبکه‌های صحنه فشرده و فیدهای توصیه چه حسی داشته باشند."
 
@@ -2484,7 +2487,7 @@ msgstr "انتخاب خروجی محافظت‌شده"
 msgid "Choose Quick Connect on the device, then enter the six-digit code it shows."
 msgstr "در دستگاه Quick Connect را انتخاب کنید، سپس کد شش‌رقمی‌ای را که نشان می‌دهد وارد کنید."
 
-#: src/app/pages/Settings.tsx:247
+#: src/app/pages/Settings.tsx:245
 msgid "Choose the content type used by browse and search surfaces."
 msgstr "نوع محتوایی را که مرور و جستجو استفاده می‌کنند انتخاب کنید."
 
@@ -2492,11 +2495,11 @@ msgstr "نوع محتوایی را که مرور و جستجو استفاده م
 msgid "Choose what kind of content appears while you browse."
 msgstr "انتخاب کنید چه نوع محتوایی هنگام مرور ظاهر شود."
 
-#: src/app/pages/Settings.tsx:263
+#: src/app/pages/Settings.tsx:261
 msgid "Choose whether discovery lists include scenes from your viewing history."
 msgstr "انتخاب کنید که آیا فهرست‌های اکتشاف شامل صحنه‌هایی از سابقه مشاهده شما باشد یا خیر."
 
-#: src/app/pages/Settings.tsx:255
+#: src/app/pages/Settings.tsx:253
 msgid "Choose whether video lists show VR scenes, non-VR scenes, or both."
 msgstr "انتخاب کنید که آیا فهرست‌های ویدیو صحنه‌های VR، صحنه‌های غیر VR یا هر دو را نشان می‌دهند."
 
@@ -2597,7 +2600,7 @@ msgstr "مینی پلیر را ببندید"
 msgid "Close plugin setup"
 msgstr "بستن راه‌اندازی افزونه‌ها"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:802
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:803
 msgid "Close provider editor"
 msgstr "بستن ویرایشگر ارائه‌دهنده"
 
@@ -2648,7 +2651,7 @@ msgstr "مجموعه"
 msgid "Collections are unavailable on this server."
 msgstr "مجموعه‌ها در این سرور در دسترس نیستند."
 
-#: src/components/NativeVideoPlayer.tsx:636
+#: src/components/NativeVideoPlayer.tsx:641
 #: src/components/PlayConvertedMenuItem.tsx:41
 msgid "Colors look wrong? Play converted"
 msgstr "رنگ‌ها اشتباه به نظر می‌رسند؟ پخش نسخهٔ تبدیل‌شده"
@@ -2669,6 +2672,10 @@ msgstr "شناسه‌های موجودیت جداشده با کاما"
 #: src/app/pages/Galleries.tsx:308
 msgid "Comma-separated image IDs"
 msgstr "شناسه‌های تصویر جداشده با کاما"
+
+#: src/modules/interactive/drivers/descriptors.ts:14
+msgid "Commands and scripts for the Handy over Wi-Fi go through Handy's servers. Use Intiface for Bluetooth."
+msgstr "فرمان‌ها و اسکریپت‌های Handy از طریق Wi-Fi از سرورهای Handy عبور می‌کنند. برای بلوتوث از Intiface استفاده کنید."
 
 #: src/components/sfw/SFWMailSettings.tsx:94
 msgid "Compact"
@@ -2777,18 +2784,25 @@ msgstr "تأیید، افزونه‌های انتخاب‌شده را نصب و 
 msgid "conflicts"
 msgstr "تعارض"
 
-#: src/modules/haptics/components/HapticSettings.tsx:125
-#: src/modules/haptics/components/HapticSettings.tsx:158
-msgid "Connect"
-msgstr "اتصال"
+#: src/app/pages/admin/PluginConnectionSetup.tsx:74
+msgid "Connect a plugin"
+msgstr "Connect a plugin"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1090
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1091
 msgid "Connect a service once. Velvet uses it for every library."
 msgstr "یک سرویس را یک بار متصل کنید. Velvet از آن برای همهٔ کتابخانه‌ها استفاده می‌کند."
 
-#: src/modules/interactive/TimedActionStopControl.tsx:15
+#: src/app/pages/admin/PluginConnectionSetup.tsx:77
+msgid "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
+msgstr "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
+
+#: src/modules/interactive/TimedActionStopControl.tsx:26
 msgid "Connect interactive output"
 msgstr "اتصال خروجی تعاملی"
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:259
+msgid "Connect plugin"
+msgstr "Connect plugin"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:381
 msgid "Connect read-only to Stash v0.31.1, preview every change, then import the exact previewed snapshot. Velvet never modifies your Stash installation."
@@ -2797,14 +2811,6 @@ msgstr "به‌صورت فقط‌خواندنی به Stash v0.31.1 متصل شو
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:398
 msgid "Connect to Stash"
 msgstr "اتصال به Stash"
-
-#: src/modules/haptics/components/HapticSettings.tsx:183
-msgid "Connect your {HANDY_DEVICE_NAME} or {LOVENSE_DEVICE_NAME} device to sync funscripts automatically during playback."
-msgstr "دستگاه {HANDY_DEVICE_NAME} یا {LOVENSE_DEVICE_NAME} خود را برای همگام‌سازی خودکار اسکریپت‌ها در حین پخش وصل کنید."
-
-#: src/modules/haptics/components/HapticSettings.tsx:25
-msgid "Connected"
-msgstr "متصل شد"
 
 #: src/app/pages/Stats.tsx:348
 msgid "Connected Clients ("
@@ -2818,7 +2824,7 @@ msgstr "دستگاه های متصل"
 msgid "Connected Jellyfin/Emby clients"
 msgstr "کلاینت‌های Jellyfin/Emby متصل"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1116
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1117
 msgid "Connected services"
 msgstr "سرویس‌های متصل"
 
@@ -2827,30 +2833,28 @@ msgstr "سرویس‌های متصل"
 msgid "Connected to Stash {0}"
 msgstr "به Stash {0} متصل شد"
 
-#: src/modules/haptics/components/HapticSettings.tsx:27
-#: src/modules/haptics/components/HapticSettings.tsx:125
-#: src/modules/haptics/components/HapticSettings.tsx:158
 #: src/modules/jellyfin/pages/JellyfinLogin.tsx:243
 msgid "Connecting..."
 msgstr "در حال اتصال..."
 
+#: src/modules/interactive/TimedActionStopControl.tsx:26
 #: src/modules/playback/loadingStage.ts:43
 msgid "Connecting…"
 msgstr "در حال اتصال…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:481
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:482
 msgid "Connection details"
 msgstr "جزئیات اتصال"
 
-#: src/modules/haptics/components/HapticSettings.tsx:29
-msgid "Connection failed"
-msgstr "اتصال ناموفق بود"
+#: src/modules/interactive/drivers/descriptors.ts:16
+msgid "Connection key"
+msgstr "کلید اتصال"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:549
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:550
 msgid "Connection test failed. Check the settings in Edit."
 msgstr "آزمون اتصال ناموفق بود. تنظیمات را در ویرایش بررسی کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
 msgid "Connection works"
 msgstr "اتصال کار می‌کند"
 
@@ -2868,7 +2872,7 @@ msgstr "مخاطبین"
 msgid "Container not supported"
 msgstr "کانتینر پشتیبانی نمی‌شود"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:262
+#: src/app/pages/CanonicalSceneDetail.tsx:266
 msgid "Container unknown"
 msgstr "کانتینر نامشخص"
 
@@ -2877,7 +2881,7 @@ msgid "Contains"
 msgstr "شامل"
 
 #: src/app/context/SettingsProvider.tsx:259
-#: src/app/pages/Settings.tsx:246
+#: src/app/pages/Settings.tsx:244
 #: src/components/ContentCategoryDropdown.tsx:94
 #: src/modules/help/helpTour.ts:83
 msgid "Content type"
@@ -2903,7 +2907,7 @@ msgstr "ادامهٔ تماشا"
 msgid "Continue watching and favorites are not synced to the server."
 msgstr "ادامهٔ تماشا و علاقه‌مندی‌ها با سرور همگام نمی‌شوند."
 
-#: src/app/pages/Settings.tsx:297
+#: src/app/pages/Settings.tsx:295
 msgid "Control animations and automatic video previews."
 msgstr "پویانمایی‌ها و پیش‌نمایش‌های خودکار ویدیو را کنترل کنید."
 
@@ -2950,7 +2954,7 @@ msgstr "کپی شناسه"
 msgid "Copy the {provider} ID {externalId}"
 msgstr "کپی شناسهٔ {provider} {externalId}"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:548
+#: src/app/pages/CanonicalSceneDetail.tsx:552
 msgid "Correct interactive axis"
 msgstr "اصلاح محور تعاملی"
 
@@ -2981,7 +2985,7 @@ msgid "Could not copy. The full ID is {externalId}"
 msgstr "کپی نشد. شناسهٔ کامل {externalId} است"
 
 #. placeholder {0}: relationshipPlural(kind)
-#: src/app/pages/CanonicalSceneDetail.tsx:1802
+#: src/app/pages/CanonicalSceneDetail.tsx:1811
 msgid "Could not load {0}."
 msgstr "{0} بارگیری نشد."
 
@@ -2995,7 +2999,7 @@ msgstr "فعالیت پس‌زمینه بارگیری نشد."
 msgid "Could not load galleries."
 msgstr "گالری‌ها بارگیری نشد."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1765
+#: src/app/pages/CanonicalSceneDetail.tsx:1772
 msgid "Could not load studios."
 msgstr "استودیوها بارگیری نشدند."
 
@@ -3028,14 +3032,6 @@ msgstr "تأیید کد ممکن نشد — دوباره امتحان کنید"
 msgid "Couldn’t check your PIN. Try again."
 msgstr "بررسی PIN ممکن نشد. دوباره تلاش کنید."
 
-#: src/modules/haptics/components/HapticSettings.tsx:58
-msgid "Couldn’t connect {HANDY_DEVICE_NAME}. Check the connection key and try again."
-msgstr "اتصال {HANDY_DEVICE_NAME} ممکن نیست. کلید اتصال را بررسی کنید و دوباره امتحان کنید."
-
-#: src/modules/haptics/components/HapticSettings.tsx:78
-msgid "Couldn’t connect {LOVENSE_DEVICE_NAME}. Check the local app address and try again."
-msgstr "اتصال {LOVENSE_DEVICE_NAME} ممکن نیست. آدرس برنامه محلی را بررسی کنید و دوباره امتحان کنید."
-
 #: src/app/pages/admin/MediaPlayersAdmin.tsx:68
 msgid "Couldn’t load media players — try refreshing"
 msgstr "بارگیری پخش‌کننده‌های رسانه ممکن نشد — صفحه را تازه کنید"
@@ -3044,7 +3040,7 @@ msgstr "بارگیری پخش‌کننده‌های رسانه ممکن نشد �
 msgid "Couldn’t make a pairing code — try again"
 msgstr "ساخت کد جفت‌سازی ممکن نشد — دوباره امتحان کنید"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:85
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:86
 #: src/platform/admin/metadataRefreshReasons.ts:39
 msgid "Couldn't reach {providerName}. Check the endpoint and the server's network, then try again."
 msgstr "دسترسی به {providerName} ممکن نشد. نقطهٔ پایانی و شبکهٔ سرور را بررسی کنید و دوباره تلاش کنید."
@@ -3103,7 +3099,7 @@ msgstr "وضعیت جلد بارگیری نشد."
 msgid "Covers Velvet with a plain screen and pauses video when you switch tabs or apps, and keeps the tab title neutral. Saved on this device only."
 msgstr "هنگام جابه‌جایی بین زبانه‌ها یا برنامه‌ها، Velvet را با یک صفحهٔ ساده می‌پوشاند و ویدیو را متوقف می‌کند و عنوان زبانه را خنثی نگه می‌دارد. فقط در این دستگاه ذخیره می‌شود."
 
-#: src/app/pages/sceneDetailSections.tsx:34
+#: src/app/pages/sceneDetailSections.tsx:35
 msgid "Cowgirl"
 msgstr "سوارکار"
 
@@ -3198,8 +3194,8 @@ msgstr "در حال ایجاد…"
 msgid "Credential handles"
 msgstr "شناسه‌های اطلاعات ورود"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
 msgid "Credentials accepted"
 msgstr "اعتبارنامه پذیرفته شد"
 
@@ -3301,6 +3297,7 @@ msgstr "رمزگشایی"
 
 #: src/app/pages/Search.tsx:374
 #: src/components/sfw/SFWMailSettings.tsx:92
+#: src/modules/interactive/TimedActionStopControl.tsx:51
 msgid "Default"
 msgstr "پیش فرض"
 
@@ -3316,7 +3313,7 @@ msgstr "امضای پیش فرض"
 msgid "Degraded"
 msgstr "دچار افت"
 
-#: src/app/pages/sceneDetailSections.tsx:25
+#: src/app/pages/sceneDetailSections.tsx:26
 msgid "Degree"
 msgstr "زاویه دید"
 
@@ -3548,10 +3545,6 @@ msgstr "نوع دستگاه"
 msgid "Devices & sync"
 msgstr "دستگاه‌ها و همگام‌سازی"
 
-#: src/modules/haptics/components/HapticSettings.tsx:84
-msgid "Devices disconnected."
-msgstr "دستگاه ها قطع شده اند."
-
 #: src/app/pages/Admin.tsx:440
 msgid "Diagnostics and bulk review tools for unusual maintenance work."
 msgstr "ابزارهای عیب‌یابی و بازبینی گروهی برای کارهای نگهداری غیرمعمول."
@@ -3593,18 +3586,22 @@ msgstr "مستقیم"
 msgid "Direct play failed on the device"
 msgstr "پخش مستقیم در دستگاه ناموفق بود"
 
+#: src/app/pages/sceneDetailSections.tsx:297
+msgid "Directed by"
+msgstr "Directed by"
+
 #: src/app/pages/CanonicalEntities.tsx:532
 #: src/app/pages/CanonicalScenes.tsx:502
 #: src/app/pages/Search.tsx:301
 msgid "Direction"
 msgstr "جهت"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1842
+#: src/app/pages/CanonicalSceneDetail.tsx:1851
 #: src/components/SceneMetadataFields.tsx:28
 msgid "Director"
 msgstr "کارگردان"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:587
+#: src/app/pages/CanonicalSceneDetail.tsx:591
 msgid "Disable"
 msgstr "غیرفعال‌سازی"
 
@@ -3629,9 +3626,9 @@ msgstr "افزونه را غیرفعال کنید، فراخوانی ناتما�
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:45
 #: src/app/pages/admin/PluginsAdmin.tsx:182
 #: src/app/pages/admin/PluginsAdmin.tsx:518
-#: src/app/pages/CanonicalSceneDetail.tsx:507
+#: src/app/pages/CanonicalSceneDetail.tsx:511
 #: src/components/settings/ModuleAvailabilitySettings.tsx:16
-#: src/modules/interactive/TimedActionPluginSettings.tsx:42
+#: src/modules/interactive/TimedActionPluginSettings.tsx:172
 msgid "Disabled"
 msgstr "غیرفعال"
 
@@ -3659,18 +3656,6 @@ msgstr "دور انداختن رویدادهای صف و ادامهٔ تحویل
 #: src/components/SceneEditPage.tsx:21
 msgid "Discard unsaved changes?"
 msgstr "تغییرات ذخیره‌نشده دور انداخته شوند؟"
-
-#: src/modules/haptics/components/HapticPlayerStatus.tsx:120
-msgid "Disconnect"
-msgstr "قطع کن"
-
-#: src/modules/haptics/components/HapticSettings.tsx:97
-msgid "Disconnect all"
-msgstr "همه را قطع کنید"
-
-#: src/modules/haptics/components/HapticSettings.tsx:31
-msgid "Disconnected"
-msgstr "قطع شده است"
 
 #: src/components/FeedReasonChip.tsx:28
 msgid "Discover"
@@ -3710,7 +3695,7 @@ msgstr "تراکم نمایشگر"
 msgid "Display settings"
 msgstr "تنظیمات نمایش"
 
-#: src/app/pages/sceneDetailSections.tsx:36
+#: src/app/pages/sceneDetailSections.tsx:37
 msgid "Doggystyle"
 msgstr "داگی"
 
@@ -3741,7 +3726,7 @@ msgid "Down"
 msgstr "پایین"
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:545
-#: src/app/pages/CanonicalSceneDetail.tsx:1707
+#: src/app/pages/CanonicalSceneDetail.tsx:1714
 msgid "Download"
 msgstr "دانلود کنید"
 
@@ -3761,8 +3746,8 @@ msgstr "دانلود نسخهٔ پشتیبان کاتالوگ"
 msgid "Download items"
 msgstr "موارد دانلود"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1702
-#: src/app/pages/CanonicalSceneDetail.tsx:1703
+#: src/app/pages/CanonicalSceneDetail.tsx:1709
+#: src/app/pages/CanonicalSceneDetail.tsx:1710
 msgid "Download original"
 msgstr "دانلود فایل اصلی"
 
@@ -3782,8 +3767,8 @@ msgstr "تصاویر دانلودشده از ارائه‌دهنده در کات
 msgid "Downloads"
 msgstr "دانلودها"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:901
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1294
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:902
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1295
 msgid "Downloads provider profile images into Velvet. Existing manually selected portraits are preserved."
 msgstr "تصاویر پروفایل ارائه‌دهنده را در Velvet دانلود می‌کند. پرتره‌های موجودی که دستی انتخاب شده‌اند حفظ می‌شوند."
 
@@ -3795,7 +3780,7 @@ msgstr "پیش نویس ها"
 msgid "Drag to look around."
 msgstr "برای نگاه کردن به اطراف بکشید."
 
-#: src/modules/interactive/TimedActionPluginSettings.tsx:34
+#: src/modules/interactive/TimedActionPluginSettings.tsx:164
 msgid "Driver"
 msgstr "درایور"
 
@@ -3808,7 +3793,7 @@ msgid "Duplicate performer check"
 msgstr "بررسی مجریان تکراری"
 
 #: src/app/pages/CanonicalScenes.tsx:498
-#: src/app/pages/sceneDetailSections.tsx:17
+#: src/app/pages/sceneDetailSections.tsx:18
 #: src/app/pages/Stats.tsx:122
 msgid "Duration"
 msgstr "مدت"
@@ -3842,15 +3827,15 @@ msgid "Earlier direct-play failure on the device"
 msgstr "خرابی قبلی پخش مستقیم در دستگاه"
 
 #: src/app/context/SettingsProvider.tsx:255
-#: src/app/pages/Settings.tsx:369
+#: src/app/pages/Settings.tsx:367
 msgid "Easter eggs"
 msgstr "شگفتی‌های پنهان"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:539
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:540
 #: src/app/pages/CanonicalEntityDetail.tsx:456
 #: src/app/pages/CanonicalEntityDetail.tsx:842
-#: src/app/pages/CanonicalSceneDetail.tsx:1725
-#: src/app/pages/CanonicalSceneDetail.tsx:1729
+#: src/app/pages/CanonicalSceneDetail.tsx:1732
+#: src/app/pages/CanonicalSceneDetail.tsx:1736
 #: src/app/pages/CanonicalStudioEdit.tsx:136
 #: src/app/pages/CanonicalStudioEdit.tsx:181
 #: src/app/pages/CanonicalStudioEdit.tsx:197
@@ -3859,12 +3844,12 @@ msgid "Edit"
 msgstr "ویرایش"
 
 #. placeholder {0}: provider.name
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:797
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:979
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:798
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:980
 msgid "Edit {0}"
 msgstr "ویرایش {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:981
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:982
 msgid "Edit {providerName} in {libraryName}"
 msgstr "ویرایش {providerName} در {libraryName}"
 
@@ -3900,7 +3885,7 @@ msgstr "ویرایش صحنه"
 msgid "Effective preview"
 msgstr "پیش‌نمایش نتیجهٔ نهایی"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:633
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:634
 msgid "Either one works. Find both in <0>{settingsLinkText}</0>."
 msgstr "هر کدام کار می‌کند. هر دو را در <0>{settingsLinkText}</0> پیدا کنید."
 
@@ -3920,7 +3905,7 @@ msgstr "جلدهای جاسازی‌شده"
 msgid "Embedded Stash artwork is skipped; Velvet can regenerate or select artwork after import."
 msgstr "تصاویر هنری جاسازی‌شدهٔ Stash نادیده گرفته می‌شوند؛ Velvet می‌تواند پس از درون‌ریزی تصویر هنری را دوباره تولید یا انتخاب کند."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:587
+#: src/app/pages/CanonicalSceneDetail.tsx:591
 msgid "Enable"
 msgstr "فعال‌سازی"
 
@@ -3937,7 +3922,7 @@ msgstr "فعال کردن {sourceName}"
 msgid "Enable analysis"
 msgstr "فعال‌سازی تحلیل"
 
-#: src/app/pages/Settings.tsx:370
+#: src/app/pages/Settings.tsx:368
 msgid "Enable playful hidden UI surprises."
 msgstr "سورپرایزهای UI پنهان بازیگوش را فعال کنید."
 
@@ -3945,7 +3930,7 @@ msgstr "سورپرایزهای UI پنهان بازیگوش را فعال کنی
 msgid "Enable plugin"
 msgstr "فعال کردن افزونه"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:155
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:156
 msgid "Enable the plugin. Turning {name} off also releases them."
 msgstr "افزونه را فعال کنید. خاموش کردن {name} نیز آن‌ها را آزاد می‌کند."
 
@@ -3956,7 +3941,7 @@ msgstr "برای اسکن این مکان، آن را فعال کنید."
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:648
 #: src/app/pages/admin/PluginsAdmin.tsx:181
 #: src/app/pages/admin/PluginsAdmin.tsx:533
-#: src/app/pages/CanonicalSceneDetail.tsx:507
+#: src/app/pages/CanonicalSceneDetail.tsx:511
 msgid "Enabled"
 msgstr "فعال"
 
@@ -3977,11 +3962,12 @@ msgstr "پایان‌یافته <0>{0}</0>"
 msgid "ended or not this person's"
 msgstr "پایان‌یافته یا متعلق به این فرد نیست"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:706
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:707
+#: src/app/pages/admin/PluginConnectionSetup.tsx:196
 msgid "Endpoint"
 msgstr "نقطهٔ پایانی"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:170
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
 msgid "Endpoint · receives the API key"
 msgstr "نقطه پایانی · کلید API را دریافت می‌کند"
 
@@ -3993,8 +3979,8 @@ msgstr "انگلیسی (بریتانیا)"
 msgid "English (US)"
 msgstr "انگلیسی (ایالات متحده)"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:899
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1292
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:900
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1293
 msgid "Enrich performer profiles and import provider images"
 msgstr "غنی‌سازی پروفایل اجراکنندگان و درون‌ریزی تصاویر ارائه‌دهنده"
 
@@ -4026,10 +4012,6 @@ msgstr "یک عدد صحیح از {0} تا {1} برای تعداد کاشی‌ه
 msgid "Enter an overlap from {0}% to {1}%."
 msgstr "همپوشانی را از {0}٪ تا {1}٪ وارد کنید."
 
-#: src/modules/haptics/components/HapticSettings.tsx:113
-msgid "Enter connection key"
-msgstr "کلید اتصال را وارد کنید"
-
 #: src/components/PersonalizationPinPrompt.tsx:69
 msgid "Enter PIN"
 msgstr "PIN را وارد کنید"
@@ -4042,8 +4024,8 @@ msgstr "نشانی Stash را وارد کنید. Velvet مسیر /graphql را �
 msgid "Enter the username, and the 12-character code as the password"
 msgstr "نام کاربری و کد 12 کاراکتری را به عنوان رمز عبور وارد کنید"
 
-#: src/components/VidstackVideoPlayer.tsx:1368
-#: src/components/VidstackVideoPlayer.tsx:1369
+#: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Enter VR view"
 msgstr "ورود به نمای VR"
 
@@ -4168,8 +4150,8 @@ msgstr "شناسهٔ دارایی موجود"
 msgid "Existing provider IDs are kept. When ThePornDB or TMDB is connected, Velvet also checks imported scenes that are missing that service's ID."
 msgstr "شناسه‌های موجود ارائه‌دهنده حفظ می‌شوند. وقتی ThePornDB یا TMDB متصل باشد، Velvet صحنه‌های درون‌ریزی‌شده‌ای را که شناسهٔ آن سرویس را ندارند نیز بررسی می‌کند."
 
-#: src/components/VidstackVideoPlayer.tsx:1368
-#: src/components/VidstackVideoPlayer.tsx:1369
+#: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Exit VR view"
 msgstr "خروج از نمای VR"
 
@@ -4246,7 +4228,7 @@ msgstr "ناموفق"
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:108
 #: src/app/pages/admin/MediaDevicesAdmin.tsx:56
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:82
-#: src/app/pages/CanonicalSceneDetail.tsx:399
+#: src/app/pages/CanonicalSceneDetail.tsx:403
 #: src/components/EntityMetadataRefresh.tsx:331
 #: src/components/SceneGenerationPanel.tsx:63
 msgid "Failed"
@@ -4285,7 +4267,7 @@ msgstr "علاقه‌مندی‌ها"
 msgid "Favorites and history are stored locally on your device."
 msgstr "علاقه‌مندی‌ها و سابقه به‌صورت محلی روی دستگاه شما ذخیره می‌شوند."
 
-#: src/app/pages/Settings.tsx:118
+#: src/app/pages/Settings.tsx:117
 msgid "Feature-rich player with the new default controls and playback UX."
 msgstr "پخش کننده با ویژگی های غنی با کنترل های پیش فرض جدید و UX پخش."
 
@@ -4319,7 +4301,7 @@ msgstr "دسته‌بندی‌های برگزیده ذخیره نشد."
 msgid "Featured now"
 msgstr "برگزیده‌های فعلی"
 
-#: src/app/pages/sceneDetailSections.tsx:185
+#: src/app/pages/sceneDetailSections.tsx:186
 msgid "Features"
 msgstr "ویژگی‌ها"
 
@@ -4347,7 +4329,7 @@ msgstr "مقدار فیلد"
 msgid "File"
 msgstr "فایل"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:715
+#: src/app/pages/CanonicalSceneDetail.tsx:719
 msgid "File details could not be loaded."
 msgstr "جزئیات فایل بارگیری نشد."
 
@@ -4370,7 +4352,7 @@ msgstr "فایل‌ها"
 msgid "Files {0} to {1} of the selection could not be saved. They stay selected; try again."
 msgstr "فایل‌های {0} تا {1} از موارد انتخاب‌شده ذخیره نشدند. انتخاب‌شده باقی می‌مانند؛ دوباره تلاش کنید."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:707
+#: src/app/pages/CanonicalSceneDetail.tsx:711
 msgid "Files attached to this scene and their editions and renditions."
 msgstr "فایل‌های پیوست‌شده به این صحنه و ویرایش‌ها و نسخه‌های تبدیل‌شدهٔ آن‌ها."
 
@@ -4485,6 +4467,10 @@ msgstr "اثر انگشت‌ها همیشه روی CPU رمزگشایی می‌�
 msgid "Finishing {libraryName} scan"
 msgstr "در حال پایان دادن اسکن {libraryName}"
 
+#: src/modules/interactive/drivers/descriptors.ts:22
+msgid "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+msgstr "فعلاً فریمور ۴ به شناسه برنامه Handy نیاز دارد. بدون آن، Handy از حالت قدیمی (فریمور ۳) استفاده می‌کند."
+
 #: src/app/pages/admin/PerformanceAdmin.tsx:93
 msgid "First segment to served"
 msgstr "اولین بخش ارائه شده"
@@ -4585,17 +4571,17 @@ msgstr "حذف اجباری رکورد کاتالوگ"
 msgid "Forget direct-play failures"
 msgstr "فراموش کردن خرابی‌های پخش مستقیم"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:727
-#: src/app/pages/sceneDetailSections.tsx:27
+#: src/app/pages/CanonicalSceneDetail.tsx:731
+#: src/app/pages/sceneDetailSections.tsx:28
 msgid "Format"
 msgstr "قالب"
 
-#: src/components/VidstackVideoPlayer.tsx:1485
-#: src/components/VidstackVideoPlayer.tsx:1486
+#: src/components/VidstackVideoPlayer.tsx:1490
+#: src/components/VidstackVideoPlayer.tsx:1491
 msgid "Forward 10 seconds"
 msgstr "10 ثانیه جلو"
 
-#: src/app/pages/sceneDetailSections.tsx:23
+#: src/app/pages/sceneDetailSections.tsx:24
 msgid "FPS"
 msgstr "FPS"
 
@@ -4607,7 +4593,7 @@ msgstr "کادربندی تصویر هنری"
 msgid "Frame rate above the client limit"
 msgstr "نرخ فریم بالاتر از حد کلاینت"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:271
+#: src/app/pages/CanonicalSceneDetail.tsx:275
 msgid "Frame rate unknown"
 msgstr "نرخ فریم نامشخص"
 
@@ -4690,7 +4676,7 @@ msgstr "نام گالری"
 msgid "Gallery pull complete."
 msgstr "دریافت گالری‌ها کامل شد."
 
-#: src/app/pages/Settings.tsx:129
+#: src/app/pages/Settings.tsx:128
 #: src/components/ContentCategoryDropdown.tsx:17
 #: src/modules/browse/savedSearchState.ts:118
 msgid "Gay"
@@ -4869,18 +4855,18 @@ msgstr "کار GPU/CPU"
 msgid "GPU/CPU work paused"
 msgstr "کار GPU/CPU متوقف شده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:157
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:158
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "به افزونه مجوز http.fetch بدهید، یا آن را به‌روز یا جایگزین کنید. خاموش کردن {name} نیز آن‌ها را آزاد می‌کند."
+
+#: src/utils/performerFilterData.ts:35
+#: src/utils/performerFilterData.ts:46
+msgid "Gray"
+msgstr "خاکستری"
 
 #: src/utils/performerFilterData.ts:33
 msgid "Green"
 msgstr "سبز"
-
-#: src/utils/performerFilterData.ts:35
-#: src/utils/performerFilterData.ts:46
-msgid "Grey"
-msgstr "خاکستری"
 
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:472
 msgid "Group A"
@@ -4890,7 +4876,7 @@ msgstr "گروه A"
 msgid "Group B"
 msgstr "گروه B"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1370
+#: src/app/pages/CanonicalSceneDetail.tsx:1375
 msgid "groups"
 msgstr "گروه‌ها"
 
@@ -4930,11 +4916,6 @@ msgstr "با داده‌های حساس کار می‌کند (ریسک حریم 
 #: src/app/pages/admin/FirstRunPluginSetup.tsx:281
 msgid "Handles sensitive data. Review its privacy, retention, export and erasure behavior."
 msgstr "با داده‌های حساس کار می‌کند. رفتار آن را در زمینهٔ حریم خصوصی، نگهداری، خروجی‌گیری و پاک‌سازی بررسی کنید."
-
-#: src/modules/haptics/components/HapticPlayerStatus.tsx:100
-#: src/modules/haptics/components/HapticSettings.tsx:90
-msgid "Haptic devices"
-msgstr "دستگاه های هپتیک"
 
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:28
 msgid "Hardware accelerators"
@@ -5009,11 +4990,11 @@ msgid "Hide {0}"
 msgstr "مخفی کردن {0}"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:592
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
 msgid "Hide API key"
 msgstr "پنهان کردن کلید API"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:589
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
 msgid "Hide API Key or API Read Access Token"
 msgstr "مخفی کردن کلید API یا توکن دسترسی خواندن API"
 
@@ -5037,7 +5018,7 @@ msgstr "مخفی کردن استودیو"
 msgid "Hide tag"
 msgstr "مخفی کردن برچسب"
 
-#: src/app/pages/Settings.tsx:139
+#: src/app/pages/Settings.tsx:138
 msgid "Hide watched scenes"
 msgstr "صحنه های تماشا شده را مخفی کنید"
 
@@ -5048,6 +5029,10 @@ msgstr "سلسله‌مراتب"
 #: src/components/BackgroundTaskMonitor.tsx:430
 msgid "High"
 msgstr "زیاد"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:110
+msgid "Highest position"
+msgstr "بالاترین موقعیت"
 
 #: src/components/PerformerBodyFields.tsx:40
 msgid "Hip"
@@ -5079,13 +5064,13 @@ msgstr "موقعیت افقی"
 msgid "Host brokers"
 msgstr "واسطه‌های میزبان"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:242
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:243
 msgid "Hosts the plugin may reach"
 msgstr "میزبان‌هایی که افزونه می‌تواند به آن‌ها دسترسی داشته باشد"
 
 #: src/app/context/SettingsProvider.tsx:253
 #: src/app/pages/admin/PreviewGenerationAdmin.tsx:180
-#: src/app/pages/Settings.tsx:232
+#: src/app/pages/Settings.tsx:231
 msgid "Hover previews"
 msgstr "پیش‌نمایش هنگام نگه‌داشتن نشانگر"
 
@@ -5129,7 +5114,7 @@ msgstr "می‌پذیرم که این رویدادها دور انداخته م�
 msgid "I approve the selected permissions and data handling."
 msgstr "مجوزهای انتخاب‌شده و نحوهٔ کار با داده‌ها را تأیید می‌کنم."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1311
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1312
 msgid "I confirm the appropriate TMDB usage tier is configured and attribution and cache requirements will be followed."
 msgstr "تأیید می‌کنم که سطح استفادهٔ مناسب TMDB پیکربندی شده است و الزامات ذکر منبع و کش رعایت خواهد شد."
 
@@ -5207,7 +5192,7 @@ msgstr "تصاویر"
 msgid "Images"
 msgstr "تصاویر"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
 msgid "Images · never receives the API key"
 msgstr "تصاویر · هرگز کلید API را دریافت نمی‌کند"
 
@@ -5252,8 +5237,8 @@ msgstr "نتیجهٔ درون‌ریزی در دسترس نیست"
 msgid "Import result unavailable. This job did not record a recognized metadata outcome. Check the entity and Activity before retrying."
 msgstr "نتیجهٔ درون‌ریزی در دسترس نیست. این کار نتیجهٔ فرادادهٔ شناخته‌شده‌ای ثبت نکرده است. پیش از تلاش دوباره، موجودیت و بخش فعالیت را بررسی کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:869
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:870
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1263
 msgid "Import scene covers"
 msgstr "وارد کردن تصاویر جلد صحنه‌ها"
 
@@ -5302,7 +5287,7 @@ msgstr "صندوق ورودی"
 msgid "Incorrect PIN. Please try again."
 msgstr "PIN نادرست است. لطفاً دوباره تلاش کنید."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:728
+#: src/app/pages/CanonicalSceneDetail.tsx:732
 #: src/components/SceneEditDialog.tsx:209
 msgid "Info"
 msgstr "اطلاعات"
@@ -5377,13 +5362,17 @@ msgstr "در حال نصب…"
 msgid "Intel Quick Sync"
 msgstr "Intel Quick Sync"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:500
+#: src/app/pages/CanonicalSceneDetail.tsx:504
 msgid "Interactive actions"
 msgstr "اقدامات تعاملی"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:430
+#: src/app/pages/CanonicalSceneDetail.tsx:434
 msgid "Interactive axis"
 msgstr "محور تعاملی"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:159
+msgid "Interactive device"
+msgstr "دستگاه تعاملی"
 
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:227
 msgid "Interactive devices"
@@ -5394,17 +5383,29 @@ msgstr "دستگاه‌های تعاملی"
 msgid "Interactive only"
 msgstr "فقط تعاملی"
 
-#: src/modules/interactive/TimedActionPluginSettings.tsx:27
+#: src/modules/interactive/TimedActionStopControl.tsx:65
+msgid "Interactive output stopped. Check the device, then connect again."
+msgstr "خروجی تعاملی متوقف شد. دستگاه را بررسی کنید و دوباره وصل شوید."
+
+#: src/modules/interactive/TimedActionStopControl.tsx:60
+msgid "Interactive paused at this speed"
+msgstr "تعاملی در این سرعت متوقف است"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:157
 msgid "Interactive playback"
 msgstr "پخش تعاملی"
 
-#: src/app/pages/sceneDetailSections.tsx:189
+#: src/app/pages/sceneDetailSections.tsx:190
 msgid "Interactive script"
 msgstr "اسکریپت تعاملی"
 
 #: src/utils/performerFilterData.ts:17
 msgid "Intersex"
 msgstr "اینترسکس"
+
+#: src/modules/interactive/drivers/descriptors.ts:50
+msgid "Intiface address"
+msgstr "نشانی Intiface"
 
 #: src/components/BackgroundTaskMonitor.tsx:59
 msgid "Invalid provider response"
@@ -5422,7 +5423,7 @@ msgstr "IP"
 msgid "It could not be marked seen."
 msgstr "علامت‌گذاری کارت به‌عنوان دیده‌شده ممکن نشد."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1326
+#: src/app/pages/CanonicalSceneDetail.tsx:1330
 msgid "It may have been removed, or you may not have access to it."
 msgstr "ممکن است حذف شده باشد یا شما به آن دسترسی نداشته باشید."
 
@@ -5626,7 +5627,7 @@ msgstr "زبان"
 msgid "Language code"
 msgstr "کد زبان"
 
-#: src/app/pages/Settings.tsx:144
+#: src/app/pages/Settings.tsx:143
 msgid "Large"
 msgstr "بزرگ"
 
@@ -5702,6 +5703,10 @@ msgstr "آخرین استفاده"
 msgid "Last used {0}"
 msgstr "آخرین استفاده: {0}"
 
+#: src/modules/interactive/TimedActionPluginSettings.tsx:87
+msgid "Latency offset (ms)"
+msgstr "جبران تأخیر (میلی‌ثانیه)"
+
 #: src/app/pages/admin/FirstRunPluginSetup.tsx:155
 #: src/app/pages/admin/performerReview/ReviewItem.tsx:508
 #: src/app/pages/admin/PerformerReviewQueue.tsx:396
@@ -5720,7 +5725,7 @@ msgstr "جدیدترین از"
 msgid "Latest worker sample, not this job’s resource usage."
 msgstr "آخرین نمونهٔ worker، نه مصرف منابع این کار."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:451
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:452
 msgid "Leave it to future scans"
 msgstr "سپردن به اسکن‌های بعدی"
 
@@ -5745,6 +5750,10 @@ msgstr "افزونه‌های قدیمی سرور وب"
 msgid "Length"
 msgstr "طول"
 
+#: src/modules/interactive/drivers/descriptors.ts:30
+msgid "Let the device fetch it from this server"
+msgstr "دستگاه آن را از این سرور دریافت کند"
+
 #: src/app/pages/admin/PreviewGenerationAdmin.tsx:156
 msgid "Let the trickle use the GPU"
 msgstr "اجازهٔ استفادهٔ حالت قطره‌قطره از GPU"
@@ -5760,6 +5769,7 @@ msgstr "کتابخانه‌ها بارگیری نشدند."
 #: src/app/pages/admin/JobOperationsAdmin.tsx:216
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:251
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:428
+#: src/app/pages/admin/PluginConnectionSetup.tsx:124
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:84
 #: src/app/pages/AdminPerformerReview.tsx:49
 #: src/app/pages/CanonicalEntities.tsx:477
@@ -5784,7 +5794,7 @@ msgstr "اسکن کتابخانه"
 msgid "Library sources could not be loaded."
 msgstr "منابع کتابخانه بارگیری نشد."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1148
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1149
 msgid "Library: {libraryName}"
 msgstr "کتابخانه: {libraryName}"
 
@@ -5796,13 +5806,17 @@ msgstr "چرخهٔ عمر"
 msgid "Light"
 msgstr "روشن"
 
-#: src/app/pages/Settings.tsx:123
+#: src/app/pages/Settings.tsx:122
 msgid "Lightweight browser-native player. Best for performance and battery life."
 msgstr "پخش کننده بومی مرورگر سبک وزن. بهترین برای عملکرد و عمر باتری."
 
 #: src/components/FeedReasonChip.tsx:181
 msgid "Like this recommendation"
 msgstr "این پیشنهاد را می‌پسندم"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:105
+msgid "Limits (these can only narrow what the device allows)"
+msgstr "محدودیت‌ها (فقط می‌توانند دامنهٔ مجاز دستگاه را محدودتر کنند)"
 
 #. placeholder {0}: entity.name
 #: src/components/SceneLinkReviews.tsx:187
@@ -5934,11 +5948,11 @@ msgstr "در حال بارگیری مخاطبین..."
 msgid "Loading cover status…"
 msgstr "در حال بارگیری وضعیت جلد…"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1451
+#: src/app/pages/CanonicalSceneDetail.tsx:1458
 msgid "Loading editor…"
 msgstr "در حال بارگیری ویرایشگر…"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:709
+#: src/app/pages/CanonicalSceneDetail.tsx:713
 msgid "Loading file details…"
 msgstr "در حال بارگیری جزئیات فایل…"
 
@@ -6070,7 +6084,7 @@ msgstr "در حال بارگیری گزارش…"
 msgid "Loading reviews from {0}…"
 msgstr "در حال بارگیری بازبینی‌ها از {0}…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:912
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:913
 msgid "Loading saved API key…"
 msgstr "در حال بارگیری کلید API ذخیره‌شده…"
 
@@ -6082,8 +6096,8 @@ msgstr "در حال بارگیری جستجوهای ذخیره‌شده…"
 msgid "Loading scan history…"
 msgstr "در حال بارگیری تاریخچهٔ اسکن…"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1297
-#: src/app/pages/CanonicalSceneDetail.tsx:1302
+#: src/app/pages/CanonicalSceneDetail.tsx:1301
+#: src/app/pages/CanonicalSceneDetail.tsx:1306
 msgid "Loading scene…"
 msgstr "در حال بارگیری صحنه…"
 
@@ -6175,10 +6189,6 @@ msgstr "در حال بارگیری…"
 msgid "Local galleries"
 msgstr "گالری‌های محلی"
 
-#: src/modules/interactive/TimedActionPluginSettings.tsx:29
-msgid "Local interactive driver"
-msgstr "درایور تعاملی محلی"
-
 #: src/components/LocalMetadataImport.tsx:80
 msgid "Local metadata could not be imported. Check the NFO and poster files, then try again."
 msgstr "فرادادهٔ محلی وارد نشد. فایل‌های NFO و پوستر را بررسی کنید، سپس دوباره تلاش کنید."
@@ -6263,6 +6273,10 @@ msgstr "صف استعلام‌ها برای {0}"
 msgid "Lookups run on their own, apart from GPU/CPU work. A scene that is opened or played is looked up right away when it is due. A hold means the service asked Velvet to wait: no lookups are sent to it until the hold ends, and the lookups that came due wait for that time. A hold that has ended has no effect."
 msgstr "استعلام‌ها جدا از کار GPU/CPU اجرا می‌شوند. صحنه‌ای که باز یا پخش می‌شود، وقتی سررسیدش برسد بی‌درنگ استعلام می‌شود. توقف موقت یعنی سرویس از Velvet خواسته صبر کند: تا پایان توقف هیچ استعلامی برای آن فرستاده نمی‌شود و استعلام‌هایی که سررسیدشان رسیده تا آن زمان منتظر می‌مانند. توقفی که پایان یافته اثری ندارد."
 
+#: src/modules/interactive/drivers/descriptors.ts:71
+msgid "Lovense Connect address"
+msgstr "نشانی Lovense Connect"
+
 #: src/components/BackgroundTaskMonitor.tsx:428
 msgid "Low"
 msgstr "کم"
@@ -6271,7 +6285,11 @@ msgstr "کم"
 msgid "low-power mode"
 msgstr "حالت کم‌مصرف"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:416
+#: src/modules/interactive/TimedActionPluginSettings.tsx:109
+msgid "Lowest position"
+msgstr "پایین‌ترین موقعیت"
+
+#: src/app/pages/CanonicalSceneDetail.tsx:420
 msgid "Lubrication"
 msgstr "روان‌سازی"
 
@@ -6384,7 +6402,7 @@ msgstr "نشانگرها"
 msgid "Match"
 msgstr "تطابق"
 
-#: src/app/pages/Settings.tsx:299
+#: src/app/pages/Settings.tsx:297
 msgid "Match my device"
 msgstr "پیروی از تنظیم دستگاه"
 
@@ -6416,7 +6434,7 @@ msgstr "آستانهٔ تطابق"
 msgid "Matched"
 msgstr "تطبیق‌داده‌شده"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:706
+#: src/app/pages/CanonicalSceneDetail.tsx:710
 msgid "Matched files"
 msgstr "فایل‌های تطبیق‌داده‌شده"
 
@@ -6484,7 +6502,7 @@ msgstr "بازرسی رسانه ابتدا باید یک مدت زمان معت�
 msgid "Media player"
 msgstr "پخش‌کنندهٔ رسانه"
 
-#: src/app/pages/Settings.tsx:334
+#: src/app/pages/Settings.tsx:332
 msgid "Media player tokens"
 msgstr "توکن های Media Player"
 
@@ -6584,6 +6602,10 @@ msgstr "استعلام‌های فراداده متوقف شده"
 msgid "Metadata matching"
 msgstr "تطبیق فراداده"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:104
+msgid "Metadata plugin"
+msgstr "Metadata plugin"
+
 #: src/components/BackgroundTaskMonitor.tsx:51
 msgid "Metadata provider errors"
 msgstr "خطاهای ارائه‌دهندهٔ فراداده"
@@ -6593,7 +6615,7 @@ msgid "Metadata provider unavailable"
 msgstr "ارائه‌دهندهٔ فراداده در دسترس نیست"
 
 #: src/app/pages/Admin.tsx:59
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1087
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1088
 #: src/components/EntityMetadataRefresh.tsx:1290
 msgid "Metadata providers"
 msgstr "ارائه‌دهندگان فراداده"
@@ -6638,7 +6660,7 @@ msgstr "کنترل‌های مینی‌پلیر"
 
 #: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:37
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:105
-#: src/app/pages/CanonicalSceneDetail.tsx:391
+#: src/app/pages/CanonicalSceneDetail.tsx:395
 #: src/app/pages/Search.tsx:285
 #: src/components/EntityMetadataRefresh.tsx:327
 #: src/components/SceneGenerationPanel.tsx:67
@@ -6661,7 +6683,7 @@ msgstr "blob رسانهٔ ناموجود"
 msgid "Missing references"
 msgstr "ارجاع‌های ناموجود"
 
-#: src/app/pages/sceneDetailSections.tsx:38
+#: src/app/pages/sceneDetailSections.tsx:39
 msgid "Missionary"
 msgstr "میسیونری"
 
@@ -6729,14 +6751,14 @@ msgid "Most tiles"
 msgstr "حداکثر تعداد کاشی‌ها"
 
 #: src/app/context/SettingsProvider.tsx:249
-#: src/app/pages/Settings.tsx:296
+#: src/app/pages/Settings.tsx:294
 msgid "Motion"
 msgstr "حرکت"
 
 #. placeholder {0}: summaryNumber.format(track.summary.averageSpeed)
 #. placeholder {1}: summaryNumber.format(track.summary.peakSpeed)
 #. placeholder {2}: summaryNumber.format(track.summary.activeDurationMs / 1000)
-#: src/app/pages/CanonicalSceneDetail.tsx:512
+#: src/app/pages/CanonicalSceneDetail.tsx:516
 msgid "Motion summary: average {0} position units per second, peak {1} position units per second, active {2} seconds"
 msgstr "خلاصهٔ حرکت: میانگین {0} واحد موقعیت در ثانیه، اوج {1} واحد موقعیت در ثانیه، فعال {2} ثانیه"
 
@@ -6850,7 +6872,7 @@ msgstr "نام‌گذاری‌شده"
 msgid "Namespace"
 msgstr "فضای نام"
 
-#: src/app/pages/Settings.tsx:122
+#: src/app/pages/Settings.tsx:121
 msgid "Native"
 msgstr "بومی"
 
@@ -6883,22 +6905,22 @@ msgid "Needs attention"
 msgstr "نیاز به توجه"
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:128
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
 msgid "Needs plugin {0}, which ships with Velvet: install it from Plugins."
 msgstr "به افزونه {0} نیاز دارد که همراه Velvet ارائه می‌شود: آن را از افزونه‌ها نصب کنید."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:131
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:132
 msgid "Needs plugin {0}: enable it in Plugins."
 msgstr "به افزونه {0} نیاز دارد: آن را در افزونه‌ها فعال کنید."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:130
 msgid "Needs plugin {0}: install it from Plugins."
 msgstr "به افزونه {0} نیاز دارد: آن را از افزونه‌ها نصب کنید."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:133
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:134
 msgid "Needs plugin {0}: the installed version cannot fetch metadata. Upgrade it in Plugins."
 msgstr "به افزونه {0} نیاز دارد: نسخه نصب‌شده نمی‌تواند فراداده دریافت کند. آن را در افزونه‌ها به‌روزرسانی کنید."
 
@@ -6975,7 +6997,7 @@ msgstr "انتشارهای جدید"
 msgid "New releases will appear after your followed performers are checked."
 msgstr "انتشارهای جدید پس از بررسی اجراکنندگانی که دنبال می‌کنید نمایش داده می‌شوند."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:439
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:440
 msgid "New scenes are searched as they are scanned either way. Searching now sends a request for each unmatched scene in every library. You can start it later from the provider."
 msgstr "صحنه‌های جدید در هر صورت هنگام اسکن جستجو می‌شوند. جستجوی اکنون برای هر صحنهٔ تطبیق‌نیافته در همهٔ کتابخانه‌ها یک درخواست می‌فرستد. می‌توانید بعداً آن را از ارائه‌دهنده شروع کنید."
 
@@ -7000,7 +7022,7 @@ msgid "Newly verified"
 msgstr "تازه تأییدشده"
 
 #: src/app/pages/admin/PerformerReviewQueue.tsx:331
-#: src/app/pages/CanonicalSceneDetail.tsx:1676
+#: src/app/pages/CanonicalSceneDetail.tsx:1683
 #: src/app/pages/Favorites.tsx:795
 #: src/modules/help/helpTour.ts:211
 #: src/modules/homepage/components/HomepageScrollRail.tsx:69
@@ -7041,7 +7063,7 @@ msgstr "هیچ تصویر هنری‌ای انتخاب نشده است."
 msgid "No authorization events have been recorded yet."
 msgstr "هنوز هیچ رویداد مجوزی ثبت نشده است."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1647
+#: src/app/pages/CanonicalSceneDetail.tsx:1654
 msgid "No available rendition is currently connected to this scene."
 msgstr "در حال حاضر هیچ نسخهٔ تبدیل‌شدهٔ در دسترسی به این صحنه متصل نیست."
 
@@ -7106,7 +7128,7 @@ msgstr "شناسهٔ خارجی وجود ندارد."
 msgid "No face found in portrait"
 msgstr "هیچ چهره‌ای در پرتره یافت نشد"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:797
+#: src/app/pages/CanonicalSceneDetail.tsx:801
 msgid "No file path"
 msgstr "بدون مسیر فایل"
 
@@ -7254,7 +7276,7 @@ msgstr "هنوز اجراکننده‌ای وجود ندارد."
 msgid "No pinned tags."
 msgstr "هیچ برچسب سنجاق‌شده‌ای وجود ندارد."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1879
+#: src/app/pages/CanonicalSceneDetail.tsx:1888
 msgid "No playable presentations have been cataloged."
 msgstr "هیچ ارائهٔ قابل پخشی در کاتالوگ ثبت نشده است."
 
@@ -7291,7 +7313,7 @@ msgstr "اینجا هیچ ارائه‌دهنده‌ای شناسهٔ مقایس
 msgid "No provider photos available yet."
 msgstr "هنوز عکسی از ارائه‌دهنده در دسترس نیست."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1203
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1204
 #: src/components/EntityMetadataRefresh.tsx:1389
 msgid "No providers connected yet."
 msgstr "هنوز هیچ ارائه‌دهنده‌ای متصل نشده است."
@@ -7341,7 +7363,7 @@ msgstr "هیچ ارائه‌دهندهٔ فرادادهٔ صحنه فعال نی
 msgid "No scenes saved yet"
 msgstr "هنوز هیچ صحنه‌ای ذخیره نشده است"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "No scenes to search yet"
 msgstr "هنوز صحنه‌ای برای جستجو وجود ندارد"
 
@@ -7426,7 +7448,7 @@ msgstr "هیچ خوشهٔ ناشناخته‌ای وجود ندارد."
 msgid "No viewing history yet"
 msgstr "هنوز تاریخچه تماشا وجود ندارد"
 
-#: src/app/pages/Settings.tsx:135
+#: src/app/pages/Settings.tsx:134
 #: src/components/VideoTypeDropdown.tsx:16
 msgid "No VR"
 msgstr "VR وجود ندارد"
@@ -7487,7 +7509,7 @@ msgstr "نصب نشده"
 msgid "Not installed. {reason}"
 msgstr "نصب نشد. {reason}"
 
-#: src/components/NativeVideoPlayer.tsx:627
+#: src/components/NativeVideoPlayer.tsx:632
 #: src/components/PlayConvertedMenuItem.tsx:33
 msgid "Not playing well? Play converted"
 msgstr "خوب پخش نمی‌شود؟ پخش نسخهٔ تبدیل‌شده"
@@ -7567,7 +7589,7 @@ msgstr "در حالت محتاطانه در آغاز خاموش است."
 msgid "Offline settings sync needs an enabled server storage provider and current permission."
 msgstr "همگام‌سازی آفلاین تنظیمات به یک ارائه‌دهندهٔ ذخیره‌سازی فعال در سرور و مجوز معتبر نیاز دارد."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:485
+#: src/app/pages/CanonicalSceneDetail.tsx:489
 msgid "Offset must be a whole number."
 msgstr "آفست باید یک عدد صحیح باشد."
 
@@ -7680,7 +7702,7 @@ msgstr "باز کردن مجموعه من"
 msgid "Open on StashDB:"
 msgstr "در StashDB باز کنید:"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1156
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1157
 msgid "Open Plugins"
 msgstr "باز کردن افزونه‌ها"
 
@@ -7881,7 +7903,7 @@ msgstr "شناسه را از این ارائه‌دهنده بچسبانید"
 msgid "Paste token here"
 msgstr "رمز را در اینجا بچسبانید"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:729
+#: src/app/pages/CanonicalSceneDetail.tsx:733
 msgid "Path"
 msgstr "مسیر"
 
@@ -7976,12 +7998,12 @@ msgstr "در {time} متوقف شد: {reason}."
 msgid "Paused GPUs: {0}"
 msgstr "GPUهای متوقف‌شده: {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:332
 msgid "Paused until <0>{until}</0>. The service asked Velvet to wait."
 msgstr "تا <0>{until}</0> متوقف شده است. سرویس از Velvet خواسته صبر کند."
 
 #: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:38
-#: src/app/pages/CanonicalSceneDetail.tsx:393
+#: src/app/pages/CanonicalSceneDetail.tsx:397
 msgid "Pending"
 msgstr "در انتظار"
 
@@ -8011,7 +8033,7 @@ msgid "Percentiles appear once a journey has at least five samples."
 msgstr "صدک ها زمانی ظاهر می شوند که یک سفر حداقل پنج نمونه داشته باشد."
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:51
-#: src/app/pages/CanonicalSceneDetail.tsx:380
+#: src/app/pages/CanonicalSceneDetail.tsx:384
 msgid "Perceptual fingerprint"
 msgstr "اثر انگشت ادراکی"
 
@@ -8048,14 +8070,14 @@ msgstr "پرترهٔ اجراکننده"
 msgid "Performer sections"
 msgstr "بخش‌های اجراکننده"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1367
+#: src/app/pages/CanonicalSceneDetail.tsx:1372
 msgid "performers"
 msgstr "اجراکنندگان"
 
 #: src/app/pages/admin/CatalogEntitiesAdmin.tsx:22
 #: src/app/pages/AdminPerformerReview.tsx:39
 #: src/app/pages/CanonicalEntities.tsx:75
-#: src/app/pages/CanonicalSceneDetail.tsx:1361
+#: src/app/pages/CanonicalSceneDetail.tsx:1366
 #: src/app/pages/Favorites.tsx:75
 #: src/app/pages/Favorites.tsx:526
 #: src/app/pages/Search.tsx:47
@@ -8097,7 +8119,7 @@ msgstr "مجوزها"
 msgid "Permissions: {0}"
 msgstr "مجوزها: {0}"
 
-#: src/app/pages/Settings.tsx:278
+#: src/app/pages/Settings.tsx:276
 #: src/components/QuickSettingsDropdown.tsx:101
 msgid "Personalization"
 msgstr "شخصی سازی"
@@ -8163,7 +8185,7 @@ msgstr "سنجاق‌شده به نرم‌افزار"
 msgid "Pipeline start to first segment"
 msgstr "شروع خط لوله تا بخش اول"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:426
+#: src/app/pages/CanonicalSceneDetail.tsx:430
 msgid "Pitch"
 msgstr "چرخش عمودی (Pitch)"
 
@@ -8184,7 +8206,7 @@ msgstr "پخش {clipName}"
 msgid "Play {title}"
 msgstr "پخش {title}"
 
-#: src/app/pages/Settings.tsx:233
+#: src/app/pages/Settings.tsx:232
 msgid "Play a short preview when you hover over a scene."
 msgstr "هنگامی که ماوس را روی یک صحنه می‌برید، یک پیش‌نمایش کوتاه پخش کنید."
 
@@ -8218,7 +8240,7 @@ msgstr "پخش تا اولین فریم"
 msgid "Play VR in {0}"
 msgstr "پخش VR در {0}"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1533
+#: src/app/pages/CanonicalSceneDetail.tsx:1540
 #: src/components/settings/settingsSections.ts:26
 msgid "Playback"
 msgstr "پخش"
@@ -8245,8 +8267,8 @@ msgstr "ارائهٔ پخش"
 msgid "Playback delivery statistics are not available from this server."
 msgstr "آمار ارائهٔ پخش از این سرور در دسترس نیست."
 
-#: src/components/NativeVideoPlayer.tsx:652
-#: src/components/VidstackVideoPlayer.tsx:1565
+#: src/components/NativeVideoPlayer.tsx:657
+#: src/components/VidstackVideoPlayer.tsx:1570
 msgid "Playback interrupted"
 msgstr "پخش قطع شد"
 
@@ -8267,7 +8289,7 @@ msgstr "مراحل راه اندازی پخش از این سرور در دستر
 msgid "Playback transcode"
 msgstr "ترنسکد پخش"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1645
+#: src/app/pages/CanonicalSceneDetail.tsx:1652
 msgid "Playback unavailable"
 msgstr "پخش در دسترس نیست"
 
@@ -8275,7 +8297,7 @@ msgstr "پخش در دسترس نیست"
 msgid "playback uses the strongest healthy encoder"
 msgstr "پخش از قوی‌ترین رمزگذار سالم استفاده می‌کند"
 
-#: src/app/pages/Settings.tsx:225
+#: src/app/pages/Settings.tsx:224
 msgid "Player"
 msgstr "پخش‌کننده"
 
@@ -8316,9 +8338,10 @@ msgstr "مدیریت افزونه‌ها در این سرور در دسترس ن
 msgid "Plugin package"
 msgstr "بستهٔ افزونه"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
+#: src/app/pages/admin/PluginConnectionSetup.tsx:263
 msgid "Plugin ready"
 msgstr "افزونه آماده است"
 
@@ -8362,6 +8385,10 @@ msgstr "عمودی · 2:3"
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:118
 msgid "Portrait quality needs review"
 msgstr "کیفیت پرتره نیاز به بازبینی دارد"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:100
+msgid "Positive values send motion earlier. Saved on this device only."
+msgstr "مقادیر مثبت حرکت را زودتر می‌فرستند. فقط روی همین دستگاه ذخیره می‌شود."
 
 #: src/app/pages/Admin.tsx:63
 #: src/app/pages/Admin.tsx:357
@@ -8457,12 +8484,12 @@ msgid "Preview Stash migration"
 msgstr "پیش‌نمایش مهاجرت از Stash"
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:43
-#: src/app/pages/CanonicalSceneDetail.tsx:374
+#: src/app/pages/CanonicalSceneDetail.tsx:378
 msgid "Preview video"
 msgstr "ویدیوی پیش‌نمایش"
 
 #: src/app/pages/admin/PerformerReviewQueue.tsx:322
-#: src/app/pages/CanonicalSceneDetail.tsx:1676
+#: src/app/pages/CanonicalSceneDetail.tsx:1683
 #: src/app/pages/Favorites.tsx:779
 #: src/modules/homepage/components/HomepageScrollRail.tsx:60
 msgid "Previous"
@@ -8524,6 +8551,10 @@ msgstr "شدت پردازش"
 msgid "Processing…"
 msgstr "در حال پردازش…"
 
+#: src/app/pages/sceneDetailSections.tsx:301
+msgid "Produced by"
+msgstr "Produced by"
+
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:396
 msgid "Profile expansion threshold"
 msgstr "آستانهٔ گسترش پروفایل"
@@ -8542,7 +8573,7 @@ msgstr "چرخهٔ عمر داده‌های محافظت‌شده"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:67
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:110
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:679
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:680
 msgid "Provider"
 msgstr "ارائه‌دهنده"
 
@@ -8691,7 +8722,7 @@ msgstr "در حال قرار دادن در صف…"
 msgid "Queues the seek video in its background lane; it starts when background processing allows."
 msgstr "ویدیوی جستجوی زمانی را در مسیر پس‌زمینهٔ خودش در صف می‌گذارد؛ وقتی پردازش پس‌زمینه اجازه دهد شروع می‌شود."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Queuing search…"
 msgstr "در حال قرار دادن جستجو در صف…"
 
@@ -8723,7 +8754,7 @@ msgstr "تصادفی"
 msgid "Rate and ETA are unavailable until measurable progress is reported."
 msgstr "تا زمانی که پیشرفت قابل اندازه‌گیری گزارش نشود، نرخ و زمان تخمینی در دسترس نیست."
 
-#: src/app/pages/sceneDetailSections.tsx:278
+#: src/app/pages/sceneDetailSections.tsx:279
 msgid "Read full description"
 msgstr "خواندن توضیحات کامل"
 
@@ -8737,7 +8768,7 @@ msgstr "در حال خواندن Stash…"
 
 #: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:40
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:39
-#: src/app/pages/CanonicalSceneDetail.tsx:397
+#: src/app/pages/CanonicalSceneDetail.tsx:401
 #: src/components/EntityMetadataRefresh.tsx:324
 #: src/components/SceneGenerationPanel.tsx:61
 msgid "Ready"
@@ -8856,9 +8887,9 @@ msgstr "توصیه می شود"
 msgid "Recommended Performers"
 msgstr "مجریان پیشنهادی"
 
-#: src/components/NativeVideoPlayer.tsx:646
+#: src/components/NativeVideoPlayer.tsx:651
 #: src/components/PlayerLoadingOverlay.tsx:45
-#: src/components/VidstackVideoPlayer.tsx:1549
+#: src/components/VidstackVideoPlayer.tsx:1554
 msgid "Reconnecting stream…"
 msgstr "در حال اتصال مجدد جریان…"
 
@@ -8878,7 +8909,7 @@ msgstr "شواهد بازیابی تغییر کرده است. پیش از تلا
 msgid "Red"
 msgstr "قرمز"
 
-#: src/app/pages/Settings.tsx:300
+#: src/app/pages/Settings.tsx:298
 msgid "Reduce motion"
 msgstr "کاهش حرکت"
 
@@ -8977,7 +9008,7 @@ msgstr "تولید دوبارهٔ نوار پیمایش"
 msgid "Regenerate thumbnail"
 msgstr "تولید دوبارهٔ تصویر بندانگشتی"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:153
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:154
 msgid "Reinstall the plugin, or turn {name} off to release them."
 msgstr "افزونه را دوباره نصب کنید، یا برای آزاد کردن آن‌ها {name} را خاموش کنید."
 
@@ -8997,7 +9028,7 @@ msgstr "رد پیشنهاد"
 msgid "Rejected"
 msgstr "ردشده"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1363
+#: src/app/pages/CanonicalSceneDetail.tsx:1368
 msgid "Related collections"
 msgstr "مجموعه های مرتبط"
 
@@ -9038,7 +9069,7 @@ msgstr "داده‌های انتشار"
 msgid "Release data could not be exported."
 msgstr "داده‌های انتشار برون‌بری نشد."
 
-#: src/app/pages/sceneDetailSections.tsx:19
+#: src/app/pages/sceneDetailSections.tsx:20
 #: src/components/LocalMetadataImport.tsx:38
 #: src/components/SceneMetadataFields.tsx:26
 msgid "Release date"
@@ -9294,7 +9325,7 @@ msgstr "اندازه پخش کننده کوچک را از بالا سمت چپ �
 msgid "Resize mini player from top right"
 msgstr "تغییر اندازه مینی پلیر از بالا سمت راست"
 
-#: src/app/pages/sceneDetailSections.tsx:21
+#: src/app/pages/sceneDetailSections.tsx:22
 msgid "Resolution"
 msgstr "وضوح"
 
@@ -9350,7 +9381,7 @@ msgstr "نتایج برای «{query}»"
 msgid "Resume"
 msgstr "ادامه"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:337
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:338
 msgid "Resume {name} now"
 msgstr "از سرگیری {name} همین حالا"
 
@@ -9362,11 +9393,11 @@ msgstr "از سرگیری کار GPU/CPU"
 msgid "Resume metadata lookups"
 msgstr "از سرگیری استعلام‌های فراداده"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resume now"
 msgstr "از سرگیری همین حالا"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resuming…"
 msgstr "در حال از سرگیری…"
 
@@ -9394,7 +9425,7 @@ msgstr "گردش‌های کار بازنشستهٔ Stash"
 
 #: src/app/pages/admin/FirstRunPluginSetup.tsx:150
 #: src/app/pages/admin/PerformerReviewQueue.tsx:291
-#: src/app/pages/CanonicalSceneDetail.tsx:1809
+#: src/app/pages/CanonicalSceneDetail.tsx:1818
 #: src/app/pages/CanonicalScenes.tsx:736
 #: src/components/CanonicalPlaybackPlayer.tsx:290
 #: src/components/CanonicalPlaybackPlayer.tsx:310
@@ -9402,7 +9433,7 @@ msgstr "گردش‌های کار بازنشستهٔ Stash"
 #: src/components/PlayerLoadingOverlay.tsx:76
 #: src/components/RouteBoundaryStates.tsx:30
 #: src/components/settings/AccountSyncSettings.tsx:178
-#: src/components/VidstackVideoPlayer.tsx:1559
+#: src/components/VidstackVideoPlayer.tsx:1564
 msgid "Retry"
 msgstr "تلاش دوباره"
 
@@ -9566,17 +9597,17 @@ msgstr "بازبینی‌های {0} بارگیری نشد."
 msgid "Revision"
 msgstr "بازنگری"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:272
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:273
 msgid "Revoke"
 msgstr "لغو مجوز"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Revoke {0}"
 msgstr "لغو مجوز {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:187
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
 msgid "Revoke {host} for {libraryName}"
 msgstr "لغو مجوز {host} برای {libraryName}"
 
@@ -9584,7 +9615,7 @@ msgstr "لغو مجوز {host} برای {libraryName}"
 msgid "Right of inbox"
 msgstr "سمت راست صندوق ورودی"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:424
+#: src/app/pages/CanonicalSceneDetail.tsx:428
 msgid "Roll"
 msgstr "غلت (Roll)"
 
@@ -9612,7 +9643,7 @@ msgstr "پردازش کل صف انتظار"
 #: src/app/pages/admin/JobOperationsAdmin.tsx:32
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:107
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:76
-#: src/app/pages/CanonicalSceneDetail.tsx:395
+#: src/app/pages/CanonicalSceneDetail.tsx:399
 #: src/components/BackgroundTaskMonitor.tsx:231
 #: src/components/EntityMetadataRefresh.tsx:330
 #: src/components/EntityMetadataRefresh.tsx:1308
@@ -9663,7 +9694,7 @@ msgstr "نمونه ها"
 msgid "Save"
 msgstr "ذخیره"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:579
+#: src/app/pages/CanonicalSceneDetail.tsx:583
 msgid "Save binding"
 msgstr "ذخیرهٔ اتصال"
 
@@ -9709,7 +9740,7 @@ msgstr "هنگام مرور، مجریان را ذخیره کنید تا این�
 msgid "Save policy"
 msgstr "ذخیرهٔ سیاست"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
 msgid "Save provider"
 msgstr "ذخیرهٔ ارائه‌دهنده"
 
@@ -9806,15 +9837,16 @@ msgstr "در حال ذخیرهٔ تغییرات"
 msgid "Saving framing…"
 msgstr "در حال ذخیرهٔ کادربندی…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:923
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:924
 msgid "Saving updates this provider in every library."
 msgstr "ذخیره کردن، این ارائه‌دهنده را در همه کتابخانه‌ها به‌روزرسانی می‌کند."
 
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:188
 #: src/app/pages/admin/FeaturedCategoriesAdmin.tsx:323
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:547
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
+#: src/app/pages/admin/PluginConnectionSetup.tsx:259
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:205
 #: src/components/CatalogEntityEditDialog.tsx:121
 #: src/components/ClipRow.tsx:56
@@ -9873,7 +9905,7 @@ msgstr "در حال اسکن {libraryName}"
 msgid "Scanning inventories media; metadata matches and assisted suggestions appear for review."
 msgstr "اسکن از رسانه‌ها فهرست موجودی تهیه می‌کند؛ تطابق‌های فراداده و پیشنهادهای کمکی برای بازبینی نمایش داده می‌شوند."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1355
+#: src/app/pages/CanonicalSceneDetail.tsx:1360
 msgid "Scene"
 msgstr "صحنه"
 
@@ -9885,7 +9917,7 @@ msgstr "تعداد صحنه‌ها"
 msgid "Scene cover"
 msgstr "جلد صحنه"
 
-#: src/app/pages/sceneDetailSections.tsx:129
+#: src/app/pages/sceneDetailSections.tsx:130
 msgid "Scene details"
 msgstr "جزئیات صحنه"
 
@@ -9953,6 +9985,14 @@ msgstr "صحنه‌هایی که تماشا می‌کنید اینجا نمای�
 msgid "Screenshot"
 msgstr "اسکرین‌شات"
 
+#: src/modules/interactive/TimedActionStopControl.tsx:43
+msgid "Script"
+msgstr "اسکریپت"
+
+#: src/modules/interactive/drivers/descriptors.ts:26
+msgid "Script delivery"
+msgstr "روش ارسال اسکریپت"
+
 #: src/components/SceneGenerationPanel.tsx:555
 msgid "Scrubber frames and timing"
 msgstr "فریم‌ها و زمان‌بندی نوار پیمایش"
@@ -10010,19 +10050,19 @@ msgstr "جستجو در محتوا"
 msgid "Search everything..."
 msgstr "همه چیز را جستجو کنید ..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Search existing scenes"
 msgstr "جستجو در صحنه‌های موجود"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:458
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:459
 msgid "Search existing scenes now"
 msgstr "جستجو در صحنه‌های موجود همین حالا"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:379
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:380
 msgid "Search existing scenes with {name}"
 msgstr "جستجو در صحنه‌های موجود با {name}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:426
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:427
 msgid "Search existing scenes?"
 msgstr "در صحنه‌های موجود جستجو شود؟"
 
@@ -10058,7 +10098,7 @@ msgstr "یک مقدار را جستجو یا اضافه کنید"
 msgid "Search performers..."
 msgstr "جستجوی اجراکنندگان..."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "Search queued"
 msgstr "جستجو در صف است"
 
@@ -10160,16 +10200,16 @@ msgstr "ایجاد هویت اولیه"
 msgid "Seek"
 msgstr "جستجوی زمانی"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:384
+#: src/app/pages/CanonicalSceneDetail.tsx:388
 msgid "Seek asset"
 msgstr "دارایی جستجوی زمانی"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:811
+#: src/app/pages/CanonicalSceneDetail.tsx:815
 msgid "Seek assets"
 msgstr "دارایی‌های جستجوی زمانی"
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:53
-#: src/app/pages/CanonicalSceneDetail.tsx:382
+#: src/app/pages/CanonicalSceneDetail.tsx:386
 msgid "Seek heatmap"
 msgstr "نقشهٔ حرارتی جستجوی زمانی"
 
@@ -10178,7 +10218,7 @@ msgid "Seek previews"
 msgstr "پیش‌نمایش‌های جستجوی زمانی"
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:47
-#: src/app/pages/CanonicalSceneDetail.tsx:376
+#: src/app/pages/CanonicalSceneDetail.tsx:380
 msgid "Seek sprite"
 msgstr "اسپرایت جستجوی زمانی"
 
@@ -10236,7 +10276,7 @@ msgstr "انتخاب تصویر هنری {source} شمارهٔ {number}"
 msgid "Select a library in Library first."
 msgstr "ابتدا یک کتابخانه را در کتابخانه انتخاب کنید."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:616
+#: src/app/pages/CanonicalSceneDetail.tsx:620
 msgid "Select a script"
 msgstr "انتخاب یک اسکریپت"
 
@@ -10323,8 +10363,8 @@ msgstr "در حال ارسال…"
 msgid "Sending… {sendPercent}%"
 msgstr "در حال ارسال… {sendPercent}%"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:884
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1277
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:885
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1278
 msgid "Sends only compatible hashes and duration to this provider. File paths and media are never sent."
 msgstr "فقط هش‌های سازگار و مدت زمان به این ارائه‌دهنده ارسال می‌شود. مسیرهای فایل و رسانه هرگز ارسال نمی‌شوند."
 
@@ -10448,7 +10488,7 @@ msgstr "راه‌اندازی افزونه‌ها"
 msgid "Setting up your device"
 msgstr "راه اندازی دستگاه شما"
 
-#: src/app/pages/Settings.tsx:208
+#: src/app/pages/Settings.tsx:207
 #: src/components/MobileMoreSheet.tsx:104
 #: src/components/sfw/SFWLayout.tsx:86
 msgid "Settings"
@@ -10519,11 +10559,11 @@ msgid "Show all videos, only VR videos, or hide VR videos while browsing."
 msgstr "نمایش همه ویدیوها، فقط ویدیوهای VR، یا پنهان کردن ویدیوهای VR در حین مرور."
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:594
 msgid "Show API key"
 msgstr "نمایش کلید API"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:591
 msgid "Show API Key or API Read Access Token"
 msgstr "نمایش کلید API یا توکن دسترسی خواندن API"
 
@@ -10535,6 +10575,10 @@ msgstr "نمایش همهٔ گالری‌ها"
 msgid "Show examples"
 msgstr "نمایش نمونه‌ها"
 
+#: src/app/pages/sceneDetailSections.tsx:362
+msgid "Show full cast"
+msgstr "Show full cast"
+
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:32
 msgid "Show galleries"
 msgstr "نمایش گالری‌ها"
@@ -10543,11 +10587,15 @@ msgstr "نمایش گالری‌ها"
 msgid "Show images and artwork"
 msgstr "نمایش تصاویر و تصاویر هنری"
 
+#: src/app/pages/sceneDetailSections.tsx:362
+msgid "Show less cast"
+msgstr "Show less cast"
+
 #: src/app/pages/admin/PerformerReviewQueue.tsx:409
 msgid "Show more"
 msgstr "نمایش بیشتر"
 
-#: src/app/pages/sceneDetailSections.tsx:278
+#: src/app/pages/sceneDetailSections.tsx:279
 msgid "Show shorter description"
 msgstr "نمایش توضیحات کوتاه‌تر"
 
@@ -10555,7 +10603,7 @@ msgstr "نمایش توضیحات کوتاه‌تر"
 msgid "Show viewed"
 msgstr "نمایش تماشاشده‌ها"
 
-#: src/app/pages/Settings.tsx:138
+#: src/app/pages/Settings.tsx:137
 msgid "Show watched scenes"
 msgstr "نمایش صحنه های تماشا شده"
 
@@ -10585,6 +10633,10 @@ msgstr "نمایش 30 روز گذشته"
 #: src/app/pages/admin/PerformanceAdmin.tsx:36
 msgid "Showing the last 7 days."
 msgstr "نمایش 7 روز گذشته"
+
+#: src/modules/interactive/drivers/descriptors.ts:74
+msgid "Shown in the Lovense Remote app under Game Mode."
+msgstr "در برنامهٔ Lovense Remote بخش Game Mode نمایش داده می‌شود."
 
 #: src/components/DevicePairingPanel.tsx:206
 msgid "Sign every media player out? Each one has to be paired again."
@@ -10650,7 +10702,7 @@ msgstr "به محتوای اصلی بروید"
 msgid "Slow trickle"
 msgstr "قطره‌قطره"
 
-#: src/app/pages/Settings.tsx:142
+#: src/app/pages/Settings.tsx:141
 msgid "Small"
 msgstr "کوچک"
 
@@ -10817,7 +10869,7 @@ msgid "Stage verified reference"
 msgstr "آماده‌سازی ارجاع تأییدشده"
 
 #: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:42
-#: src/app/pages/CanonicalSceneDetail.tsx:401
+#: src/app/pages/CanonicalSceneDetail.tsx:405
 msgid "Stale"
 msgstr "منسوخ"
 
@@ -10829,13 +10881,13 @@ msgstr "توقف در"
 msgid "Stalls"
 msgstr "توقف‌ها"
 
-#: src/app/pages/Settings.tsx:143
+#: src/app/pages/Settings.tsx:142
 #: src/components/BackgroundTaskMonitor.tsx:429
 #: src/components/SurfaceSwitcher.tsx:11
 msgid "Standard"
 msgstr "استاندارد"
 
-#: src/app/pages/sceneDetailSections.tsx:40
+#: src/app/pages/sceneDetailSections.tsx:41
 msgid "Standing"
 msgstr "ایستاده"
 
@@ -10844,7 +10896,7 @@ msgstr "ایستاده"
 msgid "Starred"
 msgstr "ستاره دار"
 
-#: src/app/pages/sceneDetailSections.tsx:85
+#: src/app/pages/sceneDetailSections.tsx:86
 msgid "Starring"
 msgstr "بازیگران"
 
@@ -10868,6 +10920,10 @@ msgstr "تور کمکی را شروع کنید"
 #: src/modules/help/helpTour.ts:61
 msgid "Start here to get back to your main recommendations and library entry points."
 msgstr "از اینجا شروع کنید تا به توصیه های اصلی و نقاط ورودی کتابخانه خود بازگردید."
+
+#: src/modules/interactive/drivers/descriptors.ts:54
+msgid "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
+msgstr "ابتدا سرور را در Intiface Central راه‌اندازی کنید. دستگاه‌های بلوتوث، از جمله اسباب‌بازی‌های Lovense، آنجا وصل می‌شوند."
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:409
 msgid "Started"
@@ -11000,7 +11056,7 @@ msgstr "توقف دنبال کردن {0}"
 msgid "Stop hiding {0}"
 msgstr "توقف مخفی کردن {0}"
 
-#: src/modules/interactive/TimedActionStopControl.tsx:22
+#: src/modules/interactive/TimedActionStopControl.tsx:34
 msgid "Stop interactive output"
 msgstr "توقف خروجی تعاملی"
 
@@ -11029,13 +11085,13 @@ msgstr "داده‌های کاربر را در این سرور ذخیره کنی
 msgid "Storing artwork…"
 msgstr "در حال ذخیرهٔ تصویر هنری…"
 
-#: src/app/pages/Settings.tsx:128
+#: src/app/pages/Settings.tsx:127
 #: src/components/ContentCategoryDropdown.tsx:16
 #: src/modules/browse/savedSearchState.ts:117
 msgid "Straight"
 msgstr "دگرجنس‌گرا"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:410
+#: src/app/pages/CanonicalSceneDetail.tsx:414
 msgid "Stroke"
 msgstr "ضربه (Stroke)"
 
@@ -11057,7 +11113,7 @@ msgstr "استودیو"
 msgid "Studio attached: {0}"
 msgstr "استودیوی پیوست‌شده: {0}"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1836
+#: src/app/pages/CanonicalSceneDetail.tsx:1845
 #: src/components/SceneMetadataFields.tsx:27
 msgid "Studio code"
 msgstr "کد استودیو"
@@ -11079,14 +11135,14 @@ msgstr "نشان استودیو"
 msgid "Studio sections"
 msgstr "بخش‌های استودیو"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1368
+#: src/app/pages/CanonicalSceneDetail.tsx:1373
 msgid "studios"
 msgstr "استودیوها"
 
 #: src/app/pages/admin/CatalogEntitiesAdmin.tsx:23
 #: src/app/pages/admin/performerReview/reviewLabels.ts:95
 #: src/app/pages/CanonicalEntities.tsx:76
-#: src/app/pages/CanonicalSceneDetail.tsx:1364
+#: src/app/pages/CanonicalSceneDetail.tsx:1369
 #: src/app/pages/Favorites.tsx:77
 #: src/app/pages/Favorites.tsx:567
 #: src/app/pages/Search.tsx:48
@@ -11146,15 +11202,15 @@ msgstr "زیرنویس‌ها حذف شدند."
 msgid "Succeeded"
 msgstr "موفق"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:414
+#: src/app/pages/CanonicalSceneDetail.tsx:418
 msgid "Suction"
 msgstr "مکش"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:418
+#: src/app/pages/CanonicalSceneDetail.tsx:422
 msgid "Surge"
 msgstr "حرکت جلو-عقب (Surge)"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:420
+#: src/app/pages/CanonicalSceneDetail.tsx:424
 msgid "Sway"
 msgstr "حرکت چپ-راست (Sway)"
 
@@ -11183,13 +11239,13 @@ msgstr "پیش فرض سیستم"
 msgid "Tag"
 msgstr "برچسب"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1369
+#: src/app/pages/CanonicalSceneDetail.tsx:1374
 msgid "tags"
 msgstr "برچسب‌ها"
 
 #: src/app/pages/admin/CatalogEntitiesAdmin.tsx:24
 #: src/app/pages/CanonicalEntities.tsx:77
-#: src/app/pages/CanonicalSceneDetail.tsx:1362
+#: src/app/pages/CanonicalSceneDetail.tsx:1367
 #: src/app/pages/Favorites.tsx:79
 #: src/app/pages/Favorites.tsx:608
 #: src/app/pages/Search.tsx:49
@@ -11243,11 +11299,11 @@ msgstr "نتیجهٔ نهایی"
 msgid "Terms of Service"
 msgstr "شرایط خدمات"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
 msgid "Test"
 msgstr "آزمون"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:502
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:503
 msgid "Test {providerName}"
 msgstr "آزمون {providerName}"
 
@@ -11255,15 +11311,15 @@ msgstr "آزمون {providerName}"
 msgid "Test connection"
 msgstr "آزمایش اتصال"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:940
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1333
 msgid "Test credentials"
 msgstr "آزمایش اعتبارنامه"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:497
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:936
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1329
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:937
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1330
 msgid "Testing…"
 msgstr "در حال آزمایش…"
 
@@ -11314,7 +11370,7 @@ msgstr "نام کلیپ تغییر نکرد. دوباره تلاش کنید."
 msgid "The clip could not be saved. Try again."
 msgstr "کلیپ ذخیره نشد. دوباره تلاش کنید."
 
-#: src/components/VidstackVideoPlayer.tsx:1566
+#: src/components/VidstackVideoPlayer.tsx:1571
 msgid "The connection dropped while streaming. Try reconnecting the stream."
 msgstr "اتصال هنگام پخش جریانی قطع شد. اتصال دوبارهٔ جریان را امتحان کنید."
 
@@ -11386,11 +11442,15 @@ msgstr "پردازندهٔ گرافیکی ۲۴ ساعت است که در دست�
 msgid "The GPU has recovered since"
 msgstr "GPU از آن زمان بهبود یافته است"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:282
+#: src/app/pages/admin/PluginConnectionSetup.tsx:175
+msgid "The host and port must be on this computer or your local network. Velvet looks up the name on each new connection and refuses public addresses. Any key goes only to this host and port. Turn this on only for a server you run."
+msgstr "The host and port must be on this computer or your local network. Velvet looks up the name on each new connection and refuses public addresses. Any key goes only to this host and port. Turn this on only for a server you run."
+
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:283
 msgid "The host approval could not be saved for every library. Check the status and try again."
 msgstr "تأیید میزبان برای همهٔ کتابخانه‌ها ذخیره نشد. وضعیت را بررسی کنید و دوباره تلاش کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:287
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:288
 msgid "The host approval could not be saved."
 msgstr "تأیید میزبان ذخیره نشد."
 
@@ -11398,7 +11458,7 @@ msgstr "تأیید میزبان ذخیره نشد."
 msgid "The image host is not permitted by the provider policy."
 msgstr "میزبان تصویر طبق سیاست ارائه‌دهنده مجاز نیست."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:675
+#: src/app/pages/CanonicalSceneDetail.tsx:679
 msgid "The interactive-action binding could not be updated."
 msgstr "اتصال اقدام تعاملی به‌روزرسانی نشد."
 
@@ -11531,6 +11591,10 @@ msgstr "بارگذاری فهرست افزونه‌ها ممکن نشد."
 msgid "The plugin changed during this operation. Refresh and review it again."
 msgstr "افزونه در حین این عملیات تغییر کرد. صفحه را تازه کنید و دوباره آن را بررسی کنید."
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:90
+msgid "The plugin connection could not be saved. Check the settings and try again."
+msgstr "The plugin connection could not be saved. Check the settings and try again."
+
 #: src/platform/admin/pluginSourcesApi.ts:173
 msgid "The plugin operation could not be completed. Please retry."
 msgstr "عملیات افزونه کامل نشد. لطفاً دوباره تلاش کنید."
@@ -11559,12 +11623,12 @@ msgstr "آزمون ناموفق بود"
 msgid "the probe timed out"
 msgstr "مهلت آزمون تمام شد"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:353
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:354
 msgid "The provider could not be resumed. Try again."
 msgstr "ارائه‌دهنده از سر گرفته نشد. دوباره تلاش کنید."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:838
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1108
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:839
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1109
 msgid "The provider could not be saved. Check the settings and try again."
 msgstr "ارائه‌دهنده ذخیره نشد. تنظیمات را بررسی کنید و دوباره تلاش کنید."
 
@@ -11612,7 +11676,7 @@ msgstr "گزارش‌ها حذف نشدند."
 msgid "The review queue has its own page under Performers → Review."
 msgstr "صف بررسی صفحهٔ خودش را در اجراکنندگان ← بررسی دارد."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:824
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:825
 msgid "The saved API key could not be loaded."
 msgstr "کلید API ذخیره‌شده بارگیری نشد."
 
@@ -11644,7 +11708,7 @@ msgstr "اسکرین‌شاتی که ارسال می‌شود"
 msgid "The screenshot the person sent"
 msgstr "اسکرین‌شاتی که فرد فرستاد"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:397
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:398
 msgid "The search could not be queued. Try again."
 msgstr "جستجو در صف قرار نگرفت. دوباره تلاش کنید."
 
@@ -11695,6 +11759,14 @@ msgstr "سرویس از Velvet خواسته تا آن زمان صبر کند."
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:29
 msgid "The service limited requests, so Velvet waits a minute."
 msgstr "سرویس درخواست‌ها را محدود کرد، بنابراین Velvet یک دقیقه صبر می‌کند."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:154
+msgid "The service's address as Velvet Server reaches it, including any port and path prefix."
+msgstr "The service's address as Velvet Server reaches it, including any port and path prefix."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:159
+msgid "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
+msgstr "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:219
 msgid "The settings couldn't be saved."
@@ -11774,6 +11846,10 @@ msgstr "این فعالیت فیلد ردشده یا دلیل اصلی را ثب
 #: src/components/RouteBoundaryStates.tsx:41
 msgid "This address doesn't match a page in Velvet."
 msgstr "این نشانی با هیچ صفحه‌ای در Velvet مطابقت ندارد."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:183
+msgid "This address uses HTTP, so requests and any key travel unencrypted on that network."
+msgstr "This address uses HTTP, so requests and any key travel unencrypted on that network."
 
 #: src/components/problemReports/ProblemReportDialog.tsx:74
 msgid "This app's own view as it is now. Video shows as black."
@@ -11885,8 +11961,9 @@ msgstr "این افزونه وقتی صفش به حد نگهداری رسید د
 msgid "This provider ID belongs to an existing scene. Matching will add this scene's files to it."
 msgstr "این شناسهٔ ارائه‌دهنده به یک صحنهٔ موجود تعلق دارد. تطبیق، فایل‌های این صحنه را به آن اضافه می‌کند."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:826
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1098
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:827
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1099
+#: src/app/pages/admin/PluginConnectionSetup.tsx:88
 msgid "This provider needs its plugin. Install and enable it in Plugins."
 msgstr "این ارائه‌دهنده به افزونه خود نیاز دارد. آن را در افزونه‌ها نصب و فعال کنید."
 
@@ -11918,11 +11995,11 @@ msgstr "این گزارش هنگام رسیدن ناموفق بود ({failureCod
 msgid "This scan only retained aggregate file counts. Run a targeted retry after checking that every enabled location is online."
 msgstr "این اسکن فقط شمارش‌های کلی فایل‌ها را نگه داشته است. پس از اطمینان از آنلاین بودن همهٔ مکان‌های فعال، یک تلاش دوبارهٔ هدفمند اجرا کنید."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1334
+#: src/app/pages/CanonicalSceneDetail.tsx:1338
 msgid "This scene could not be loaded."
 msgstr "این صحنه بارگیری نشد."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1324
+#: src/app/pages/CanonicalSceneDetail.tsx:1328
 msgid "This scene is unavailable."
 msgstr "این صحنه در دسترس نیست."
 
@@ -11974,8 +12051,8 @@ msgstr "این هفته"
 msgid "This year"
 msgstr "امسال"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:834
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1106
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:835
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1107
 msgid "Those credentials were not accepted. Check the API key and endpoint."
 msgstr "این اعتبارنامه پذیرفته نشد. کلید API و نقطهٔ پایانی را بررسی کنید."
 
@@ -12005,7 +12082,7 @@ msgid "Thumbnail regenerating"
 msgstr "در حال تولید دوبارهٔ تصویر بندانگشتی"
 
 #: src/app/context/SettingsProvider.tsx:251
-#: src/app/pages/Settings.tsx:270
+#: src/app/pages/Settings.tsx:268
 msgid "Thumbnail size"
 msgstr "اندازه تصویر کوچک"
 
@@ -12066,15 +12143,15 @@ msgstr "عنوان"
 msgid "Title, description, identity, or path"
 msgstr "عنوان، توضیحات، هویت یا مسیر"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:88
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:89
 msgid "TMDB rejected this key or token. Check it's current and hasn't been revoked."
 msgstr "TMDB این کلید یا توکن را رد کرد. بررسی کنید که معتبر باشد و لغو نشده باشد."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:584
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:585
 msgid "TMDB's API settings"
 msgstr "تنظیمات API در TMDB"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:586
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:587
 msgid "TMDB's API settings (opens in a new tab)"
 msgstr "تنظیمات API در TMDB (در زبانهٔ جدید باز می‌شود)"
 
@@ -12086,7 +12163,7 @@ msgstr "به من"
 msgid "Today"
 msgstr "امروز"
 
-#: src/app/pages/Settings.tsx:373
+#: src/app/pages/Settings.tsx:371
 msgid "Toggle easter eggs"
 msgstr "روشن/خاموش کردن شگفتی‌های پنهان"
 
@@ -12095,7 +12172,7 @@ msgstr "روشن/خاموش کردن شگفتی‌های پنهان"
 msgid "Toggle selection for {0}"
 msgstr "تغییر وضعیت انتخاب {0}"
 
-#: src/app/pages/Settings.tsx:236
+#: src/app/pages/Settings.tsx:235
 msgid "Toggle video preview"
 msgstr "پیش‌نمایش ویدیو را تغییر دهید"
 
@@ -12119,6 +12196,10 @@ msgstr "تعداد PINهای نادرست بیش از حد است. یک دقیق
 msgid "Top match"
 msgstr "بهترین تطابق"
 
+#: src/modules/interactive/TimedActionPluginSettings.tsx:111
+msgid "Top speed"
+msgstr "بیشترین سرعت"
+
 #. placeholder {0}: windowLabel(window.window)
 #: src/app/pages/admin/PlaybackDeliveryAdmin.tsx:156
 msgid "Top transcode reasons, {0}"
@@ -12128,7 +12209,7 @@ msgstr "دلایل اصلی ترنسکد، {0}"
 msgid "Total"
 msgstr "مجموع"
 
-#: src/app/pages/Settings.tsx:130
+#: src/app/pages/Settings.tsx:129
 #: src/components/ContentCategoryDropdown.tsx:18
 #: src/modules/browse/savedSearchState.ts:119
 msgid "Trans"
@@ -12224,7 +12305,7 @@ msgstr "تلاش دوباره"
 msgid "Try Again"
 msgstr "تلاش دوباره"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:422
+#: src/app/pages/CanonicalSceneDetail.tsx:426
 msgid "Twist"
 msgstr "پیچش (Twist)"
 
@@ -12236,14 +12317,14 @@ msgstr "برای تأیید، {libraryName} را تایپ کنید"
 msgid "Type ERASE PEOPLE DATA to permanently delete biometric-derived data"
 msgstr "برای حذف دائمی داده‌های مشتق از اطلاعات بیومتریک، ERASE PEOPLE DATA را تایپ کنید"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:789
+#: src/app/pages/CanonicalSceneDetail.tsx:793
 msgid "unavailable"
 msgstr "در دسترس نیست"
 
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:41
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:160
-#: src/app/pages/CanonicalSceneDetail.tsx:403
-#: src/app/pages/CanonicalSceneDetail.tsx:761
+#: src/app/pages/CanonicalSceneDetail.tsx:407
+#: src/app/pages/CanonicalSceneDetail.tsx:765
 #: src/components/EntityMetadataRefresh.tsx:328
 #: src/components/HistoryGrid.tsx:33
 #: src/components/settings/ModuleAvailabilitySettings.tsx:17
@@ -12252,7 +12333,7 @@ msgstr "در دسترس نیست"
 msgid "Unavailable"
 msgstr "در دسترس نیست"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:595
+#: src/app/pages/CanonicalSceneDetail.tsx:599
 msgid "Unbind"
 msgstr "لغو اتصال"
 
@@ -12333,7 +12414,7 @@ msgstr "برچسب ناشناخته"
 msgid "Unmatched"
 msgstr "تطبیق داده نشده"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:605
+#: src/app/pages/CanonicalSceneDetail.tsx:609
 msgid "Unmatched script"
 msgstr "اسکریپت تطبیق‌نیافته"
 
@@ -12412,7 +12493,7 @@ msgstr "به‌روزرسانی موجود است"
 msgid "Update needs review: {pluginName} {0} asks for more than this version was granted. {installedVersion} keeps running until you approve it."
 msgstr "به‌روزرسانی نیاز به بازبینی دارد: {pluginName} {0} بیش از آنچه به این نسخه داده شده درخواست می‌کند. {installedVersion} تا زمانی که آن را تأیید کنید به اجرا ادامه می‌دهد."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
 msgid "Update provider"
 msgstr "به‌روزرسانی ارائه‌دهنده"
 
@@ -12439,6 +12520,10 @@ msgstr "به‌روزرسانی به {version} ناموفق بود، بنابر�
 msgid "Updating to {version} failed. The previous version cannot safely run on data the update may have migrated, so this plugin is disabled until the update is retried. Check the server log for the cause."
 msgstr "به‌روزرسانی به {version} ناموفق بود. نسخهٔ قبلی نمی‌تواند روی داده‌هایی که ممکن است به‌روزرسانی مهاجرت داده باشد با ایمنی اجرا شود، بنابراین این افزونه تا تلاش دوباره برای به‌روزرسانی غیرفعال است. علت را در گزارش سرور بررسی کنید."
 
+#: src/modules/interactive/drivers/descriptors.ts:29
+msgid "Upload a copy to Handy's hosting"
+msgstr "بارگذاری یک نسخه در میزبانی Handy"
+
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:408
 msgid "Upload export ZIP"
 msgstr "بارگذاری فایل ZIP خروجی"
@@ -12447,7 +12532,7 @@ msgstr "بارگذاری فایل ZIP خروجی"
 msgid "Uptime"
 msgstr "آپتایم"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1848
+#: src/app/pages/CanonicalSceneDetail.tsx:1857
 #: src/components/SceneMetadataFields.tsx:29
 msgid "URLs"
 msgstr "نشانی‌ها"
@@ -12485,8 +12570,8 @@ msgstr "استفاده از فریم فعلی در {0}"
 msgid "Use image URL"
 msgstr "استفاده از نشانی تصویر"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:882
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1275
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:883
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1276
 msgid "Use local media fingerprints for scene matching"
 msgstr "استفاده از اثر انگشت رسانهٔ محلی برای تطبیق صحنه"
 
@@ -12539,7 +12624,7 @@ msgstr "مسیر پوشه را همان‌طور که Velvet روی این سر�
 msgid "Use this to add something missing or correct catalog data after review."
 msgstr "برای افزودن مورد جاافتاده یا اصلاح داده‌های کاتالوگ پس از بازبینی از این استفاده کنید."
 
-#: src/app/pages/Settings.tsx:279
+#: src/app/pages/Settings.tsx:277
 msgid "Use viewing history and saved items for personalized recommendations. Turning this off stops recording what you watch and hides personalization; your viewing history and collection are kept."
 msgstr "از تاریخچهٔ تماشا و موارد ذخیره‌شده برای پیشنهادهای شخصی‌سازی‌شده استفاده شود. خاموش کردن آن ثبت آنچه تماشا می‌کنید را متوقف و شخصی‌سازی را پنهان می‌کند؛ تاریخچهٔ تماشا و مجموعهٔ شما حفظ می‌شوند."
 
@@ -12597,7 +12682,7 @@ msgstr "UUID از همین فهرست دارایی‌ها"
 msgid "VAAPI (Intel or AMD on Linux)"
 msgstr "VAAPI (Intel یا AMD در Linux)"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:428
+#: src/app/pages/CanonicalSceneDetail.tsx:432
 msgid "Valve"
 msgstr "دریچه (Valve)"
 
@@ -12649,7 +12734,7 @@ msgstr "Velvet هنگام به‌روزرسانی به {version} متوقف شد
 msgid "Verifying files in {libraryName}"
 msgstr "در حال تأیید فایل‌ها در {libraryName}"
 
-#: src/app/pages/Settings.tsx:361
+#: src/app/pages/Settings.tsx:359
 #: src/app/pages/Stats.tsx:78
 #: src/components/SceneVersionMenu.tsx:105
 #: src/components/SceneVersionMenu.tsx:109
@@ -12686,7 +12771,7 @@ msgstr "گزینه‌های نسخه"
 msgid "Vertical position"
 msgstr "موقعیت عمودی"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:412
+#: src/app/pages/CanonicalSceneDetail.tsx:416
 msgid "Vibration"
 msgstr "لرزش"
 
@@ -12715,7 +12800,7 @@ msgid "Video transcode"
 msgstr "ترنسکد ویدیو"
 
 #: src/app/context/SettingsProvider.tsx:261
-#: src/app/pages/Settings.tsx:254
+#: src/app/pages/Settings.tsx:252
 #: src/components/VideoTypeDropdown.tsx:83
 #: src/modules/help/helpTour.ts:91
 msgid "Video type"
@@ -12725,11 +12810,11 @@ msgstr "نوع ویدیو"
 msgid "Video type: {currentLabel}"
 msgstr "نوع ویدیو: {currentLabel}"
 
-#: src/app/pages/Settings.tsx:117
+#: src/app/pages/Settings.tsx:116
 msgid "Vidstack"
 msgstr "Vidstack"
 
-#: src/app/pages/Settings.tsx:226
+#: src/app/pages/Settings.tsx:225
 msgid "Vidstack includes the full playback experience. Native is the lightweight fallback."
 msgstr "Vidstack شامل تجربه پخش کامل است. بومی بازگشتی سبک وزن است."
 
@@ -12768,7 +12853,7 @@ msgstr "مشاهدهٔ جزئیات"
 msgid "View failures"
 msgstr "مشاهدهٔ خرابی‌ها"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:793
+#: src/app/pages/CanonicalSceneDetail.tsx:797
 msgid "View in a 2D window"
 msgstr "مشاهده در پنجرهٔ دوبعدی"
 
@@ -12821,7 +12906,7 @@ msgstr "بینندگان"
 msgid "Viewing: {0}"
 msgstr "مشاهده: {0}"
 
-#: src/app/pages/Settings.tsx:134
+#: src/app/pages/Settings.tsx:133
 #: src/components/CanonicalSceneCard.tsx:312
 #: src/components/CanonicalSceneCard.tsx:315
 #: src/components/VideoTypeDropdown.tsx:15
@@ -12849,11 +12934,11 @@ msgstr "طبقه‌بندی دوبارهٔ VR"
 msgid "VR view"
 msgstr "نمای VR"
 
-#: src/components/VidstackVideoPlayer.tsx:655
+#: src/components/VidstackVideoPlayer.tsx:660
 msgid "VR view is unavailable on this device."
 msgstr "نمای VR در این دستگاه در دسترس نیست."
 
-#: src/components/VidstackVideoPlayer.tsx:656
+#: src/components/VidstackVideoPlayer.tsx:661
 msgid "VR view is unavailable on this device. Playing the flat left-eye view."
 msgstr "نمای VR در این دستگاه در دسترس نیست. نمای تخت چشم چپ پخش می‌شود."
 
@@ -12930,7 +13015,7 @@ msgid "Watched"
 msgstr "تماشاشده"
 
 #: src/app/context/SettingsProvider.tsx:263
-#: src/app/pages/Settings.tsx:262
+#: src/app/pages/Settings.tsx:260
 msgid "Watched scenes"
 msgstr "صحنه‌های تماشاشده"
 
@@ -12956,7 +13041,7 @@ msgid "Web"
 msgstr "وب"
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:49
-#: src/app/pages/CanonicalSceneDetail.tsx:378
+#: src/app/pages/CanonicalSceneDetail.tsx:382
 msgid "WebVTT manifest"
 msgstr "مانیفست WebVTT"
 
@@ -13021,6 +13106,10 @@ msgstr "چرا این صحنه؟"
 msgid "Width"
 msgstr "عرض"
 
+#: src/modules/interactive/drivers/descriptors.ts:33
+msgid "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
+msgstr "با شناسه برنامه، این فقط وقتی کار می‌کند که این سرور یک نشانی HTTPS عمومی داشته باشد. در غیر این صورت اسکریپت بارگذاری می‌شود."
+
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:104
 msgid "With fingerprint"
 msgstr "دارای اثر انگشت"
@@ -13037,6 +13126,10 @@ msgstr "یک بار، تا {0} کار می‌کند. دیگر آن را نخوا
 #: src/modules/homepage/components/HomepageFeed.tsx:63
 msgid "Worth a Look"
 msgstr "ارزش نگاه کردن را دارد"
+
+#: src/app/pages/sceneDetailSections.tsx:299
+msgid "Written by"
+msgstr "Written by"
 
 #: src/app/pages/admin/PerformanceAdmin.tsx:57
 msgid "XR browse to play"

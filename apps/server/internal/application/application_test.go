@@ -17,7 +17,7 @@ import (
 
 func TestNewApplicationIsReadyWithPostgresStorage(t *testing.T) {
 	app, err := application.New(context.Background(), config.Config{
-		HTTPAddress:     ":0",
+		HTTPAddress:     ":8080",
 		ShutdownTimeout: time.Second,
 		DatabaseDriver:  "postgres",
 		DatabaseDSN:     storagetest.DSN(t),
@@ -41,7 +41,7 @@ func TestNewApplicationIsReadyWithPostgresStorage(t *testing.T) {
 func TestFailedStartupReleasesEverythingItOpened(t *testing.T) {
 	before := runtime.NumGoroutine()
 	_, err := application.New(context.Background(), config.Config{
-		HTTPAddress:     ":0",
+		HTTPAddress:     ":8080",
 		ShutdownTimeout: time.Second,
 		DatabaseDriver:  "postgres",
 		DatabaseDSN:     storagetest.DSN(t),
@@ -64,10 +64,10 @@ func TestFailedStartupReleasesEverythingItOpened(t *testing.T) {
 	}
 }
 
-func TestAutomationTokenOnlyReachesWhisparrDeliveryRoute(t *testing.T) {
+func TestAutomationTokenOnlyReachesWebhookRoutes(t *testing.T) {
 	const token = "0123456789abcdef0123456789abcdef"
 	app, err := application.New(context.Background(), config.Config{
-		HTTPAddress: ":0", ShutdownTimeout: time.Second, DatabaseDriver: "postgres",
+		HTTPAddress: ":8080", ShutdownTimeout: time.Second, DatabaseDriver: "postgres",
 		DatabaseDSN: storagetest.DSN(t), LogLevel: "info",
 		AutomationDeviceToken: token,
 	}, buildinfo.Info{Version: "test"})
@@ -76,21 +76,25 @@ func TestAutomationTokenOnlyReachesWhisparrDeliveryRoute(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = app.Close() })
 
-	request := httptest.NewRequest(http.MethodPost,
-		"/api/v1/libraries/00000000-0000-4000-8000-000000000001/webhooks/whisparr",
-		strings.NewReader(`{"eventType":"Test"}`))
-	request.Header.Set("Authorization", "Bearer "+token)
-	request.Header.Set("Content-Type", "application/json")
-	response := httptest.NewRecorder()
-	app.Handler().ServeHTTP(response, request)
-	if response.Code != http.StatusOK {
-		t.Fatalf("automation token could not deliver connection test: %d %s", response.Code, response.Body.String())
+	for path, body := range map[string]string{
+		"library-change": `{"event":"test"}`,
+		"whisparr":       `{"eventType":"Test"}`,
+	} {
+		request := httptest.NewRequest(http.MethodPost,
+			"/api/v1/libraries/00000000-0000-4000-8000-000000000001/webhooks/"+path, strings.NewReader(body))
+		request.Header.Set("Authorization", "Bearer "+token)
+		request.Header.Set("Content-Type", "application/json")
+		response := httptest.NewRecorder()
+		app.Handler().ServeHTTP(response, request)
+		if response.Code != http.StatusOK {
+			t.Fatalf("automation token could not deliver a %s connection test: %d %s", path, response.Code, response.Body.String())
+		}
 	}
 
-	request = httptest.NewRequest(http.MethodGet,
+	request := httptest.NewRequest(http.MethodGet,
 		"/api/v1/libraries/00000000-0000-4000-8000-000000000001/jobs", nil)
 	request.Header.Set("Authorization", "Bearer "+token)
-	response = httptest.NewRecorder()
+	response := httptest.NewRecorder()
 	app.Handler().ServeHTTP(response, request)
 	if response.Code != http.StatusForbidden {
 		t.Fatalf("automation token escaped its scan trigger scope: %d %s", response.Code, response.Body.String())

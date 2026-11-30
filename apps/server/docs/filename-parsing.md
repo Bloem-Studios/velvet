@@ -44,7 +44,3 @@ silently hidden.
 New scanner-managed scenes may use the parsed canonical title. Existing scenes use an immutable
 assisted-curation preview. Operator edits, metadata overrides, provider aliases, and rejected
 assisted claims remain authoritative and are never overwritten by a parser run.
-
-Content-specific naming support can be delivered through the profile seam for compiled server
-integrations or the extension/assisted-proposal boundary for installable plugins. Both forms must
-remain versioned, deterministic, bounded, and review-first.

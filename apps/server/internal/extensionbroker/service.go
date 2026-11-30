@@ -8,10 +8,12 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -23,11 +25,15 @@ const (
 	// approval never fails a fetch at run time.
 	maximumProviderHosts = 64
 	maximumRequestBytes  = 1 << 20
-	maximumResponseBytes = 8 << 20
+	// maximumResponseBytes matches the manifest's result limit; the body is
+	// buffered and handed to a module capped at 256 MiB of memory.
+	maximumResponseBytes = 16 << 20
 	maximumRequestBudget = 16
 	maximumTimeout       = 30 * time.Second
 	maximumRedirects     = 3
 	maximumHeaderBytes   = 16 << 10
+	// maximumRequestInterval bounds one host's pacing interval.
+	maximumRequestInterval = time.Minute
 )
 
 // MaximumRetryAfter bounds a provider's Retry-After, as Core's built-in
@@ -43,13 +49,22 @@ type Config struct {
 	Resolver              AddressResolver
 	DialContext           DialContextFunc
 	MaxConcurrentRequests int
+	// SelfPorts lists required Core ports, blocked locally or globally if interfaces are unknown.
+	SelfPorts []int
+	// LocalAddresses lists this host's interface addresses; nil uses
+	// net.InterfaceAddrs.
+	LocalAddresses func() ([]net.Addr, error)
 }
 
 type Service struct {
 	credentials CredentialStore
 	audit       AuditRecorder
 	transport   http.RoundTripper
-	admission   chan struct{}
+	// localTransport serves local-network base URLs only.
+	localTransport http.RoundTripper
+	admission      chan struct{}
+	// pacers holds one *hostPacer per extension and host.
+	pacers sync.Map
 }
 
 type Invocation struct {
@@ -68,17 +83,30 @@ type compiledPolicy struct {
 	timeout          time.Duration
 	maxRedirects     int
 	credentials      CredentialStore
+	// baseURL confines requests to the provider base URL's host.
+	baseURL   providerBaseURL
+	intervals map[string]time.Duration
 }
 
 func New(config Config) (*Service, error) {
 	if config.Credentials == nil || config.Audit == nil || config.MaxConcurrentRequests < 1 || config.MaxConcurrentRequests > 32 {
 		return nil, fmt.Errorf("%w: invalid broker configuration", ErrDenied)
 	}
-	transport := config.RoundTripper
+	if len(config.SelfPorts) == 0 {
+		return nil, fmt.Errorf("%w: invalid broker configuration", ErrDenied)
+	}
+	for _, port := range config.SelfPorts {
+		if port < 1 || port > 65535 {
+			return nil, fmt.Errorf("%w: invalid broker configuration", ErrDenied)
+		}
+	}
+	transport, localTransport := config.RoundTripper, config.RoundTripper
 	if transport == nil {
 		transport = newSafeTransport(config.Resolver, config.DialContext)
+		localTransport = newLocalTransport(config.Resolver, config.DialContext,
+			localDialRules{selfPorts: append([]int(nil), config.SelfPorts...), interfaces: config.LocalAddresses})
 	}
-	return &Service{credentials: config.Credentials, audit: config.Audit, transport: transport,
+	return &Service{credentials: config.Credentials, audit: config.Audit, transport: transport, localTransport: localTransport,
 		admission: make(chan struct{}, config.MaxConcurrentRequests)}, nil
 }
 
@@ -93,8 +121,10 @@ func (service *Service) Begin(policy Policy) (*Invocation, error) {
 }
 
 func (service *Service) CloseIdleConnections() {
-	if closer, ok := service.transport.(interface{ CloseIdleConnections() }); ok {
-		closer.CloseIdleConnections()
+	for _, transport := range []http.RoundTripper{service.transport, service.localTransport} {
+		if closer, ok := transport.(interface{ CloseIdleConnections() }); ok {
+			closer.CloseIdleConnections()
+		}
 	}
 }
 
@@ -132,6 +162,12 @@ func (invocation *Invocation) Do(ctx context.Context, request Request) (Response
 		_ = invocation.recordOutcome(ctx, audit, "denied", 0)
 		return Response{}, fmt.Errorf("%w: the URL already carries the credential parameter", ErrDenied)
 	}
+	if interval := invocation.policy.intervals[strings.ToLower(target.Hostname())]; interval > 0 {
+		if err := invocation.service.pace(ctx, invocation.policy.extensionID, strings.ToLower(target.Hostname()), interval); err != nil {
+			_ = invocation.recordOutcome(ctx, audit, "cancelled", 0)
+			return Response{}, err
+		}
+	}
 	select {
 	case invocation.service.admission <- struct{}{}:
 		defer func() { <-invocation.service.admission }()
@@ -159,7 +195,11 @@ func (invocation *Invocation) Do(ctx context.Context, request Request) (Response
 		httpRequest.URL.RawQuery = appendQueryCredential(httpRequest.URL.RawQuery, credential)
 	}
 	hasCredential := credential.HeaderName != "" || credential.QueryName != ""
-	client := &http.Client{Transport: invocation.service.transport, CheckRedirect: invocation.redirectPolicy(target.Hostname(), hasCredential)}
+	transport := invocation.service.transport
+	if invocation.policy.baseURL.local && invocation.policy.baseURL.hostMatches(target) {
+		transport = invocation.service.localTransport
+	}
+	client := &http.Client{Transport: transport, CheckRedirect: invocation.redirectPolicy(target.Hostname(), hasCredential)}
 	httpResponse, err := client.Do(httpRequest)
 	if err != nil {
 		outcome := "failed"
@@ -354,9 +394,18 @@ func compilePolicy(policy Policy) (compiledPolicy, error) {
 	}
 	// A provider host may repeat a manifest host or another provider host;
 	// it then keeps credentials if any declaration grants them.
+	if policy.ProviderBaseURL != "" {
+		base, ok := parseProviderBaseURL(policy.ProviderBaseURL, policy.ProviderBaseURLLocalNetwork)
+		if !ok || !policy.ProviderEndpointHosts || policy.MaxRedirects != 0 {
+			return compiledPolicy{}, fmt.Errorf("%w: invalid provider base URL", ErrDenied)
+		}
+		compiled.baseURL = base
+	} else if policy.ProviderBaseURLLocalNetwork {
+		return compiledPolicy{}, fmt.Errorf("%w: invalid provider base URL", ErrDenied)
+	}
 	for _, provider := range policy.ProviderHosts {
-		host := strings.ToLower(strings.TrimSpace(provider.Host))
-		if !validDomainName(host) {
+		host := normalizeHost(provider.Host)
+		if !validDomainName(host) && !(compiled.baseURL.local && host == compiled.baseURL.host) {
 			return compiledPolicy{}, fmt.Errorf("%w: invalid provider host", ErrDenied)
 		}
 		compiled.hosts[host] = compiled.hosts[host] || provider.Credentials
@@ -371,7 +420,150 @@ func compilePolicy(policy Policy) (compiledPolicy, error) {
 		}
 		compiled.methods[method] = struct{}{}
 	}
+	if len(policy.MinRequestIntervals) > maximumAllowedHosts {
+		return compiledPolicy{}, fmt.Errorf("%w: too many paced hosts", ErrDenied)
+	}
+	compiled.intervals = make(map[string]time.Duration, len(policy.MinRequestIntervals))
+	for host, interval := range policy.MinRequestIntervals {
+		host = strings.ToLower(strings.TrimSpace(host))
+		if !validDomainName(host) || interval <= 0 || interval > maximumRequestInterval {
+			return compiledPolicy{}, fmt.Errorf("%w: invalid request pacing", ErrDenied)
+		}
+		compiled.intervals[host] = interval
+	}
 	return compiled, nil
+}
+
+// ParseProviderBaseURL normalizes an administrator-entered provider base
+// URL: https on the default port, a domain name, and a plain path with no
+// query, fragment, user information, or dot segments. It returns the URL
+// without a trailing slash.
+func ParseProviderBaseURL(raw string) (string, bool) {
+	base, ok := parseProviderBaseURL(raw, false)
+	return base.String(), ok
+}
+
+// ParseLocalProviderBaseURL is ParseProviderBaseURL for a local-network base
+// URL: http or https, any port, and a domain, single-label or IP host.
+func ParseLocalProviderBaseURL(raw string) (string, bool) {
+	base, ok := parseProviderBaseURL(raw, true)
+	return base.String(), ok
+}
+
+// providerBaseURL is a parsed base URL; port is always explicit.
+type providerBaseURL struct {
+	scheme, host, port, path string
+	local                    bool
+}
+
+func (base providerBaseURL) String() string {
+	if base.host == "" {
+		return ""
+	}
+	host := base.host
+	if strings.Contains(host, ":") {
+		host = "[" + host + "]"
+	}
+	if base.local && base.port != defaultPort(base.scheme) {
+		host += ":" + base.port
+	}
+	return base.scheme + "://" + host + base.path
+}
+
+func (base providerBaseURL) hostMatches(target *url.URL) bool {
+	return base.host != "" && normalizeHost(target.Hostname()) == base.host
+}
+
+func defaultPort(scheme string) string {
+	if scheme == "http" {
+		return "80"
+	}
+	return "443"
+}
+
+func parseProviderBaseURL(raw string, local bool) (providerBaseURL, bool) {
+	raw = strings.TrimSpace(raw)
+	target, err := url.Parse(raw)
+	if err != nil || len(raw) > 2048 || target.User != nil || target.Opaque != "" || target.RawQuery != "" ||
+		target.ForceQuery || target.Fragment != "" || strings.ContainsAny(raw, "?#") ||
+		(target.Scheme != "https" && !(local && target.Scheme == "http")) {
+		return providerBaseURL{}, false
+	}
+	base := providerBaseURL{scheme: target.Scheme, host: normalizeHost(target.Hostname()), port: target.Port(),
+		path: strings.TrimSuffix(target.Path, "/"), local: local}
+	if base.port == "" {
+		base.port = defaultPort(base.scheme)
+	}
+	if number, err := strconv.Atoi(base.port); err != nil || number < 1 || number > 65535 || strconv.Itoa(number) != base.port ||
+		(!local && base.port != "443") || !plainURLPath(target, base.path) {
+		return providerBaseURL{}, false
+	}
+	if !validDomainName(base.host) && !(local && validLocalHost(base.host)) {
+		return providerBaseURL{}, false
+	}
+	return base, true
+}
+
+// validLocalHost accepts a single-label name or an IP address without a zone.
+func validLocalHost(host string) bool {
+	if address, err := netip.ParseAddr(host); err == nil {
+		return address.Zone() == ""
+	}
+	return hostLabelPattern.MatchString(host)
+}
+
+// normalizeHost lowercases a host and writes an IP address canonically.
+func normalizeHost(host string) string {
+	host = strings.ToLower(strings.TrimSpace(host))
+	if address, err := netip.ParseAddr(host); err == nil {
+		return address.Unmap().String()
+	}
+	return host
+}
+
+// plainURLPath accepts an unescaped path with no dot segments.
+func plainURLPath(target *url.URL, value string) bool {
+	if target.RawPath != "" || !plainPathPattern.MatchString(value) {
+		return false
+	}
+	for _, segment := range strings.Split(value, "/") {
+		if segment == "." || segment == ".." {
+			return false
+		}
+	}
+	return true
+}
+
+var plainPathPattern = regexp.MustCompile(`^(?:/[A-Za-z0-9._~!$&'()*+,;=:@-]*)*$`)
+
+// hostPacer serializes one extension's requests to one host.
+type hostPacer struct {
+	turn chan struct{}
+	next time.Time // read and written only while holding turn
+}
+
+// pace waits until interval has passed since the previous request this
+// extension sent to host, in any invocation.
+func (service *Service) pace(ctx context.Context, extensionID, host string, interval time.Duration) error {
+	value, _ := service.pacers.LoadOrStore(extensionID+"\x00"+host, &hostPacer{turn: make(chan struct{}, 1)})
+	pacer := value.(*hostPacer)
+	select {
+	case pacer.turn <- struct{}{}:
+		defer func() { <-pacer.turn }()
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	if delay := time.Until(pacer.next); delay > 0 {
+		timer := time.NewTimer(delay)
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	pacer.next = time.Now().Add(interval)
+	return nil
 }
 
 func ValidatePolicy(policy Policy) error {
@@ -397,12 +589,25 @@ func (policy compiledPolicy) validateRequest(request Request) (string, *url.URL,
 }
 
 func (policy compiledPolicy) validateURL(target *url.URL) error {
-	if target == nil || target.Scheme != "https" || target.User != nil || target.Fragment != "" ||
-		(target.Port() != "" && target.Port() != "443") || net.ParseIP(target.Hostname()) != nil {
+	if target == nil || target.User != nil || target.Fragment != "" {
 		return ErrDenied
 	}
-	host := strings.ToLower(target.Hostname())
-	if _, allowed := policy.hosts[host]; !allowed {
+	base := policy.baseURL
+	if !base.hostMatches(target) {
+		if target.Scheme != "https" || (target.Port() != "" && target.Port() != "443") || net.ParseIP(target.Hostname()) != nil {
+			return ErrDenied
+		}
+		if _, allowed := policy.hosts[strings.ToLower(target.Hostname())]; !allowed {
+			return ErrDenied
+		}
+		return nil
+	}
+	port := target.Port()
+	if port == "" {
+		port = defaultPort(target.Scheme)
+	}
+	if _, allowed := policy.hosts[base.host]; !allowed || target.Scheme != base.scheme || port != base.port ||
+		!plainURLPath(target, target.Path) || (target.Path != base.path && !strings.HasPrefix(target.Path, base.path+"/")) {
 		return ErrDenied
 	}
 	return nil

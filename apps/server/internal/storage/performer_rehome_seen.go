@@ -20,7 +20,7 @@ import (
 // a fingerprint of the evidence the card showed, who and when. The card then leaves the pending
 // list and its counts while that evidence is unchanged, and comes back by itself when it changes.
 //
-// It is a review acknowledgement only: it never moves, detaches or merges anything, is never
+// It is a review acknowledgment only: it never moves, detaches or merges anything, is never
 // read by the identity check or any decision, and is never identity evidence.
 
 // performerStaysSeenVersion is mixed into every fingerprint: a change to what it covers changes

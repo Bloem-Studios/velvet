@@ -30,12 +30,13 @@ import (
 // OpGetClearGenerations reads them. ContractV7 adds saved searches and their
 // category, CategorySavedSearches, so its answers carry 11 generations where a
 // v6 answer carries 10. ContractV8 adds saved clips and their category,
-// CategoryClips, so its answers carry 12. Each contract is a superset of the
+// CategoryClips, for 12 total. V9 adds timed-action choices under CategorySettings.
+// Each contract is a superset of the
 // one before, but Core sends every operation except OpImport under ContractV6
 // or newer (the guarantee needs the plugin to check every write), choosing the
 // newest the provider declares; a provider without ContractV6 answers
 // ErrUpgradeRequired, reads included, one without ContractV7 answers it for
-// saved searches, and one without ContractV8 for clips.
+// saved searches, one without v8 for clips, and one without v9 for timed-action choices.
 const (
 	PluginID   = "app.velvet.user-data"
 	Resource   = "home-rails"
@@ -47,6 +48,7 @@ const (
 	ContractV6 = "home-rails.v6"
 	ContractV7 = "home-rails.v7"
 	ContractV8 = "home-rails.v8"
+	ContractV9 = "home-rails.v9"
 
 	// DefaultTimeout bounds one interactive user-data call, including waiting
 	// for the provider's concurrency slot.
@@ -121,6 +123,10 @@ const (
 	OpListClips  = "list_clips"
 	OpPutClip    = "put_clip"
 	OpDeleteClip = "delete_clip"
+	// home-rails.v9
+	OpGetTimedActionChoices   = "get_timed_action_choices"
+	OpPutTimedActionChoice    = "put_timed_action_choice"
+	OpDeleteTimedActionChoice = "delete_timed_action_choice"
 )
 
 // Cursor is the keyset position after which a list continues: time
@@ -189,6 +195,9 @@ type Request struct {
 	// home-rails.v8 clips.
 	ClipID string     `json:"clipId,omitempty"`
 	Clip   *ClipInput `json:"clip,omitempty"`
+	// V9 choices use SceneID. An empty Variant selects the unnamed script.
+	Axis    string  `json:"axis,omitempty"`
+	Variant *string `json:"variant,omitempty"`
 	// home-rails.v6: the generation of the category a checked write touches
 	// (CheckedCategory), and the categories OpClearCategories clears.
 	ClearGeneration *int64   `json:"clearGeneration,omitempty"`
@@ -218,6 +227,9 @@ type Result struct {
 	SavedSearch     *SavedSearch
 	Clips           []Clip
 	Clip            *Clip
+	// V9 returns a list for GET and one choice for PUT.
+	TimedActionChoices []TimedActionChoice
+	TimedActionChoice  *TimedActionChoice
 	// ClearGenerations is the account's full map after the operation, carried
 	// by every home-rails.v6 answer; nil for an import sent under an older
 	// contract.
@@ -261,6 +273,17 @@ const (
 	MaximumClips          = 500
 	MaximumClipPositionMS = 1_000_000_000
 )
+
+var TimedActionAxes = []string{"stroke", "surge", "sway", "twist", "roll", "pitch", "vibrate", "valve", "suction",
+	"lubricate"}
+
+// TimedActionChoice stores a scene axis selection. An empty variant selects the unnamed script.
+type TimedActionChoice struct {
+	SceneID   string    `json:"sceneId"`
+	Axis      string    `json:"axis"`
+	Variant   string    `json:"variant"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
 
 // ClipInput is one clip write: the scene, the range from StartMS to EndMS in
 // milliseconds, and the clip's name.

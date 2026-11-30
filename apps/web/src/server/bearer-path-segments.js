@@ -3,7 +3,8 @@
  * its own, so it is never written to a log (logger.js redacts it). The routes that carry one:
  * - the DeoVR adapter's media, `/deovr/m/:grant/...` (`/m/:grant/...` relative to its mount);
  * - Core's playback grants, `/api/v1/playback-grants/{grant}/...`;
- * - Core's external playback grants, `/api/v1/external-playback/{grantId}`.
+ * - Core's external playback grants, `/api/v1/external-playback/{grantId}`;
+ * - Core's device links, `/api/v1/timed-action-links/{token}/...`.
  * A route added with a grant, token or ticket in its path must be listed here; the logger tests
  * check every gateway route (velvet-gateway-routes.js) against this list.
  */
@@ -12,6 +13,7 @@ export const BEARER_PATH_PREFIXES = Object.freeze([
   '/m/',
   '/api/v1/playback-grants/',
   '/api/v1/external-playback/',
+  '/api/v1/timed-action-links/',
 ]);
 
 // Path parameters whose value is a bearer credential.

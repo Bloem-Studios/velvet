@@ -28,7 +28,7 @@ const (
 
 // EventQueueGap is an administrator-visible record that this subscription did
 // not receive at least one committed event. The normal cursor never advances
-// for a skipped event, because it represents guest acknowledgement.
+// for a skipped event, because it represents guest acknowledgment.
 type EventQueueGap struct {
 	Reason              string     `json:"reason"`
 	FirstEventDigest    string     `json:"firstEventDigest"`
@@ -150,7 +150,7 @@ func (registry *Registry) recordSkippedEvent(id string, sequence int64) error {
 	return registry.save(items)
 }
 
-// ResolveEventQueueGap is an explicit administrator acknowledgement that
+// ResolveEventQueueGap is an explicit administrator acknowledgment that
 // undelivered events and dead letters for this subscriber will be discarded.
 // The durable recovery-start receipt keeps the subscriber quarantined through
 // a crash or partial deletion. Later events can be queued only after the final

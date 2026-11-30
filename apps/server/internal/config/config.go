@@ -40,7 +40,7 @@ const (
 	defaultSpriteWorkers              = 2
 	maxSpriteWorkers                  = 16
 	// Stereo previews of VR scenes: the square size of each
-	// eye, the angle its centre crop covers, and how many stereo preview
+	// eye, the angle its center crop covers, and how many stereo preview
 	// jobs the presentation walk keeps queued at once (0 stops it).
 	defaultStereoPreviewEyeSize        = 480
 	minStereoPreviewEyeSize            = 128
@@ -219,7 +219,11 @@ type Config struct {
 	BootstrapDeviceToken        string
 	BootstrapDeviceScopes       []string
 	AutomationDeviceToken       string
-	WhisparrPathMappings        []string
+	// WebhookPathMappings translate library-change webhook paths
+	// (VELVET_WEBHOOK_PATH_MAPPINGS) as source=destination prefixes.
+	WebhookPathMappings []string
+	// webhookPathMappingsVariable names the variable they came from.
+	webhookPathMappingsVariable string
 	// LegacySourceBase is the absolute directory that filesystem library
 	// sources saved with a relative locator were relative to
 	// (VELVET_LEGACY_SOURCE_BASE). Set, they are made absolute against it at
@@ -279,6 +283,7 @@ func Load() (Config, error) {
 			break
 		}
 	}
+	webhookPathMappings, webhookPathMappingsVariable := webhookPathMappingsFromEnv()
 	shutdownTimeout, err := durationFromEnv("VELVET_SHUTDOWN_TIMEOUT", defaultShutdown)
 	if err != nil {
 		return Config{}, err
@@ -556,7 +561,8 @@ func Load() (Config, error) {
 		BootstrapDeviceToken:           stringFromEnv("VELVET_BOOTSTRAP_DEVICE_TOKEN", ""),
 		BootstrapDeviceScopes:          valuesFromEnv("VELVET_BOOTSTRAP_DEVICE_TOKEN_SCOPES"),
 		AutomationDeviceToken:          stringFromEnv("VELVET_AUTOMATION_DEVICE_TOKEN", ""),
-		WhisparrPathMappings:           valuesFromEnv("VELVET_WHISPARR_PATH_MAPPINGS"),
+		WebhookPathMappings:            webhookPathMappings,
+		webhookPathMappingsVariable:    webhookPathMappingsVariable,
 		LegacySourceBase:               stringFromEnv("VELVET_LEGACY_SOURCE_BASE", ""),
 		ProtocolServiceToken:           stringFromEnv("VELVET_PROTOCOL_SERVICE_TOKEN", ""),
 		DeviceCredentialKey:            deviceCredentialKey,
@@ -715,10 +721,11 @@ func (config Config) Validate() error {
 	if config.LegacySourceBase != "" && !filepath.IsAbs(config.LegacySourceBase) {
 		return fmt.Errorf("VELVET_LEGACY_SOURCE_BASE must be an absolute path")
 	}
-	for _, mapping := range config.WhisparrPathMappings {
+	for _, mapping := range config.WebhookPathMappings {
 		parts := strings.SplitN(mapping, "=", 2)
 		if len(parts) != 2 || !filepath.IsAbs(strings.TrimSpace(parts[0])) || !filepath.IsAbs(strings.TrimSpace(parts[1])) {
-			return fmt.Errorf("VELVET_WHISPARR_PATH_MAPPINGS entries must use absolute source=destination paths")
+			return fmt.Errorf("%s entries must use absolute source=destination paths",
+				firstNonEmpty(config.webhookPathMappingsVariable, webhookPathMappingsVariable))
 		}
 	}
 	if (config.OIDCIssuer == "") != (config.OIDCClientID == "") {
@@ -803,7 +810,7 @@ func (config Config) validateDemoIsolation() error {
 	}
 	if config.MetadataImageImports || len(config.BackupEncryptionKey) != 0 || len(config.MetadataCredentialKey) != 0 || config.BootstrapDeviceToken != "" ||
 		len(config.BootstrapDeviceScopes) != 0 || config.ProtocolServiceToken != "" || config.AutomationDeviceToken != "" ||
-		len(config.WhisparrPathMappings) != 0 || config.FaceInferenceSocket != "" || len(config.DeviceCredentialKey) != 0 {
+		len(config.WebhookPathMappings) != 0 || config.FaceInferenceSocket != "" || len(config.DeviceCredentialKey) != 0 {
 		return fmt.Errorf("demo mode rejects production-capable imports, shared secrets, and protocol credentials")
 	}
 	return nil
@@ -988,6 +995,30 @@ func hardwareDevicesFromEnv() ([]hwgraph.DeviceSelector, hwgraph.DeviceSelector,
 		}
 	}
 	return devices, background, nil
+}
+
+const (
+	webhookPathMappingsVariable = "VELVET_WEBHOOK_PATH_MAPPINGS"
+	// legacyWebhookPathMappingsVariable is read until it is removed.
+	legacyWebhookPathMappingsVariable = "VELVET_WHISPARR_PATH_MAPPINGS"
+)
+
+// webhookPathMappingsFromEnv reads the webhook path mappings, falling back
+// to the deprecated variable.
+func webhookPathMappingsFromEnv() ([]string, string) {
+	mappings := valuesFromEnv(webhookPathMappingsVariable)
+	legacy := valuesFromEnv(legacyWebhookPathMappingsVariable)
+	if legacy == nil {
+		return mappings, webhookPathMappingsVariable
+	}
+	if mappings != nil {
+		slog.Warn("Deprecated setting ignored.", "variable", legacyWebhookPathMappingsVariable,
+			"replacement", webhookPathMappingsVariable)
+		return mappings, webhookPathMappingsVariable
+	}
+	slog.Warn("Deprecated setting.", "variable", legacyWebhookPathMappingsVariable,
+		"replacement", webhookPathMappingsVariable)
+	return legacy, legacyWebhookPathMappingsVariable
 }
 
 func stringFromEnv(name, fallback string) string {

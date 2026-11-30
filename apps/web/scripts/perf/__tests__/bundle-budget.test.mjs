@@ -160,7 +160,7 @@ describe('compareToBaseline', () => {
     expect(regressed.map((row) => row.name)).toEqual(['b']);
   });
 
-  it('honours a custom tolerance', () => {
+  it('honors a custom tolerance', () => {
     expect(compareToBaseline({ a: 1040 }, { a: 1000 }, 0.05).regressed).toHaveLength(0);
   });
 });

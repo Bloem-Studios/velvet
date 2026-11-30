@@ -272,9 +272,9 @@ func TestOfflineBundlePinsOverrideOperatorDefaultsAndAreChecksummed(t *testing.T
 	}
 }
 
-// The packaged media runtime is BtbN FFmpeg-Builds' static GPL build of FFmpeg
-// release/8.1, downloaded, never compiled. The Dockerfile pins exactly the lock's per-architecture
-// artifacts and checks the shipped binary against the lock's licence contract.
+// The packaged media runtime is BtbN FFmpeg-Builds' static GPL build of FFmpeg release/8.1, which
+// velvet-base downloads and checks against its copy of the lock. The server embeds the lock its code
+// and tests expect, and its image build fails unless the base ships the same pins.
 func TestContainerMediaManifestMatchesPinnedSource(t *testing.T) {
 	lock, err := os.ReadFile("../buildinfo/ffmpeg.lock.json")
 	if err != nil {
@@ -317,22 +317,14 @@ func TestContainerMediaManifestMatchesPinnedSource(t *testing.T) {
 		if artifact.URL == "" || len(artifact.SHA256) != 64 {
 			t.Fatalf("FFmpeg lock has no pinned %s artifact: %#v", architecture, artifact)
 		}
-		for _, fragment := range []string{artifact.URL, "--checksum=sha256:" + artifact.SHA256,
-			"FROM scratch AS media-download-" + architecture} {
-			if !strings.Contains(contents, fragment) {
-				t.Errorf("Dockerfile diverges from FFmpeg lock: missing %s", fragment)
-			}
-		}
 	}
 	if manifest.License != "GPL-3.0-or-later" || manifest.LicenseProfile != "gpl-compatible" || manifest.Nonfree {
-		t.Errorf("FFmpeg lock licence = %q/%q nonfree=%v, want GPL-3.0-or-later without nonfree parts",
+		t.Errorf("FFmpeg lock license = %q/%q nonfree=%v, want GPL-3.0-or-later without nonfree parts",
 			manifest.License, manifest.LicenseProfile, manifest.Nonfree)
 	}
 	if manifest.BuildRecipe.Repository != "https://github.com/BtbN/FFmpeg-Builds" || len(manifest.BuildRecipe.Commit) != 40 {
 		t.Errorf("FFmpeg lock does not pin the build recipe: %#v", manifest.BuildRecipe)
 	}
-	// Nothing on upstream FFmpeg's nonfree list ships: the lock says so, the library table agrees,
-	// and the image checks the shipped binary.
 	for _, nonfree := range []string{"libfdk_aac", "decklink", "libtls", "libnpp"} {
 		if !slices.Contains(manifest.NonfreeCheck.Absent, nonfree) {
 			t.Errorf("FFmpeg lock does not record %s as absent", nonfree)
@@ -347,91 +339,29 @@ func TestContainerMediaManifestMatchesPinnedSource(t *testing.T) {
 			t.Errorf("FFmpeg lock lists nonfree library %q", library.Name)
 		}
 		if library.License == "" || library.Revision == "" {
-			t.Errorf("FFmpeg lock library %q has no licence or revision", library.Name)
+			t.Errorf("FFmpeg lock library %q has no license or revision", library.Name)
 		}
 	}
-	// Each listing is written to a file and must exit 0 (`! ffmpeg ... | grep`
-	// passed when ffmpeg failed and printed nothing), and the build configuration and listings are
-	// checked for the lock's whole absent list.
-	for _, listing := range []string{"version", "buildconf", "encoders", "decoders", "filters", "hwaccels", "devices"} {
-		if !strings.Contains(contents, `"$ffmpeg" -hide_banner -`+listing+` > /tmp/ffmpeg-`+listing) {
-			t.Errorf("Dockerfile does not keep ffmpeg -%s in a file it checks", listing)
-		}
-	}
-	for _, absent := range manifest.NonfreeCheck.Absent {
-		if !strings.Contains(contents, absent) {
-			t.Errorf("Dockerfile does not check that %s is absent", absent)
-		}
-	}
-	// Every absent entry is looked for in every listing, in its hyphen and underscore spellings
-	// (a hand-written pattern missed libnpp and cuda-nvcc).
-	const listingLoop = "for name in "
-	start := strings.Index(contents, listingLoop)
-	if start < 0 {
-		t.Fatal("Dockerfile has no listing loop over the absent entries")
-	}
-	loop, _, _ := strings.Cut(contents[start+len(listingLoop):], "; do")
-	names := strings.Fields(loop)
-	for _, absent := range manifest.NonfreeCheck.Absent {
-		for _, spelling := range []string{strings.ReplaceAll(absent, "_", "-"), strings.ReplaceAll(absent, "-", "_")} {
-			if !slices.Contains(names, spelling) {
-				t.Errorf("the listing loop does not look for %s (from absent %s)", spelling, absent)
-			}
-		}
-	}
-	if !strings.Contains(contents, `! grep -q -i -F -- "${name}" /tmp/ffmpeg-encoders /tmp/ffmpeg-decoders /tmp/ffmpeg-filters /tmp/ffmpeg-devices /tmp/ffmpeg-hwaccels || exit 1;`) {
-		t.Error("the listing loop does not search every listing file for each name")
-	}
+	// The base must ship these pins: the build compares its lock with this one, Stash parity aside,
+	// and runs its FFmpeg at the locked version.
 	for _, fragment := range []string{
-		"for flag in --enable-nonfree --enable-libfdk-aac --enable-decklink --enable-libtls --enable-libnpp --enable-cuda-nvcc; do",
-		"! grep -q -- \"${flag}\" /tmp/ffmpeg-buildconf || exit 1;",
-		"! grep -q -i -E 'fdk|decklink|libtls|_npp|cuda_nvcc' /tmp/ffmpeg-encoders /tmp/ffmpeg-decoders /tmp/ffmpeg-filters /tmp/ffmpeg-devices",
-		"grep -q -- '--disable-libfdk-aac' /tmp/ffmpeg-buildconf",
-		"grep -q '^ffmpeg version " + manifest.Version + "' /tmp/ffmpeg-version",
-		"grep -q ' png ' /tmp/ffmpeg-decoders",
-		"grep -q ' libdav1d ' /tmp/ffmpeg-decoders",
-		"grep -q ' mjpeg ' /tmp/ffmpeg-encoders",
-		"grep -q ' libx264 ' /tmp/ffmpeg-encoders",
-		"for filter in alimiter pan aformat scale zscale tonemap hwupload hwdownload scale_vaapi scale_cuda ${gpufilters}; do",
-		`amd64) hwaccels="vaapi qsv cuda"; encoders="h264_vaapi h264_qsv h264_nvenc"; gpufilters="vpp_qsv scale_qsv" ;;`,
-		"-c:v libx264 -pix_fmt yuv420p -f mp4 /tmp/encoder-smoke.mp4",
+		"COPY internal/buildinfo/ffmpeg.lock.json /tmp/ffmpeg.lock.json",
+		"pins='del(.artifacts[].stashParity)'",
+		`jq -S "$pins" /tmp/ffmpeg.lock.json > /tmp/expected.json`,
+		`jq -S "$pins" /rootfs/usr/share/velvet/ffmpeg.lock.json > /tmp/base.json`,
+		"cmp -s /tmp/expected.json /tmp/base.json || {",
+		`grep -q "^ffmpeg version $(jq -r .version /tmp/ffmpeg.lock.json)"`,
 		"LIBVA_DRIVERS_PATH=/opt/velvet-media/dri",
 		"VELVET_FFMPEG_PATH=/opt/velvet-media/bin/ffmpeg",
 		"VELVET_FFPROBE_PATH=/opt/velvet-media/bin/ffprobe",
 	} {
 		if !strings.Contains(contents, fragment) {
-			t.Errorf("Dockerfile diverges from FFmpeg lock: missing %s", fragment)
+			t.Errorf("Dockerfile does not hold the base to the FFmpeg lock: missing %s", fragment)
 		}
 	}
-	// The image's GPU runtimes and the record of every package copied with them
-	// (scripts/runtime-rootfs.sh, which the runtime-libraries stage runs).
-	rootfs := string(mustRead(t, "../../scripts/runtime-rootfs.sh"))
-	for _, fragment := range []string{
-		// Intel's stack is built from source (intel_media_stack_contract_test.go); Debian's
-		// GPU packages are Mesa's alone.
-		`amd64) gpu="mesa-va-drivers" ;;`,
-		`arm64) gpu="mesa-va-drivers" ;;`,
-		"dpkg-query -W -f '${Package}=${Version}\\n' \"$package\"",
-		`>"$out/usr/share/velvet/runtime-packages.txt"`,
-		// LIBVA_DRIVERS_PATH is one directory: Mesa's drivers linked in, iHD beside them.
-		`ln -s "$driver" "$out$built/dri/$(basename "$driver")"`,
-	} {
-		if !strings.Contains(rootfs, fragment) {
-			t.Errorf("runtime-rootfs.sh diverges from the media runtime: missing %s", fragment)
-		}
-	}
-	// FFmpeg is never compiled in the image, and VAAPI picks each device's own driver.
-	for _, forbidden := range []string{"AS media-build", "./configure", "ffmpeg-8.1.2", "LIBVA_DRIVER_NAME"} {
-		if strings.Contains(contents, forbidden) {
-			t.Errorf("Dockerfile still contains %q", forbidden)
-		}
-	}
-	// The media-download stage is picked by FROM media-download-${TARGETARCH}. BuildKit already defines
-	// TARGETARCH in the global scope; under dockerfile:1.7 a bare global ARG TARGETARCH redefines it as
-	// empty, and the build fails with `failed to parse stage name "media-download-"`.
-	globalScope, _, _ := strings.Cut(contents, "\nFROM ")
-	if strings.Contains(globalScope, "ARG TARGETARCH") {
-		t.Errorf("Dockerfile redeclares TARGETARCH before its first FROM, which empties it in FROM media-download-${TARGETARCH}")
+	// VAAPI picks each device's own driver.
+	if strings.Contains(contents, "LIBVA_DRIVER_NAME") {
+		t.Error("Dockerfile forces a VA-API driver")
 	}
 	previousPackageType := buildinfo.PackageType
 	buildinfo.PackageType = "container"

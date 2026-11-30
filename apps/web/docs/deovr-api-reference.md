@@ -4,7 +4,8 @@ What the Web gateway's DeoVR adapter (`/deovr`) serves, and which DeoVR JSON fie
 Written from the code in `src/modules/webxr/server/deovr-*.js` and `immersive-playback.js`
 (2026-11-13).
 
-Route naming: `/deovr` is the DeoVR JSON adapter, used by the DeoVR app; it needs nothing extra.
+Route naming: `/deovr` is the DeoVR JSON adapter, used by the DeoVR app. It is off unless Web has
+`VR_ENABLED=true` and `VELVET_SERVER_CATALOG_TOKEN`.
 See [`vr-route-surfaces.md`](./vr-route-surfaces.md).
 
 ## Where the field names come from
@@ -66,7 +67,8 @@ DeoVR's JSON format is checked against two sources. Nothing that neither of them
   Referer header never carries a grant or a query credential elsewhere. Logs never show a grant:
   the gateway logger redacts every bearer path segment listed in
   `src/server/bearer-path-segments.js` (`/deovr/m/<grant>/`, Core's
-  `/api/v1/playback-grants/<grant>/` and `/api/v1/external-playback/<grantId>`), and query
+  `/api/v1/playback-grants/<grant>/`, `/api/v1/external-playback/<grantId>` and
+  `/api/v1/timed-action-links/<token>/`), and query
   credentials (`token`, `playSessionId`, `grant`); the Hub writes no request query to the console. Scene media
   (the original, HLS, scripts) lasts the scene's duration plus 30 minutes, at most 6 hours; artwork and preview
   grants last 6 hours. Every media request checks the credential with Velvet Server again and
@@ -227,8 +229,7 @@ modes:
 | `flat`      | a flat mono film                 | the film natively                                                   | `flat`, `off`                        |
 | `mono`      | right-eye-first stereo           | a derived 2D picture of one eye (`derived_2d`, `flatEyeMode: left`) | `flat`, `stereoMode: off`, no `is3d` |
 
-DeoVR has no eye-order field, so a right-eye-first scene plays one eye, never swapped (owner
-decision, 2026-11-13; a later slice adds an eye-swap transcode). It has no direct original, since
+DeoVR has no eye-order field, so a right-eye-first scene plays one eye, never swapped. It has no direct original, since
 the packed original would show both eyes side by side. Core's 2D picture crops the eye asked
 for from the presentation's stored eye regions, so `flatEyeMode: left` shows the viewer's left
 eye whichever half it is stored in (the right half of a right-eye-first side-by-side frame), the
@@ -292,7 +293,7 @@ arrive at, since Core keeps the file's own rate:
   background pause, and never holding up the read. The first open is fitted at the conservative
   rate; once the probe has stored the rate, the next video JSON is fitted at it, so a constant-rate
   file copies again at its full size. The account is the DeoVR viewer's owner: the gateway reads
-  the scene with `Velvet-Acting-Account` (the SHA-256 of the owner id), and Core believes that
+  the scene with `Velvet-Acting-Account` (the owner's `accountId`, sent unchanged), and Core believes that
   header only from the gateway's own service tokens (the bootstrap device token it reads the
   catalog with, and the protocol service token). From anyone else it is ignored and the caller's
   own account is used, so a viewer cannot spend another's share. The 300 overall holds either way.

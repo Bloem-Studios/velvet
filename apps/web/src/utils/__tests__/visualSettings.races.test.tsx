@@ -812,7 +812,7 @@ describe('a settings change never carries another account’s state', () => {
   );
 
   it('a request whose account changed during an await is never sent, even where Request rejects an aborted signal', async () => {
-    // Some browsers' Request rejects an aborted signal; that must not send it unsignalled.
+    // Some browsers' Request rejects an aborted signal; that must not send it unsignaled.
     const NativeRequest = Request;
     vi.stubGlobal(
       'Request',
@@ -1299,7 +1299,7 @@ describe('the display replays outstanding changes over confirmed settings', () =
     }
   );
 
-  it('a not-saved notice belongs to its document: another document’s save keeps it, its own acknowledgement clears it', async () => {
+  it('a not-saved notice belongs to its document: another document’s save keeps it, its own acknowledgment clears it', async () => {
     core.write(alice.id, withTags('x'));
     await signIn(alice, { journal: true });
     core.contendApplies = true;

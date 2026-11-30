@@ -596,7 +596,7 @@ func TestCancelledUnchangedScanResumesWithoutLosingUnchangedFiles(t *testing.T) 
 		}
 		writeScanFile(t, library.root, "Scenes/zeta.mp4", "zeta video bytes")
 
-		// The new file blocks in hashing so the scan is cancelled mid-verification.
+		// The new file blocks in hashing so the scan is canceled mid-verification.
 		blocked := New(fixture.db)
 		blocked.workerCount = 1
 		blocked.batchSize = 1
@@ -640,7 +640,7 @@ func TestCancelledUnchangedScanResumesWithoutLosingUnchangedFiles(t *testing.T) 
 		}
 		cancelled, err := fixture.db.GetScanJob(ctx, library.id, job.ID)
 		if err != nil || cancelled.Status != storage.ScanJobCancelled || cancelled.Phase != storage.ScanPhaseVerifying {
-			t.Fatalf("cancelled scan = %#v %v", cancelled, err)
+			t.Fatalf("canceled scan = %#v %v", cancelled, err)
 		}
 
 		resumed := newCountingScanner(fixture.db)

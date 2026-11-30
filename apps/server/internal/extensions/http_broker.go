@@ -60,13 +60,17 @@ func (registry *Registry) beginHTTPBrokerInvocation(ctx context.Context, item In
 		AllowedMethods: declaration.AllowedMethods,
 		MaxRequests:    declaration.MaxRequests, MaxRequestBytes: declaration.MaxRequestBytes,
 		MaxResponseBytes: declaration.MaxResponseBytes, Timeout: time.Duration(declaration.TimeoutSeconds) * time.Second,
-		MaxRedirects: declaration.MaxRedirects}
+		MaxRedirects: declaration.MaxRedirects, MinRequestIntervals: declaration.MinRequestIntervals()}
 	if options != nil {
 		policy.Credentials = options.credentials
 		// Provider hosts reach the broker only for a manifest that declares
 		// them; every other extension keeps its exact manifest hosts.
 		if declaration.ProviderEndpointHosts {
 			policy.ProviderHosts = options.providerHosts
+		}
+		if declaration.AdministratorBaseURL {
+			policy.ProviderBaseURL = options.providerBaseURL
+			policy.ProviderBaseURLLocalNetwork = declaration.AdministratorBaseURLLocalNetwork && options.providerBaseURLLocal
 		}
 		if options.maxRequests > 0 && options.maxRequests < policy.MaxRequests {
 			policy.MaxRequests = options.maxRequests

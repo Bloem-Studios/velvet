@@ -62,7 +62,7 @@ func requireSharedScanAgreement(t *testing.T, fixture scanDatabase, label string
 		default:
 			t.Fatalf("%s: unexpected shared event %#v", label, event)
 		}
-		// Once cancellation is requested the shared job stays cancelling.
+		// Once cancellation is requested the shared job stays canceling.
 		if want := map[bool]storage.JobStatus{false: storage.JobRunning, true: storage.JobCancelling}[cancelling]; event.Status != want {
 			t.Fatalf("%s: shared event %#v, want status %s", label, event, want)
 		}
@@ -106,7 +106,7 @@ func TestScanLifecyclesKeepTheSharedJobInAgreement(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		// A scan cancelled while hashing, then resumed by the next scan.
+		// A scan canceled while hashing, then resumed by the next scan.
 		writeScanFile(t, library.root, "Scenes/zeta.mp4", "zeta video bytes")
 		blockedRepository := &progressCountingRepository{Database: fixture.db}
 		blocked := New(blockedRepository)
@@ -138,7 +138,7 @@ func TestScanLifecyclesKeepTheSharedJobInAgreement(t *testing.T) {
 		}
 		cancelled, err := fixture.db.GetScanJob(ctx, library.id, job.ID)
 		if err != nil || cancelled.Status != storage.ScanJobCancelled {
-			t.Fatalf("cancelled scan = %#v %v", cancelled, err)
+			t.Fatalf("canceled scan = %#v %v", cancelled, err)
 		}
 		requireSharedScanAgreement(t, fixture, "cancelled", cancelled, blockedRepository.count(), writes(job.ID))
 

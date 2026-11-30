@@ -228,7 +228,7 @@ func (handler *Handler) cancelJob(response http.ResponseWriter, request *http.Re
 }
 
 // cancelSharedScanJob cancels a library scan's shared job through the scan that
-// owns it, so the scan stops and both records end cancelled, and returns the
+// owns it, so the scan stops and both records end canceled, and returns the
 // shared job as the cancellation left it.
 func (handler *Handler) cancelSharedScanJob(ctx context.Context, libraryID, jobID string) (storage.Job, error) {
 	if _, err := handler.libraryScans.Cancel(ctx, libraryID, jobID); errors.Is(err, storage.ErrScanJobNotFound) {

@@ -10,7 +10,7 @@ import (
 
 func TestFixtureSmokePinsDisposablePathsOverInheritedProductionSettings(t *testing.T) {
 	root := t.TempDir()
-	profile := filepath.Join(root, "deploy", "rc")
+	profile := filepath.Join(root, "deploy", "compose")
 	media := filepath.Join(root, "synthetic")
 	bin := filepath.Join(root, "bin")
 	for _, path := range []string{profile, media, bin, filepath.Join(root, "apps", "server")} {
@@ -24,7 +24,7 @@ func TestFixtureSmokePinsDisposablePathsOverInheritedProductionSettings(t *testi
 			t.Fatal(err)
 		}
 	}
-	script, err := os.ReadFile("../../../../deploy/rc/run-smoke.sh")
+	script, err := os.ReadFile("../../../../deploy/compose/run-smoke.sh")
 	if err != nil {
 		t.Fatal(err)
 	}

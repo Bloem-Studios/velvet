@@ -1,0 +1,13 @@
+# Exceptions to the release vulnerability gate for velvet-base, the server image's base in
+# scripts/deps/third-party-images.txt, and for no other image (scripts/deps/trivy-scan.sh scans each
+# listed image with only its own exceptions file). The server image ships the same packages, so an
+# entry here matches one in apps/server/.trivyignore.yaml. An entry follows the rules in
+# scripts/deps/trivyignore/postgres.yaml's header.
+vulnerabilities:
+  - id: CVE-2026-6653
+    expired_at: 2026-12-18
+    statement: >-
+      libxml2 denial of service. Debian trixie has no fixed libxml2 yet (status: affected). The
+      package is in the image only as a dependency of libllvm19, which mesa-va-drivers needs for
+      AMD VAAPI; Mesa uses LLVM to compile GPU shaders and never parses XML with it, and Velvet
+      passes no XML to it. Remove this entry once Debian ships a fixed libxml2.

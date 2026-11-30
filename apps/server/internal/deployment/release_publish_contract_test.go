@@ -74,7 +74,8 @@ func TestReleasePublishesOnlyTheScannedImagesOfBothArchitectures(t *testing.T) {
 		"sha256sum --check --strict velvet-release-scanned.sha256",
 		`skopeo copy --all --preserve-digests`,
 		`"oci-archive:$archive"`,
-		`[ "$PRERELEASE" = true ] || tags+=(--tag "$repository:latest")`,
+		`sh scripts/release/channel-tags.sh "$RELEASE_VERSION"`,
+		`for channel in $CHANNEL_TAGS; do tags+=(--tag "$repository:$channel"); done`,
 		`flags+=(--prerelease --latest=false)`,
 		"gh release create \"$RELEASE_VERSION\" --repo \"$GITHUB_REPOSITORY\"",
 		`oci-archive.sh" sbom`,
@@ -83,6 +84,9 @@ func TestReleasePublishesOnlyTheScannedImagesOfBothArchitectures(t *testing.T) {
 		if !strings.Contains(all, required) {
 			t.Errorf("the publish job is missing %q", required)
 		}
+	}
+	if strings.Contains(all, `$repository:latest`) {
+		t.Error("the publish job tags latest itself; channel-tags.sh decides the moving tags")
 	}
 	for _, forbidden := range []string{"build-push-action", "docker build ", "docker buildx build", "secrets."} {
 		if strings.Contains(all, forbidden) {

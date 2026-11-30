@@ -41,6 +41,10 @@ original keyframe spacing. The first finite snapshot is probed before publicatio
 and resource requests can succeed while the session remains `running`; `425` means no playable
 snapshot exists yet. Native clients should test the master URL, not wait for `status=ready`.
 Playlists explicitly start at zero, and grow until the final verified package gains `ENDLIST`.
+For scrub thumbnails in system players, the master also lists an I-frame playlist
+(`EXT-X-I-FRAME-STREAM-INF`) of byte ranges over each segment's leading keyframe. It needs no extra
+encode, grows with the media playlist, and covers AVC and HEVC. If a segment cannot be parsed, the
+master omits it.
 Seeking beyond produced media still waits for encoding. Cold source hashing, encoder throughput,
 storage speed and existing keyframe spacing remain real startup limits.
 

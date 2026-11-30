@@ -23,7 +23,7 @@ import {
   type CatalogImageList,
 } from '../../platform/velvet/imageGallerySdk';
 
-// The shared browse-and-curate behaviour of the Images and Galleries pages: the paged list
+// The shared browse-and-curate behavior of the Images and Galleries pages: the paged list
 // read, the bulk selection (capped at what one server bulk edit accepts), the bulk description
 // edit, and which reads a write refreshes.
 

@@ -2,7 +2,7 @@
 
 ## Production (read-only)
 
-Run `node deploy/rc/smoke.mjs` with `SMOKE_BASE_URL`, `SMOKE_SCENE_ID`, and optionally
+Run `node deploy/compose/smoke.mjs` with `SMOKE_BASE_URL`, `SMOKE_SCENE_ID`, and optionally
 `SMOKE_LIBRARY_ID` and `SMOKE_AUTH_COOKIE` supplied through the environment. Choose an existing
 scene with ready artwork and available media. The default mode only GETs `/healthz`, the scene,
 its artwork and the first 64 KiB of its original rendition. It validates image signatures, content
@@ -17,7 +17,7 @@ of silently generating replacements. Direct-original checks need download permis
 
 ## Disposable fixture workflow
 
-`deploy/rc/run-smoke.sh` requires `SMOKE_FIXTURE_MEDIA_PATH` pointing to a dedicated directory
+`deploy/compose/run-smoke.sh` requires `SMOKE_FIXTURE_MEDIA_PATH` pointing to a dedicated directory
 containing only synthetic/rights-cleared video and a `.velvet-smoke-fixture` marker. Do not point this
 at a customer's library. It overrides the media mount, uses a fresh temporary data root and unique
 Compose project, then removes only those disposable resources on exit.
@@ -35,7 +35,6 @@ Failed fixture runs are safely disposable; no automatic restoration of productio
 
 ## Proof and rollout
 
-Record commit, schema version, tests, image tags and checks run. This change adds scan counter columns;
-take and verify a catalog backup before deployment. Older servers reject the newer schema: rollback
-requires a compatible build or an explicitly approved backup restore, never an in-place blind downgrade.
-Local synthetic tests do not constitute a production deployment or a passed Docker/browser smoke run.
+Record commit, schema version, tests, image tags and checks run. Take and verify a catalog backup
+before a schema upgrade. Older servers reject the newer schema: rollback requires a compatible build
+or an explicitly approved backup restore, never an in-place blind downgrade.

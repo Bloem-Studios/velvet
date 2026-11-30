@@ -32,7 +32,7 @@ export const getEyeColorOptions = (): FilterOption[] => [
   { value: 'Brown', label: t`Brown` },
   { value: 'Green', label: t`Green` },
   { value: 'Hazel', label: t`Hazel` },
-  { value: 'Grey', label: t`Grey` },
+  { value: 'Grey', label: t`Gray` },
   { value: 'Amber', label: t`Amber` },
   { value: 'Black', label: t`Black` },
 ];
@@ -43,7 +43,7 @@ export const getHairColorOptions = (): FilterOption[] => [
   { value: 'Brown', label: t`Brown` },
   { value: 'Red', label: t`Red` },
   { value: 'Auburn', label: t`Auburn` },
-  { value: 'Grey', label: t`Grey` },
+  { value: 'Grey', label: t`Gray` },
   { value: 'White', label: t`White` },
   { value: 'Bald', label: t`Bald` },
 ];

@@ -51,7 +51,7 @@ func (evidence ClearEvidence) NeverCleared(category string) bool {
 // same order as publication); it must not restore owned data or settle a
 // restore itself.
 func (registry *Registry) HoldUserDataRestores(ctx context.Context, fn func() error) error {
-	// The wait honours ctx: a handoff being shut down stops waiting for a
+	// The wait honors ctx: a handoff being shut down stops waiting for a
 	// restore or an advance.
 	if err := lockContext(ctx, &registry.clearGenerationsMu); err != nil {
 		return err

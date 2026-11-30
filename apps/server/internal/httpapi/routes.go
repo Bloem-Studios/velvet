@@ -22,7 +22,7 @@ const (
 	readImages
 	readGalleries
 	writeCatalog
-	// triggerScan is the Whisparr delivery route's dedicated automation scope.
+	// triggerScan is the library-change webhook's dedicated automation scope.
 	triggerScan
 	useExtension
 	downloadOriginal
@@ -154,6 +154,9 @@ func (handler *Handler) routeTable() []route {
 		{get, "/api/v1/clips", handler.listClips, readCatalog, versioned},
 		{put, "/api/v1/clips/{clipId}", handler.putClip, readCatalog, versioned},
 		{del, "/api/v1/clips/{clipId}", handler.deleteClip, readCatalog, versioned},
+		{get, "/api/v1/timed-action-choices/{sceneId}", handler.getTimedActionChoices, readCatalog, versioned},
+		{put, "/api/v1/timed-action-choices/{sceneId}/{axis}", handler.putTimedActionChoice, readCatalog, versioned},
+		{del, "/api/v1/timed-action-choices/{sceneId}/{axis}", handler.deleteTimedActionChoice, readCatalog, versioned},
 		{get, "/api/v1/history", handler.listViewingHistory, readCatalog, versioned},
 		{del, "/api/v1/history", handler.clearViewingHistory, readCatalog, versioned},
 		{put, "/api/v1/history/{sceneId}", handler.recordViewingHistory, readCatalog, versioned},
@@ -217,6 +220,9 @@ func (handler *Handler) routeTable() []route {
 		{head, "/api/v1/playback-sessions/{sessionId}/resources/{resourceId}", handler.servePlaybackResource, readCatalog, versioned},
 		{del, "/api/v1/playback-sessions/{sessionId}", handler.revokePlaybackSession, readCatalog, versioned},
 		{post, "/api/v1/playback-sessions/{sessionId}/activity", handler.recordPlaybackActivity, readCatalog, versioned},
+		{post, "/api/v1/playback-sessions/{sessionId}/resources/{resourceId}/device-link", handler.createTimedActionLink, readCatalog, versioned},
+		{get, "/api/v1/timed-action-links/{token}/{file}", handler.serveTimedActionLink, selfAuthenticated, unversioned},
+		{head, "/api/v1/timed-action-links/{token}/{file}", handler.serveTimedActionLink, selfAuthenticated, unversioned},
 		{get, "/api/v1/scenes/{sceneId}/renditions/{renditionId}/original", handler.serveRenditionOriginal, downloadOriginal, unversioned},
 		{head, "/api/v1/scenes/{sceneId}/renditions/{renditionId}/original", handler.serveRenditionOriginal, downloadOriginal, unversioned},
 		{get, "/api/v1/scenes/{sceneId}/renditions/{renditionId}/media", handler.serveRenditionMedia, readCatalog, unversioned},
@@ -312,7 +318,9 @@ func (handler *Handler) routeTable() []route {
 		{post, "/api/v1/libraries/{libraryId}/dedupe/candidates/{candidateId}/review", handler.reviewDedupeCandidate, administer, unversioned},
 		{get, "/api/v1/libraries/{libraryId}/dedupe/candidates/{candidateId}/decisions", handler.listDedupeDecisions, administer, unversioned},
 		{post, "/api/v1/libraries/{libraryId}/jobs/synthetic-media", handler.startSyntheticMediaJob, administer, unversioned},
-		{post, "/api/v1/libraries/{libraryId}/webhooks/whisparr", handler.receiveWhisparrWebhook, triggerScan, unversioned},
+		{post, "/api/v1/libraries/{libraryId}/webhooks/library-change", handler.receiveLibraryChangeWebhook, triggerScan, unversioned},
+		// Deprecated alias for *arr senders; removed after one release.
+		{post, "/api/v1/libraries/{libraryId}/webhooks/whisparr", handler.receiveDeprecatedArrWebhook, triggerScan, unversioned},
 		{post, "/api/v1/libraries/{libraryId}/generated-assets/thumbnails", handler.startThumbnailGeneration, administer, unversioned},
 		{post, "/api/v1/libraries/{libraryId}/generated-assets/clips", handler.startClipGeneration, administer, unversioned},
 		{post, "/api/v1/libraries/{libraryId}/generated-assets/seek", handler.startSeekAssetGeneration, administer, unversioned},

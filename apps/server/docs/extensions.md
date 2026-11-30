@@ -134,7 +134,7 @@ to two minutes.
 (ignored by Git except `.gitkeep`) with the velvet-plugins packaging code. It fails when a
 bundled plugin has no released manifest yet. The Dockerfile's `plugins-bundle` stage runs it when
 the build is given a velvet-plugins checkout as a named context
-(`docker build --build-context velvet-plugins=<checkout> ...`; `deploy/rc/build-local-images.sh`
+(`docker build --build-context velvet-plugins=<checkout> ...`; `deploy/compose/build-local-images.sh`
 passes the committed checkout named by `VELVET_PLUGINS_REPO`, the sibling `../velvet-plugins` by
 default, and builds with `BUNDLED_PLUGINS=optional` when there is none) and the production image copies the result. Because the upgrade migration moves TMDB and
 stash-box providers onto these plugins, the production target fails to build unless the bundle
@@ -174,8 +174,8 @@ A disabled source cannot supply an installation. Every install, update or downgr
 
 `POST /api/v1/extensions` remains the manual fallback. The request is
 `{package: <envelope>, acknowledgeUnlistedSource: true}`. The existing manual update operation,
-`PUT /api/v1/extensions/{extensionId}`, requires the same acknowledgement.
-Without acknowledgement Velvet returns HTTP 400 with
+`PUT /api/v1/extensions/{extensionId}`, requires the same acknowledgment.
+Without acknowledgment Velvet returns HTTP 400 with
 `extension_unlisted_source_acknowledgement_required`.
 
 The envelope retains `manifest`, base64 `executable`, and `digest`. The digest is SHA-256 over the
@@ -233,7 +233,7 @@ standard input/output. The pure-Go WASI runtime exposes no network and mounts on
 workspace at `/data`; the package is compiled before invocation and is not mounted into the guest.
 Invocation has a context deadline, shared per-extension concurrency limit, memory limit, response
 limit, cancellation, and a complete owned-storage quota check before the workspace is atomically
-published. Failed, cancelled, or oversized workspaces are discarded. The extension contract exposes
+published. Failed, canceled, or oversized workspaces are discarded. The extension contract exposes
 no SQL connection, arbitrary SQL command, database filename, host token, component monkey-patching,
 native-client JavaScript injection, or unrestricted API-key query parameter. Production operators
 should additionally keep the server container's normal read-only media and least-privilege runtime
@@ -299,7 +299,7 @@ the missing events cannot be replayed from its queue.
 
 An administrator can resolve the gap through the Plugins page or
 `POST /api/v1/extensions/{extensionId}/events/gap/resolve` with the recorded digest and explicit
-acknowledgement. This discards that subscriber's pending and dead-letter files, records their counts
+acknowledgment. This discards that subscriber's pending and dead-letter files, records their counts
 and resolution time, and allows future events to queue. It cannot replay skipped events. A crash
 during resolution leaves the subscriber quarantined and the same request can be retried. The most
 recent resolved gap stays visible until a later gap replaces it. Disabling or upgrading a plugin
@@ -358,6 +358,10 @@ account's map, Core checks it strictly (the write's own category, a whole limit 
 `userdata.ErrLimitReached`, and answers 409 `clip_limit_reached` (`saved_search_limit_reached`). An `ok:false` answer
 stays unavailability (503 `user_data_unavailable`), so a full collection never reads as user data being gone.
 
+`home-rails.v9` (user-data 0.7.0) adds `get_timed_action_choices`, `put_timed_action_choice`, and
+`delete_timed_action_choice`. Choices share the `settings` clear generation, leaving the twelve-key
+map unchanged. Clearing settings deletes choices. Reads and puts require the scene in Account Scope.
+
 Each user-data category has a clear generation, a counter the plugin bumps when the category is cleared
 : `resume`, `scene_favorites`, `entity_favorites.performers`, `entity_favorites.studios`,
 `entity_favorites.tags`, `playlists`, `history`, `settings`, `recommendation_feedback` and
@@ -391,7 +395,7 @@ no later attempt can bring a cleared category back. Each account is one snapshot
 plugin's data off (the restore-publication lock, taken before the workspace lock as publication does) from
 its evidence read through its last import, so no restore can publish older counters, or a tombstone without
 counters, in between. A restore reads its whole upload before it takes that lock, and waiting for the
-lock (the handoff's or a restore's) stops when its context is cancelled, so a slow upload never holds the
+lock (the handoff's or a restore's) stops when its context is canceled, so a slow upload never holds the
 handoff up and shutting the handoff down never waits for a restore. If the map still cannot be read
 because the counters are lost, Core reads the evidence again and drops the rows rather than failing. At most three attempts per account; the handoff then fails
 for a later retry. `ok: false` from the import itself fails as before. Core never sends the legacy `state` resource's
@@ -491,7 +495,7 @@ journal token identifies exact evidence bytes; it is not a credential. Enable, a
 owned-data export/import and either uninstall choice remain fenced while a journal entry exists,
 including a dangling symlink. Package-only backup export remains available.
 
-Administration → Plugins offers **Abort unfinished invocation** with an explicit acknowledgement.
+Administration → Plugins offers **Abort unfinished invocation** with an explicit acknowledgment.
 The equivalent v1 command is `POST /api/v1/extensions/{extensionId}/invocation/abort` with
 `expectedDigest`, the exact listed `expectedUpdatedAt`, `journalToken`, and
 `acknowledgePreservedEffects: true`. Refresh and review after busy/conflict responses. Abort requires

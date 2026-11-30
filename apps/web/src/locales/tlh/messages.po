@@ -58,11 +58,11 @@ msgstr " (wIv wa'DIch)"
 msgid ", {0}, opens in a new tab"
 msgstr ", {0}, Web naw'wI' navHom chu'Daq poSmoHlu'"
 
-#: src/app/pages/sceneDetailSections.tsx:148
+#: src/app/pages/sceneDetailSections.tsx:149
 msgid ", choose a version"
 msgstr ", Segh yIwIv"
 
-#: src/app/pages/sceneDetailSections.tsx:222
+#: src/app/pages/sceneDetailSections.tsx:223
 msgid ", jump to {time}"
 msgstr ", {time}Daq yIjaH"
 
@@ -78,7 +78,7 @@ msgstr "· B:"
 msgid "”? This action cannot be undone."
 msgstr "”? mIwvam Dachenqa'moHlaHbe'."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:708
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:709
 #: src/components/problemReports/ProblemReportDialog.tsx:307
 msgid "(optional)"
 msgstr "(bIneHchugh)"
@@ -88,7 +88,7 @@ msgid "(quarantined)"
 msgstr "(mobmoHlu'ta')"
 
 #. placeholder {0}: track.actionCount
-#: src/app/pages/CanonicalSceneDetail.tsx:506
+#: src/app/pages/CanonicalSceneDetail.tsx:510
 msgid "{0, plural, one {# action} other {# actions}}"
 msgstr "{0, plural, one {# mIw} other {# mIwmey}}"
 
@@ -222,7 +222,7 @@ msgstr "{0, plural, one {HaSta ngu'meH ngoq ghajbe'bogh # HaStavaD ngoq chenmoHm
 
 #. placeholder {0}: data?.failed ?? 0
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:64
-msgid "{0, plural, one {Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?}}"
+msgid "{0, plural, one {Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?} other {Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?}}"
 msgstr "{0, plural, one {QapHa'ta'bogh # HaSta ngu'meH ngoq Qu' tetlhDaq Dachelqa' DaneH'a'? qIlta'bogh Qu', pat nIDqa'meH veH juSta'bogh Qu' ghap yIchel je.} other {QapHa'ta'bogh # HaSta ngu'meH ngoq Qu'mey tetlhDaq Dachelqa' DaneH'a'? qIlta'bogh Qu'mey, pat nIDqa'meH veH juSta'bogh Qu'mey je tIchel.}}"
 
 #. placeholder {0}: detail.serverRedactions
@@ -231,12 +231,12 @@ msgid "{0, plural, one {The server removed # item the app should have removed: a
 msgstr "{0, plural, one {# Doch teqta' turwI'. Dochvetlh teqnISpu' mIw. mIw Qagh tI'nISlu'.} other {# Dochmey teqta' turwI'. Dochmeyvetlh teqnISpu' mIw. mIw Qagh tI'nISlu'.}}"
 
 #. placeholder {0}: scene.title
-#: src/app/pages/CanonicalSceneDetail.tsx:1595
+#: src/app/pages/CanonicalSceneDetail.tsx:1602
 msgid "{0} artwork hidden"
 msgstr "{0} mIllogh So'ta'"
 
 #. placeholder {0}: scene.title
-#: src/app/pages/CanonicalSceneDetail.tsx:1596
+#: src/app/pages/CanonicalSceneDetail.tsx:1603
 msgid "{0} artwork unavailable"
 msgstr "{0} mIllogh SuqlaHbe'"
 
@@ -257,7 +257,7 @@ msgstr "{0} 'ay'mey"
 #: src/app/pages/CanonicalEntityDetail.tsx:602
 #: src/app/pages/CanonicalEntityDetail.tsx:609
 #: src/app/pages/CanonicalEntityDetail.tsx:621
-#: src/app/pages/CanonicalSceneDetail.tsx:1607
+#: src/app/pages/CanonicalSceneDetail.tsx:1614
 #: src/components/CanonicalSceneCard.tsx:277
 msgid "{0} cover"
 msgstr "{0} yuvtlhe'"
@@ -379,7 +379,7 @@ msgid "{0} selected"
 msgstr "{0} wIvta'lu'"
 
 #. placeholder {0}: scene.title
-#: src/app/pages/CanonicalSceneDetail.tsx:1608
+#: src/app/pages/CanonicalSceneDetail.tsx:1615
 #: src/components/CanonicalSceneCard.tsx:277
 msgid "{0} still"
 msgstr "{0} mIllogh"
@@ -488,15 +488,7 @@ msgstr "QapHa' {failed} Qu'mey 'ej naDev nIDqa'lu'be'. HaSta 'ay'meychajDaq tInI
 msgid "{failedCount} failed in the last 24 hours"
 msgstr "qaStaHvIS 24 rep vorgh, QapHa' {failedCount} Qu'mey"
 
-#: src/modules/haptics/components/HapticSettings.tsx:57
-msgid "{HANDY_DEVICE_NAME} connected."
-msgstr "rar {HANDY_DEVICE_NAME}."
-
-#: src/modules/haptics/components/HapticSettings.tsx:114
-msgid "{HANDY_DEVICE_NAME} connection key"
-msgstr "{HANDY_DEVICE_NAME} rarmeH ngoq"
-
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:147
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:148
 msgid "{held, plural, one {{name} holds # scene cover until its plugin is ready.} other {{name} holds # scene covers until its plugin is ready.}}"
 msgstr "{held, plural, one {De' chelmeH mIwDaj ghuHpa', # HaSta 'ay' 'oSmeH mIllogh poltaH {name}.} other {De' chelmeH mIwDaj ghuHpa', # HaSta 'ay'mey 'oSmeH mIlloghmey poltaH {name}.}}"
 
@@ -546,7 +538,7 @@ msgid "{label}: matches the proposed record ({value})"
 msgstr "{label}: qonta'ghach chup rap ({value})"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:108
-msgid "{libraryName} scan cancelled"
+msgid "{libraryName} scan canceled"
 msgstr "{libraryName} nejmeH Qu' qIllu'ta'"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:104
@@ -560,22 +552,6 @@ msgstr "{libraryName} nejmeH Qu' rIntaH, 'ach qaS Qaghmey"
 #: src/app/pages/admin/LibraryScanAdmin.tsx:98
 msgid "{libraryName} scan queued"
 msgstr "{libraryName} nejmeH Qu' tetlhDaq chellu'ta'"
-
-#: src/modules/haptics/components/HapticSettings.tsx:77
-msgid "{LOVENSE_DEVICE_NAME} connected."
-msgstr "rar {LOVENSE_DEVICE_NAME}."
-
-#: src/modules/haptics/components/HapticSettings.tsx:148
-msgid "{LOVENSE_DEVICE_NAME} HTTPS port"
-msgstr "{LOVENSE_DEVICE_NAME} HTTPS lojmIt mI'"
-
-#: src/modules/haptics/components/HapticSettings.tsx:137
-msgid "{LOVENSE_DEVICE_NAME} local address"
-msgstr "{LOVENSE_DEVICE_NAME} jan Quv"
-
-#: src/modules/haptics/components/HapticSettings.tsx:164
-msgid "{LOVENSE_DEVICE_NAME} toys"
-msgstr "{LOVENSE_DEVICE_NAME} janmey"
 
 #: src/platform/admin/metadataRefreshReasons.ts:55
 msgid "{minutes, plural, one {{providerName} is limiting requests. Try again in # minute.} other {{providerName} is limiting requests. Try again in # minutes.}}"
@@ -657,7 +633,7 @@ msgstr "{provider} ID vIHmoHmeH chup"
 msgid "{provider} person"
 msgstr "{provider} ghot"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:433
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:434
 msgid "{providerName} can search your existing scenes for matches now, or leave it to future scans."
 msgstr "DaH HaSta 'ay'meylIj nejlaH {providerName}. De' rap SammeH nej. nejmeH Qu' DataghmoHbe'chugh, De'ghom nejqa'DI' pat, De' rap nej Hal."
 
@@ -718,19 +694,19 @@ msgstr "{totalDuration} Hoch; {remainingDuration} ratlh"
 msgid "{remainingMinutes} min remaining of {totalDuration}"
 msgstr "{totalDuration} Hoch; {remainingMinutes} tup ratlh"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:175
 msgid "{role} · approved"
 msgstr "{role} · lajlu'ta'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:176
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:177
 msgid "{role} · approved by {approver}"
 msgstr "{role} · lajta' {approver}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:174
 msgid "{role} · not approved"
 msgstr "{role} · lajlu'be'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:173
 msgid "{role} · partially approved"
 msgstr "{role} · 'op lajlu'ta'"
 
@@ -1051,7 +1027,7 @@ msgstr "Do motlhmo' chaq {minutes} tup poQlu'"
 msgid "About this performer"
 msgstr "DawI'vam DelmeH De'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1789
+#: src/app/pages/CanonicalSceneDetail.tsx:1798
 msgid "About this scene"
 msgstr "HaSta 'ay'vam De'"
 
@@ -1194,7 +1170,7 @@ msgstr "ghom yIchel"
 msgid "Add performer"
 msgstr "DawI' yIchel"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1213
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1214
 msgid "Add provider"
 msgstr "De' Hal yIchel"
 
@@ -1322,8 +1298,8 @@ msgstr "latlh pongmey"
 #: src/app/pages/NewReleases.tsx:148
 #: src/app/pages/NewReleases.tsx:151
 #: src/app/pages/Search.tsx:323
-#: src/app/pages/Settings.tsx:127
-#: src/app/pages/Settings.tsx:133
+#: src/app/pages/Settings.tsx:126
+#: src/app/pages/Settings.tsx:132
 #: src/components/ContentCategoryDropdown.tsx:15
 #: src/components/ContentCategoryDropdown.tsx:75
 #: src/components/VideoTypeDropdown.tsx:14
@@ -1387,6 +1363,10 @@ msgstr "Hoch poH"
 msgid "All, {0}"
 msgstr "Hoch, {0}"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:173
+msgid "Allow a server on my local network"
+msgstr "Allow a server on my local network"
+
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:46
 msgid "Allow camera passthrough"
 msgstr "jan Hur mIllogh 'ang 'e' yIchaw'"
@@ -1424,7 +1404,7 @@ msgstr "naDev jangbogh janmey lo' 'e' yIchaw'"
 msgid "Allow mixed reality"
 msgstr "jan Hur mIllogh HaSta nIqHom mIllogh je tay'moH 'e' yIchaw'"
 
-#: src/app/pages/Settings.tsx:301
+#: src/app/pages/Settings.tsx:299
 msgid "Allow motion"
 msgstr "vIH 'e' yIchaw'"
 
@@ -1526,11 +1506,12 @@ msgstr "Hoch"
 msgid "Any length"
 msgstr "Hoch poH nI'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
+#: src/app/pages/admin/PluginConnectionSetup.tsx:210
 msgid "API key"
 msgstr "API chaw' ngoq"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:597
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:598
 msgid "API Key or API Read Access Token"
 msgstr "API Key pagh API Read Access Token"
 
@@ -1550,6 +1531,10 @@ msgstr "ghuH Velvet"
 #: src/app/pages/admin/MediaDevicesAdmin.tsx:19
 msgid "Apple VideoToolbox"
 msgstr "Apple VideoToolbox"
+
+#: src/modules/interactive/drivers/descriptors.ts:19
+msgid "Application ID"
+msgstr "Application ID"
 
 #: src/app/pages/CanonicalEntities.tsx:618
 #: src/app/pages/CanonicalScenes.tsx:683
@@ -1572,17 +1557,17 @@ msgstr "Qu' yIta'"
 msgid "Applying…"
 msgstr "Qu' ta'taH…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
 #: src/components/DevicePairingPanel.tsx:187
 msgid "Approve"
 msgstr "yIlaj"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Approve {0}"
 msgstr "{0} yIlaj"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:189
 msgid "Approve {host} for {libraryName}"
 msgstr "{libraryName}vaD {host} naw' chaw' yInob"
 
@@ -1645,7 +1630,7 @@ msgstr "cha'meH mIllogh 'ay' wIvmeH"
 msgid "Artwork framing preview"
 msgstr "cha'meH mIllogh 'ay' ghantoH mach"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1600
+#: src/app/pages/CanonicalSceneDetail.tsx:1607
 msgid "Artwork hidden"
 msgstr "mIllogh So'ta'"
 
@@ -1660,6 +1645,11 @@ msgstr "cha'meH mIllogh mIw tetlhDaq Qu' chellu'ta'. Qu' ta'DI' pat, 'oSmeH mIll
 #: src/components/ArtworkFramingEditor.tsx:267
 msgid "Artwork updated. A new crop appears when processing finishes."
 msgstr "cha'meH mIllogh choHta'lu'. Qu' ta'DI' pat, mIllogh 'ay' chu' cha'."
+
+#. placeholder {0}: credit.character
+#: src/app/pages/sceneDetailSections.tsx:349
+msgid "as {0}"
+msgstr "as {0}"
 
 #: src/app/pages/admin/PreviewGenerationAdmin.tsx:73
 msgid "As fast as the processing lanes allow."
@@ -1792,13 +1782,13 @@ msgstr "voqmeH patlh veHmeyvam juSDI' rapbogh De' 'ej De' tobmeH tu'lu'chugh lat
 msgid "Automatic tagging requested"
 msgstr "permey chelbogh pat tlhoblu'ta'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:789
+#: src/app/pages/CanonicalSceneDetail.tsx:793
 msgid "available"
 msgstr "SuqlaH"
 
 #: src/app/pages/admin/PluginsAdmin.tsx:516
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:160
-#: src/app/pages/CanonicalSceneDetail.tsx:756
+#: src/app/pages/CanonicalSceneDetail.tsx:760
 msgid "Available"
 msgstr "SuqlaH"
 
@@ -1815,7 +1805,7 @@ msgstr "Qu'vam Do motlh: {rate} {unit}/tup"
 msgid "Awaiting review"
 msgstr "nuDmeH loStaH"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:625
+#: src/app/pages/CanonicalSceneDetail.tsx:629
 msgid "Axis"
 msgstr "rober"
 
@@ -1825,8 +1815,8 @@ msgstr "rober"
 msgid "Back"
 msgstr "yIchegh"
 
-#: src/components/VidstackVideoPlayer.tsx:1475
-#: src/components/VidstackVideoPlayer.tsx:1476
+#: src/components/VidstackVideoPlayer.tsx:1480
+#: src/components/VidstackVideoPlayer.tsx:1481
 msgid "Back 10 seconds"
 msgstr "10 lup yIchegh"
 
@@ -1848,7 +1838,7 @@ msgstr "DaparHa'bogh DochmeyDaq yIchegh"
 msgid "Back to galleries"
 msgstr "mIllogh ghomDaq yIchegh"
 
-#: src/app/pages/Settings.tsx:203
+#: src/app/pages/Settings.tsx:202
 #: src/components/RouteBoundaryStates.tsx:46
 msgid "Back to home"
 msgstr "wa'DIch navDaq yIchegh"
@@ -1896,8 +1886,8 @@ msgstr "HaSta ta chu'Daq yIchegh"
 msgid "Back to scene"
 msgstr "HaSta 'ay'Daq yIchegh"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1274
-#: src/app/pages/CanonicalSceneDetail.tsx:1312
+#: src/app/pages/CanonicalSceneDetail.tsx:1278
+#: src/app/pages/CanonicalSceneDetail.tsx:1316
 #: src/platform/router/backOriginLabel.ts:14
 msgid "Back to scenes"
 msgstr "HaSta 'ay'meyDaq yIchegh"
@@ -1994,6 +1984,10 @@ msgstr "jIb Hutlh"
 msgid "Band"
 msgstr "ngob'at bIng ro juvmeH mI'"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:140
+msgid "Base URL"
+msgstr "Base URL"
+
 #: src/modules/homepage/components/HomepageFeed.tsx:59
 msgid "Based on What You Watched"
 msgstr "HaSta Daleghpu'bogh buS"
@@ -2029,11 +2023,11 @@ msgstr "chenmoHmeH Qu' mob yItaghmoH"
 msgid "Below inbox"
 msgstr "QIn 'elmeH buq bIngDaq"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:669
+#: src/app/pages/CanonicalSceneDetail.tsx:673
 msgid "Bind to rendition"
 msgstr "HaSta SeghvaD yIrar"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:534
+#: src/app/pages/CanonicalSceneDetail.tsx:538
 msgid "Binding offset in milliseconds"
 msgstr "rarwI' poH pImmoHmeH mI' (ms)"
 
@@ -2051,7 +2045,7 @@ msgstr "De' lI'meH Do chaw'bogh HevwI' juS"
 msgid "Bitrate above the server policy"
 msgstr "De' lI'meH Do chaw'bogh turwI' juS"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:780
+#: src/app/pages/CanonicalSceneDetail.tsx:784
 msgid "Bitrate unknown"
 msgstr "lup wa' bit mI' Sovbe'lu'"
 
@@ -2112,12 +2106,12 @@ msgid "Blue"
 msgstr "SuD 'ej chal rur"
 
 #: src/app/context/SettingsProvider.tsx:257
-#: src/app/pages/Settings.tsx:314
+#: src/app/pages/Settings.tsx:312
 #: src/components/QuickSettingsDropdown.tsx:74
 msgid "Blur images"
 msgstr "mIlloghmey tIchImmoH"
 
-#: src/app/pages/Settings.tsx:315
+#: src/app/pages/Settings.tsx:313
 msgid "Blur thumbnails and preview imagery until you choose to reveal them."
 msgstr "mIlloghHommey ghantoH mach je tISo', bI'angpa'."
 
@@ -2233,7 +2227,7 @@ msgstr "SImtaH…"
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:558
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:684
 #: src/app/pages/admin/MediaPlayersAdmin.tsx:129
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:465
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:466
 #: src/app/pages/admin/PluginsAdmin.tsx:614
 #: src/app/pages/admin/PluginsAdmin.tsx:652
 #: src/app/pages/PlaylistDetail.tsx:99
@@ -2281,23 +2275,23 @@ msgstr "Qu' yIqIl"
 msgid "Cancel upload"
 msgstr "ngeHmeH Qu' yIqIl"
 
-#: src/app/pages/admin/JobOperationsAdmin.tsx:374
-msgid "Cancellation requested"
-msgstr "qIlmeH tlhoblu'ta'"
-
 #: src/app/pages/admin/JobOperationsAdmin.tsx:36
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:84
-msgid "Cancelled"
+msgid "Canceled"
 msgstr "qIllu'ta'"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:33
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:78
-msgid "Cancelling"
+msgid "Canceling"
 msgstr "qIltaH"
 
 #: src/app/pages/admin/LibraryScanAdmin.tsx:102
-msgid "Cancelling {libraryName} scan"
+msgid "Canceling {libraryName} scan"
 msgstr "{libraryName} nejmeH Qu' qIltaH"
+
+#: src/app/pages/admin/JobOperationsAdmin.tsx:374
+msgid "Cancellation requested"
+msgstr "qIlmeH tlhoblu'ta'"
 
 #: src/app/pages/Images.tsx:240
 msgid "Captured at"
@@ -2319,6 +2313,14 @@ msgstr "vumtaHmeH poH nI'"
 #: src/components/PerformerBodyFields.tsx:44
 msgid "Career start"
 msgstr "vumchoH"
+
+#: src/app/pages/sceneDetailSections.tsx:295
+msgid "Cast"
+msgstr "Cast"
+
+#: src/app/pages/sceneDetailSections.tsx:318
+msgid "Cast and crew"
+msgstr "Cast and crew"
 
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:22
 msgid "Catalog"
@@ -2406,8 +2408,9 @@ msgstr "bInIDqa'pa', De' Qay'meH Qu' chav DaleghmeH Qu'mey Daq yIbej."
 msgid "Check GPU access, driver health, and the Media devices status below."
 msgstr "GPU lo'laH pat 'e' yI'ol. GPU SeHwI' nIqHom Dotlh bIngDaq HaSta janmey Dotlh je tInuD."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:938
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/PluginConnectionSetup.tsx:252
 msgid "Check plugin"
 msgstr "De' chelmeH mIw yInuD"
 
@@ -2454,13 +2457,13 @@ msgstr "nuDtaH…"
 msgid "Chip"
 msgstr "perHom"
 
+#: src/modules/interactive/TimedActionPluginSettings.tsx:161
+msgid "Choose a device here, then use Connect in the player. Nothing connects until you tap Connect."
+msgstr "Choose a device here, then use Connect in the player. Nothing connects until you tap Connect."
+
 #: src/components/sfw/SFWMailSettings.tsx:214
 msgid "Choose a display mode to switch to."
 msgstr "jIH mIw chu' yIwIv."
-
-#: src/modules/interactive/TimedActionPluginSettings.tsx:31
-msgid "Choose a driver here, then use Connect in the player to activate it. Device-specific drivers can be installed separately."
-msgstr "jan SeHwI' yIwIv. vaj HaSta muchwI'Daq yIrar yIwIv. jan SeHwI'mey pIm DacherlaH."
 
 #: src/components/SceneAdvancedGeneration.tsx:176
 msgid "Choose a marker"
@@ -2486,7 +2489,7 @@ msgstr "'oSmeH mIllogh De'ghom yIwIv"
 msgid "Choose group"
 msgstr "ghom yIwIv"
 
-#: src/app/pages/Settings.tsx:271
+#: src/app/pages/Settings.tsx:269
 msgid "Choose how compact scene grids and recommendation feeds should feel."
 msgstr "HaSta 'ay'mey mIlloghHommey tIn law' 'ar? tIwIv."
 
@@ -2515,7 +2518,7 @@ msgstr "HurDaq Qay'lu'bogh De' pegh yIwIv"
 msgid "Choose Quick Connect on the device, then enter the six-digit code it shows."
 msgstr "janDaq Quick Connect yIwIv, vaj ngoq loS'aH'e' 'aghbogh yIghItlh."
 
-#: src/app/pages/Settings.tsx:247
+#: src/app/pages/Settings.tsx:245
 msgid "Choose the content type used by browse and search surfaces."
 msgstr "DabejmeH DanejmeH je HaSta Segh yIwIv."
 
@@ -2523,11 +2526,11 @@ msgstr "DabejmeH DanejmeH je HaSta Segh yIwIv."
 msgid "Choose what kind of content appears while you browse."
 msgstr "DanejDI', HaSta Segh DaneHbogh yIwIv."
 
-#: src/app/pages/Settings.tsx:263
+#: src/app/pages/Settings.tsx:261
 msgid "Choose whether discovery lists include scenes from your viewing history."
 msgstr "HaSta 'ay'mey'e' Dabejpu'bogh chuptaH 'e' yIchaw' pagh yIbot."
 
-#: src/app/pages/Settings.tsx:255
+#: src/app/pages/Settings.tsx:253
 msgid "Choose whether video lists show VR scenes, non-VR scenes, or both."
 msgstr "VR HaSta 'ay'mey neH, HaSta 'ay'mey beQ neH, pagh cha' Segh tIwIv."
 
@@ -2628,7 +2631,7 @@ msgstr "HaSta muchwI' mach yISoQmoH"
 msgid "Close plugin setup"
 msgstr "De' chelmeH mIw chermeH Qorwagh yISoQmoH"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:802
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:803
 msgid "Close provider editor"
 msgstr "Hal choHmeH Qorwagh yISoQmoH"
 
@@ -2679,7 +2682,7 @@ msgstr "Dochmey polta'bogh lo'wI'"
 msgid "Collections are unavailable on this server."
 msgstr "turwI'vamDaq Dochmey polta'bogh lo'wI' lo'laHbe'."
 
-#: src/components/NativeVideoPlayer.tsx:636
+#: src/components/NativeVideoPlayer.tsx:641
 #: src/components/PlayConvertedMenuItem.tsx:41
 msgid "Colors look wrong? Play converted"
 msgstr "qarbe''''a' nguv? De' pat choHta'bogh HaSta yImuch"
@@ -2700,6 +2703,10 @@ msgstr "Doch IDmey wavbogh Deghmey (,)"
 #: src/app/pages/Galleries.tsx:308
 msgid "Comma-separated image IDs"
 msgstr "mIllogh IDmey wavbogh Deghmey (,)"
+
+#: src/modules/interactive/drivers/descriptors.ts:14
+msgid "Commands and scripts for the Handy over Wi-Fi go through Handy's servers. Use Intiface for Bluetooth."
+msgstr "Commands and scripts for the Handy over Wi-Fi go through Handy's servers. Use Intiface for Bluetooth."
 
 #: src/components/sfw/SFWMailSettings.tsx:94
 msgid "Compact"
@@ -2808,18 +2815,25 @@ msgstr "DalajDI' mIwvam, mIwmey DAwIvbogh jomlu' 'ej chu'lu', 'ej chaw'mey DAwIv
 msgid "conflicts"
 msgstr "De' rapbe'bogh"
 
-#: src/modules/haptics/components/HapticSettings.tsx:125
-#: src/modules/haptics/components/HapticSettings.tsx:158
-msgid "Connect"
-msgstr "yIrar"
+#: src/app/pages/admin/PluginConnectionSetup.tsx:74
+msgid "Connect a plugin"
+msgstr "Connect a plugin"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1090
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1091
 msgid "Connect a service once. Velvet uses it for every library."
 msgstr "toy'meH pat wa'logh yIrar. Hoch De' polmeH pa'vaD patvam lo' Velvet."
 
-#: src/modules/interactive/TimedActionStopControl.tsx:15
+#: src/app/pages/admin/PluginConnectionSetup.tsx:77
+msgid "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
+msgstr "Connect an installed metadata plugin to one library. Velvet asks only for what the plugin declares."
+
+#: src/modules/interactive/TimedActionStopControl.tsx:26
 msgid "Connect interactive output"
 msgstr "jangbogh jan yIrar"
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:259
+msgid "Connect plugin"
+msgstr "Connect plugin"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:381
 msgid "Connect read-only to Stash v0.31.1, preview every change, then import the exact previewed snapshot. Velvet never modifies your Stash installation."
@@ -2828,14 +2842,6 @@ msgstr "Stash v0.31.1 yIrar. De' yIlaD neH. Hoch choHmey ghantoH mach tIbej, ghI
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:398
 msgid "Connect to Stash"
 msgstr "Stash yIrar"
-
-#: src/modules/haptics/components/HapticSettings.tsx:183
-msgid "Connect your {HANDY_DEVICE_NAME} or {LOVENSE_DEVICE_NAME} device to sync funscripts automatically during playback."
-msgstr "{HANDY_DEVICE_NAME} {LOVENSE_DEVICE_NAME} ghap yIrar. HaSta muchtaHvIS funscripts pab jan."
-
-#: src/modules/haptics/components/HapticSettings.tsx:25
-msgid "Connected"
-msgstr "rar"
 
 #: src/app/pages/Stats.tsx:348
 msgid "Connected Clients ("
@@ -2849,7 +2855,7 @@ msgstr "janmey rar"
 msgid "Connected Jellyfin/Emby clients"
 msgstr "Jellyfin/Emby HevwI'pu' rarlu'bogh"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1116
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1117
 msgid "Connected services"
 msgstr "toy'meH patmey rarlu'bogh"
 
@@ -2858,30 +2864,28 @@ msgstr "toy'meH patmey rarlu'bogh"
 msgid "Connected to Stash {0}"
 msgstr "Stash {0} rarlu'ta'"
 
-#: src/modules/haptics/components/HapticSettings.tsx:27
-#: src/modules/haptics/components/HapticSettings.tsx:125
-#: src/modules/haptics/components/HapticSettings.tsx:158
 #: src/modules/jellyfin/pages/JellyfinLogin.tsx:243
 msgid "Connecting..."
 msgstr "rar'eghmoHtaH…"
 
+#: src/modules/interactive/TimedActionStopControl.tsx:26
 #: src/modules/playback/loadingStage.ts:43
 msgid "Connecting…"
 msgstr "rar'eghmoHtaH…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:481
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:482
 msgid "Connection details"
 msgstr "rarwI' DelmeH De'"
 
-#: src/modules/haptics/components/HapticSettings.tsx:29
-msgid "Connection failed"
-msgstr "rarmeH mIw luj"
+#: src/modules/interactive/drivers/descriptors.ts:16
+msgid "Connection key"
+msgstr "Connection key"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:549
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:550
 msgid "Connection test failed. Check the settings in Edit."
 msgstr "QapHa' rarwI' 'olmeH Qu'. choHmeH 'ay'Daq DuHmey tInuD."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
 msgid "Connection works"
 msgstr "Qap rarwI'"
 
@@ -2899,7 +2903,7 @@ msgstr "QIn HevlaHbogh ghotpu'"
 msgid "Container not supported"
 msgstr "De'ghom Segh lo'laHbe'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:262
+#: src/app/pages/CanonicalSceneDetail.tsx:266
 msgid "Container unknown"
 msgstr "HaSta ngaSwI' Segh Sovbe'lu'"
 
@@ -2908,7 +2912,7 @@ msgid "Contains"
 msgstr "ngaS"
 
 #: src/app/context/SettingsProvider.tsx:259
-#: src/app/pages/Settings.tsx:246
+#: src/app/pages/Settings.tsx:244
 #: src/components/ContentCategoryDropdown.tsx:94
 #: src/modules/help/helpTour.ts:83
 msgid "Content type"
@@ -2934,7 +2938,7 @@ msgstr "yIbejtaH"
 msgid "Continue watching and favorites are not synced to the server."
 msgstr "turwI'vaD bejqa'meH De', Dochmey'e' DaparHa'bogh je ngeHbe' pat."
 
-#: src/app/pages/Settings.tsx:297
+#: src/app/pages/Settings.tsx:295
 msgid "Control animations and automatic video previews."
 msgstr "mIllogh vIH 'ej ghantoH mach much'eghbogh tISeH."
 
@@ -2981,7 +2985,7 @@ msgstr "ID rap yIchenmoH"
 msgid "Copy the {provider} ID {externalId}"
 msgstr "{provider} ID {externalId} yIqaw"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:548
+#: src/app/pages/CanonicalSceneDetail.tsx:552
 msgid "Correct interactive axis"
 msgstr "jangmeH rober lugh"
 
@@ -3012,7 +3016,7 @@ msgid "Could not copy. The full ID is {externalId}"
 msgstr "ID rap chenmoHlaHbe' pat. ID naQ: {externalId}"
 
 #. placeholder {0}: relationshipPlural(kind)
-#: src/app/pages/CanonicalSceneDetail.tsx:1802
+#: src/app/pages/CanonicalSceneDetail.tsx:1811
 msgid "Could not load {0}."
 msgstr "{0} SuqlaHbe'."
 
@@ -3026,7 +3030,7 @@ msgstr "lo'wI'vaD So'lu'bogh Qu'mey SuqlaHbe' pat."
 msgid "Could not load galleries."
 msgstr "mIllogh veymey SuqlaHbe' pat."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1765
+#: src/app/pages/CanonicalSceneDetail.tsx:1772
 msgid "Could not load studios."
 msgstr "much yaHmey SuqlaHbe'."
 
@@ -3059,14 +3063,6 @@ msgstr "ngoq lajlaHbe' — yInIDqa'"
 msgid "Couldn’t check your PIN. Try again."
 msgstr "PIN 'ollaHbe' pat. yInIDqa'."
 
-#: src/modules/haptics/components/HapticSettings.tsx:58
-msgid "Couldn’t connect {HANDY_DEVICE_NAME}. Check the connection key and try again."
-msgstr "{HANDY_DEVICE_NAME} rarlaHbe'. rarmeH ngoq yI'ol 'ej yInIDqa'."
-
-#: src/modules/haptics/components/HapticSettings.tsx:78
-msgid "Couldn’t connect {LOVENSE_DEVICE_NAME}. Check the local app address and try again."
-msgstr "{LOVENSE_DEVICE_NAME} rarlaHbe'. ghunmeH mIw Quv yI'ol 'ej yInIDqa'."
-
 #: src/app/pages/admin/MediaPlayersAdmin.tsx:68
 msgid "Couldn’t load media players — try refreshing"
 msgstr "HaSta muchwI'mey lI'laHbe' — yIchu'qa'"
@@ -3075,7 +3071,7 @@ msgstr "HaSta muchwI'mey lI'laHbe' — yIchu'qa'"
 msgid "Couldn’t make a pairing code — try again"
 msgstr "ngoq rarmeH chenmoHlaHbe' — yInIDqa'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:85
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:86
 #: src/platform/admin/metadataRefreshReasons.ts:39
 msgid "Couldn't reach {providerName}. Check the endpoint and the server's network, then try again."
 msgstr "{providerName} SIchlaHbe' pat. Hal Quv turwI' rarbogh pat je tInuD, vaj yInIDqa'."
@@ -3134,7 +3130,7 @@ msgstr "'oSmeH mIllogh Dotlh SuqlaHbe' pat."
 msgid "Covers Velvet with a plain screen and pauses video when you switch tabs or apps, and keeps the tab title neutral. Saved on this device only."
 msgstr "QorwaghHom ghunmeH mIw ghap DachoHDI', Velvet So' jIH chIm, mev HaSta 'ej pong le'Ha' ghaj QorwaghHom. janvam neH pol."
 
-#: src/app/pages/sceneDetailSections.tsx:34
+#: src/app/pages/sceneDetailSections.tsx:35
 msgid "Cowgirl"
 msgstr "DungDaq be'"
 
@@ -3229,8 +3225,8 @@ msgstr "chenmoHtaH…"
 msgid "Credential handles"
 msgstr "pegh chaw' ngu'meH ngoqmey"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
 msgid "Credentials accepted"
 msgstr "pegh chaw'mey lajlu'ta'"
 
@@ -3332,6 +3328,7 @@ msgstr "ngoq laDmeH"
 
 #: src/app/pages/Search.tsx:374
 #: src/components/sfw/SFWMailSettings.tsx:92
+#: src/modules/interactive/TimedActionStopControl.tsx:51
 msgid "Default"
 msgstr "wIv wa'DIch"
 
@@ -3347,7 +3344,7 @@ msgstr "tlhI' motlh"
 msgid "Degraded"
 msgstr "Qapchu'be'"
 
-#: src/app/pages/sceneDetailSections.tsx:25
+#: src/app/pages/sceneDetailSections.tsx:26
 msgid "Degree"
 msgstr "tajvaj patlh"
 
@@ -3579,10 +3576,6 @@ msgstr "jan Segh"
 msgid "Devices & sync"
 msgstr "janmey De' rapmoHmeH mIw je"
 
-#: src/modules/haptics/components/HapticSettings.tsx:84
-msgid "Devices disconnected."
-msgstr "rarHa' janmey."
-
 #: src/app/pages/Admin.tsx:440
 msgid "Diagnostics and bulk review tools for unusual maintenance work."
 msgstr "Qu'mey motlhbe' DatI'meH Qaghmey yInuD 'ej Dochmey law' tInuD."
@@ -3624,18 +3617,22 @@ msgstr "HaSta choHbe'lu'"
 msgid "Direct play failed on the device"
 msgstr "janvamDaq luj HaSta choHbe'lu'taHvIS muchmeH Qu'"
 
+#: src/app/pages/sceneDetailSections.tsx:297
+msgid "Directed by"
+msgstr "Directed by"
+
 #: src/app/pages/CanonicalEntities.tsx:532
 #: src/app/pages/CanonicalScenes.tsx:502
 #: src/app/pages/Search.tsx:301
 msgid "Direction"
 msgstr "He"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1842
+#: src/app/pages/CanonicalSceneDetail.tsx:1851
 #: src/components/SceneMetadataFields.tsx:28
 msgid "Director"
 msgstr "much ra'wI'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:587
+#: src/app/pages/CanonicalSceneDetail.tsx:591
 msgid "Disable"
 msgstr "yIchu'Ha'"
 
@@ -3660,9 +3657,9 @@ msgstr "De' chelmeH mIw yIchu'Ha'. De' chelmeH mIwmey 'ay'Daq Qu' rInbe'taHbogh 
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:45
 #: src/app/pages/admin/PluginsAdmin.tsx:182
 #: src/app/pages/admin/PluginsAdmin.tsx:518
-#: src/app/pages/CanonicalSceneDetail.tsx:507
+#: src/app/pages/CanonicalSceneDetail.tsx:511
 #: src/components/settings/ModuleAvailabilitySettings.tsx:16
-#: src/modules/interactive/TimedActionPluginSettings.tsx:42
+#: src/modules/interactive/TimedActionPluginSettings.tsx:172
 msgid "Disabled"
 msgstr "chu'Ha'ta'"
 
@@ -3690,18 +3687,6 @@ msgstr "wanI'mey loStaHbogh tIwoD 'ej tIngeHqa'"
 #: src/components/SceneEditPage.tsx:21
 msgid "Discard unsaved changes?"
 msgstr "choHmey polbe'lu'bogh DawoD DaneH'a'?"
-
-#: src/modules/haptics/components/HapticPlayerStatus.tsx:120
-msgid "Disconnect"
-msgstr "yIrarHa'"
-
-#: src/modules/haptics/components/HapticSettings.tsx:97
-msgid "Disconnect all"
-msgstr "Hoch yIrarHa'"
-
-#: src/modules/haptics/components/HapticSettings.tsx:31
-msgid "Disconnected"
-msgstr "rarHa'"
 
 #: src/components/FeedReasonChip.tsx:28
 msgid "Discover"
@@ -3741,7 +3726,7 @@ msgstr "jIH mIlloghHommey tIn law'"
 msgid "Display settings"
 msgstr "jIH DuHmey"
 
-#: src/app/pages/sceneDetailSections.tsx:36
+#: src/app/pages/sceneDetailSections.tsx:37
 msgid "Doggystyle"
 msgstr "'emvo'"
 
@@ -3772,7 +3757,7 @@ msgid "Down"
 msgstr "bIngDaq yIvIHmoH"
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:545
-#: src/app/pages/CanonicalSceneDetail.tsx:1707
+#: src/app/pages/CanonicalSceneDetail.tsx:1714
 msgid "Download"
 msgstr "yISuq"
 
@@ -3792,8 +3777,8 @@ msgstr "De' malja'meH nav lIw yISuq"
 msgid "Download items"
 msgstr "SuqmeH Doch mI' veH"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1702
-#: src/app/pages/CanonicalSceneDetail.tsx:1703
+#: src/app/pages/CanonicalSceneDetail.tsx:1709
+#: src/app/pages/CanonicalSceneDetail.tsx:1710
 msgid "Download original"
 msgstr "HaSta ta wa'DIch yISuq"
 
@@ -3813,8 +3798,8 @@ msgstr "De' malja'meH navDaq Hal mIlloghmey Suqlu'ta'bogh pollaHbe' pat."
 msgid "Downloads"
 msgstr "De' SuqmeH DuHmey"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:901
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1294
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:902
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1295
 msgid "Downloads provider profile images into Velvet. Existing manually selected portraits are preserved."
 msgstr "VelvetDaq De' Hal qab mIlloghmey Suq pat. lo'wI' wIvta'bogh qab mIlloghmey poltaH pat."
 
@@ -3826,7 +3811,7 @@ msgstr "QInmey'e' lI'be'bogh"
 msgid "Drag to look around."
 msgstr "Dat DaleghmeH mIllogh yIvIHmoH."
 
-#: src/modules/interactive/TimedActionPluginSettings.tsx:34
+#: src/modules/interactive/TimedActionPluginSettings.tsx:164
 msgid "Driver"
 msgstr "jan SeHwI'"
 
@@ -3839,7 +3824,7 @@ msgid "Duplicate performer check"
 msgstr "DawI'pu' rap nejmeH Qu'"
 
 #: src/app/pages/CanonicalScenes.tsx:498
-#: src/app/pages/sceneDetailSections.tsx:17
+#: src/app/pages/sceneDetailSections.tsx:18
 #: src/app/pages/Stats.tsx:122
 msgid "Duration"
 msgstr "poH nI'"
@@ -3873,15 +3858,15 @@ msgid "Earlier direct-play failure on the device"
 msgstr "janvamDaq HaSta choHbe'lu'taHvIS muchmeH Qu' lujpu'"
 
 #: src/app/context/SettingsProvider.tsx:255
-#: src/app/pages/Settings.tsx:369
+#: src/app/pages/Settings.tsx:367
 msgid "Easter eggs"
 msgstr "Dochmey Quj So'lu'bogh"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:539
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:540
 #: src/app/pages/CanonicalEntityDetail.tsx:456
 #: src/app/pages/CanonicalEntityDetail.tsx:842
-#: src/app/pages/CanonicalSceneDetail.tsx:1725
-#: src/app/pages/CanonicalSceneDetail.tsx:1729
+#: src/app/pages/CanonicalSceneDetail.tsx:1732
+#: src/app/pages/CanonicalSceneDetail.tsx:1736
 #: src/app/pages/CanonicalStudioEdit.tsx:136
 #: src/app/pages/CanonicalStudioEdit.tsx:181
 #: src/app/pages/CanonicalStudioEdit.tsx:197
@@ -3890,12 +3875,12 @@ msgid "Edit"
 msgstr "yIchoH"
 
 #. placeholder {0}: provider.name
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:797
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:979
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:798
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:980
 msgid "Edit {0}"
 msgstr "{0} yIchoH"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:981
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:982
 msgid "Edit {providerName} in {libraryName}"
 msgstr "{libraryName}Daq {providerName} yIchoH"
 
@@ -3931,7 +3916,7 @@ msgstr "HaSta 'ay' yIchoH"
 msgid "Effective preview"
 msgstr "DuHmey lo'lu'bogh ghantoH mach"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:633
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:634
 msgid "Either one works. Find both in <0>{settingsLinkText}</0>."
 msgstr "Hoch lo'lu'laH. <0>{settingsLinkText}</0>Daq cha' Dochvam tISam."
 
@@ -3951,7 +3936,7 @@ msgstr "De'ghomDaq polta'lu'bogh 'oSmeH mIlloghmey"
 msgid "Embedded Stash artwork is skipped; Velvet can regenerate or select artwork after import."
 msgstr "StashDaq polta'lu'bogh cha'meH mIlloghmey Qay'be' Velvet. De' Qay'pu'DI', cha'meH mIlloghmey chenmoHqa'laH Velvet pagh wIvlaH."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:587
+#: src/app/pages/CanonicalSceneDetail.tsx:591
 msgid "Enable"
 msgstr "yIchu'"
 
@@ -3968,7 +3953,7 @@ msgstr "{sourceName} yIchu'"
 msgid "Enable analysis"
 msgstr "De' nuDmeH Qu' yIchu'"
 
-#: src/app/pages/Settings.tsx:370
+#: src/app/pages/Settings.tsx:368
 msgid "Enable playful hidden UI surprises."
 msgstr "Dochmey Quj So'lu'bogh tIchu'."
 
@@ -3976,7 +3961,7 @@ msgstr "Dochmey Quj So'lu'bogh tIchu'."
 msgid "Enable plugin"
 msgstr "De' chelmeH mIw yIchu'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:155
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:156
 msgid "Enable the plugin. Turning {name} off also releases them."
 msgstr "De' chelmeH mIw yIchu'. {name} Dachu'Ha'chugh, mIlloghmey lI'lu' je."
 
@@ -3987,7 +3972,7 @@ msgstr "DaqvamDaq De'ghom DanejmeH Daq yIchu'."
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:648
 #: src/app/pages/admin/PluginsAdmin.tsx:181
 #: src/app/pages/admin/PluginsAdmin.tsx:533
-#: src/app/pages/CanonicalSceneDetail.tsx:507
+#: src/app/pages/CanonicalSceneDetail.tsx:511
 msgid "Enabled"
 msgstr "chu'ta'"
 
@@ -4008,11 +3993,12 @@ msgstr "<0>{0}</0> qaSDI', rIn"
 msgid "ended or not this person's"
 msgstr "rInta' pagh lo'wI'vam mIw 'oHbe'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:706
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:707
+#: src/app/pages/admin/PluginConnectionSetup.tsx:196
 msgid "Endpoint"
 msgstr "rarmeH Quv"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:170
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
 msgid "Endpoint · receives the API key"
 msgstr "rarmeH Quv · naDev ngeHlu' API Key"
 
@@ -4024,8 +4010,8 @@ msgstr "English (UK)"
 msgid "English (US)"
 msgstr "English (US)"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:899
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1292
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:900
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1293
 msgid "Enrich performer profiles and import provider images"
 msgstr "DawI' De' yIchel 'ej De' Hal mIlloghmey tIQay'"
 
@@ -4057,10 +4043,6 @@ msgstr "{0}vo' {1}Daq mI' naQ yIghItlh. ngogh mI' 'oS."
 msgid "Enter an overlap from {0}% to {1}%."
 msgstr "{0}%vo' {1}%Daq SubmaH yIghItlh."
 
-#: src/modules/haptics/components/HapticSettings.tsx:113
-msgid "Enter connection key"
-msgstr "rarmeH ngoq yIghItlh"
-
 #: src/components/PersonalizationPinPrompt.tsx:69
 msgid "Enter PIN"
 msgstr "PIN yIghItlh"
@@ -4073,8 +4055,8 @@ msgstr "Stash Quv yIghItlh. /graphql chel Velvet."
 msgid "Enter the username, and the 12-character code as the password"
 msgstr "lo'wI' pong yIghItlh. mu' peghvaD 12 Degh ngaSbogh ngoq yIghItlh."
 
-#: src/components/VidstackVideoPlayer.tsx:1368
-#: src/components/VidstackVideoPlayer.tsx:1369
+#: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Enter VR view"
 msgstr "VR yI'el"
 
@@ -4199,8 +4181,8 @@ msgstr "Doch tu'lu'bogh ID"
 msgid "Existing provider IDs are kept. When ThePornDB or TMDB is connected, Velvet also checks imported scenes that are missing that service's ID."
 msgstr "Hal IDmey ngo' pol Velvet. ThePornDB TMDB ghap rarlu'DI', HaSta 'ay'mey Qay'lu'ta'bogh nuD. Halvetlh ID ghajbe'bogh HaSta 'ay'mey neH nuD."
 
-#: src/components/VidstackVideoPlayer.tsx:1368
-#: src/components/VidstackVideoPlayer.tsx:1369
+#: src/components/VidstackVideoPlayer.tsx:1373
+#: src/components/VidstackVideoPlayer.tsx:1374
 msgid "Exit VR view"
 msgstr "VR yImej"
 
@@ -4277,7 +4259,7 @@ msgstr "luj"
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:108
 #: src/app/pages/admin/MediaDevicesAdmin.tsx:56
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:82
-#: src/app/pages/CanonicalSceneDetail.tsx:399
+#: src/app/pages/CanonicalSceneDetail.tsx:403
 #: src/components/EntityMetadataRefresh.tsx:331
 #: src/components/SceneGenerationPanel.tsx:63
 msgid "Failed"
@@ -4316,7 +4298,7 @@ msgstr "Dochmey'e' DaparHa'bogh"
 msgid "Favorites and history are stored locally on your device."
 msgstr "Dochmey'e' DaparHa'bogh bejmeH qun je pol janlIj."
 
-#: src/app/pages/Settings.tsx:118
+#: src/app/pages/Settings.tsx:117
 msgid "Feature-rich player with the new default controls and playback UX."
 msgstr "HaSta muchwI' SeHmeH Deghmey chu' ghaj 'ej law' DuHmey."
 
@@ -4350,7 +4332,7 @@ msgstr "Seghmey cha'meH wIvlu'bogh pollaHbe' pat."
 msgid "Featured now"
 msgstr "DaH Seghmey cha'meH wIvlu'ta'bogh"
 
-#: src/app/pages/sceneDetailSections.tsx:185
+#: src/app/pages/sceneDetailSections.tsx:186
 msgid "Features"
 msgstr "DuHmey"
 
@@ -4378,7 +4360,7 @@ msgstr "De' 'ay' De'"
 msgid "File"
 msgstr "De'ghom"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:715
+#: src/app/pages/CanonicalSceneDetail.tsx:719
 msgid "File details could not be loaded."
 msgstr "De'ghom De' naQ SuqlaHbe'."
 
@@ -4401,7 +4383,7 @@ msgstr "De'ghommey"
 msgid "Files {0} to {1} of the selection could not be saved. They stay selected; try again."
 msgstr "De'ghommey {0}–{1} pollaHbe' pat. wIvlu'taH De'ghommeyvetlh. yInIDqa'."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:707
+#: src/app/pages/CanonicalSceneDetail.tsx:711
 msgid "Files attached to this scene and their editions and renditions."
 msgstr "HaSta 'ay'vam De'ghommey rarlu'bogh, Seghmey, ngoq Seghmey je"
 
@@ -4516,6 +4498,10 @@ msgstr "reH CPU lo' HaSta ngu'meH ngoq laDwI'"
 msgid "Finishing {libraryName} scan"
 msgstr "{libraryName} nejmeH Qu' rInmoHtaH"
 
+#: src/modules/interactive/drivers/descriptors.ts:22
+msgid "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+msgstr "Firmware 4 needs a Handy Application ID for now. Without one, the Handy uses Legacy (firmware 3)."
+
 #: src/app/pages/admin/PerformanceAdmin.tsx:93
 msgid "First segment to served"
 msgstr "'ay' wa'DIch chenmoHlu'pu'DI', lI'moHlu'"
@@ -4616,17 +4602,17 @@ msgstr "De' malja'meH nav ta yIteqchu'"
 msgid "Forget direct-play failures"
 msgstr "HaSta choHbe'lu'taHvIS muchmeH Qagh tamey tIteq"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:727
-#: src/app/pages/sceneDetailSections.tsx:27
+#: src/app/pages/CanonicalSceneDetail.tsx:731
+#: src/app/pages/sceneDetailSections.tsx:28
 msgid "Format"
 msgstr "De' pat"
 
-#: src/components/VidstackVideoPlayer.tsx:1485
-#: src/components/VidstackVideoPlayer.tsx:1486
+#: src/components/VidstackVideoPlayer.tsx:1490
+#: src/components/VidstackVideoPlayer.tsx:1491
 msgid "Forward 10 seconds"
 msgstr "10 lup yIvegh"
 
-#: src/app/pages/sceneDetailSections.tsx:23
+#: src/app/pages/sceneDetailSections.tsx:24
 msgid "FPS"
 msgstr "FPS"
 
@@ -4638,7 +4624,7 @@ msgstr "cha'meH mIllogh 'ay' yIlIS"
 msgid "Frame rate above the client limit"
 msgstr "HaSta mIllogh cha'meH Do chaw'bogh jan juS"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:271
+#: src/app/pages/CanonicalSceneDetail.tsx:275
 msgid "Frame rate unknown"
 msgstr "HaSta mIllogh cha'meH Do Sovbe'lu'"
 
@@ -4721,7 +4707,7 @@ msgstr "mIllogh vey pong"
 msgid "Gallery pull complete."
 msgstr "mIllogh veymey Suqta' pat."
 
-#: src/app/pages/Settings.tsx:129
+#: src/app/pages/Settings.tsx:128
 #: src/components/ContentCategoryDropdown.tsx:17
 #: src/modules/browse/savedSearchState.ts:118
 msgid "Gay"
@@ -4900,18 +4886,18 @@ msgstr "GPU/CPU Qu'mey"
 msgid "GPU/CPU work paused"
 msgstr "GPU/CPU Qu'mey mevmoHlu'ta'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:157
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:158
 msgid "Grant the plugin http.fetch, or update or replace it. Turning {name} off also releases them."
 msgstr "De' chelmeH mIwvaD http.fetch chaw' yInob, pagh Segh chu' yIjom, pagh mIw yIqa'moH. {name} Dachu'Ha'chugh, mIlloghmey lI'lu' je."
+
+#: src/utils/performerFilterData.ts:35
+#: src/utils/performerFilterData.ts:46
+msgid "Gray"
+msgstr "qIj 'ej wov"
 
 #: src/utils/performerFilterData.ts:33
 msgid "Green"
 msgstr "SuD 'ej por rur"
-
-#: src/utils/performerFilterData.ts:35
-#: src/utils/performerFilterData.ts:46
-msgid "Grey"
-msgstr "qIj 'ej wov"
 
 #: src/app/pages/admin/PeopleIdentificationPanels.tsx:472
 msgid "Group A"
@@ -4921,7 +4907,7 @@ msgstr "ghom A"
 msgid "Group B"
 msgstr "ghom B"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1370
+#: src/app/pages/CanonicalSceneDetail.tsx:1375
 msgid "groups"
 msgstr "ghommey"
 
@@ -4961,11 +4947,6 @@ msgstr "De' pegh lo' (pegh polmeH Qob: {0}). pegh polmeH mIw, De' polmeH mIw, De
 #: src/app/pages/admin/FirstRunPluginSetup.tsx:281
 msgid "Handles sensitive data. Review its privacy, retention, export and erasure behavior."
 msgstr "De' pegh lo'. pegh polmeH mIw, De' polmeH mIw, De' Qay'meH mIw, De' teqmeH mIw je tInuD."
-
-#: src/modules/haptics/components/HapticPlayerStatus.tsx:100
-#: src/modules/haptics/components/HapticSettings.tsx:90
-msgid "Haptic devices"
-msgstr "Hotbogh janmey"
 
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:28
 msgid "Hardware accelerators"
@@ -5040,11 +5021,11 @@ msgid "Hide {0}"
 msgstr "{0} yISo'"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:592
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
 msgid "Hide API key"
 msgstr "API chaw'meH ngoq yISo'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:589
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
 msgid "Hide API Key or API Read Access Token"
 msgstr "API Key pagh API Read Access Token yISo'"
 
@@ -5068,7 +5049,7 @@ msgstr "much yaH yISo'"
 msgid "Hide tag"
 msgstr "per yISo'"
 
-#: src/app/pages/Settings.tsx:139
+#: src/app/pages/Settings.tsx:138
 msgid "Hide watched scenes"
 msgstr "HaSta 'ay'mey'e' Dabejpu'bogh tISo'"
 
@@ -5079,6 +5060,10 @@ msgstr "Dolmey patlhmey"
 #: src/components/BackgroundTaskMonitor.tsx:430
 msgid "High"
 msgstr "'Iq"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:110
+msgid "Highest position"
+msgstr "Highest position"
 
 #: src/components/PerformerBodyFields.tsx:40
 msgid "Hip"
@@ -5110,13 +5095,13 @@ msgstr "poS nIH Daq"
 msgid "Host brokers"
 msgstr "turwI' jo 'oSwI' mIwmey"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:242
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:243
 msgid "Hosts the plugin may reach"
 msgstr "janmey SIchlaHbogh De' chelmeH mIw"
 
 #: src/app/context/SettingsProvider.tsx:253
 #: src/app/pages/admin/PreviewGenerationAdmin.tsx:180
-#: src/app/pages/Settings.tsx:232
+#: src/app/pages/Settings.tsx:231
 msgid "Hover previews"
 msgstr "ghantoH mach muchmeH Degh"
 
@@ -5160,7 +5145,7 @@ msgstr "wanI'meyvam woDlu' 'ej wanI'mey ngeHbe'lu'bogh Suqqa'laHbe' 'e' vIchID."
 msgid "I approve the selected permissions and data handling."
 msgstr "chaw'mey vIwIvbogh De' lo'meH mIw je vIlaj."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1311
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1312
 msgid "I confirm the appropriate TMDB usage tier is configured and attribution and cache requirements will be followed."
 msgstr "TMDB lo'meH patlh lugh vIwIvta', 'ej Hal ngu'meH chut De' ru' polmeH chut je vIpab 'e' vI'ol."
 
@@ -5238,7 +5223,7 @@ msgstr "mIlloghmey"
 msgid "Images"
 msgstr "mIlloghmey"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:171
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:172
 msgid "Images · never receives the API key"
 msgstr "mIlloghmey · naDev API Key ngeHlu'be'"
 
@@ -5283,8 +5268,8 @@ msgstr "De' Qay'meH Qu' Qapla' Qagh ghap leghlu'laHbe'"
 msgid "Import result unavailable. This job did not record a recognized metadata outcome. Check the entity and Activity before retrying."
 msgstr "De' Qay'meH Qu' Qapla' Qagh ghap leghlu'laHbe'. De' Delbogh De' choH ngu'lu'bogh ghItlhbe' Qu'vam. bInIDqa'pa', Dol Qu'mey je tInuD."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:869
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1262
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:870
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1263
 msgid "Import scene covers"
 msgstr "HaSta 'ay'mey 'oSmeH mIlloghmey tIQay'"
 
@@ -5333,7 +5318,7 @@ msgstr "QIn 'elmeH buq"
 msgid "Incorrect PIN. Please try again."
 msgstr "PIN lughbe'. yInIDqa'."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:728
+#: src/app/pages/CanonicalSceneDetail.tsx:732
 #: src/components/SceneEditDialog.tsx:209
 msgid "Info"
 msgstr "De'"
@@ -5408,13 +5393,17 @@ msgstr "jomtaH…"
 msgid "Intel Quick Sync"
 msgstr "Intel Quick Sync"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:500
+#: src/app/pages/CanonicalSceneDetail.tsx:504
 msgid "Interactive actions"
 msgstr "jan jangmeH mIwmey"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:430
+#: src/app/pages/CanonicalSceneDetail.tsx:434
 msgid "Interactive axis"
 msgstr "jan jangmeH rober"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:159
+msgid "Interactive device"
+msgstr "Interactive device"
 
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:227
 msgid "Interactive devices"
@@ -5425,17 +5414,29 @@ msgstr "jangbogh janmey"
 msgid "Interactive only"
 msgstr "jangbogh HaSta neH"
 
-#: src/modules/interactive/TimedActionPluginSettings.tsx:27
+#: src/modules/interactive/TimedActionStopControl.tsx:65
+msgid "Interactive output stopped. Check the device, then connect again."
+msgstr "Interactive output stopped. Check the device, then connect again."
+
+#: src/modules/interactive/TimedActionStopControl.tsx:60
+msgid "Interactive paused at this speed"
+msgstr "Interactive paused at this speed"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:157
 msgid "Interactive playback"
 msgstr "jangbogh HaSta muchmeH mIw"
 
-#: src/app/pages/sceneDetailSections.tsx:189
+#: src/app/pages/sceneDetailSections.tsx:190
 msgid "Interactive script"
 msgstr "jan jangmeH mIw tetlh"
 
 #: src/utils/performerFilterData.ts:17
 msgid "Intersex"
 msgstr "be' loD je porgh DI'onmey"
+
+#: src/modules/interactive/drivers/descriptors.ts:50
+msgid "Intiface address"
+msgstr "Intiface address"
 
 #: src/components/BackgroundTaskMonitor.tsx:59
 msgid "Invalid provider response"
@@ -5453,7 +5454,7 @@ msgstr "IP"
 msgid "It could not be marked seen."
 msgstr "leghlu'pu' 'e' ghItlhlaHbe'lu'."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1326
+#: src/app/pages/CanonicalSceneDetail.tsx:1330
 msgid "It may have been removed, or you may not have access to it."
 msgstr "chaq teqta' vay', pagh Dalo' 'e' Dachaw'lu'be'."
 
@@ -5657,7 +5658,7 @@ msgstr "Hol"
 msgid "Language code"
 msgstr "Hol ngoq"
 
-#: src/app/pages/Settings.tsx:144
+#: src/app/pages/Settings.tsx:143
 msgid "Large"
 msgstr "tIn"
 
@@ -5733,6 +5734,10 @@ msgstr "Qav lo'ta'"
 msgid "Last used {0}"
 msgstr "{0} lo'ta'"
 
+#: src/modules/interactive/TimedActionPluginSettings.tsx:87
+msgid "Latency offset (ms)"
+msgstr "Latency offset (ms)"
+
 #: src/app/pages/admin/FirstRunPluginSetup.tsx:155
 #: src/app/pages/admin/performerReview/ReviewItem.tsx:508
 #: src/app/pages/admin/PerformerReviewQueue.tsx:396
@@ -5751,7 +5756,7 @@ msgstr "chu'qu'bogh HaSta ta mung"
 msgid "Latest worker sample, not this job’s resource usage."
 msgstr "Qu' ta'bogh pat juvlu'pu'DI', De'vam ghItlhlu'. Qu'vam jo lo' juvbe' De'vam."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:451
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:452
 msgid "Leave it to future scans"
 msgstr "pat De'ghommey nejqa' 'e' yIloS"
 
@@ -5776,6 +5781,10 @@ msgstr "Web toy'wI' De' chelmeH mIw ngo'"
 msgid "Length"
 msgstr "poH nI'"
 
+#: src/modules/interactive/drivers/descriptors.ts:30
+msgid "Let the device fetch it from this server"
+msgstr "Let the device fetch it from this server"
+
 #: src/app/pages/admin/PreviewGenerationAdmin.tsx:156
 msgid "Let the trickle use the GPU"
 msgstr "QIt ruchDI' GPU lo'lu'meH yIchaw'"
@@ -5791,6 +5800,7 @@ msgstr "De' polmeH pa'mey SuqlaHbe' pat."
 #: src/app/pages/admin/JobOperationsAdmin.tsx:216
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:251
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:428
+#: src/app/pages/admin/PluginConnectionSetup.tsx:124
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:84
 #: src/app/pages/AdminPerformerReview.tsx:49
 #: src/app/pages/CanonicalEntities.tsx:477
@@ -5815,7 +5825,7 @@ msgstr "De' polmeH pa' nejmeH Qu'"
 msgid "Library sources could not be loaded."
 msgstr "De' polmeH pa' Halmey SuqlaHbe' pat."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1148
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1149
 msgid "Library: {libraryName}"
 msgstr "De' polmeH pa': {libraryName}"
 
@@ -5827,13 +5837,17 @@ msgstr "pat yIn poH"
 msgid "Light"
 msgstr "wov"
 
-#: src/app/pages/Settings.tsx:123
+#: src/app/pages/Settings.tsx:122
 msgid "Lightweight browser-native player. Best for performance and battery life."
 msgstr "Web naw'wI' HaSta muchwI' mach. nom Qap 'ej HoS puS lo'."
 
 #: src/components/FeedReasonChip.tsx:181
 msgid "Like this recommendation"
 msgstr "chupbogh Dochvam yIparHa'"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:105
+msgid "Limits (these can only narrow what the device allows)"
+msgstr "Limits (these can only narrow what the device allows)"
 
 #. placeholder {0}: entity.name
 #: src/components/SceneLinkReviews.tsx:187
@@ -5965,11 +5979,11 @@ msgstr "QIn HevlaHbogh ghotpu' SuqtaH…"
 msgid "Loading cover status…"
 msgstr "'oSmeH mIllogh Dotlh SuqtaH…"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1451
+#: src/app/pages/CanonicalSceneDetail.tsx:1458
 msgid "Loading editor…"
 msgstr "De' choHmeH nav SuqtaH…"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:709
+#: src/app/pages/CanonicalSceneDetail.tsx:713
 msgid "Loading file details…"
 msgstr "De'ghom DelmeH De' SuqtaH…"
 
@@ -6101,7 +6115,7 @@ msgstr "Qagh ta SuqtaH…"
 msgid "Loading reviews from {0}…"
 msgstr "{0}vo' nuDmeH Qu'mey SuqtaH…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:912
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:913
 msgid "Loading saved API key…"
 msgstr "API chaw' ngoq polta'bogh pat SuqtaH…"
 
@@ -6113,8 +6127,8 @@ msgstr "nejmeH De' polta'bogh lo'wI' SuqtaH…"
 msgid "Loading scan history…"
 msgstr "nejmeH Qu'mey qun SuqtaH…"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1297
-#: src/app/pages/CanonicalSceneDetail.tsx:1302
+#: src/app/pages/CanonicalSceneDetail.tsx:1301
+#: src/app/pages/CanonicalSceneDetail.tsx:1306
 msgid "Loading scene…"
 msgstr "HaSta 'ay' SuqtaH…"
 
@@ -6206,10 +6220,6 @@ msgstr "De' SuqtaH…"
 msgid "Local galleries"
 msgstr "naDev mIllogh veymey"
 
-#: src/modules/interactive/TimedActionPluginSettings.tsx:29
-msgid "Local interactive driver"
-msgstr "janvam SeHwI'"
-
 #: src/components/LocalMetadataImport.tsx:80
 msgid "Local metadata could not be imported. Check the NFO and poster files, then try again."
 msgstr "naDev De' Delbogh De' Qay'laHbe' pat. NFO De'ghom 'oSmeH mIllogh De'ghom je tInuD, vaj yInIDqa'."
@@ -6294,6 +6304,10 @@ msgstr "{0} nejmeH Qu'mey loStaHbogh"
 msgid "Lookups run on their own, apart from GPU/CPU work. A scene that is opened or played is looked up right away when it is due. A hold means the service asked Velvet to wait: no lookups are sent to it until the hold ends, and the lookups that came due wait for that time. A hold that has ended has no effect."
 msgstr "GPU/CPU Qu'meyvo' pIm nejmeH Qu'mey, 'ej nIteb ta'lu'. HaSta 'ay' nejmeH poH SIchlu'pu'chugh, HaSta 'ay'vetlh poSmoHDI' pagh bejDI' lo'wI', SIbI' nej Velvet. Velvet loSmoH De' Hal 'e' Del loSmeH poH. poHvetlh rInpa', HalvaD nejmeH QInmey ngeHbe' Velvet, 'ej poH wIvlu'ta'bogh SIchpu'bogh Qu'mey loStaH je. rInta'DI' loSmeH poH, Qu'mey mevmoHbe'."
 
+#: src/modules/interactive/drivers/descriptors.ts:71
+msgid "Lovense Connect address"
+msgstr "Lovense Connect address"
+
 #: src/components/BackgroundTaskMonitor.tsx:428
 msgid "Low"
 msgstr "puS"
@@ -6302,7 +6316,11 @@ msgstr "puS"
 msgid "low-power mode"
 msgstr "HoS mach mIw"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:416
+#: src/modules/interactive/TimedActionPluginSettings.tsx:109
+msgid "Lowest position"
+msgstr "Lowest position"
+
+#: src/app/pages/CanonicalSceneDetail.tsx:420
 msgid "Lubrication"
 msgstr "HabmoHmeH taS"
 
@@ -6415,7 +6433,7 @@ msgstr "Deghmey"
 msgid "Match"
 msgstr "rap"
 
-#: src/app/pages/Settings.tsx:299
+#: src/app/pages/Settings.tsx:297
 msgid "Match my device"
 msgstr "janwIj yIpab"
 
@@ -6447,7 +6465,7 @@ msgstr "raplu'meH patlh veH"
 msgid "Matched"
 msgstr "De' rap tu'lu'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:706
+#: src/app/pages/CanonicalSceneDetail.tsx:710
 msgid "Matched files"
 msgstr "De'ghommey rapbogh"
 
@@ -6515,7 +6533,7 @@ msgstr "wa'DIch HaSta nuDmeH Qu' poH nI' lugh nobnIS pat."
 msgid "Media player"
 msgstr "HaSta muchwI'"
 
-#: src/app/pages/Settings.tsx:334
+#: src/app/pages/Settings.tsx:332
 msgid "Media player tokens"
 msgstr "HaSta muchwI' chaw'mey"
 
@@ -6615,6 +6633,10 @@ msgstr "De' Delbogh De' nejmeH Qu'mey mevmoHlu'ta'"
 msgid "Metadata matching"
 msgstr "De' Delbogh De' rurwI' nejmeH"
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:104
+msgid "Metadata plugin"
+msgstr "Metadata plugin"
+
 #: src/components/BackgroundTaskMonitor.tsx:51
 msgid "Metadata provider errors"
 msgstr "De' Delbogh De' Hal Qaghmey"
@@ -6624,7 +6646,7 @@ msgid "Metadata provider unavailable"
 msgstr "De' Delbogh De' Hal lo'laHbe' pat"
 
 #: src/app/pages/Admin.tsx:59
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1087
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1088
 #: src/components/EntityMetadataRefresh.tsx:1290
 msgid "Metadata providers"
 msgstr "De' Delbogh De' Halmey"
@@ -6669,7 +6691,7 @@ msgstr "HaSta muchwI' mach SeHmeH Deghmey"
 
 #: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:37
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:105
-#: src/app/pages/CanonicalSceneDetail.tsx:391
+#: src/app/pages/CanonicalSceneDetail.tsx:395
 #: src/app/pages/Search.tsx:285
 #: src/components/EntityMetadataRefresh.tsx:327
 #: src/components/SceneGenerationPanel.tsx:67
@@ -6692,7 +6714,7 @@ msgstr "HaSta blobmey Samlu'be'bogh"
 msgid "Missing references"
 msgstr "rarwI'mey Samlu'be'bogh"
 
-#: src/app/pages/sceneDetailSections.tsx:38
+#: src/app/pages/sceneDetailSections.tsx:39
 msgid "Missionary"
 msgstr "qab Dop"
 
@@ -6760,14 +6782,14 @@ msgid "Most tiles"
 msgstr "Segh cha'meH ngogh mI' 'aqroS"
 
 #: src/app/context/SettingsProvider.tsx:249
-#: src/app/pages/Settings.tsx:296
+#: src/app/pages/Settings.tsx:294
 msgid "Motion"
 msgstr "vIHmeH mIw"
 
 #. placeholder {0}: summaryNumber.format(track.summary.averageSpeed)
 #. placeholder {1}: summaryNumber.format(track.summary.peakSpeed)
 #. placeholder {2}: summaryNumber.format(track.summary.activeDurationMs / 1000)
-#: src/app/pages/CanonicalSceneDetail.tsx:512
+#: src/app/pages/CanonicalSceneDetail.tsx:516
 msgid "Motion summary: average {0} position units per second, peak {1} position units per second, active {2} seconds"
 msgstr "vIHmeH Do motlh {0} Daq mI'mey/lup, Do 'aqroS {1} Daq mI'mey/lup, qaStaHvIS {2} lup vIH"
 
@@ -6881,7 +6903,7 @@ msgstr "pong noblu'ta'"
 msgid "Namespace"
 msgstr "pongmey ghom"
 
-#: src/app/pages/Settings.tsx:122
+#: src/app/pages/Settings.tsx:121
 msgid "Native"
 msgstr "Native"
 
@@ -6914,22 +6936,22 @@ msgid "Needs attention"
 msgstr "yInuD"
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:128
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
 msgid "Needs plugin {0}, which ships with Velvet: install it from Plugins."
 msgstr "{0} De' chelmeH mIw poQlu'. VelvetDaq ngaSlu'. De' chelmeH mIwmey DaqDaq yIjom."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:131
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:132
 msgid "Needs plugin {0}: enable it in Plugins."
 msgstr "{0} De' chelmeH mIw poQlu'. De' chelmeH mIwmey DaqDaq yIchu'."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:129
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:130
 msgid "Needs plugin {0}: install it from Plugins."
 msgstr "{0} De' chelmeH mIw poQlu'. De' chelmeH mIwmey DaqDaq yIjom."
 
 #. placeholder {0}: need.pluginId
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:133
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:134
 msgid "Needs plugin {0}: the installed version cannot fetch metadata. Upgrade it in Plugins."
 msgstr "{0} De' chelmeH mIw poQlu'. De' Delbogh De' SuqlaHbe' Seghvam jomlu'bogh. De' chelmeH mIwmey DaqDaq Segh chu' yIjom."
 
@@ -7006,7 +7028,7 @@ msgstr "HaSta ta chu'"
 msgid "New releases will appear after your followed performers are checked."
 msgstr "DawI'pu''''e' Datlha'bogh nejlu'pu'DI', naDev HaSta ta chu' Dalegh."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:439
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:440
 msgid "New scenes are searched as they are scanned either way. Searching now sends a request for each unmatched scene in every library. You can start it later from the provider."
 msgstr "De'ghom nejtaHvIS pat, HaSta 'ay'mey chu'vaD De' rap nej. DaH DataHchugh, Hoch De' polmeH pa'Daq HaSta 'ay' De' rap ghajbe'boghvaD QIn ngeH Velvet. latlh poH Hal DaqDaq nejmeH Qu' DataghmoHlaH."
 
@@ -7031,7 +7053,7 @@ msgid "Newly verified"
 msgstr "DaH 'ollu'ta'"
 
 #: src/app/pages/admin/PerformerReviewQueue.tsx:331
-#: src/app/pages/CanonicalSceneDetail.tsx:1676
+#: src/app/pages/CanonicalSceneDetail.tsx:1683
 #: src/app/pages/Favorites.tsx:795
 #: src/modules/help/helpTour.ts:211
 #: src/modules/homepage/components/HomepageScrollRail.tsx:69
@@ -7072,7 +7094,7 @@ msgstr "cha'meH mIllogh wIvlu'be'."
 msgid "No authorization events have been recorded yet."
 msgstr "wej chaw' wanI' ghItlhlu'."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1647
+#: src/app/pages/CanonicalSceneDetail.tsx:1654
 msgid "No available rendition is currently connected to this scene."
 msgstr "HaSta 'ay'vamvaD HaSta ta lulo'laHbogh tu'lu'be'."
 
@@ -7137,7 +7159,7 @@ msgstr "latlh pat ID tu'lu'be'."
 msgid "No face found in portrait"
 msgstr "qab mIlloghDaq qab Sambe' pat"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:797
+#: src/app/pages/CanonicalSceneDetail.tsx:801
 msgid "No file path"
 msgstr "De'ghom Quv tu'lu'be'"
 
@@ -7285,7 +7307,7 @@ msgstr "wej DawI' tu'lu'."
 msgid "No pinned tags."
 msgstr "per wa'DIchDaq lanlu'ta'bogh tu'lu'be'."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1879
+#: src/app/pages/CanonicalSceneDetail.tsx:1888
 msgid "No playable presentations have been cataloged."
 msgstr "HaSta Segh muchlaHbogh pat ghItlhlu'be'."
 
@@ -7322,7 +7344,7 @@ msgstr "naDev ID'e' juvlu'bogh ghItlh De' Hal pagh."
 msgid "No provider photos available yet."
 msgstr "wej De' Hal mIllogh tu'lu'."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1203
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1204
 #: src/components/EntityMetadataRefresh.tsx:1389
 msgid "No providers connected yet."
 msgstr "wej De' Hal rarlu'."
@@ -7372,7 +7394,7 @@ msgstr "HaSta 'ay' De' Delbogh De' Hal chu'lu'ta'bogh tu'lu'be'."
 msgid "No scenes saved yet"
 msgstr "wej HaSta 'ay' pol"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "No scenes to search yet"
 msgstr "wej HaSta 'ay' nejlu'laHbogh tu'lu'"
 
@@ -7457,7 +7479,7 @@ msgstr "qab ghom ngu'lu'be'bogh tu'lu'be'."
 msgid "No viewing history yet"
 msgstr "wej vay' bejta'"
 
-#: src/app/pages/Settings.tsx:135
+#: src/app/pages/Settings.tsx:134
 #: src/components/VideoTypeDropdown.tsx:16
 msgid "No VR"
 msgstr "VR yIbot"
@@ -7518,7 +7540,7 @@ msgstr "jomlu'be'"
 msgid "Not installed. {reason}"
 msgstr "jomlu'be'. {reason}"
 
-#: src/components/NativeVideoPlayer.tsx:627
+#: src/components/NativeVideoPlayer.tsx:632
 #: src/components/PlayConvertedMenuItem.tsx:33
 msgid "Not playing well? Play converted"
 msgstr "QapHa''''a' HaSta? De' pat choHta'bogh HaSta yImuch"
@@ -7598,7 +7620,7 @@ msgstr "peghmeH mIw lo'DI', taghDaj chu'Ha'lu'ta'."
 msgid "Offline settings sync needs an enabled server storage provider and current permission."
 msgstr "tlhegh rarHa'DI', DuHmey polmeH De'wI' toy'wI' pat chu' 'ej chaw' chu' poQlu'."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:485
+#: src/app/pages/CanonicalSceneDetail.tsx:489
 msgid "Offset must be a whole number."
 msgstr "poH pImmoHmeH mI' naQ yIghItlh."
 
@@ -7711,7 +7733,7 @@ msgstr "Dochmey'e' vIpolta'bogh yIpoSmoH"
 msgid "Open on StashDB:"
 msgstr "StashDBDaq yIbej:"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1156
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1157
 msgid "Open Plugins"
 msgstr "De' chelmeH mIwmey Daq yIpoSmoH"
 
@@ -7912,7 +7934,7 @@ msgstr "De' Halvam ID yIlan"
 msgid "Paste token here"
 msgstr "naDev chaw' yIghItlh"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:729
+#: src/app/pages/CanonicalSceneDetail.tsx:733
 msgid "Path"
 msgstr "De'ghom Quv"
 
@@ -8007,12 +8029,12 @@ msgstr "qaSDI' {time}, jan mevmoHlu': {reason}."
 msgid "Paused GPUs: {0}"
 msgstr "GPUmey mevmoHlu'pu'bogh: {0}"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:331
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:332
 msgid "Paused until <0>{until}</0>. The service asked Velvet to wait."
 msgstr "<0>{until}</0> qaSpa', Qu'vam mevmoHlu'ta'. Velvet loSmoH De' Hal."
 
 #: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:38
-#: src/app/pages/CanonicalSceneDetail.tsx:393
+#: src/app/pages/CanonicalSceneDetail.tsx:397
 msgid "Pending"
 msgstr "loStaH"
 
@@ -8042,7 +8064,7 @@ msgid "Percentiles appear once a journey has at least five samples."
 msgstr "lo'meH mIw poH nI' vaghlogh juvta'DI' pat, vatlhvI' patlhmey cha'lu'."
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:51
-#: src/app/pages/CanonicalSceneDetail.tsx:380
+#: src/app/pages/CanonicalSceneDetail.tsx:384
 msgid "Perceptual fingerprint"
 msgstr "mIllogh rurwI' ngu'meH ngoq"
 
@@ -8079,14 +8101,14 @@ msgstr "DawI' qab mIllogh"
 msgid "Performer sections"
 msgstr "DawI' nav 'ay'mey"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1367
+#: src/app/pages/CanonicalSceneDetail.tsx:1372
 msgid "performers"
 msgstr "DawI'pu'"
 
 #: src/app/pages/admin/CatalogEntitiesAdmin.tsx:22
 #: src/app/pages/AdminPerformerReview.tsx:39
 #: src/app/pages/CanonicalEntities.tsx:75
-#: src/app/pages/CanonicalSceneDetail.tsx:1361
+#: src/app/pages/CanonicalSceneDetail.tsx:1366
 #: src/app/pages/Favorites.tsx:75
 #: src/app/pages/Favorites.tsx:526
 #: src/app/pages/Search.tsx:47
@@ -8128,7 +8150,7 @@ msgstr "chaw'mey"
 msgid "Permissions: {0}"
 msgstr "chaw'mey: {0}"
 
-#: src/app/pages/Settings.tsx:278
+#: src/app/pages/Settings.tsx:276
 #: src/components/QuickSettingsDropdown.tsx:101
 msgid "Personalization"
 msgstr "SoHvaD wIvlu'"
@@ -8194,7 +8216,7 @@ msgstr "ghunlu'bogh mIwvaD Qu' noblu'ta'"
 msgid "Pipeline start to first segment"
 msgstr "mIw taghlu'DI', 'ay' wa'DIch chenmoHlu'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:426
+#: src/app/pages/CanonicalSceneDetail.tsx:430
 msgid "Pitch"
 msgstr "Dung bIng taH"
 
@@ -8215,7 +8237,7 @@ msgstr "{clipName} yImuch"
 msgid "Play {title}"
 msgstr "{title} yImuch"
 
-#: src/app/pages/Settings.tsx:233
+#: src/app/pages/Settings.tsx:232
 msgid "Play a short preview when you hover over a scene."
 msgstr "HaSta 'ay' Degh DaqengDI', ghantoH mach yImuch."
 
@@ -8249,7 +8271,7 @@ msgstr "HaSta muchlu'DI', mIllogh wa'DIch cha'lu'"
 msgid "Play VR in {0}"
 msgstr "{0}Daq VR yImuch"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1533
+#: src/app/pages/CanonicalSceneDetail.tsx:1540
 #: src/components/settings/settingsSections.ts:26
 msgid "Playback"
 msgstr "HaSta muchmeH mIw"
@@ -8276,8 +8298,8 @@ msgstr "HaSta muchmeH De' lI'meH"
 msgid "Playback delivery statistics are not available from this server."
 msgstr "turwI'vamvo' HaSta muchmeH De' lI'meH mI'mey SuqlaHbe' pat."
 
-#: src/components/NativeVideoPlayer.tsx:652
-#: src/components/VidstackVideoPlayer.tsx:1565
+#: src/components/NativeVideoPlayer.tsx:657
+#: src/components/VidstackVideoPlayer.tsx:1570
 msgid "Playback interrupted"
 msgstr "mev HaSta"
 
@@ -8298,7 +8320,7 @@ msgstr "turwI'vamvo' HaSta muchchoHmeH mIwmey SuqlaHbe' pat."
 msgid "Playback transcode"
 msgstr "HaSta muchmeH ngoq Segh choH"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1645
+#: src/app/pages/CanonicalSceneDetail.tsx:1652
 msgid "Playback unavailable"
 msgstr "HaSta muchlaHbe'"
 
@@ -8306,7 +8328,7 @@ msgstr "HaSta muchlaHbe'"
 msgid "playback uses the strongest healthy encoder"
 msgstr "HaSta muchmeH, Qapbogh ngoq chenmoHwI' HoS law' lo' pat"
 
-#: src/app/pages/Settings.tsx:225
+#: src/app/pages/Settings.tsx:224
 msgid "Player"
 msgstr "HaSta muchwI'"
 
@@ -8347,9 +8369,10 @@ msgstr "turwI'vamDaq De' chelmeH mIwmey SeHlaHbe' lo'wI'."
 msgid "Plugin package"
 msgstr "De' chelmeH mIw nIqHom vey"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:543
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:952
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1348
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:544
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:953
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1349
+#: src/app/pages/admin/PluginConnectionSetup.tsx:263
 msgid "Plugin ready"
 msgstr "ghuH De' chelmeH mIw"
 
@@ -8393,6 +8416,10 @@ msgstr "jenbogh mIllogh · 2:3"
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:118
 msgid "Portrait quality needs review"
 msgstr "qab mIllogh QaQ 'e' 'olnISlu'"
+
+#: src/modules/interactive/TimedActionPluginSettings.tsx:100
+msgid "Positive values send motion earlier. Saved on this device only."
+msgstr "Positive values send motion earlier. Saved on this device only."
 
 #: src/app/pages/Admin.tsx:63
 #: src/app/pages/Admin.tsx:357
@@ -8488,12 +8515,12 @@ msgid "Preview Stash migration"
 msgstr "Stashvo' De' Qay'meH ghantoH mach yIbej"
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:43
-#: src/app/pages/CanonicalSceneDetail.tsx:374
+#: src/app/pages/CanonicalSceneDetail.tsx:378
 msgid "Preview video"
 msgstr "HaSta ghantoH mach"
 
 #: src/app/pages/admin/PerformerReviewQueue.tsx:322
-#: src/app/pages/CanonicalSceneDetail.tsx:1676
+#: src/app/pages/CanonicalSceneDetail.tsx:1683
 #: src/app/pages/Favorites.tsx:779
 #: src/modules/homepage/components/HomepageScrollRail.tsx:60
 msgid "Previous"
@@ -8555,6 +8582,10 @@ msgstr "Qu'meyvaD jo lo'meH patlh"
 msgid "Processing…"
 msgstr "Qu' ta'taH…"
 
+#: src/app/pages/sceneDetailSections.tsx:301
+msgid "Produced by"
+msgstr "Produced by"
+
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:396
 msgid "Profile expansion threshold"
 msgstr "ghot ngu'meH ta SachmoHmeH patlh veH"
@@ -8573,7 +8604,7 @@ msgstr "De' pegh yIn poH"
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:67
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:110
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:679
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:680
 msgid "Provider"
 msgstr "De' Hal"
 
@@ -8722,7 +8753,7 @@ msgstr "Qu' tetlhDaq cheltaH…"
 msgid "Queues the seek video in its background lane; it starts when background processing allows."
 msgstr "lo'wI'vaD So'lu'bogh Qu' tetlhDaq HaSta Daq wIvmeH HaSta Qu' chel pat. Qu'mey ta'laHDI' pat, tagh Qu'vam."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Queuing search…"
 msgstr "nejmeH Qu' tetlhDaq cheltaH…"
 
@@ -8754,7 +8785,7 @@ msgstr "mI' 'al lo'lu'"
 msgid "Rate and ETA are unavailable until measurable progress is reported."
 msgstr "Qu' chav juvlu'bogh ghItlhlu'pa', Do poH ratlh je cha'laHbe' pat."
 
-#: src/app/pages/sceneDetailSections.tsx:278
+#: src/app/pages/sceneDetailSections.tsx:279
 msgid "Read full description"
 msgstr "DelmeH De' naQ yIlaD"
 
@@ -8768,7 +8799,7 @@ msgstr "Stash De' laDtaH…"
 
 #: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:40
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:39
-#: src/app/pages/CanonicalSceneDetail.tsx:397
+#: src/app/pages/CanonicalSceneDetail.tsx:401
 #: src/components/EntityMetadataRefresh.tsx:324
 #: src/components/SceneGenerationPanel.tsx:61
 msgid "Ready"
@@ -8887,9 +8918,9 @@ msgstr "chupbogh Dochmey"
 msgid "Recommended Performers"
 msgstr "DawI'pu''''e' chupbogh Velvet"
 
-#: src/components/NativeVideoPlayer.tsx:646
+#: src/components/NativeVideoPlayer.tsx:651
 #: src/components/PlayerLoadingOverlay.tsx:45
-#: src/components/VidstackVideoPlayer.tsx:1549
+#: src/components/VidstackVideoPlayer.tsx:1554
 msgid "Reconnecting stream…"
 msgstr "HaSta SuqmeH rar'eghmoHqa'taH…"
 
@@ -8909,7 +8940,7 @@ msgstr "choH qa'meH mIw tobmeH De'. bInIDqa'pa', mIw De' chu' yInuD."
 msgid "Red"
 msgstr "Doq"
 
-#: src/app/pages/Settings.tsx:300
+#: src/app/pages/Settings.tsx:298
 msgid "Reduce motion"
 msgstr "vIHmeH mIw yInupmoH"
 
@@ -9008,7 +9039,7 @@ msgstr "HaSta Daq wIvmeH De' yIchenmoHqa'"
 msgid "Regenerate thumbnail"
 msgstr "mIlloghHom yIchenmoHqa'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:153
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:154
 msgid "Reinstall the plugin, or turn {name} off to release them."
 msgstr "De' chelmeH mIw yIjomqa', pagh mIlloghmey lI'lu'meH {name} yIchu'Ha'."
 
@@ -9028,7 +9059,7 @@ msgstr "chupbogh wuqta'ghach yIlajQo'"
 msgid "Rejected"
 msgstr "lajlu'be'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1363
+#: src/app/pages/CanonicalSceneDetail.tsx:1368
 msgid "Related collections"
 msgstr "Dochmeyna' rurbogh Dochmey'e' polta'bogh lo'wI'"
 
@@ -9069,7 +9100,7 @@ msgstr "HaSta ta chu' De'"
 msgid "Release data could not be exported."
 msgstr "HaSta ta chu' De' lellaHbe'."
 
-#: src/app/pages/sceneDetailSections.tsx:19
+#: src/app/pages/sceneDetailSections.tsx:20
 #: src/components/LocalMetadataImport.tsx:38
 #: src/components/SceneMetadataFields.tsx:26
 msgid "Release date"
@@ -9325,7 +9356,7 @@ msgstr "Dung poSDaq HaSta muchwI' mach yItInmoH pagh yImachmoH"
 msgid "Resize mini player from top right"
 msgstr "Dung nIHDaq HaSta muchwI' mach yItInmoH pagh yImachmoH"
 
-#: src/app/pages/sceneDetailSections.tsx:21
+#: src/app/pages/sceneDetailSections.tsx:22
 msgid "Resolution"
 msgstr "mIllogh naQ"
 
@@ -9381,7 +9412,7 @@ msgstr "“{query}” nejmeH De'"
 msgid "Resume"
 msgstr "yItaH"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:337
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:338
 msgid "Resume {name} now"
 msgstr "DaH {name} yIchu'qa'"
 
@@ -9393,11 +9424,11 @@ msgstr "GPU/CPU Qu'mey tIchu'qa'"
 msgid "Resume metadata lookups"
 msgstr "De' Delbogh De' nejmeH Qu'mey tIchu'qa'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resume now"
 msgstr "DaH yIchu'qa'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:349
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:350
 msgid "Resuming…"
 msgstr "chu'qa'taH…"
 
@@ -9425,7 +9456,7 @@ msgstr "Stash mIwmey lo'be'lu'choHbogh"
 
 #: src/app/pages/admin/FirstRunPluginSetup.tsx:150
 #: src/app/pages/admin/PerformerReviewQueue.tsx:291
-#: src/app/pages/CanonicalSceneDetail.tsx:1809
+#: src/app/pages/CanonicalSceneDetail.tsx:1818
 #: src/app/pages/CanonicalScenes.tsx:736
 #: src/components/CanonicalPlaybackPlayer.tsx:290
 #: src/components/CanonicalPlaybackPlayer.tsx:310
@@ -9433,7 +9464,7 @@ msgstr "Stash mIwmey lo'be'lu'choHbogh"
 #: src/components/PlayerLoadingOverlay.tsx:76
 #: src/components/RouteBoundaryStates.tsx:30
 #: src/components/settings/AccountSyncSettings.tsx:178
-#: src/components/VidstackVideoPlayer.tsx:1559
+#: src/components/VidstackVideoPlayer.tsx:1564
 msgid "Retry"
 msgstr "yInIDqa'"
 
@@ -9597,17 +9628,17 @@ msgstr "{0}vo' nuDmeH Qu'mey SuqlaHbe' pat."
 msgid "Revision"
 msgstr "choH mI'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:262
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:272
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:263
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:273
 msgid "Revoke"
 msgstr "chaw' yIteq"
 
 #. placeholder {0}: grant.host
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:184
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:185
 msgid "Revoke {0}"
 msgstr "{0} chaw' yIteq"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:187
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:188
 msgid "Revoke {host} for {libraryName}"
 msgstr "{libraryName}vaD {host} naw' chaw' yIteq"
 
@@ -9615,7 +9646,7 @@ msgstr "{libraryName}vaD {host} naw' chaw' yIteq"
 msgid "Right of inbox"
 msgstr "QIn 'elmeH buq nIHDaq"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:424
+#: src/app/pages/CanonicalSceneDetail.tsx:428
 msgid "Roll"
 msgstr "poS nIH taH"
 
@@ -9643,7 +9674,7 @@ msgstr "loSbogh Qu'mey Hoch ruch"
 #: src/app/pages/admin/JobOperationsAdmin.tsx:32
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:107
 #: src/app/pages/admin/PeopleIdentificationAdmin.tsx:76
-#: src/app/pages/CanonicalSceneDetail.tsx:395
+#: src/app/pages/CanonicalSceneDetail.tsx:399
 #: src/components/BackgroundTaskMonitor.tsx:231
 #: src/components/EntityMetadataRefresh.tsx:330
 #: src/components/EntityMetadataRefresh.tsx:1308
@@ -9694,7 +9725,7 @@ msgstr "juvlu'pu'bogh Dochmey"
 msgid "Save"
 msgstr "yIpol"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:579
+#: src/app/pages/CanonicalSceneDetail.tsx:583
 msgid "Save binding"
 msgstr "rarwI' yIpol"
 
@@ -9740,7 +9771,7 @@ msgstr "DawI'pu' DaleghDI', tIpol. naDev Daleghqa'."
 msgid "Save policy"
 msgstr "chut yIpol"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
 msgid "Save provider"
 msgstr "De' Hal yIpol"
 
@@ -9837,15 +9868,16 @@ msgstr "choHmey poltaH"
 msgid "Saving framing…"
 msgstr "mIllogh 'ay' poltaH…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:923
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:924
 msgid "Saving updates this provider in every library."
 msgstr "De' Hal DapolDI', Hoch De' polmeH pa'Daq Halvam choH Velvet."
 
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:188
 #: src/app/pages/admin/FeaturedCategoriesAdmin.tsx:323
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:547
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1344
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1345
+#: src/app/pages/admin/PluginConnectionSetup.tsx:259
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:205
 #: src/components/CatalogEntityEditDialog.tsx:121
 #: src/components/ClipRow.tsx:56
@@ -9904,7 +9936,7 @@ msgstr "{libraryName}Daq De'ghom nejtaH"
 msgid "Scanning inventories media; metadata matches and assisted suggestions appear for review."
 msgstr "HaSta De'ghommey tetlh chenmoH De'ghom nejmeH Qu'. De' Delbogh De' Sam pat, 'ej De' chup je. rapbogh De' De' chupbogh pat je DanuDlaH."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1355
+#: src/app/pages/CanonicalSceneDetail.tsx:1360
 msgid "Scene"
 msgstr "HaSta 'ay'"
 
@@ -9916,7 +9948,7 @@ msgstr "HaSta 'ay'mey mI'"
 msgid "Scene cover"
 msgstr "HaSta 'ay' 'oSmeH mIllogh"
 
-#: src/app/pages/sceneDetailSections.tsx:129
+#: src/app/pages/sceneDetailSections.tsx:130
 msgid "Scene details"
 msgstr "HaSta 'ay' De' naQ"
 
@@ -9984,6 +10016,14 @@ msgstr "naDev HaSta 'ay'mey'e' Dabejpu'bogh Dalegh."
 msgid "Screenshot"
 msgstr "jIH mIllogh"
 
+#: src/modules/interactive/TimedActionStopControl.tsx:43
+msgid "Script"
+msgstr "Script"
+
+#: src/modules/interactive/drivers/descriptors.ts:26
+msgid "Script delivery"
+msgstr "Script delivery"
+
 #: src/components/SceneGenerationPanel.tsx:555
 msgid "Scrubber frames and timing"
 msgstr "HaSta Daq wIvmeH mIlloghmey poHmI'mey je"
@@ -10041,19 +10081,19 @@ msgstr "HaSta yInej"
 msgid "Search everything..."
 msgstr "Hoch yInej…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:388
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:389
 msgid "Search existing scenes"
 msgstr "HaSta 'ay'mey polta'bogh tInej"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:458
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:459
 msgid "Search existing scenes now"
 msgstr "DaH HaSta 'ay'mey polta'bogh tInej"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:379
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:380
 msgid "Search existing scenes with {name}"
 msgstr "{name} yIlo'taHvIS, HaSta 'ay'mey polta'bogh tInej"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:426
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:427
 msgid "Search existing scenes?"
 msgstr "HaSta 'ay'mey polta'bogh Danej DaneH'a'?"
 
@@ -10089,7 +10129,7 @@ msgstr "De' yISam pagh yIchel"
 msgid "Search performers..."
 msgstr "DawI'pu' tInej…"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:392
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:393
 msgid "Search queued"
 msgstr "nejmeH Qu' tetlhDaq chellu'ta'"
 
@@ -10191,16 +10231,16 @@ msgstr "ghot ngu'meH ta yItaghmoH"
 msgid "Seek"
 msgstr "HaSta Daq yIwIv"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:384
+#: src/app/pages/CanonicalSceneDetail.tsx:388
 msgid "Seek asset"
 msgstr "HaSta Daq wIvmeH Doch"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:811
+#: src/app/pages/CanonicalSceneDetail.tsx:815
 msgid "Seek assets"
 msgstr "HaSta Daq wIvmeH Dochmey"
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:53
-#: src/app/pages/CanonicalSceneDetail.tsx:382
+#: src/app/pages/CanonicalSceneDetail.tsx:386
 msgid "Seek heatmap"
 msgstr "HaSta Daqmey Delbogh He hoqra'"
 
@@ -10209,7 +10249,7 @@ msgid "Seek previews"
 msgstr "HaSta Daq wIvmeH ghantoH mach"
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:47
-#: src/app/pages/CanonicalSceneDetail.tsx:376
+#: src/app/pages/CanonicalSceneDetail.tsx:380
 msgid "Seek sprite"
 msgstr "HaSta Daq wIvmeH mIllogh vey"
 
@@ -10267,7 +10307,7 @@ msgstr "{source} cha'meH mIllogh {number} yIwIv"
 msgid "Select a library in Library first."
 msgstr "wa'DIch De' polmeH pa' DaqDaq De' polmeH pa' yIwIv."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:616
+#: src/app/pages/CanonicalSceneDetail.tsx:620
 msgid "Select a script"
 msgstr "mIw tetlh yIwIv"
 
@@ -10354,8 +10394,8 @@ msgstr "lI'taH…"
 msgid "Sending… {sendPercent}%"
 msgstr "lI'taH… {sendPercent}%"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:884
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1277
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:885
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1278
 msgid "Sends only compatible hashes and duration to this provider. File paths and media are never sent."
 msgstr "De' HalvamvaD HaSta ngu'meH ngoqmey lulo'laHbogh Hal poH nI' je neH ngeH Velvet. not De'ghom Quv HaSta je ngeH."
 
@@ -10479,7 +10519,7 @@ msgstr "De' chelmeH mIwmey tIcher"
 msgid "Setting up your device"
 msgstr "janlIj chertaH"
 
-#: src/app/pages/Settings.tsx:208
+#: src/app/pages/Settings.tsx:207
 #: src/components/MobileMoreSheet.tsx:104
 #: src/components/sfw/SFWLayout.tsx:86
 msgid "Settings"
@@ -10550,11 +10590,11 @@ msgid "Show all videos, only VR videos, or hide VR videos while browsing."
 msgstr "DanejDI', Hoch HaSta tI'ang, VR HaSta neH tI'ang pagh VR HaSta tISo'."
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:467
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:593
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:594
 msgid "Show API key"
 msgstr "API chaw'meH ngoq yI'ang"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:590
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:591
 msgid "Show API Key or API Read Access Token"
 msgstr "API Key pagh API Read Access Token yIcha'"
 
@@ -10566,6 +10606,10 @@ msgstr "Hoch mIllogh veymey tIcha'"
 msgid "Show examples"
 msgstr "ghantoHmey tIcha'"
 
+#: src/app/pages/sceneDetailSections.tsx:362
+msgid "Show full cast"
+msgstr "Show full cast"
+
 #: src/app/pages/admin/ClientPolicyAdmin.tsx:32
 msgid "Show galleries"
 msgstr "mIllogh veymey tIcha'"
@@ -10574,11 +10618,15 @@ msgstr "mIllogh veymey tIcha'"
 msgid "Show images and artwork"
 msgstr "mIlloghmey cha'meH mIlloghmey je tIcha'"
 
+#: src/app/pages/sceneDetailSections.tsx:362
+msgid "Show less cast"
+msgstr "Show less cast"
+
 #: src/app/pages/admin/PerformerReviewQueue.tsx:409
 msgid "Show more"
 msgstr "latlh tIcha'"
 
-#: src/app/pages/sceneDetailSections.tsx:278
+#: src/app/pages/sceneDetailSections.tsx:279
 msgid "Show shorter description"
 msgstr "DelmeH De' ngaj yI'ang"
 
@@ -10586,7 +10634,7 @@ msgstr "DelmeH De' ngaj yI'ang"
 msgid "Show viewed"
 msgstr "Dabejpu'bogh HaSta 'ay'mey tI'ang"
 
-#: src/app/pages/Settings.tsx:138
+#: src/app/pages/Settings.tsx:137
 msgid "Show watched scenes"
 msgstr "HaSta 'ay'mey'e' Dabejpu'bogh tI'ang"
 
@@ -10616,6 +10664,10 @@ msgstr "30 jaj vorgh cha'lu'."
 #: src/app/pages/admin/PerformanceAdmin.tsx:36
 msgid "Showing the last 7 days."
 msgstr "7 jaj vorgh cha'lu'."
+
+#: src/modules/interactive/drivers/descriptors.ts:74
+msgid "Shown in the Lovense Remote app under Game Mode."
+msgstr "Shown in the Lovense Remote app under Game Mode."
 
 #: src/components/DevicePairingPanel.tsx:206
 msgid "Sign every media player out? Each one has to be paired again."
@@ -10681,7 +10733,7 @@ msgstr "De' potlhDaq yIjaH"
 msgid "Slow trickle"
 msgstr "QIt ruch"
 
-#: src/app/pages/Settings.tsx:142
+#: src/app/pages/Settings.tsx:141
 msgid "Small"
 msgstr "mach"
 
@@ -10848,7 +10900,7 @@ msgid "Stage verified reference"
 msgstr "ngu'meH De' 'ollu'ta'bogh yIpol"
 
 #: src/app/pages/admin/ArtworkLifecycleAdmin.tsx:42
-#: src/app/pages/CanonicalSceneDetail.tsx:401
+#: src/app/pages/CanonicalSceneDetail.tsx:405
 msgid "Stale"
 msgstr "ngo'"
 
@@ -10860,13 +10912,13 @@ msgstr "jang 'e' mevta'bogh mIw"
 msgid "Stalls"
 msgstr "QaptaHvIS jang 'e' mevbogh Qu'mey"
 
-#: src/app/pages/Settings.tsx:143
+#: src/app/pages/Settings.tsx:142
 #: src/components/BackgroundTaskMonitor.tsx:429
 #: src/components/SurfaceSwitcher.tsx:11
 msgid "Standard"
 msgstr "motlh"
 
-#: src/app/pages/sceneDetailSections.tsx:40
+#: src/app/pages/sceneDetailSections.tsx:41
 msgid "Standing"
 msgstr "QamtaH"
 
@@ -10875,7 +10927,7 @@ msgstr "QamtaH"
 msgid "Starred"
 msgstr "Hov per ghaj"
 
-#: src/app/pages/sceneDetailSections.tsx:85
+#: src/app/pages/sceneDetailSections.tsx:86
 msgid "Starring"
 msgstr "DawI'pu'"
 
@@ -10899,6 +10951,10 @@ msgstr "DevmeH mIw yItaghmoH"
 #: src/modules/help/helpTour.ts:61
 msgid "Start here to get back to your main recommendations and library entry points."
 msgstr "De' polmeH pa' DuHmey SoHvaD chupbogh HaSta je Datu'meH, naDev yItagh."
+
+#: src/modules/interactive/drivers/descriptors.ts:54
+msgid "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
+msgstr "Start the server in Intiface Central first. Bluetooth devices, including Lovense toys, connect there."
 
 #: src/app/pages/admin/JobOperationsAdmin.tsx:409
 msgid "Started"
@@ -11031,7 +11087,7 @@ msgstr "{0} yItlha'Ha'"
 msgid "Stop hiding {0}"
 msgstr "{0} yISo'Ha'"
 
-#: src/modules/interactive/TimedActionStopControl.tsx:22
+#: src/modules/interactive/TimedActionStopControl.tsx:34
 msgid "Stop interactive output"
 msgstr "jangbogh jan yImevmoH"
 
@@ -11060,13 +11116,13 @@ msgstr "turwI'vamDaq lo'wI' De' yIpol. Dapolbe'chugh, Hoch Web naw'wI'Daq ratlh 
 msgid "Storing artwork…"
 msgstr "cha'meH mIllogh poltaH…"
 
-#: src/app/pages/Settings.tsx:128
+#: src/app/pages/Settings.tsx:127
 #: src/components/ContentCategoryDropdown.tsx:16
 #: src/modules/browse/savedSearchState.ts:117
 msgid "Straight"
 msgstr "be' parHa'bogh loD pagh loD parHa'bogh be'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:410
+#: src/app/pages/CanonicalSceneDetail.tsx:414
 msgid "Stroke"
 msgstr "jaH 'ej chegh"
 
@@ -11088,7 +11144,7 @@ msgstr "much yaH"
 msgid "Studio attached: {0}"
 msgstr "much yaH rarlu'ta': {0}"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1836
+#: src/app/pages/CanonicalSceneDetail.tsx:1845
 #: src/components/SceneMetadataFields.tsx:27
 msgid "Studio code"
 msgstr "much yaH ngoq"
@@ -11110,14 +11166,14 @@ msgstr "much yaH DeghHom"
 msgid "Studio sections"
 msgstr "much yaH nav 'ay'mey"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1368
+#: src/app/pages/CanonicalSceneDetail.tsx:1373
 msgid "studios"
 msgstr "much yaHmey"
 
 #: src/app/pages/admin/CatalogEntitiesAdmin.tsx:23
 #: src/app/pages/admin/performerReview/reviewLabels.ts:95
 #: src/app/pages/CanonicalEntities.tsx:76
-#: src/app/pages/CanonicalSceneDetail.tsx:1364
+#: src/app/pages/CanonicalSceneDetail.tsx:1369
 #: src/app/pages/Favorites.tsx:77
 #: src/app/pages/Favorites.tsx:567
 #: src/app/pages/Search.tsx:48
@@ -11177,15 +11233,15 @@ msgstr "HaSta bIng mu'mey teqlu'ta'."
 msgid "Succeeded"
 msgstr "Qapta'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:414
+#: src/app/pages/CanonicalSceneDetail.tsx:418
 msgid "Suction"
 msgstr "luHmeH mIw"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:418
+#: src/app/pages/CanonicalSceneDetail.tsx:422
 msgid "Surge"
 msgstr "tlhop 'em vIH"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:420
+#: src/app/pages/CanonicalSceneDetail.tsx:424
 msgid "Sway"
 msgstr "poS nIH vIH"
 
@@ -11214,13 +11270,13 @@ msgstr "pat DuH motlh"
 msgid "Tag"
 msgstr "per"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1369
+#: src/app/pages/CanonicalSceneDetail.tsx:1374
 msgid "tags"
 msgstr "permey"
 
 #: src/app/pages/admin/CatalogEntitiesAdmin.tsx:24
 #: src/app/pages/CanonicalEntities.tsx:77
-#: src/app/pages/CanonicalSceneDetail.tsx:1362
+#: src/app/pages/CanonicalSceneDetail.tsx:1367
 #: src/app/pages/Favorites.tsx:79
 #: src/app/pages/Favorites.tsx:608
 #: src/app/pages/Search.tsx:49
@@ -11274,11 +11330,11 @@ msgstr "Qu' rInta'bogh chav"
 msgid "Terms of Service"
 msgstr "lo'meH chut"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
 msgid "Test"
 msgstr "yI'ol"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:502
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:503
 msgid "Test {providerName}"
 msgstr "{providerName} yI'ol"
 
@@ -11286,15 +11342,15 @@ msgstr "{providerName} yI'ol"
 msgid "Test connection"
 msgstr "rarwI' yIwaH"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:939
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1332
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:940
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1333
 msgid "Test credentials"
 msgstr "pegh chaw'mey tI'ol"
 
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:497
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:530
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:936
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1329
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:531
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:937
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1330
 msgid "Testing…"
 msgstr "waHtaH…"
 
@@ -11345,7 +11401,7 @@ msgstr "HaSta 'ay'Hom pong choHlaHbe'. yInIDqa'."
 msgid "The clip could not be saved. Try again."
 msgstr "HaSta 'ay'Hom pollaHbe'. yInIDqa'."
 
-#: src/components/VidstackVideoPlayer.tsx:1566
+#: src/components/VidstackVideoPlayer.tsx:1571
 msgid "The connection dropped while streaming. Try reconnecting the stream."
 msgstr "HaSta SuqtaHvIS rarmeH tlhegh ghorlu'. yIrarqa' 'e' yInID."
 
@@ -11417,11 +11473,15 @@ msgstr "cha'maH loS rep lo'laHbe'lu' GPU. CPU lo'taHvIS VR Qu'mey Qatlh, QIt Qap
 msgid "The GPU has recovered since"
 msgstr "Qapqa'ta' GPU"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:282
+#: src/app/pages/admin/PluginConnectionSetup.tsx:175
+msgid "The host and port must be on this computer or your local network. Velvet looks up the name on each new connection and refuses public addresses. Any key goes only to this host and port. Turn this on only for a server you run."
+msgstr "The host and port must be on this computer or your local network. Velvet looks up the name on each new connection and refuses public addresses. Any key goes only to this host and port. Turn this on only for a server you run."
+
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:283
 msgid "The host approval could not be saved for every library. Check the status and try again."
 msgstr "Hoch De' polmeH pa'vaD jan naw' chaw' pollaHbe' pat. Dotlh yInuD, vaj yInIDqa'."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:287
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:288
 msgid "The host approval could not be saved."
 msgstr "jan naw' chaw' pollaHbe' pat."
 
@@ -11429,7 +11489,7 @@ msgstr "jan naw' chaw' pollaHbe' pat."
 msgid "The image host is not permitted by the provider policy."
 msgstr "mIllogh Halvam chaw'be' De' Hal chut."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:675
+#: src/app/pages/CanonicalSceneDetail.tsx:679
 msgid "The interactive-action binding could not be updated."
 msgstr "jan jangmeH rarwI' choHlaHbe' pat."
 
@@ -11562,6 +11622,10 @@ msgstr "De' chelmeH mIw tetlh lI'moHlaHbe' pat."
 msgid "The plugin changed during this operation. Refresh and review it again."
 msgstr "qaStaHvIS Qu'vam, choH De' chelmeH mIw. mIw De' yIchu'moH 'ej yInuDqa'."
 
+#: src/app/pages/admin/PluginConnectionSetup.tsx:90
+msgid "The plugin connection could not be saved. Check the settings and try again."
+msgstr "The plugin connection could not be saved. Check the settings and try again."
+
 #: src/platform/admin/pluginSourcesApi.ts:173
 msgid "The plugin operation could not be completed. Please retry."
 msgstr "De' chelmeH mIw Qu' ta'laHbe' pat. yInIDqa'."
@@ -11590,12 +11654,12 @@ msgstr "Qapbe' nuDghach"
 msgid "the probe timed out"
 msgstr "nuDghach poH Doghjey"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:353
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:354
 msgid "The provider could not be resumed. Try again."
 msgstr "De' Hal chu'qa'moHlaHbe' pat. yInIDqa'."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:838
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1108
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:839
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1109
 msgid "The provider could not be saved. Check the settings and try again."
 msgstr "De' Hal pollaHbe' pat. DuHmey tInuD, vaj yInIDqa'."
 
@@ -11643,7 +11707,7 @@ msgstr "Qagh tamey teqlaHbe' pat."
 msgid "The review queue has its own page under Performers → Review."
 msgstr "nuDmeH tlhegh nav'e' ghaj: DawI'pu' → nuD."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:824
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:825
 msgid "The saved API key could not be loaded."
 msgstr "API chaw' ngoq polta'bogh pat SuqlaHbe'."
 
@@ -11675,7 +11739,7 @@ msgstr "jIH mIllogh lI'lu'bogh"
 msgid "The screenshot the person sent"
 msgstr "jIH mIllogh lI'ta'bogh lo'wI'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:397
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:398
 msgid "The search could not be queued. Try again."
 msgstr "tetlhDaq nejmeH Qu' chellaHbe' pat. yInIDqa'."
 
@@ -11726,6 +11790,14 @@ msgstr "poHvetlh loS Velvet 'e' tlhob De' Hal."
 #: src/app/pages/admin/MetadataLookupBacklog.tsx:29
 msgid "The service limited requests, so Velvet waits a minute."
 msgstr "tlhobmeH QInmey mI' vuS De' Hal, vaj wa' tup loS Velvet."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:154
+msgid "The service's address as Velvet Server reaches it, including any port and path prefix."
+msgstr "The service's address as Velvet Server reaches it, including any port and path prefix."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:159
+msgid "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
+msgstr "The service's HTTPS address as Velvet Server reaches it, including any path prefix."
 
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:219
 msgid "The settings couldn't be saved."
@@ -11805,6 +11877,10 @@ msgstr "De' lajbe'lu'bogh QIn 'ay' pagh meq ghItlhbe' Qu'vam. bInIDqa'pa', Dolva
 #: src/components/RouteBoundaryStates.tsx:41
 msgid "This address doesn't match a page in Velvet."
 msgstr "QuvvamvaD Velvet nav tu'lu'be'."
+
+#: src/app/pages/admin/PluginConnectionSetup.tsx:183
+msgid "This address uses HTTP, so requests and any key travel unencrypted on that network."
+msgstr "This address uses HTTP, so requests and any key travel unencrypted on that network."
 
 #: src/components/problemReports/ProblemReportDialog.tsx:74
 msgid "This app's own view as it is now. Video shows as black."
@@ -11916,8 +11992,9 @@ msgstr "tetlh veH SIchlu'DI', De' chelmeH mIwvamvaD wanI'mey ngeH 'e' mev pat. n
 msgid "This provider ID belongs to an existing scene. Matching will add this scene's files to it."
 msgstr "HaSta 'ay' polta'bogh pat 'oS IDvam. rapbogh De' DalajDI', HaSta 'ay'vetlhvaD HaSta 'ay'vam De'ghommey chel pat."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:826
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1098
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:827
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1099
+#: src/app/pages/admin/PluginConnectionSetup.tsx:88
 msgid "This provider needs its plugin. Install and enable it in Plugins."
 msgstr "De' chelmeH mIwDaj poQ De' Halvam. De' chelmeH mIwmey DaqDaq mIw yIjom 'ej yIchu'."
 
@@ -11949,11 +12026,11 @@ msgstr "Qagh tavam HevDI' turwI', luj ({failureCode}). De'ghom tu'lu'be'."
 msgid "This scan only retained aggregate file counts. Run a targeted retry after checking that every enabled location is online."
 msgstr "De'ghom Hoch mI' neH pol nejmeH Qu'vam. Hoch Daqmey chu'lu'ta'bogh SIchlaH pat 'e' yI'ol. ghIq Daq neH Daqelbogh yInejqa'."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1334
+#: src/app/pages/CanonicalSceneDetail.tsx:1338
 msgid "This scene could not be loaded."
 msgstr "HaSta 'ay'vam De' Suq 'e' nID pat, 'ach luj."
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1324
+#: src/app/pages/CanonicalSceneDetail.tsx:1328
 msgid "This scene is unavailable."
 msgstr "HaSta 'ay'vam SuqlaHbe'."
 
@@ -12005,8 +12082,8 @@ msgstr "Hoghvam"
 msgid "This year"
 msgstr "DISvam"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:834
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1106
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:835
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1107
 msgid "Those credentials were not accepted. Check the API key and endpoint."
 msgstr "pegh chaw'mey lajlu'be'. API chaw' ngoq rarmeH Quv je tInuD."
 
@@ -12036,7 +12113,7 @@ msgid "Thumbnail regenerating"
 msgstr "mIlloghHom chenmoHqa'taH"
 
 #: src/app/context/SettingsProvider.tsx:251
-#: src/app/pages/Settings.tsx:270
+#: src/app/pages/Settings.tsx:268
 msgid "Thumbnail size"
 msgstr "mIlloghHom tIn law'"
 
@@ -12097,15 +12174,15 @@ msgstr "pong"
 msgid "Title, description, identity, or path"
 msgstr "pong, DelmeH De', ID, De'ghom Quv ghap"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:88
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:89
 msgid "TMDB rejected this key or token. Check it's current and hasn't been revoked."
 msgstr "API Key pagh API Read Access Token lajbe' TMDB. ngoq lo'lu'laH 'ej ngoq teqlu'be' 'e' yI'ol."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:584
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:585
 msgid "TMDB's API settings"
 msgstr "TMDB API DuHmey"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:586
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:587
 msgid "TMDB's API settings (opens in a new tab)"
 msgstr "TMDB API DuHmey (Web naw'wI' navHom chu'Daq poSmoHlu')"
 
@@ -12117,7 +12194,7 @@ msgstr "jIHvaD"
 msgid "Today"
 msgstr "DaHjaj"
 
-#: src/app/pages/Settings.tsx:373
+#: src/app/pages/Settings.tsx:371
 msgid "Toggle easter eggs"
 msgstr "Dochmey Quj So'lu'bogh tIchu' pagh tIchu'Ha'"
 
@@ -12126,7 +12203,7 @@ msgstr "Dochmey Quj So'lu'bogh tIchu' pagh tIchu'Ha'"
 msgid "Toggle selection for {0}"
 msgstr "{0} wIv yIchoH"
 
-#: src/app/pages/Settings.tsx:236
+#: src/app/pages/Settings.tsx:235
 msgid "Toggle video preview"
 msgstr "HaSta ghantoH mach yIchu' pagh yIchu'Ha'"
 
@@ -12150,6 +12227,10 @@ msgstr "PIN lughbe' 'Iq DaghItlhta'. wa' tup pIq yInIDqa'."
 msgid "Top match"
 msgstr "rapqu'bogh Doch"
 
+#: src/modules/interactive/TimedActionPluginSettings.tsx:111
+msgid "Top speed"
+msgstr "Top speed"
+
 #. placeholder {0}: windowLabel(window.window)
 #: src/app/pages/admin/PlaybackDeliveryAdmin.tsx:156
 msgid "Top transcode reasons, {0}"
@@ -12159,7 +12240,7 @@ msgstr "HaSta ngoq Segh choHlu'meH meq motlh, {0}"
 msgid "Total"
 msgstr "Hoch mI'"
 
-#: src/app/pages/Settings.tsx:130
+#: src/app/pages/Settings.tsx:129
 #: src/components/ContentCategoryDropdown.tsx:18
 #: src/modules/browse/savedSearchState.ts:119
 msgid "Trans"
@@ -12255,7 +12336,7 @@ msgstr "yInIDqa'"
 msgid "Try Again"
 msgstr "yInIDqa'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:422
+#: src/app/pages/CanonicalSceneDetail.tsx:426
 msgid "Twist"
 msgstr "jIr"
 
@@ -12267,14 +12348,14 @@ msgstr "Da'olmeH {libraryName} yIghItlh"
 msgid "Type ERASE PEOPLE DATA to permanently delete biometric-derived data"
 msgstr "ghot porgh juvmeH De' Dateqchu'meH ERASE PEOPLE DATA yIghItlh"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:789
+#: src/app/pages/CanonicalSceneDetail.tsx:793
 msgid "unavailable"
 msgstr "SuqlaHbe'"
 
 #: src/app/pages/admin/OperationsHealthAdmin.tsx:41
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:160
-#: src/app/pages/CanonicalSceneDetail.tsx:403
-#: src/app/pages/CanonicalSceneDetail.tsx:761
+#: src/app/pages/CanonicalSceneDetail.tsx:407
+#: src/app/pages/CanonicalSceneDetail.tsx:765
 #: src/components/EntityMetadataRefresh.tsx:328
 #: src/components/HistoryGrid.tsx:33
 #: src/components/settings/ModuleAvailabilitySettings.tsx:17
@@ -12283,7 +12364,7 @@ msgstr "SuqlaHbe'"
 msgid "Unavailable"
 msgstr "SuqlaHbe'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:595
+#: src/app/pages/CanonicalSceneDetail.tsx:599
 msgid "Unbind"
 msgstr "rarwI' yIteq"
 
@@ -12364,7 +12445,7 @@ msgstr "per Sovbe'lu'bogh"
 msgid "Unmatched"
 msgstr "De' rap tu'be'lu'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:605
+#: src/app/pages/CanonicalSceneDetail.tsx:609
 msgid "Unmatched script"
 msgstr "mIw tetlh rarlu'be'bogh"
 
@@ -12443,7 +12524,7 @@ msgstr "Segh chu' tu'lu'"
 msgid "Update needs review: {pluginName} {0} asks for more than this version was granted. {installedVersion} keeps running until you approve it."
 msgstr "Segh chu' jommeH chaw'mey tInuD: {pluginName} {0} chaw'mey tlhobbogh law' DaH chaw'mey noblu'ta'bogh puS. Segh chu' Dalajpa', vumtaH Segh {installedVersion}."
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:948
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:949
 msgid "Update provider"
 msgstr "De' Hal yIchu'moH"
 
@@ -12470,6 +12551,10 @@ msgstr "QapHa' Segh {version} jommeH Qu', vaj vumtaH Segh {runningVersion}. meq 
 msgid "Updating to {version} failed. The previous version cannot safely run on data the update may have migrated, so this plugin is disabled until the update is retried. Check the server log for the cause."
 msgstr "QapHa' Segh {version} jommeH Qu'. chaq De' Qay'ta' Segh chu'. De'vetlh lo'chugh Segh ngo', Qob. vaj Segh chu' jomqa'lu'pa', De' chelmeH mIwvam chu'Ha'lu'ta'. meq Datu'meH turwI' Qu'mey ta yInuD."
 
+#: src/modules/interactive/drivers/descriptors.ts:29
+msgid "Upload a copy to Handy's hosting"
+msgstr "Upload a copy to Handy's hosting"
+
 #: src/app/pages/admin/CatalogTransferAdmin.tsx:408
 msgid "Upload export ZIP"
 msgstr "ZIP De'ghom yIlI'"
@@ -12478,7 +12563,7 @@ msgstr "ZIP De'ghom yIlI'"
 msgid "Uptime"
 msgstr "QaptaHmeH poH nI'"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:1848
+#: src/app/pages/CanonicalSceneDetail.tsx:1857
 #: src/components/SceneMetadataFields.tsx:29
 msgid "URLs"
 msgstr "URLs"
@@ -12516,8 +12601,8 @@ msgstr "{0}Daq DaH HaSta mIllogh yIlo'"
 msgid "Use image URL"
 msgstr "mIllogh URL yIlo'"
 
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:882
-#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1275
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:883
+#: src/app/pages/admin/MetadataProvidersAdmin.tsx:1276
 msgid "Use local media fingerprints for scene matching"
 msgstr "HaSta 'ay'mey rap SammeH naDev HaSta ngu'meH ngoqmey tIlo'"
 
@@ -12570,7 +12655,7 @@ msgstr "turwI'vamDaq De'ghom pa' Quv leghbogh Velvet yIlo'."
 msgid "Use this to add something missing or correct catalog data after review."
 msgstr "Doch Hutlhlu'bogh DachelmeH mIwvam yIlo'. De' malja'meH nav DanuDpu'DI', De' DatI'meH mIwvam yIlo'laH je."
 
-#: src/app/pages/Settings.tsx:279
+#: src/app/pages/Settings.tsx:277
 msgid "Use viewing history and saved items for personalized recommendations. Turning this off stops recording what you watch and hides personalization; your viewing history and collection are kept."
 msgstr "SoHvaD HaSta chupmeH, bejmeH qun Dochmey'e' Dapolta'bogh je lo'lu'. mIwvam Dachu'Ha'chugh, Dabejbogh HaSta qonbe'lu' 'ej SoHvaD wIvbe'lu'. bejmeH qunlIj Dochmey'e' Dapolta'bogh je poltaHlu'."
 
@@ -12628,7 +12713,7 @@ msgstr "Doch tetlhvam UUID"
 msgid "VAAPI (Intel or AMD on Linux)"
 msgstr "VAAPI (LinuxDaq Intel AMD ghap)"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:428
+#: src/app/pages/CanonicalSceneDetail.tsx:432
 msgid "Valve"
 msgstr "taS SeHmeH lojmit"
 
@@ -12680,7 +12765,7 @@ msgstr "Segh {version} jomtaHvIS, mev Velvet. chaq De' Qay'ta' Segh chu'. De'vet
 msgid "Verifying files in {libraryName}"
 msgstr "{libraryName}Daq De'ghommey 'oltaH"
 
-#: src/app/pages/Settings.tsx:361
+#: src/app/pages/Settings.tsx:359
 #: src/app/pages/Stats.tsx:78
 #: src/components/SceneVersionMenu.tsx:105
 #: src/components/SceneVersionMenu.tsx:109
@@ -12717,7 +12802,7 @@ msgstr "Segh DuHmey"
 msgid "Vertical position"
 msgstr "Dung bIng Daq"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:412
+#: src/app/pages/CanonicalSceneDetail.tsx:416
 msgid "Vibration"
 msgstr "Qom"
 
@@ -12746,7 +12831,7 @@ msgid "Video transcode"
 msgstr "HaSta ngoq Segh choH"
 
 #: src/app/context/SettingsProvider.tsx:261
-#: src/app/pages/Settings.tsx:254
+#: src/app/pages/Settings.tsx:252
 #: src/components/VideoTypeDropdown.tsx:83
 #: src/modules/help/helpTour.ts:91
 msgid "Video type"
@@ -12756,11 +12841,11 @@ msgstr "HaSta Segh"
 msgid "Video type: {currentLabel}"
 msgstr "HaSta Segh: {currentLabel}"
 
-#: src/app/pages/Settings.tsx:117
+#: src/app/pages/Settings.tsx:116
 msgid "Vidstack"
 msgstr "Vidstack"
 
-#: src/app/pages/Settings.tsx:226
+#: src/app/pages/Settings.tsx:225
 msgid "Vidstack includes the full playback experience. Native is the lightweight fallback."
 msgstr "HaSta muchmeH DuHmey naQ ghaj Vidstack. Qapbe'DI', muchwI' mach Native yIlo'."
 
@@ -12799,7 +12884,7 @@ msgstr "De' naQ yIbej"
 msgid "View failures"
 msgstr "Qu'mey QapHa'bogh tIbej"
 
-#: src/app/pages/CanonicalSceneDetail.tsx:793
+#: src/app/pages/CanonicalSceneDetail.tsx:797
 msgid "View in a 2D window"
 msgstr "2D QorwaghDaq yIbej"
 
@@ -12852,7 +12937,7 @@ msgstr "bejmeH mIwmey"
 msgid "Viewing: {0}"
 msgstr "bejtaH: {0}"
 
-#: src/app/pages/Settings.tsx:134
+#: src/app/pages/Settings.tsx:133
 #: src/components/CanonicalSceneCard.tsx:312
 #: src/components/CanonicalSceneCard.tsx:315
 #: src/components/VideoTypeDropdown.tsx:15
@@ -12880,11 +12965,11 @@ msgstr "VR Segh yIwIvqa'"
 msgid "VR view"
 msgstr "VR HaSta"
 
-#: src/components/VidstackVideoPlayer.tsx:655
+#: src/components/VidstackVideoPlayer.tsx:660
 msgid "VR view is unavailable on this device."
 msgstr "janvamDaq VR lo'laHbe'."
 
-#: src/components/VidstackVideoPlayer.tsx:656
+#: src/components/VidstackVideoPlayer.tsx:661
 msgid "VR view is unavailable on this device. Playing the flat left-eye view."
 msgstr "janvamDaq VR lo'laHbe'. poS mIn HaSta beQ muchtaH."
 
@@ -12961,7 +13046,7 @@ msgid "Watched"
 msgstr "bejta'"
 
 #: src/app/context/SettingsProvider.tsx:263
-#: src/app/pages/Settings.tsx:262
+#: src/app/pages/Settings.tsx:260
 msgid "Watched scenes"
 msgstr "HaSta 'ay'mey'e' Dabejpu'bogh"
 
@@ -12987,7 +13072,7 @@ msgid "Web"
 msgstr "Web"
 
 #: src/app/pages/admin/GeneratedAssetsAdmin.tsx:49
-#: src/app/pages/CanonicalSceneDetail.tsx:378
+#: src/app/pages/CanonicalSceneDetail.tsx:382
 msgid "WebVTT manifest"
 msgstr "WebVTT tetlh"
 
@@ -13052,6 +13137,10 @@ msgstr "qatlh HaSta 'ay'vam?"
 msgid "Width"
 msgstr "juchmeH mI'"
 
+#: src/modules/interactive/drivers/descriptors.ts:33
+msgid "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
+msgstr "With an Application ID, this works only when this server has a public HTTPS address. Otherwise the script is uploaded."
+
 #: src/app/pages/admin/LibraryFingerprintsAdmin.tsx:104
 msgid "With fingerprint"
 msgstr "HaSta ngu'meH ngoq ghaj"
@@ -13068,6 +13157,10 @@ msgstr "wa'logh lo'lu'laH, {0} ghIq. not Daleghqa'."
 #: src/modules/homepage/components/HomepageFeed.tsx:63
 msgid "Worth a Look"
 msgstr "Dabej 'e' vIchup"
+
+#: src/app/pages/sceneDetailSections.tsx:299
+msgid "Written by"
+msgstr "Written by"
 
 #: src/app/pages/admin/PerformanceAdmin.tsx:57
 msgid "XR browse to play"

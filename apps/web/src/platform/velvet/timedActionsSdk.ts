@@ -1,4 +1,5 @@
 import {
+  createTimedActionDeviceLink as sdkCreateTimedActionDeviceLink,
   deleteRenditionTimedAction as sdkDeleteRenditionTimedAction,
   getPlaybackSessionManifest as sdkGetPlaybackSessionManifest,
   listTimedActionCandidates as sdkListTimedActionCandidates,
@@ -9,6 +10,7 @@ import {
   type SetRenditionTimedActionRequest,
   type TimedActionAxis,
   type TimedActionCandidate,
+  type TimedActionDeviceLink,
 } from './generated';
 import {
   callVelvetSdk as callSdk,
@@ -21,6 +23,7 @@ export type {
   SetRenditionTimedActionRequest,
   TimedActionAxis,
   TimedActionCandidate,
+  TimedActionDeviceLink,
 };
 
 export const listTimedActionCandidates = async (
@@ -64,11 +67,26 @@ export const setRenditionTimedAction = (
 export const deleteRenditionTimedAction = (
   libraryId: string,
   renditionId: string,
-  axis: TimedActionAxis
+  axis: TimedActionAxis,
+  variant?: string
 ): Promise<void> =>
   callSdk(() =>
     sdkDeleteRenditionTimedAction({
       path: { libraryId, renditionId, axis },
+      query: variant === undefined ? undefined : { variant },
+      throwOnError: true,
+    })
+  );
+
+export const createTimedActionDeviceLink = (
+  sessionId: string,
+  resourceId: string,
+  signal?: AbortSignal
+): Promise<TimedActionDeviceLink> =>
+  callSdk(() =>
+    sdkCreateTimedActionDeviceLink({
+      path: { sessionId, resourceId },
+      signal: compatibleSignal(signal),
       throwOnError: true,
     })
   );

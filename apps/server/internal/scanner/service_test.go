@@ -1128,7 +1128,7 @@ func TestSecondCancelledResumeStillHashesTheLeftoverFile(t *testing.T) {
 
 // cancelScanAfterOneVerifiedFile verifies one of the library's two files,
 // cancels the scan while the other one is hashing, and checks that the
-// cancelled scan kept its verifying phase. It returns the verified path.
+// canceled scan kept its verifying phase. It returns the verified path.
 func cancelScanAfterOneVerifiedFile(t *testing.T, ctx context.Context, database *storage.Database, libraryID string) string {
 	t.Helper()
 	service := New(database)
@@ -1181,7 +1181,7 @@ func cancelScanAfterOneVerifiedFile(t *testing.T, ctx context.Context, database 
 		t.Fatal(err)
 	}
 	if cancelled.Status != storage.ScanJobCancelled || cancelled.Phase != storage.ScanPhaseVerifying {
-		t.Fatalf("cancelled scan did not keep its verifying phase: %#v", cancelled)
+		t.Fatalf("canceled scan did not keep its verifying phase: %#v", cancelled)
 	}
 	verifiedMu.Lock()
 	defer verifiedMu.Unlock()

@@ -306,6 +306,15 @@ export const GATEWAY_ROUTES = Object.freeze(
       admission: 'playback',
       invalidates: false,
     }),
+    route('POST', '/api/v1/playback-sessions/{sessionId}/resources/{resourceId}/device-link', {
+      tier: 'read',
+      admission: 'playback',
+      invalidates: false,
+      noStore: true,
+    }),
+    // Device links bypass browser authentication.
+    route('GET', '/api/v1/timed-action-links/{token}/{file}', { tier: 'native' }),
+    route('HEAD', '/api/v1/timed-action-links/{token}/{file}', { tier: 'native' }),
     ...['GET', 'HEAD'].flatMap((method) => [
       route(method, '/api/v1/playback-sessions/{sessionId}/master.m3u8', {
         tier: 'read',
@@ -399,6 +408,17 @@ export const GATEWAY_ROUTES = Object.freeze(
     route('GET', '/api/v1/clips', { tier: 'read' }),
     ...['PUT', 'DELETE'].map((method) =>
       route(method, '/api/v1/clips/{clipId}', { tier: 'read', invalidates: false })
+    ),
+    route('GET', '/api/v1/timed-action-choices/{sceneId}', {
+      tier: 'read',
+      params: opaque('sceneId'),
+    }),
+    ...['PUT', 'DELETE'].map((method) =>
+      route(method, '/api/v1/timed-action-choices/{sceneId}/{axis}', {
+        tier: 'read',
+        params: { ...opaque('sceneId'), axis: TIMED_ACTION_AXIS },
+        invalidates: false,
+      })
     ),
     route('GET', '/api/v1/history', { tier: 'read' }),
     route('DELETE', '/api/v1/history', { tier: 'read', invalidates: false }),
@@ -746,12 +766,14 @@ export const GATEWAY_ROUTES = Object.freeze(
       tier: 'admin',
       params: opaque('libraryId', 'jobId'),
     }),
+    route('POST', '/api/v1/libraries/{libraryId}/webhooks/library-change', { tier: 'native' }),
+    // Deprecated alias of library-change for *arr senders.
     route('POST', '/api/v1/libraries/{libraryId}/webhooks/whisparr', { tier: 'native' }),
 
     // VR detection, administrator only in Core. A presentation's projection read
     // carries the revision a correction must name, and run status changes as a run proceeds,
     // so neither is ever cached. Correcting or resetting a projection changes catalog reads;
-    // starting or cancelling a reclassification run does not (an apply changes them later,
+    // starting or canceling a reclassification run does not (an apply changes them later,
     // through its job).
     route('GET', '/api/v1/libraries/{libraryId}/presentations/{presentationId}/projection', {
       tier: 'admin',

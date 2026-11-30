@@ -283,7 +283,7 @@ func TestAPersonsNewerRequestReplacesAnOlderOneBoundAfterIt(t *testing.T) {
 }
 
 // A person asks for frame A, then frame B. When B,
-// the newer request, fails (or is cancelled), it holds nothing back, so A is
+// the newer request, fails (or is canceled), it holds nothing back, so A is
 // the cover once A is ready, in either order: A ready first and then B fails,
 // where the failure itself ranks the scene again (a reproduction:
 // the agent's cover stayed), or B fails first and then A is ready. With no
@@ -298,7 +298,7 @@ func TestAPersonsOlderFrameIsTheCoverWhenTheirNewestRequestFails(t *testing.T) {
 				t.Fatal(err)
 			}
 		},
-		"is cancelled": func(fixture *personCoverFixture, t *testing.T, ctx context.Context, asset GeneratedAsset) {
+		"is canceled": func(fixture *personCoverFixture, t *testing.T, ctx context.Context, asset GeneratedAsset) {
 			t.Helper()
 			if err := fixture.database.CancelGeneratedAsset(ctx, asset.ID, asset.JobID); err != nil {
 				t.Fatal(err)
@@ -315,7 +315,7 @@ func TestAPersonsOlderFrameIsTheCoverWhenTheirNewestRequestFails(t *testing.T) {
 		{"the older is ready, then the newest fails, with no cover", false, "fails", true},
 		{"the newest fails, then the older is ready, over an agent cover", true, "fails", false},
 		{"the newest fails, then the older is ready, with no cover", false, "fails", false},
-		{"the older is ready, then the newest is cancelled, over an agent cover", true, "is cancelled", true},
+		{"the older is ready, then the newest is canceled, over an agent cover", true, "is canceled", true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			ctx := context.Background()

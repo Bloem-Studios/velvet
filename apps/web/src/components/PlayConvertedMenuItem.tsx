@@ -6,7 +6,7 @@ import type { DirectPlayFailureReason } from '../platform/velvet/browserPlayback
 
 interface PlayConvertedMenuItemProps {
   onPlayConverted: (reason: DirectPlayFailureReason) => void;
-  /** Also offer the HDR colour fix (HDR sent to the browser as is). */
+  /** Also offer the HDR color fix (HDR sent to the browser as is). */
   colorFix?: boolean;
 }
 

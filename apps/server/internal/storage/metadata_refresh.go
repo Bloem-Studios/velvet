@@ -141,7 +141,7 @@ func (database *Database) ListLiveMetadataProviders(ctx context.Context, library
 		provider_version, endpoint, secret_reference, allowed_fields_json, enabled, outbound_enabled,
 		include_drafts, include_fingerprints, timeout_ms, max_retries, max_result_bytes, created_at, updated_at,
 		adapter_kind, content_profile, request_budget, auto_gallery_pull, refresh_interval_hours, terms_accepted_at,
-		image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until
+		image_hosts_json, plugin_id, approved_hosts_json, refresh_policy, hold_until, connection_settings_json
 		FROM metadata_providers WHERE library_id=? AND enabled=? AND outbound_enabled=? ORDER BY id`),
 		libraryID, true, true)
 	if err != nil {

@@ -25,7 +25,7 @@ type CheapResult struct {
 	OSHash string
 }
 
-// ComputeCheap performs one bounded, cancellable full-file pass for Velvet's
+// ComputeCheap performs one bounded, cancelable full-file pass for Velvet's
 // authoritative SHA-256, the optional Stash-compatible MD5, and the
 // OpenSubtitles/Stash OSHash. Each byte is read once: the OSHash head and tail
 // chunks are copied out of the same stream the other hashes consume, at the

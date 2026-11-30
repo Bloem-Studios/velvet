@@ -150,7 +150,7 @@ func TestFirstPartyPluginPortfolioPinsProductsAndBoundaries(t *testing.T) {
 		if plugin.Installable || plugin.DefaultInstalled || plugin.DefaultEnabled {
 			t.Errorf("unreleased portfolio entry %s must fail closed", plugin.ID)
 		}
-		if plugin.Repository != portfolio.Publisher.Repository || plugin.License != "AGPL-3.0-or-later" ||
+		if plugin.Repository != portfolio.Publisher.Repository || plugin.License != "AGPL-3.0-only" ||
 			plugin.PackagePath == "" || plugin.Name == "" || plugin.Problem == "" {
 			t.Errorf("%s has incomplete release identity", plugin.ID)
 		}

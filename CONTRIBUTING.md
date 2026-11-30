@@ -1,7 +1,5 @@
 # Contributing to Velvet
 
-Thank you for your interest in Velvet. The project is early, and testers are very welcome.
-
 ## Pull requests are not accepted yet
 
 Code contributions (pull requests) will open once the project's
@@ -12,26 +10,20 @@ below.
 
 ## Reporting bugs
 
-Open a GitHub issue on this repository with the **Bug report** form. It asks for:
-
-- what you did, what you expected and what happened instead;
-- the Velvet version (Settings → About, or the image tag you run) and how you deploy it (the
-  compose stack in `deploy/rc/`, or something else);
-- the browser or player and the operating system, for client problems;
-- relevant log lines from `docker compose logs velvet-server velvet-web`.
+Open a GitHub issue with the **Bug report** form, and include relevant lines from
+`docker compose logs velvet-server velvet-web`.
 
 Do not include your media file names or paths, your library's metadata, credentials, tokens, the
 addresses of your server or anything else that identifies your setup. Replace them with
-placeholders. Velvet's in-app problem report redacts these for you.
+placeholders. Velvet's in-app problem report redacts its description only as best effort, so review
+it before you send it.
 
 Security problems are different: report them privately, as [`SECURITY.md`](SECURITY.md) explains,
 never in a public issue.
 
 ## Questions and ideas
 
-A chat space is coming soon (a Matrix server). Until then, ask questions and share ideas in
-GitHub issues, with the **Question** or **Feature request** form. Please search the existing
-issues first.
+Use the **Question** or **Feature request** form. Search the existing issues first.
 
 ## AI tools
 
@@ -64,7 +56,7 @@ Go (the version in `apps/server/go.mod`).
 
 The server image bundles the first-party plugins from a separate repository. Without that
 repository, build it with `--build-arg BUNDLED_PLUGINS=optional`: the image then offers no bundled
-plugins, and everything else works. `deploy/rc/build-local-images.sh` builds both images from one
+plugins, and everything else works. `deploy/compose/build-local-images.sh` builds both images from one
 revision for a local compose stack.
 
 ## Commit style
@@ -87,4 +79,4 @@ here when signing opens.
 ## Conduct
 
 Be kind and assume good faith. Velvet is a player for media you already own: do not share,
-request or link to content in issues or the chat space.
+request or link to content in issues.

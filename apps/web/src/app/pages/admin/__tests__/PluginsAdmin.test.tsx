@@ -639,7 +639,7 @@ describe('Plugins administration', () => {
     fireEvent.click(within(review).getByRole('button', { name: 'Approve and activate' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
-  it('confirms an unlisted file before uploading with acknowledgement', async () => {
+  it('confirms an unlisted file before uploading with acknowledgment', async () => {
     const envelope = {
       manifest: { id: 'app.example.file', name: 'File plugin', version: '1.0.0', permissions: [] },
       digest: 'abc',

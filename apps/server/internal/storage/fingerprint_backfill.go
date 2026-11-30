@@ -83,7 +83,7 @@ const FingerprintFallbackStarved = "fingerprint_fallback_starved"
 
 // slowSeekDeferredSQL holds for a failed fingerprint asset deferred for a
 // slow accurate-seek fallback: its code says so, or the deferral marker it
-// keeps through a cancelled or abandoned run does.
+// keeps through a canceled or abandoned run does.
 const slowSeekDeferredSQL = `(COALESCE(error_code,'')=? OR slow_seek_deferred=?)`
 
 func slowSeekDeferredArgs() []any { return []any{FingerprintDeferredSlowSeek, true} }
@@ -350,7 +350,7 @@ func (database *Database) RepairFingerprintAsset(ctx context.Context, libraryID,
 	// repair is interrupted before then, the asset is retried after it. A
 	// deferred pHash keeps its own long ladder, the wait its next deferral
 	// would set, so an interrupted repair never moves it to the short one;
-	// so does one whose deferred run was later cancelled or abandoned (its
+	// so does one whose deferred run was later canceled or abandoned (its
 	// marker outlives the code).
 	delay := FingerprintRepairDelay(repair)
 	if code == FingerprintDeferredSlowSeek || slowSeekDeferred {

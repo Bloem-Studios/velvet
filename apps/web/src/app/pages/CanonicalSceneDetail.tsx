@@ -77,10 +77,12 @@ import {
 } from './vrLayoutRecheck';
 import {
   ClampedDescription,
+  SceneCredits,
   SceneFeatureBadges,
   SceneSpecGrid,
   StarringLine,
 } from './sceneDetailSections';
+import { showsDirectorField } from './sceneCredits';
 import { useSceneMiniPlayerHandoff } from './useSceneMiniPlayerHandoff';
 import { useScenePlayerScrollDock } from './useScenePlayerScrollDock';
 import ScenePlayerDock from '../../components/ScenePlayerDock';
@@ -123,6 +125,8 @@ const CanonicalSceneEditor = React.lazy(() => import('./CanonicalSceneEditor'));
 // Saved clips load only for a person whose server stores them.
 const SceneClips = React.lazy(() => import('../../components/SceneClips'));
 const SaveClipDialog = React.lazy(() => import('../../components/SaveClipDialog'));
+// One empty list, so the memoized credits section keeps its props.
+const NO_CREDITS: NonNullable<CanonicalScene['credits']> = [];
 
 interface CanonicalSceneDetailProps {
   requestedSceneId?: string;
@@ -1350,7 +1354,8 @@ const CanonicalSceneDetailContent: React.FC<CanonicalSceneDetailProps & { editin
       return false;
     }
   });
-  const hasSceneFacts = Boolean(scene.studioCode || scene.director || sceneLinks.length);
+  const showDirector = showsDirectorField(scene.director, scene.credits);
+  const hasSceneFacts = Boolean(scene.studioCode || showDirector || sceneLinks.length);
 
   const sceneLabel = presentationPolicy.content.labels.scene ?? t`Scene`;
   const visibleRelationshipKinds = relationshipKinds.filter((kind) => {
@@ -1432,6 +1437,8 @@ const CanonicalSceneDetailContent: React.FC<CanonicalSceneDetailProps & { editin
     seekLoopStart(clip.startMs / 1000);
   };
   latestChooseVersion.current = () => openSceneVersionPicker(playerFrameRef.current);
+  const sceneCredits = scene.credits ?? NO_CREDITS;
+  const hasSceneCredits = sceneCredits.length > 0;
   const relationshipContentAvailable = detailRelationshipKinds.some(
     (kind) => relationshipState[kind].isError || relationships[kind].length > 0
   );
@@ -1768,10 +1775,11 @@ const CanonicalSceneDetailContent: React.FC<CanonicalSceneDetailProps & { editin
 
           {(scene.description ||
             relationshipContentAvailable ||
+            hasSceneCredits ||
             hasSceneFacts ||
             hasSceneSummary) && (
             <div
-              className={`mt-5 grid gap-6 ${hasSceneFacts && (scene.description || relationshipContentAvailable || hasSceneSummary) ? 'md:grid-cols-[minmax(0,1fr)_15rem] md:items-start' : ''}`}
+              className={`mt-5 grid gap-6 ${hasSceneFacts && (scene.description || relationshipContentAvailable || hasSceneCredits || hasSceneSummary) ? 'md:grid-cols-[minmax(0,1fr)_15rem] md:items-start' : ''}`}
             >
               <div className="min-w-0 space-y-6">
                 <SceneSpecGrid
@@ -1785,6 +1793,7 @@ const CanonicalSceneDetailContent: React.FC<CanonicalSceneDetailProps & { editin
                   onJump={jumpToPositionStable}
                 />
                 {scene.description && <ClampedDescription text={scene.description} />}
+                {hasSceneCredits && <SceneCredits credits={sceneCredits} />}
                 {relationshipContentAvailable && (
                   <section className="space-y-6" aria-label={t`About this scene`}>
                     {detailRelationshipKinds.map((kind) => {
@@ -1837,7 +1846,7 @@ const CanonicalSceneDetailContent: React.FC<CanonicalSceneDetailProps & { editin
                       <dd className="mt-1 text-pearl-100">{scene.studioCode}</dd>
                     </div>
                   )}
-                  {scene.director && (
+                  {showDirector && (
                     <div>
                       <dt className="text-xs text-pearl-500">{t`Director`}</dt>
                       <dd className="mt-1 text-pearl-100">{scene.director}</dd>

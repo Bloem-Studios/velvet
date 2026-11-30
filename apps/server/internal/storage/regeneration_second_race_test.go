@@ -46,7 +46,7 @@ func TestAPersonsRegenerationOutranksASceneOpenThatReplacedTheJobItRead(t *testi
 	}
 	for _, replaced := range []string{*backgroundID, sceneOpenID} {
 		if old, err := database.GetJob(ctx, libraryID, replaced); err != nil || old.Status != storage.JobCancelled {
-			t.Fatalf("replaced job %s = %+v, %v; want it cancelled", replaced, old, err)
+			t.Fatalf("replaced job %s = %+v, %v; want it canceled", replaced, old, err)
 		}
 	}
 }

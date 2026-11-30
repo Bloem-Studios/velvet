@@ -110,7 +110,7 @@ func TestThumbnailRequestsAreIdempotentAndParameterVersioned(t *testing.T) {
 		t.Fatalf("queued cancellation stranded generated asset: %#v, %v", cancelledBeforeClaim, err)
 	}
 	if regenerated, _, created, err := database.RegenerateThumbnail(ctx, library.ID, changed.ID, "queued-cancel-retry", false); err != nil || !created || regenerated.Status != string(storage.GeneratedAssetPending) {
-		t.Fatalf("queued-cancelled asset was not retryable: %#v, %v, %v", regenerated, created, err)
+		t.Fatalf("queued-canceled asset was not retryable: %#v, %v, %v", regenerated, created, err)
 	}
 
 	type requestResult struct {
@@ -158,21 +158,21 @@ func TestThumbnailRequestsAreIdempotentAndParameterVersioned(t *testing.T) {
 		t.Fatalf("concurrent requests created %d identities", createdCount)
 	}
 	if _, err := database.ClaimGeneratedAsset(ctx, first.ID, firstJob.ID); err != nil {
-		t.Fatalf("claim cancellable thumbnail: %v", err)
+		t.Fatalf("claim cancelable thumbnail: %v", err)
 	}
 	if err := database.StartGeneratedAssetAttempt(ctx, first.ID, firstJob.ID, "nvidia", "nvidia:gpu-0:thumbnail:test"); err != nil {
-		t.Fatalf("start cancellable hardware attempt: %v", err)
+		t.Fatalf("start cancelable hardware attempt: %v", err)
 	}
 	if err := database.CancelGeneratedAsset(ctx, first.ID, firstJob.ID); err != nil {
 		t.Fatalf("cancel thumbnail: %v", err)
 	}
 	cancelled, err := database.GetGeneratedAsset(ctx, library.ID, first.ID)
 	if err != nil || cancelled.Status != string(storage.GeneratedAssetFailed) || cancelled.Error.Code != "cancelled" {
-		t.Fatalf("cancelled thumbnail was not left retryable: %#v, %v", cancelled, err)
+		t.Fatalf("canceled thumbnail was not left retryable: %#v, %v", cancelled, err)
 	}
 	retrying, retryJob, created, err := database.RegenerateThumbnail(ctx, library.ID, first.ID, strings.Repeat("r", 128), false)
 	if err != nil || !created || retrying.Status != string(storage.GeneratedAssetPending) {
-		t.Fatalf("cancelled thumbnail could not be regenerated: %#v, %#v, %v, %v", retrying, retryJob, created, err)
+		t.Fatalf("canceled thumbnail could not be regenerated: %#v, %#v, %v, %v", retrying, retryJob, created, err)
 	}
 	if _, err := database.ClaimGeneratedAsset(ctx, first.ID, retryJob.ID); err != nil {
 		t.Fatalf("claim retried thumbnail: %v", err)

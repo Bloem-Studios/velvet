@@ -79,7 +79,7 @@ func decodeGPUQuarantineCursor(cursor string) (rank, lastMS int64, blob string, 
 }
 
 // GPUQuarantineEntry is one quarantined file, with what an administrator
-// needs to recognise it.
+// needs to recognize it.
 type GPUQuarantineEntry struct {
 	BlobID string
 	// SceneID, SceneTitle and LibraryID name a scene the file belongs to,

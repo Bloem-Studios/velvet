@@ -162,7 +162,7 @@ func createTestLibrarySource(t *testing.T, app *application.Application, name, l
 func newTestApplication(t *testing.T) *application.Application {
 	t.Helper()
 	app, err := application.NewWithOptions(context.Background(), config.Config{
-		HTTPAddress:           ":0",
+		HTTPAddress:           ":8080",
 		ShutdownTimeout:       time.Second,
 		DatabaseDriver:        "postgres",
 		DatabaseDSN:           storagetest.DSN(t),

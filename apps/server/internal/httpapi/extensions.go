@@ -262,7 +262,7 @@ func decodeEventGapResolveRequest(body io.Reader) (eventGapResolveRequest, error
 }
 
 // Decode exact keys once. encoding/json's struct decoder otherwise accepts
-// case-folded keys and silently keeps the last duplicate acknowledgement.
+// case-folded keys and silently keeps the last duplicate acknowledgment.
 func decodeExtensionAbortRequest(body io.Reader) (extensions.AbortInvocationRequest, error) {
 	var input extensions.AbortInvocationRequest
 	decoder := json.NewDecoder(body)

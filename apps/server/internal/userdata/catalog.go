@@ -69,7 +69,7 @@ type Host interface {
 
 // contracts lists the home-rails contracts oldest first; each is a superset
 // of the one before.
-var contracts = []string{ContractV1, ContractV2, ContractV3, ContractV4, ContractV5, ContractV6, ContractV7, ContractV8}
+var contracts = []string{ContractV1, ContractV2, ContractV3, ContractV4, ContractV5, ContractV6, ContractV7, ContractV8, ContractV9}
 
 // resource is one provider resource the catalog forwards to. Gating is per
 // resource: undeclared is the contract a provider that omits the resource
@@ -106,6 +106,7 @@ const (
 	sinceV6
 	sinceV7
 	sinceV8
+	sinceV9
 )
 
 // operation is everything the catalog knows about one operation: the method
@@ -162,6 +163,10 @@ var operations = map[string]operation{
 	OpListClips:  {http.MethodGet, sinceV8, always, decodeCollectionsAnswer},
 	OpPutClip:    {http.MethodPut, sinceV8, validClipPut, decodeCollectionsAnswer},
 	OpDeleteClip: {http.MethodDelete, sinceV8, validClipID, decodeCollectionsAnswer},
+
+	OpGetTimedActionChoices:   {http.MethodGet, sinceV9, validTimedActionScene, decodeCollectionsAnswer},
+	OpPutTimedActionChoice:    {http.MethodPut, sinceV9, validTimedActionChoicePut, decodeCollectionsAnswer},
+	OpDeleteTimedActionChoice: {http.MethodDelete, sinceV9, validTimedActionChoiceTarget, decodeCollectionsAnswer},
 }
 
 // Valid reports whether request is a known operation within its bounds,
@@ -197,8 +202,7 @@ func minimumContract(spec operation, request Request) int {
 // Core's handoff import (oldest) goes out under the oldest declared contract
 // that carries it, so it keeps the shape it has always had. Every other
 // operation goes out under the newest declared contract, so all of an
-// account's answers carry the same generation map: home-rails.v8's 12
-// categories once the provider serves it, v7's 11 or v6's 10 before. It reports false
+// account's answers carry the same generation map. It reports false
 // when no declared contract carries the request.
 func (provider Provider) contractFor(minimum int, oldest bool) (string, bool) {
 	chosen := ""
@@ -228,6 +232,7 @@ type Capabilities struct {
 	RecommendationFeedback bool
 	SavedSearches          bool
 	Clips                  bool
+	TimedActionChoices     bool
 }
 
 // Catalog forwards user-data operations to the provider through its Host.
@@ -281,6 +286,7 @@ func (catalog *Catalog) Capabilities(ctx context.Context) Capabilities {
 	capabilities.RecommendationFeedback = provider.serves(OpGetRecommendationFeedback, Request{})
 	capabilities.SavedSearches = provider.serves(OpListSavedSearches, Request{})
 	capabilities.Clips = provider.serves(OpListClips, Request{})
+	capabilities.TimedActionChoices = provider.serves(OpGetTimedActionChoices, Request{})
 	return capabilities
 }
 

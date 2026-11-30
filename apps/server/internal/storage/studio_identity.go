@@ -16,7 +16,7 @@ import (
 // are its name and AKAs on the shared match key (namekey.Key), which
 // decide whether two studios share a name. brands are the same names reduced
 // to letters and digits, which only ever compare with a website's domain
-// label: that is domain normalisation, not name equality.
+// label: that is domain normalization, not name equality.
 type studioWebsiteCandidate struct {
 	nameKeys map[string]bool
 	brands   map[string]bool

@@ -11,7 +11,7 @@ const API_VERSION = 'v1';
 // The acting-account contract: on a catalog read made for a player, the gateway names
 // the player's owner in one Velvet-Acting-Account value, the owner's principal digest exactly as
 // Core reports it in `accountId` from /api/v1/account/device-credentials/current (64 lowercase hex
-// characters), unchanged. Core honours it only from the gateway's service credentials (the
+// characters), unchanged. Core honors it only from the gateway's service credentials (the
 // protocol service token and the bootstrap device token) and ignores it from anyone else. The
 // nominal-frame-rate probe uses the same header and value; never send a hash of the 32-hex
 // Jellyfin-shaped `userId`.

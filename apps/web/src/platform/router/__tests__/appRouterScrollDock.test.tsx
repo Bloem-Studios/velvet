@@ -60,15 +60,6 @@ vi.mock('../../../app/pages/CanonicalEntities', () => ({
   default: ({ kind }: { kind: string }) => <h1>{`${kind} directory page`}</h1>,
 }));
 
-vi.mock('../../../app/context/HapticProvider', () => ({
-  useHaptics: () => ({
-    state: { handy: { connected: false }, lovense: { connected: false }, funscriptLoaded: false },
-    loadFunscript: vi.fn(),
-    startSync: vi.fn(),
-    stopSync: vi.fn(),
-  }),
-}));
-
 // Vidstack stands in as the element it manages: one <video> per provider, loaded whenever the
 // player's source changes. Its paused state is driven by play()/pause().
 vi.mock('@vidstack/react', () => {

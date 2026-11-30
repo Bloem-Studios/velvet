@@ -148,7 +148,7 @@ describe('library and location writes', () => {
 });
 
 describe('library scans', () => {
-  it('puts a started scan first and replaces a cancelled scan in place', async () => {
+  it('puts a started scan first and replaces a canceled scan in place', async () => {
     const scansKey = queryKeys.libraryScans(library.id);
     client.setQueryData(scansKey, [scan('old', 'succeeded')]);
     vi.mocked(scansApi.startLibraryScan).mockResolvedValue(scan('new', 'running') as never);

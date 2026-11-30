@@ -28,7 +28,7 @@ try {
  assert.equal((await restarted.pending(authority,Date.now()))[0].id,operation);
  await restarted.retry(operation,authority,Date.now());
  assert.equal(await restarted.flush(apply,()=>authority,Date.now),1);
- assert.equal((await read(target)).value.playCount,1,'lost acknowledgement duplicated an actual WASI history mutation');
+ assert.equal((await read(target)).value.playCount,1,'lost acknowledgment duplicated an actual WASI history mutation');
  assert.equal((await read(target,other)).value,null,'Core/plugin state crossed authenticated account boundary');
 
  const settings = {kind:'setting',id:'visual'};

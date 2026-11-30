@@ -332,7 +332,7 @@ function EvidenceScenes({
 
 /**
  * One review item, full width: its candidates side by side as columns, what differs
- * marked in text and colour, the scenes it is about, and the decisions the server takes for its
+ * marked in text and color, the scenes it is about, and the decisions the server takes for its
  * kind, each with a shortcut. A decision being saved calls onDeciding, and a saved one onDecided
  * with the item's ID, so the queue moves on from that item only; while busy (any decision of the
  * queue is being saved) no decision can be made.

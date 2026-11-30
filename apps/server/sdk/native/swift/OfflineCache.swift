@@ -283,7 +283,7 @@ public actor OfflineCache {
             }
         }
     }
-    /// Drops one entry, for example a list projection a sync acknowledgement made stale.
+    /// Drops one entry, for example a list projection a sync acknowledgment made stale.
     public func remove(key: OfflineCacheKey, kind: OfflineCacheKind) async throws {
         try open(); let id = try self.key(key, kind)
         try await mutate { $0.removeAll { $0.key == id } }

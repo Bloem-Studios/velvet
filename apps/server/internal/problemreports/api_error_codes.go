@@ -43,6 +43,8 @@ var APIErrorCodes = []string{
 	"device_credential_throttled",
 	"device_credential_unusable",
 	"device_credentials_unavailable",
+	"device_link_limit",
+	"device_link_unavailable",
 	"device_pairing_limit",
 	"directory_cursor_expired",
 	"download_denied_by_policy",

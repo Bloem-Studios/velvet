@@ -19,7 +19,7 @@ var errUserDataHandoffPermanent = errors.New("user-data handoff cannot succeed u
 
 // userDataProvider is the userdata operation catalog, or a test double with the
 // same operations. Import goes straight to the catalog; the HTTP gate is
-// separate so a pending handoff cannot block its own acknowledgement.
+// separate so a pending handoff cannot block its own acknowledgment.
 type userDataProvider interface {
 	Available(context.Context) error
 	Capabilities(context.Context) userdata.Capabilities

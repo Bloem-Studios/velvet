@@ -8,7 +8,7 @@
 #
 #   scripts/deps/require-listed-images.sh <label> <reference> [<label> <reference> ...]
 #
-# deploy/rc/build-local-images.sh, apps/server/scripts/create-offline-bundle.sh and the release
+# deploy/compose/build-local-images.sh, apps/server/scripts/create-offline-bundle.sh and the release
 # workflow's pull steps run it before they pull or save. The label (the variable's name) is only
 # for the message. Exit 0 when every reference is listed; 2 when one is not, or when the list is
 # missing or malformed (scripts/deps/third-party-list.sh), and then nothing is pulled or saved.

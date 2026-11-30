@@ -3,7 +3,7 @@ package storage
 import "testing"
 
 // Only one performer's page corroborates, per site (two records merged
-// because both listed IAFD's homepage). Each recognised site has its performer page and pages of
+// because both listed IAFD's homepage). Each recognized site has its performer page and pages of
 // it that are not one performer's: the homepage, a search, a listing.
 func TestOnlyAPerformersOwnPageCorroborates(t *testing.T) {
 	for _, item := range []struct {

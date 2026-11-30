@@ -35,6 +35,8 @@ type canonicalSceneResponse struct {
 	ArtworkWaiting *artworkWaitingResponse `json:"artworkWaiting,omitempty"`
 	// NumericID is the scene's stable number, on scene reads.
 	NumericID int64 `json:"numericId,omitempty"`
+	// Credits are the scene's cast and crew, on scene reads.
+	Credits []sceneCreditResponse `json:"credits,omitempty"`
 }
 
 type canonicalLibraryResponse struct {
@@ -110,7 +112,7 @@ type renditionDolbyVisionResponse struct {
 	Compatibility *int64 `json:"compatibility,omitempty"`
 }
 
-// renditionColourResponse is the first video stream's inspected colour
+// renditionColourResponse is the first video stream's inspected color
 // properties in FFprobe's names; empty fields are omitted.
 type renditionColourResponse struct {
 	Primaries string `json:"primaries,omitempty"`
@@ -146,6 +148,9 @@ func toRenditionDolbyVision(rendition storage.Rendition) *renditionDolbyVisionRe
 type renditionTimedActionResponse struct {
 	AssetID         string                     `json:"assetId"`
 	Axis            string                     `json:"axis"`
+	Variant         string                     `json:"variant"`
+	Label           string                     `json:"label"`
+	IsDefault       bool                       `json:"isDefault"`
 	Status          string                     `json:"status"`
 	DiagnosticCode  string                     `json:"diagnosticCode"`
 	ParserVersion   string                     `json:"parserVersion"`
@@ -251,7 +256,7 @@ type previewSourceResponse struct {
 }
 
 // stereoPreviewLayoutResponse describes a stereo preview clip: two eyes
-// packed left|right, each the centre of a spherical source's eye (crop
+// packed left|right, each the center of a spherical source's eye (crop
 // "centre", square) or a 3D film's whole eye (crop "full_eye").
 type stereoPreviewLayoutResponse struct {
 	Packing            string `json:"packing"`
@@ -301,6 +306,7 @@ func (handler *Handler) getCanonicalScene(response http.ResponseWriter, request 
 	handler.queueSceneOpenLookups(request, view.Graph.Scene.ID)
 	result := toCanonicalSceneViewResponse(view)
 	result.NumericID = handler.sceneNumericID(request.Context(), view.Graph.Scene.ID)
+	result.Credits = handler.sceneCredits(request.Context(), view.Graph.Scene.ID)
 	writeJSON(response, http.StatusOK, result)
 	handler.requestNominalFrameRates(nominalFrameRateAccount(request, principal), view.Graph)
 }

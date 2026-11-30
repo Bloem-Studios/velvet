@@ -9,13 +9,23 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/Velvet-Project/velvet-server/internal/timedactions"
 )
 
 const maxTimedActionCandidates = 20
+
+// Timed-action variants are capped per axis and across the rendition.
+const (
+	MaxTimedActionVariants   = 4
+	MaxRenditionTimedActions = 10
+)
+
+var timedActionVariantPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,39}$`)
 
 var (
 	ErrTimedActionNotFound = errors.New("timed action not found")
@@ -48,6 +58,9 @@ type TimedActionTrack struct {
 	AssetID           string
 	RenditionID       string
 	Axis              string
+	Variant           string
+	Label             string
+	IsDefault         bool
 	BindingOffsetMS   int64
 	AssociationMethod string
 	Confidence        float64
@@ -76,9 +89,13 @@ type TimedActionContent struct {
 }
 
 type SetTimedActionBindingParams struct {
-	AssetID         string
-	Axis            string
-	PreviousAxis    string
+	AssetID      string
+	Axis         string
+	PreviousAxis string
+	Variant      string
+	Label        string
+	// A nil Default preserves this variant's default flag.
+	Default         *bool
 	BindingOffsetMS int64
 	Enabled         bool
 }
@@ -345,6 +362,13 @@ func (database *Database) reconcileTimedActionBindingKeyTx(ctx context.Context, 
 		return fmt.Errorf("iterate media candidates for timed actions: %w", err)
 	}
 	_ = mediaRows.Close()
+	// Share the manual bind lock so the variant count includes its writes.
+	if len(renditions) == 1 {
+		if _, err := tx.ExecContext(ctx, database.bind(`SELECT id FROM renditions WHERE id=? FOR UPDATE`),
+			renditions[0]); err != nil {
+			return fmt.Errorf("lock timed-action rendition: %w", err)
+		}
+	}
 	for _, script := range scripts {
 		if len(renditions) != 1 || script.status != string(timedactions.StatusPlayable) {
 			if err := database.recordTimedActionCandidateTx(ctx, tx, libraryID, sourceID, script.assetID,
@@ -359,8 +383,8 @@ func (database *Database) reconcileTimedActionBindingKeyTx(ctx context.Context, 
 		}
 		var existingMethod string
 		err := tx.QueryRowContext(ctx, database.bind(`SELECT association_method
-			FROM media_timed_action_bindings WHERE rendition_id=? AND axis=?`), renditions[0], script.axis).
-			Scan(&existingMethod)
+			FROM media_timed_action_bindings WHERE rendition_id=? AND axis=? AND variant=''`), renditions[0],
+			script.axis).Scan(&existingMethod)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("inspect existing timed-action authority: %w", err)
 		}
@@ -368,14 +392,25 @@ func (database *Database) reconcileTimedActionBindingKeyTx(ctx context.Context, 
 			continue
 		}
 		// Authority may have changed since the read; enforce it on the conflicting row.
+		// A sidecar is the default only when no labeled variant already is.
 		statement := `INSERT INTO media_timed_action_bindings
-			(rendition_id,asset_id,axis,binding_offset_ms,association_method,confidence,enabled,created_at,updated_at)
-			VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT (rendition_id,axis) DO UPDATE SET
+			(rendition_id,asset_id,axis,binding_offset_ms,association_method,confidence,enabled,created_at,updated_at,
+			variant,label,is_default)
+			SELECT ?,?,?,?,?,?,?,?,?,'','',NOT EXISTS (SELECT 1 FROM media_timed_action_bindings d
+				WHERE d.rendition_id=? AND d.axis=? AND d.is_default)
+			WHERE ((SELECT COUNT(*) FROM media_timed_action_bindings c WHERE c.rendition_id=?) < ?
+				AND (SELECT COUNT(*) FROM media_timed_action_bindings c
+					WHERE c.rendition_id=? AND c.axis=?) < ?)
+				OR EXISTS (SELECT 1 FROM media_timed_action_bindings c
+					WHERE c.rendition_id=? AND c.axis=? AND c.variant='')
+			ON CONFLICT (rendition_id,axis,variant) DO UPDATE SET
 			asset_id=excluded.asset_id,association_method=excluded.association_method,confidence=excluded.confidence,
 			enabled=excluded.enabled,updated_at=excluded.updated_at
 			WHERE media_timed_action_bindings.association_method <> 'manual'`
 		if _, err := tx.ExecContext(ctx, database.bind(statement), renditions[0], script.assetID, script.axis,
-			0, "sidecar", 1.0, true, formatTime(now), formatTime(now)); err != nil {
+			0, "sidecar", 1.0, true, formatTime(now), formatTime(now), renditions[0], script.axis,
+			renditions[0], MaxRenditionTimedActions, renditions[0], script.axis, MaxTimedActionVariants,
+			renditions[0], script.axis); err != nil {
 			return fmt.Errorf("bind timed-action sidecar: %w", err)
 		}
 	}
@@ -426,7 +461,7 @@ func (database *Database) ListRenditionsTimedActions(ctx context.Context, librar
 		result[renditionID] = []TimedActionTrack{}
 	}
 	rows, err := database.sql.QueryContext(ctx, database.bind(`SELECT taa.id,b.rendition_id,b.axis,
-		b.binding_offset_ms,b.association_method,b.confidence,b.enabled,taa.parse_status,
+		b.variant,b.label,b.is_default,b.binding_offset_ms,b.association_method,b.confidence,b.enabled,taa.parse_status,
 		CASE WHEN r.duration_ms > 0 AND taa.last_at_ms > r.duration_ms THEN 'timeline_out_of_range'
 		ELSE taa.diagnostic_code END,
 		taa.parser_version,taa.detected_version,taa.action_count,taa.first_at_ms,taa.last_at_ms,taa.byte_size,mb.sha256,
@@ -435,7 +470,7 @@ func (database *Database) ListRenditionsTimedActions(ctx context.Context, librar
 		JOIN media_blobs mb ON mb.id=taa.blob_id JOIN renditions r ON r.id=b.rendition_id
 		JOIN presentations p ON p.id=r.presentation_id JOIN editions e ON e.id=p.edition_id
 		JOIN scenes s ON s.id=e.scene_id WHERE s.library_id=? AND b.rendition_id IN (`+placeholders+`)
-		ORDER BY b.rendition_id,b.axis`), arguments...)
+		ORDER BY b.rendition_id,b.axis,b.is_default DESC,b.variant`), arguments...)
 	if err != nil {
 		return nil, fmt.Errorf("list rendition timed actions: %w", err)
 	}
@@ -443,7 +478,8 @@ func (database *Database) ListRenditionsTimedActions(ctx context.Context, librar
 	for rows.Next() {
 		var track TimedActionTrack
 		var heatmapJSON string
-		if err := rows.Scan(&track.AssetID, &track.RenditionID, &track.Axis, &track.BindingOffsetMS,
+		if err := rows.Scan(&track.AssetID, &track.RenditionID, &track.Axis, &track.Variant, &track.Label,
+			&track.IsDefault, &track.BindingOffsetMS,
 			&track.AssociationMethod, &track.Confidence, &track.Enabled, &track.ParseStatus,
 			&track.DiagnosticCode, &track.ParserVersion, &track.DetectedVersion, &track.ActionCount,
 			&track.FirstAtMS, &track.LastAtMS, &track.ByteSize, &track.ChecksumSHA256,
@@ -494,8 +530,10 @@ func (database *Database) ResolveTimedActionContent(ctx context.Context, library
 
 func (database *Database) SetTimedActionBinding(ctx context.Context, libraryID, renditionID string,
 	params SetTimedActionBindingParams) (TimedActionTrack, error) {
+	params.Label = strings.TrimSpace(params.Label)
 	if !validTimedActionAxis(params.Axis) || (params.PreviousAxis != "" && !validTimedActionAxis(params.PreviousAxis)) ||
-		strings.TrimSpace(params.AssetID) == "" ||
+		strings.TrimSpace(params.AssetID) == "" || !validTimedActionVariant(params.Variant) ||
+		!validTimedActionLabel(params.Label) ||
 		params.BindingOffsetMS < -86_400_000 || params.BindingOffsetMS > 86_400_000 {
 		return TimedActionTrack{}, ErrTimedActionInvalid
 	}
@@ -516,13 +554,18 @@ func (database *Database) SetTimedActionBinding(ctx context.Context, libraryID, 
 	if valid != 1 {
 		return TimedActionTrack{}, ErrTimedActionNotFound
 	}
+	// Serialize rendition writes to enforce the variant limit and one default per axis.
+	if _, err := tx.ExecContext(ctx, database.bind(`SELECT id FROM renditions WHERE id=? FOR UPDATE`),
+		renditionID); err != nil {
+		return TimedActionTrack{}, fmt.Errorf("lock timed-action rendition: %w", err)
+	}
 	now := time.Now().UTC()
 	if params.PreviousAxis != "" && params.PreviousAxis != params.Axis {
 		result, deleteErr := tx.ExecContext(ctx, database.bind(`DELETE FROM media_timed_action_bindings
-			WHERE rendition_id=? AND axis=? AND EXISTS (SELECT 1 FROM renditions r
+			WHERE rendition_id=? AND axis=? AND variant=? AND EXISTS (SELECT 1 FROM renditions r
 			JOIN presentations p ON p.id=r.presentation_id JOIN editions e ON e.id=p.edition_id
 			JOIN scenes s ON s.id=e.scene_id WHERE r.id=media_timed_action_bindings.rendition_id
-			AND s.library_id=?)`), renditionID, params.PreviousAxis, libraryID)
+			AND s.library_id=?)`), renditionID, params.PreviousAxis, params.Variant, libraryID)
 		if deleteErr != nil {
 			return TimedActionTrack{}, fmt.Errorf("replace timed-action binding axis: %w", deleteErr)
 		}
@@ -533,15 +576,48 @@ func (database *Database) SetTimedActionBinding(ctx context.Context, libraryID, 
 		if changed != 1 {
 			return TimedActionTrack{}, ErrTimedActionNotFound
 		}
+		if err := database.ensureTimedActionDefaultTx(ctx, tx, renditionID, params.PreviousAxis); err != nil {
+			return TimedActionTrack{}, err
+		}
+	}
+	var others, existing, total int
+	var existingDefault bool
+	if err := tx.QueryRowContext(ctx, database.bind(`SELECT
+		COUNT(*) FILTER (WHERE axis=? AND variant<>?), COUNT(*) FILTER (WHERE axis=? AND variant=?),
+		COALESCE(BOOL_OR(is_default) FILTER (WHERE axis=? AND variant=?),FALSE), COUNT(*)
+		FROM media_timed_action_bindings WHERE rendition_id=?`), params.Axis, params.Variant, params.Axis,
+		params.Variant, params.Axis, params.Variant, renditionID).Scan(&others, &existing, &existingDefault,
+		&total); err != nil {
+		return TimedActionTrack{}, fmt.Errorf("count timed-action variants: %w", err)
+	}
+	if existing == 0 && (others >= MaxTimedActionVariants || total >= MaxRenditionTimedActions) {
+		return TimedActionTrack{}, ErrTimedActionInvalid
+	}
+	isDefault := existingDefault
+	if params.Default != nil {
+		isDefault = *params.Default
+	}
+	if isDefault {
+		if _, err := tx.ExecContext(ctx, database.bind(`UPDATE media_timed_action_bindings SET is_default=FALSE
+			WHERE rendition_id=? AND axis=? AND variant<>? AND is_default`), renditionID, params.Axis,
+			params.Variant); err != nil {
+			return TimedActionTrack{}, fmt.Errorf("clear timed-action default: %w", err)
+		}
 	}
 	statement := `INSERT INTO media_timed_action_bindings
-		(rendition_id,asset_id,axis,binding_offset_ms,association_method,confidence,enabled,created_at,updated_at)
-		VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT (rendition_id,axis) DO UPDATE SET asset_id=excluded.asset_id,
+		(rendition_id,asset_id,axis,variant,label,is_default,binding_offset_ms,association_method,confidence,enabled,
+		created_at,updated_at)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (rendition_id,axis,variant) DO UPDATE SET
+		asset_id=excluded.asset_id,label=excluded.label,is_default=excluded.is_default,
 		binding_offset_ms=excluded.binding_offset_ms,association_method=excluded.association_method,
 		confidence=excluded.confidence,enabled=excluded.enabled,updated_at=excluded.updated_at`
 	if _, err := tx.ExecContext(ctx, database.bind(statement), renditionID, params.AssetID, params.Axis,
-		params.BindingOffsetMS, "manual", 1.0, params.Enabled, formatTime(now), formatTime(now)); err != nil {
+		params.Variant, params.Label, isDefault, params.BindingOffsetMS, "manual", 1.0, params.Enabled,
+		formatTime(now), formatTime(now)); err != nil {
 		return TimedActionTrack{}, fmt.Errorf("persist timed-action binding: %w", err)
+	}
+	if err := database.ensureTimedActionDefaultTx(ctx, tx, renditionID, params.Axis); err != nil {
+		return TimedActionTrack{}, err
 	}
 	if err := database.enqueueCatalogChangedTx(ctx, tx, "catalog.timed_action",
 		json.RawMessage(`{"operation":"bind"}`)); err != nil {
@@ -555,16 +631,28 @@ func (database *Database) SetTimedActionBinding(ctx context.Context, libraryID, 
 		return TimedActionTrack{}, err
 	}
 	for _, track := range tracks {
-		if track.Axis == params.Axis && track.AssetID == params.AssetID {
+		if track.Axis == params.Axis && track.Variant == params.Variant && track.AssetID == params.AssetID {
 			return track, nil
 		}
 	}
 	return TimedActionTrack{}, ErrTimedActionNotFound
 }
 
+func (database *Database) ensureTimedActionDefaultTx(ctx context.Context, tx *sql.Tx, renditionID, axis string) error {
+	if _, err := tx.ExecContext(ctx, database.bind(`UPDATE media_timed_action_bindings SET is_default=TRUE
+		WHERE rendition_id=? AND axis=? AND variant=(SELECT MIN(variant) FROM media_timed_action_bindings
+			WHERE rendition_id=? AND axis=?)
+		AND NOT EXISTS (SELECT 1 FROM media_timed_action_bindings d WHERE d.rendition_id=? AND d.axis=? AND d.is_default)`),
+		renditionID, axis, renditionID, axis, renditionID, axis); err != nil {
+		return fmt.Errorf("choose timed-action default: %w", err)
+	}
+	return nil
+}
+
+// DeleteTimedActionBinding removes the entire axis when variant is nil.
 func (database *Database) DeleteTimedActionBinding(ctx context.Context, libraryID, renditionID,
-	axis string) error {
-	if !validTimedActionAxis(axis) {
+	axis string, variant *string) error {
+	if !validTimedActionAxis(axis) || (variant != nil && !validTimedActionVariant(*variant)) {
 		return ErrTimedActionInvalid
 	}
 	tx, err := database.sql.BeginTx(ctx, nil)
@@ -572,10 +660,16 @@ func (database *Database) DeleteTimedActionBinding(ctx context.Context, libraryI
 		return fmt.Errorf("begin timed-action unbind: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	result, err := tx.ExecContext(ctx, database.bind(`DELETE FROM media_timed_action_bindings WHERE rendition_id=?
+	query := `DELETE FROM media_timed_action_bindings WHERE rendition_id=?
 		AND axis=? AND EXISTS (SELECT 1 FROM renditions r JOIN presentations p ON p.id=r.presentation_id
 		JOIN editions e ON e.id=p.edition_id JOIN scenes s ON s.id=e.scene_id
-		WHERE r.id=media_timed_action_bindings.rendition_id AND s.library_id=?)`), renditionID, axis, libraryID)
+		WHERE r.id=media_timed_action_bindings.rendition_id AND s.library_id=?)`
+	arguments := []any{renditionID, axis, libraryID}
+	if variant != nil {
+		query += ` AND variant=?`
+		arguments = append(arguments, *variant)
+	}
+	result, err := tx.ExecContext(ctx, database.bind(query), arguments...)
 	if err != nil {
 		return fmt.Errorf("delete timed-action binding: %w", err)
 	}
@@ -583,8 +677,11 @@ func (database *Database) DeleteTimedActionBinding(ctx context.Context, libraryI
 	if err != nil {
 		return fmt.Errorf("count timed-action unbind: %w", err)
 	}
-	if changed != 1 {
+	if changed < 1 {
 		return ErrTimedActionNotFound
+	}
+	if err := database.ensureTimedActionDefaultTx(ctx, tx, renditionID, axis); err != nil {
+		return err
 	}
 	if err := database.enqueueCatalogChangedTx(ctx, tx, "catalog.timed_action",
 		json.RawMessage(`{"operation":"unbind"}`)); err != nil {
@@ -594,6 +691,22 @@ func (database *Database) DeleteTimedActionBinding(ctx context.Context, libraryI
 		return fmt.Errorf("commit timed-action unbind: %w", err)
 	}
 	return nil
+}
+
+func validTimedActionVariant(value string) bool {
+	return value == "" || timedActionVariantPattern.MatchString(value)
+}
+
+func validTimedActionLabel(value string) bool {
+	if len(value) > 64 {
+		return false
+	}
+	for _, character := range value {
+		if unicode.IsControl(character) {
+			return false
+		}
+	}
+	return true
 }
 
 func timedActionBindingKey(directory, stem string) string {

@@ -262,7 +262,12 @@ const NativeVideoPlayer: React.FC<NativeVideoPlayerProps> = ({
   const keepSavedResumeRef = useRef(keepSavedResume);
   const resumeAccountEpochRef = useRef(resumeAccountEpoch);
   keepSavedResumeRef.current = keepSavedResume;
-  useTimedActionPlugin(videoElement, effectiveSource || '', interactiveDevicesAllowed);
+  const interactive = useTimedActionPlugin(
+    videoElement,
+    effectiveSource || '',
+    interactiveDevicesAllowed,
+    sceneId
+  );
   useEffect(() => {
     onSourceChange?.(effectiveSource || '');
   }, [effectiveSource, onSourceChange]);
@@ -614,7 +619,7 @@ const NativeVideoPlayer: React.FC<NativeVideoPlayerProps> = ({
           />
         ))}
       </video>
-      <TimedActionStopControl />
+      <TimedActionStopControl interactive={interactive} />
       {sceneId &&
       (canonicalPlayback.offerColorFix || (unjudged && canonicalPlayback.watchDirectPlay)) ? (
         <div className="absolute bottom-16 start-4 z-20 flex flex-col items-start gap-2">

@@ -716,7 +716,7 @@ func TestAMatchedSceneDoesNotWaitForAPHash(t *testing.T) {
 }
 
 // The walk queues a frame cover
-// before it binds it, so the claim must recognise the frame by its recipe
+// before it binds it, so the claim must recognize the frame by its recipe
 // and its blob's scene, not only by a binding: claimed while an agent cover
 // may still come, an unbound scene-cover-v1 job is held.
 func TestTheClaimHoldsAnUnboundFrameCover(t *testing.T) {

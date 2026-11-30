@@ -23,7 +23,7 @@ import { createTrustPolicyScanner, scanTrustPolicy } from './trust-policy-scanne
 //   through withoutForwardedHeaders from client-address.js;
 // - rate-limit-import: any constant naming the express-rate-limit module, however it is loaded;
 // - trust-proxy: Express's `trust proxy` / `trust proxy fn` settings.
-// The address key itself is covered by behaviour, not text: address-rate-limit.test.js shows a
+// The address key itself is covered by behavior, not text: address-rate-limit.test.js shows a
 // caller's own keyGenerator and validate cannot replace the factory's.
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');

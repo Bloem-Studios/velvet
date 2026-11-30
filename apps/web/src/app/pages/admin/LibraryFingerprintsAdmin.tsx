@@ -62,9 +62,9 @@ const LibraryFingerprintsAdmin: React.FC<{ libraryId: string }> = ({ libraryId }
           other: 'Queue fingerprint jobs for # videos that have none?',
         })
       : plural(data?.failed ?? 0, {
-          one: 'Requeue # failed fingerprint job, including cancelled ones and ones past the automatic retry limit?',
+          one: 'Requeue # failed fingerprint job, including canceled ones and ones past the automatic retry limit?',
           other:
-            'Requeue # failed fingerprint jobs, including cancelled ones and ones past the automatic retry limit?',
+            'Requeue # failed fingerprint jobs, including canceled ones and ones past the automatic retry limit?',
         });
 
   return (

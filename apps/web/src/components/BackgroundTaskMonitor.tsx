@@ -215,7 +215,7 @@ const FailureSummary: React.FC<{
 
 /**
  * A pause control as a row: what it controls, its state now, and the one action that changes
- * it. The state is text, never colour alone.
+ * it. The state is text, never color alone.
  */
 const PauseRow: React.FC<{
   label: string;

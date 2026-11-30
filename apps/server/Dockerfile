@@ -72,133 +72,21 @@ RUN if [ -f /velvet-plugins/package.json ]; then \
       *) echo "BUNDLED_PLUGINS must be required or optional" >&2; exit 1 ;; \
     esac
 
-# FFmpeg is not compiled here. The media runtime is BtbN FFmpeg-Builds' static
-# linux64-gpl / linuxarm64-gpl build of upstream FFmpeg's release/8.1 branch, unpatched and
-# without nonfree parts, pinned by its month-end release tag and SHA-256 and recorded in
-# internal/buildinfo/ffmpeg.lock.json. Only glibc and libgcc are loaded with it; GPU runtimes are
-# opened at run time (see runtime-base).
-FROM scratch AS media-download-amd64
-ADD --checksum=sha256:41e9c565594c390622cf968d82fa4135d9e9a11d06c1515644288cbc844e3380 \
-    https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n8.1.3-27-g8dca1586f4-linux64-gpl-8.1.tar.xz \
-    /ffmpeg.tar.xz
+# The media and runtime base, built and published from Velvet-Project/velvet-base: distroless
+# Debian 13, the pinned FFmpeg at /opt/velvet-media/bin, the GPU runtimes it opens (Mesa's VA-API
+# drivers; on amd64 Intel's iHD driver and VPL runtime built from source) with their license
+# notices, dpkg records and /usr/share/velvet records, and the nonroot user 65532. NVIDIA's and
+# AMD's AMF runtimes come from the host. Pinned by tag and multi-architecture index digest; Renovate
+# proposes bumps. A local base is passed with
+#   --build-context velvet-base=docker-image://velvet-base:local
+# or, on a docker-container builder, --build-context velvet-base=oci-layout://<OCI layout dir>.
+# PLACEHOLDER until the first velvet-base publish: replace the tag and digest here and in
+# scripts/deps/third-party-images.txt with the published ones.
+FROM ghcr.io/velvet-project/velvet-base:2026.11.29@sha256:903635781377e128a170c355840a2aa6fd553fb1d427f8408d8a449320e93a45 AS velvet-base
 
-FROM scratch AS media-download-arm64
-ADD --checksum=sha256:a08c0ee6e1c4e02139344b303002dcc7c37cf125d639f1fbd15dabee40fcb525 \
-    https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n8.1.3-27-g8dca1586f4-linuxarm64-gpl-8.1.tar.xz \
-    /ffmpeg.tar.xz
-
-# BuildKit sets TARGETARCH in the global scope to the platform being built. Don't redeclare it
-# before the first FROM: under this frontend a bare global ARG TARGETARCH empties it here.
-FROM media-download-${TARGETARCH} AS media-download
-
-# Unpacks the verified archive; ffplay, documentation and presets are not shipped.
-# The extracted binaries are checked against the lock too, not only the archive.
-# Debian like every other stage; xz-utils is installed for tar -J here only (the stage ships
-# nothing but the checked binaries, so the tool's version cannot change what is shipped).
-FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS media
-ARG TARGETARCH
-COPY --from=media-download /ffmpeg.tar.xz /tmp/ffmpeg.tar.xz
-RUN apt-get update && apt-get install -y --no-install-recommends xz-utils && \
-    rm -rf /var/lib/apt/lists/* && \
-    mkdir -p /tmp/ffmpeg /opt/velvet-media/bin /out/licenses && \
-    tar -xJf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1 && \
-    case "$TARGETARCH" in \
-      amd64) ffmpeg_sha=6ad8e7b802374502e927fdcf6de8019f4f24cac3c80fbfe3b41eda6f08648b55; ffprobe_sha=8c638116ac7d084ad516656e8e2541c888339a93538b8759ddcd4d766aad1601 ;; \
-      arm64) ffmpeg_sha=81055f3832d40695f98af62842459e67ec52d638a402ef133fdc726f5690d89e; ffprobe_sha=cdf7721f7a2b8cdd8b783f18d367c26d484b38e2aeaa2ac99942a77b0592ca1b ;; \
-      *) echo "no pinned FFmpeg for $TARGETARCH" >&2; exit 1 ;; \
-    esac && \
-    printf '%s  %s\n%s  %s\n' "$ffmpeg_sha" /tmp/ffmpeg/bin/ffmpeg "$ffprobe_sha" /tmp/ffmpeg/bin/ffprobe | sha256sum -c - && \
-    install -m 0755 /tmp/ffmpeg/bin/ffmpeg /tmp/ffmpeg/bin/ffprobe /opt/velvet-media/bin/ && \
-    cp /tmp/ffmpeg/LICENSE.txt /out/licenses/FFmpeg-COPYING.GPLv3 && \
-    rm -rf /tmp/ffmpeg /tmp/ffmpeg.tar.xz
-
-# The licence texts and copyright notices of FFmpeg and of every library its build links,
-# vendored by scripts/vendor-ffmpeg-licenses.mjs at the revisions ffmpeg.lock.json pins
-# and recorded in media/ffmpeg-licenses.lock.json. The build fails closed: every file must match
-# its recorded SHA-256 and no unrecorded file may be present. Installed read-only.
-FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS ffmpeg-licenses
-COPY media/licenses /tmp/ffmpeg-licenses
-RUN cd /tmp/ffmpeg-licenses && \
-    sha256sum --check --strict --quiet SHA256SUMS && \
-    test "$(find . -type f ! -name SHA256SUMS | wc -l)" -eq "$(wc -l < SHA256SUMS)" && \
-    rm SHA256SUMS && \
-    mkdir -p /out && cp -R /tmp/ffmpeg-licenses /out/ffmpeg && \
-    find /out/ffmpeg -type d -exec chmod 0555 {} + && \
-    find /out/ffmpeg -type f -exec chmod 0444 {} +
-
-# Intel's media stack, built from pinned upstream source rather than taken from Debian:
-# gmmlib, libva, the iHD driver in its free-kernel build and the VPL GPU runtime, one Intel quarterly
-# release, as media/intel-media-stack.lock.json records (docs/intel-media-stack.md). Every archive is
-# pinned by its SHA-256 here; nothing is mirrored, the upstream URLs are the source. amd64 only: Intel
-# ships the driver and runtime for x86-64 alone, so arm64 gets an empty tree.
-FROM scratch AS intel-media-sources
-ADD --checksum=sha256:94d0038ef92bb65b86d08f004197c56f8d81f82f9ac7a25c202a88afd653a30b \
-    https://github.com/intel/gmmlib/archive/refs/tags/intel-gmmlib-22.10.2.tar.gz /gmmlib.tar.gz
-ADD --checksum=sha256:eec6050b52876f229bd35e9df17cd31a06785e18e6f7990c445b584628483d67 \
-    https://github.com/intel/libva/releases/download/2.24.1/libva-2.24.1.tar.bz2 /libva.tar.bz2
-ADD --checksum=sha256:76f41c06cefc91d57e0b7d366b7a91b8420ec77939326491795f9fb26afca7e7 \
-    https://github.com/intel/media-driver/archive/refs/tags/intel-media-26.3.5.tar.gz /media-driver.tar.gz
-ADD --checksum=sha256:92867a0f8c09d81419102a61713e9f98dfd2af3fc9c91c6f4fb6d0c784c8e442 \
-    https://github.com/intel/vpl-gpu-rt/archive/refs/tags/intel-onevpl-26.3.5.tar.gz /vpl-gpu-rt.tar.gz
-
-# scripts/build-intel-media.sh builds the four into /opt/velvet-media with Debian's hardening flags,
-# checks each licence file and the SBOM against the lock, and fails unless the hardening took effect
-# (fortify, stack protector, full RELRO) and the driver was configured without its non-free kernels.
-FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS intel-media-amd64
-RUN apt-get update && apt-get install -y --no-install-recommends \
-      build-essential cmake ninja-build meson pkgconf python3 libdrm-dev bzip2 && \
-    rm -rf /var/lib/apt/lists/*
-COPY --from=intel-media-sources / /tmp/intel-media-sources/
-COPY media/intel-media-stack.lock.json /tmp/intel-media-stack.lock.json
-COPY media/intel-media-stack.cdx.json /tmp/intel-media-stack.cdx.json
-COPY scripts/build-intel-media.sh /usr/local/bin/build-intel-media
-RUN build-intel-media /tmp/intel-media-stack.lock.json /tmp/intel-media-stack.cdx.json /tmp/intel-media-sources /out
-
-FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS intel-media-arm64
-RUN mkdir /out
-
-FROM intel-media-${TARGETARCH} AS intel-media
-
-# The shipped image is distroless: Debian 13's glibc, libgcc, libstdc++, OpenSSL, CA certificates
-# and time zones, a nonroot user (65532), and no shell, package manager or coreutils. Pinned by its
-# multi-architecture index digest.
-FROM gcr.io/distroless/cc-debian13@sha256:e8343d4a7da8bb210df0c3ea29de38bbadbba6c773bed0cd8bde506fca3a5c44 AS runtime-os
-
-# The GPU runtimes the packaged FFmpeg opens when a device is present, with their whole
-# shared-library closure (scripts/runtime-rootfs.sh collect). FFmpeg links only glibc and libgcc,
-# which the base ships; the runtimes are:
-#   - mesa-va-drivers, from Debian trixie: VAAPI for AMD (radeonsi), plus nouveau and virtio-gpu;
-#   - on amd64, the Intel stack the intel-media stage built: the iHD driver for VAAPI
-#     on Broadwell and newer, and the VPL GPU runtime for QSV on Tiger Lake and newer (Broadwell to
-#     Ice Lake use VAAPI through iHD). Its tree is copied here so its libraries' Debian closure
-#     (libdrm) is collected too.
-# Intel GPUs older than Broadwell need i965-va-driver, which is not installed: they use software.
-# The upgrade brings the copied GPU packages to Debian's current fixes. The distroless base's own
-# packages (glibc, OpenSSL, the CA bundle, tzdata) change only when its pinned digest is bumped, so a
-# release bumps both base digests (docs/deployment.md). Every copied package and
-# version is recorded in /usr/share/velvet/runtime-packages.txt, its copyright notice in
-# /usr/share/doc/<package>/copyright and its dpkg record in /var/lib/dpkg/status.d/, so an image
-# can be traced to the GPU userspace it ships and scanned like the base's own packages. nice and
-# ionice come alone, for idle-priority pHash frame grabs.
-# NVIDIA's libcuda, libnvcuvid and libnvidia-encode come from the host's driver through the NVIDIA
-# container toolkit, AMD's AMF runtime from the host as well: neither is shipped here.
-FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS runtime-libraries
-ARG TARGETARCH
-COPY --from=runtime-os /var/lib/dpkg/status.d /tmp/base-status.d
-COPY --from=intel-media /out/ /
-COPY scripts/runtime-rootfs.sh /usr/local/bin/runtime-rootfs
-RUN runtime-rootfs collect /tmp/base-status.d /out
-
-# The image's root filesystem, before its closure is checked.
-FROM runtime-os AS runtime-rootfs
-COPY --from=runtime-libraries /out/ /
-COPY --from=intel-media /out/ /
-COPY --from=media /opt/velvet-media/bin /opt/velvet-media/bin
-COPY --from=media /out/licenses /usr/share/licenses/velvet-server
-# /out holds only ffmpeg/, so the directory keeps its read-only mode.
-COPY --from=ffmpeg-licenses /out/ /usr/share/licenses/velvet-server/
-COPY internal/buildinfo/ffmpeg.lock.json /usr/share/velvet/ffmpeg.lock.json
-COPY media/NOTICE.md /usr/share/licenses/velvet-server/NOTICE.md
+# The image's root filesystem, before its closure is checked: the base plus the server's own
+# license texts and static binaries.
+FROM velvet-base AS runtime-rootfs
 COPY LICENSE /usr/share/licenses/velvet-server/AGPL-3.0-only.txt
 COPY LICENSING.md /usr/share/licenses/velvet-server/LICENSING.md
 COPY --from=build /out/velvet-server /velvet-server
@@ -206,91 +94,31 @@ COPY --from=build /out/velvet-performer-identity /velvet-performer-identity
 COPY --from=build /out/velvet-scene-match-transfer /velvet-scene-match-transfer
 COPY --chown=65532:65532 --from=build /data /data
 
-# Checks the root filesystem from outside, since it has no shell: Debian holds it at /rootfs and runs
-# its binaries in a chroot. scripts/runtime-rootfs.sh check builds the linker cache the image ships,
-# runs the image's own dynamic linker on every ELF file in it (failing on any library or symbol
-# version it cannot find) and fails on a shell, apt or dpkg, or a package without its notice.
+# Checks the root filesystem from outside, since it has no shell: Debian holds it at /rootfs.
+# The base's FFmpeg must be the one this server's code and tests expect: its lock must match
+# internal/buildinfo/ffmpeg.lock.json (Stash parity, which only this repository proves, aside), so
+# a base bump cannot change FFmpeg silently. scripts/check-rootfs.sh then runs the image's own
+# dynamic linker on every ELF file in it, the Velvet binaries included, and fails on a shell, apt
+# or dpkg, or a package without its notice; the base's FFmpeg must run as the image's user. The
+# image then ships this lock, Stash parity records included, in place of the base's copy.
 FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS runtime-check
-ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends binutils jq && rm -rf /var/lib/apt/lists/*
 COPY --from=runtime-rootfs / /rootfs
-COPY scripts/runtime-rootfs.sh /usr/local/bin/runtime-rootfs
-RUN runtime-rootfs check /rootfs /out && \
-    for tool in ffmpeg ffprobe; do \
-      printf '#!/bin/sh\nexec chroot --userspec=65532:65532 /rootfs /opt/velvet-media/bin/%s "$@"\n' "$tool" > "/usr/local/bin/$tool" && \
-      chmod 0755 "/usr/local/bin/$tool"; \
-    done && \
+COPY internal/buildinfo/ffmpeg.lock.json /tmp/ffmpeg.lock.json
+COPY scripts/check-rootfs.sh /usr/local/bin/check-rootfs
+RUN pins='del(.artifacts[].stashParity)' && \
+    jq -S "$pins" /tmp/ffmpeg.lock.json > /tmp/expected.json && \
+    jq -S "$pins" /rootfs/usr/share/velvet/ffmpeg.lock.json > /tmp/base.json && \
+    { cmp -s /tmp/expected.json /tmp/base.json || { \
+      echo "velvet-base ships another FFmpeg than internal/buildinfo/ffmpeg.lock.json pins:" >&2; \
+      diff /tmp/expected.json /tmp/base.json >&2; exit 1; }; } && \
+    check-rootfs /rootfs /out && \
+    install -m 0644 /tmp/ffmpeg.lock.json /out/usr/share/velvet/ffmpeg.lock.json && \
     chroot --userspec=65532:65532 /rootfs /usr/bin/nice -n 19 /usr/bin/ionice -c 3 -t /opt/velvet-media/bin/ffmpeg -hide_banner -version | \
-      grep -q '^ffmpeg version '
-# The source-built Intel stack on amd64: the iHD driver is the pinned release and
-# exports an entry point FFmpeg's libva can call, and the VPL runtime exports the oneVPL one.
-# FFmpeg links libva statically (ffmpeg.lock.json, libva f052e984: VA-API 1.25), and that loader
-# looks up __vaDriverInit_1_<minor> from its own minor down to 1_0, so the driver must export one
-# with a minor at or below it. ffmpeg_va_minor is that minor: raise it with the FFmpeg bump that
-# brings a newer libva, never to suit a driver.
-RUN if [ "${TARGETARCH}" = amd64 ]; then \
-      ffmpeg_va_minor=25 && \
-      ihd=/rootfs/opt/velvet-media/dri/iHD_drv_video.so && \
-      strings -a "$ihd" | grep -q -F 'Intel iHD driver for Intel(R) Gen Graphics - 26.3.5' && \
-      minors=$(readelf --dyn-syms --wide "$ihd" | sed -n -E 's/.* __vaDriverInit_1_([0-9]+)(@.*)?$/\1/p') && \
-      usable= && \
-      for minor in $minors; do if [ "$minor" -le "$ffmpeg_va_minor" ]; then usable=$minor; fi; done && \
-      { [ -n "$usable" ] || { echo "iHD exports __vaDriverInit_1_{$(echo $minors)}, none at or below FFmpeg's libva 1.$ffmpeg_va_minor" >&2; exit 1; }; } && \
-      readelf --dyn-syms --wide /rootfs/opt/velvet-media/lib/libmfx-gen.so.1.2 | grep -q -E ' MFXInitialize(@|$)'; \
-    fi
-# The packaged media runtime's contract, checked on the image it ships in (its FFmpeg, in a chroot
-# of its root filesystem, as its user): the pinned version,
-# GPL without anything on upstream FFmpeg's nonfree list (the lock's nonfreeCheck.absent), every
-# codec, filter and hardware path Velvet uses, and an x264 encode read back by ffprobe. Each listing
-# is kept in a file and must exit 0, so an ffmpeg that fails cannot pass an absence check. Every
-# absent entry is looked for in every listing in both its hyphen and underscore spellings; the
-# pattern after it also catches the names those libraries give their codecs and filters (scale_npp).
-RUN ffmpeg=/usr/local/bin/ffmpeg && \
-    "$ffmpeg" -hide_banner -version > /tmp/ffmpeg-version && \
-    "$ffmpeg" -hide_banner -buildconf > /tmp/ffmpeg-buildconf && \
-    "$ffmpeg" -hide_banner -encoders > /tmp/ffmpeg-encoders && \
-    "$ffmpeg" -hide_banner -decoders > /tmp/ffmpeg-decoders && \
-    "$ffmpeg" -hide_banner -filters > /tmp/ffmpeg-filters && \
-    "$ffmpeg" -hide_banner -hwaccels > /tmp/ffmpeg-hwaccels && \
-    "$ffmpeg" -hide_banner -devices > /tmp/ffmpeg-devices && \
-    grep -q '^ffmpeg version n8.1.3-27-g8dca1586f4' /tmp/ffmpeg-version && \
-    grep -q -- '--enable-gpl' /tmp/ffmpeg-buildconf && \
-    grep -q -- '--disable-libfdk-aac' /tmp/ffmpeg-buildconf && \
-    for flag in --enable-nonfree --enable-libfdk-aac --enable-decklink --enable-libtls --enable-libnpp --enable-cuda-nvcc; do \
-      ! grep -q -- "${flag}" /tmp/ffmpeg-buildconf || exit 1; \
-    done && \
-    for name in libfdk_aac libfdk-aac decklink libtls libnpp cuda-nvcc cuda_nvcc; do \
-      ! grep -q -i -F -- "${name}" /tmp/ffmpeg-encoders /tmp/ffmpeg-decoders /tmp/ffmpeg-filters /tmp/ffmpeg-devices /tmp/ffmpeg-hwaccels || exit 1; \
-    done && \
-    ! grep -q -i -E 'fdk|decklink|libtls|_npp|cuda_nvcc' /tmp/ffmpeg-encoders /tmp/ffmpeg-decoders /tmp/ffmpeg-filters /tmp/ffmpeg-devices && \
-    ! grep -q 'libfdk_aac' /tmp/ffmpeg-encoders /tmp/ffmpeg-decoders && \
-    grep -q ' png ' /tmp/ffmpeg-decoders && \
-    grep -q ' libdav1d ' /tmp/ffmpeg-decoders && \
-    grep -q ' mjpeg ' /tmp/ffmpeg-encoders && \
-    grep -q ' libx264 ' /tmp/ffmpeg-encoders && \
-    case "${TARGETARCH}" in \
-      amd64) hwaccels="vaapi qsv cuda"; encoders="h264_vaapi h264_qsv h264_nvenc"; gpufilters="vpp_qsv scale_qsv" ;; \
-      *) hwaccels="vaapi cuda"; encoders="h264_vaapi h264_nvenc h264_v4l2m2m"; gpufilters="" ;; \
-    esac && \
-    for filter in alimiter pan aformat scale zscale tonemap hwupload hwdownload scale_vaapi scale_cuda ${gpufilters}; do \
-      grep -q " ${filter} " /tmp/ffmpeg-filters || exit 1; \
-    done && \
-    for hwaccel in ${hwaccels}; do \
-      grep -qx "${hwaccel}" /tmp/ffmpeg-hwaccels || exit 1; \
-    done && \
-    for encoder in ${encoders}; do \
-      grep -q " ${encoder} " /tmp/ffmpeg-encoders || exit 1; \
-    done && \
-    rm /tmp/ffmpeg-version /tmp/ffmpeg-buildconf /tmp/ffmpeg-encoders /tmp/ffmpeg-decoders \
-      /tmp/ffmpeg-filters /tmp/ffmpeg-hwaccels /tmp/ffmpeg-devices && \
-    "$ffmpeg" -hide_banner -v error -f lavfi -i color=c=black:s=32x32:r=1:d=1 \
-      -c:v libx264 -pix_fmt yuv420p -f mp4 /tmp/encoder-smoke.mp4 && \
-    /usr/local/bin/ffprobe -v error -select_streams v:0 -show_entries stream=codec_name \
-      -of default=nw=1:nk=1 /tmp/encoder-smoke.mp4 | grep -qx h264 && \
-    rm /rootfs/tmp/encoder-smoke.mp4
+      grep -q "^ffmpeg version $(jq -r .version /tmp/ffmpeg.lock.json)"
 
-# The checked root filesystem with the linker cache the check built and its closure report. Copying
-# the check's output makes every build of this stage run the checks above.
+# The checked root filesystem with the closure report and lock the check wrote. Copying the check's
+# output makes every build of this stage run the checks above.
 FROM runtime-rootfs AS runtime-base
 COPY --from=runtime-check /out/ /
 

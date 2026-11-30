@@ -12,7 +12,8 @@ Clients sign in with a device token created under Settings → Devices (see
   pasted `username:code` in `Pw` also works.
 - The returned `AccessToken` is that `username:code` credential. Clients send it as
   `X-Emby-Token`, `X-MediaBrowser-Token`, or `Authorization: MediaBrowser Token="..."`.
-- Revoking the device token makes the next request return `401`.
+- Revoking the device token makes the next request return `401`; only catalog reads can outlive it,
+  by the 10-second verification cache.
 - When device-token storage is unavailable, requests return `503`, not `401`.
 - Repeated invalid tokens on any endpoint return `429 {"error":"TooManyRequests"}` with
   `Retry-After` (see "Failed attempts" in [device-tokens.md](device-tokens.md)).

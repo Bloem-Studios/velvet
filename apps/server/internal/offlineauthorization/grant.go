@@ -17,7 +17,7 @@ const GrantType = "velvet-offline-grant+jwt"
 // download reservation and the policy's retention.
 const GrantLifetime = 7 * 24 * time.Hour
 
-// GrantClaims authorise local playback of one downloaded rendition on one
+// GrantClaims authorize local playback of one downloaded rendition on one
 // installation of one account. Every identifier is opaque.
 type GrantClaims struct {
 	Version        string      `json:"version"`

@@ -265,7 +265,7 @@ export const calculateUserAffinityScores = (
     const coPartners = coMap.get(pidA);
     if (!coPartners) return;
     coPartners.forEach((coCount, pidB) => {
-      // Co-occurrence weight: how often B appears with A, normalised
+      // Co-occurrence weight: how often B appears with A, normalized
       const coWeight = coCount / maxCoCount;
       // Lift = affinityA * coWeight * 0.3 (co-performers get up to 30% of A's score)
       const lift = affinityA * coWeight * 0.3;
@@ -772,7 +772,7 @@ export const buildHomepageFeed = (
  * down-ranked so the list surfaces performers where unseen content still exists.
  *
  * @param history        User's viewing history
- * @param allPerformers  Full performer catalogue from the GraphQL API
+ * @param allPerformers  Full performer catalog from the GraphQL API
  * @param limit          Max number of performers to return (default 10)
  */
 export function getRecommendedPerformers(
@@ -821,7 +821,7 @@ export function getRecommendedPerformers(
     1
   );
 
-  // Finalise scores, applying saturation penalty for already-explored performers
+  // Finalize scores, applying saturation penalty for already-explored performers
   const results: Array<{
     id: string;
     name: string;
@@ -841,7 +841,7 @@ export function getRecommendedPerformers(
 
   for (const pid of candidateIds) {
     const performer = performerById.get(pid);
-    if (!performer) continue; // not in allPerformers catalogue, skip
+    if (!performer) continue; // not in allPerformers catalog, skip
 
     const direct = performerScores.get(pid);
     let score = direct ? direct.weightedScore / maxWeightedScore : 0;

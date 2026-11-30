@@ -230,9 +230,49 @@ export type ExtensionHttpBrokerDeclaration = {
   providerEndpointHosts?: boolean;
   maxRequests: number;
   maxRequestBytes: number;
+  /**
+   * The per-response HTTP budget. For a metadata provider it is separate from the connection's result limit, which bounds the plugin's answer.
+   */
   maxResponseBytes: number;
   timeoutSeconds: number;
   maxRedirects: number;
+  /**
+   * Metadata providers only. Where the broker sends the provider credential bound to one of the extension's own credentialHandles: exactly one of a request header (with an optional value prefix) or a query parameter. The handles provider-bearer, provider-api-key and provider-query-api-key keep their fixed placements and cannot be listed.
+   */
+  credentialPlacements?: Array<ExtensionCredentialPlacement>;
+  /**
+   * The minimum interval between this extension's requests to a host, across every invocation.
+   */
+  requestPacing?: Array<ExtensionRequestPacing>;
+  /**
+   * The provider endpoint is a base URL an administrator enters for a self-hosted service. Requests to its host must stay under its path and follow no redirects. Requires providerEndpointHosts and maxRedirects 0. The URL must be https on the default port with a domain name, and every connection is still checked for a public address, unless administratorBaseUrlLocalNetwork applies.
+   */
+  administratorBaseUrl?: boolean;
+  /**
+   * Requires administratorBaseUrl. A connection whose administrator confirms localNetwork may use http or https, any port, and an internal address, including loopback and link-local. Every connection is checked when dialed: instance-metadata, unspecified, multicast and broadcast addresses and Velvet's own ports on this host are refused.
+   */
+  administratorBaseUrlLocalNetwork?: boolean;
+};
+
+export type ExtensionConnectionOption = {
+  key: string;
+  label: string;
+  description?: string;
+};
+
+export type ExtensionCredentialPlacement = {
+  handle: string;
+  header?: string;
+  query?: string;
+  /**
+   * Header placements only: text sent before the credential.
+   */
+  prefix?: string;
+};
+
+export type ExtensionRequestPacing = {
+  host: string;
+  minIntervalMs: number;
 };
 
 export type ExtensionBrokerCapability =
@@ -272,6 +312,10 @@ export type ExtensionManifest = {
    *
    */
   identityUrls?: Array<string>;
+  /**
+   * Metadata providers only. Per-connection switches, off by default; Core sends the enabled keys to the plugin as provider.options.
+   */
+  connectionOptions?: Array<ExtensionConnectionOption>;
   migrations?: Array<ExtensionMigration>;
   httpBroker?: ExtensionHttpBrokerDeclaration;
   requiredBrokers?: Array<ExtensionBrokerCapability>;
@@ -620,6 +664,10 @@ export type UserDataCapabilities = {
    * Whether the personal provider stores saved clips (home-rails.v8). Missing or false means hide them.
    */
   clipsAvailable?: boolean;
+  /**
+   * Whether the personal provider stores timed-action variant choices (home-rails.v9). Missing or false means keep them on the device.
+   */
+  timedActionChoicesAvailable?: boolean;
   /**
    * Whether the explicitly server-storing user-data provider supports atomic revision/idempotency synchronization (home-rails.v6). Missing means unsupported; never queue device-only data for upload.
    */
@@ -1279,6 +1327,23 @@ export type CanonicalScene = {
    * The scene's stable number for players that key state by a number (DeoVR's video id). Assigned on the first scene read, never reused or changed; resolve it with resolveSceneNumber. Absent on older servers.
    */
   numericId?: number;
+  /**
+   * Cast and crew from the best-ranked provider that sends them, on scene reads. A credit links to a performer only when its provider person ID is that performer's alias. Absent on older servers and when the scene has none.
+   */
+  credits?: Array<SceneCredit>;
+};
+
+export type SceneCredit = {
+  role: 'cast' | 'director' | 'writer' | 'producer';
+  name: string;
+  /**
+   * Cast only.
+   */
+  character?: string;
+  /**
+   * The known performer this credit's provider person ID names.
+   */
+  performerId?: string;
 };
 
 export type ResumeInput = {
@@ -1347,7 +1412,7 @@ export type UserSettingsInput = {
 };
 
 /**
- * The account the client made this change for: the lowercase hex SHA-256 of its account subject, `oidc` NUL issuer NUL subject for an OIDC user or `device` NUL id for a device token. When present, Core compares it with the authenticated principal before the user-data provider is invoked and answers 409 account_mismatch when they differ, so a change queued for one account is never applied to the account a shared session has since switched to. Issuer and subject are used exactly as they are, without trimming. Omit it to keep the previous behaviour; a present value that is not 64 lowercase hex digits, including an empty string or null, is invalid_request.
+ * The account the client made this change for: the lowercase hex SHA-256 of its account subject, `oidc` NUL issuer NUL subject for an OIDC user or `device` NUL id for a device token. When present, Core compares it with the authenticated principal before the user-data provider is invoked and answers 409 account_mismatch when they differ, so a change queued for one account is never applied to the account a shared session has since switched to. Issuer and subject are used exactly as they are, without trimming. Omit it to keep the previous behavior; a present value that is not 64 lowercase hex digits, including an empty string or null, is invalid_request.
  *
  */
 export type ExpectedAccount = string;
@@ -1651,7 +1716,7 @@ export type SceneScrubberSource = {
 };
 
 /**
- * Layout of a stereo preview clip. The left eye fills the left half of the frame and the right eye the right half, each eyeWidth by eyeHeight. With crop centre (equirectangular and fisheye sources) each eye is the square centre of the source eye, cropDegrees across and down, measured against the lens's field of view. With crop full_eye (stereo 3D films) each eye is the whole source eye scaled to fit, keeping its aspect, and cropDegrees is absent. The clip is H.264 with no audio, sampled like the preview.
+ * Layout of a stereo preview clip. The left eye fills the left half of the frame and the right eye the right half, each eyeWidth by eyeHeight. With crop centre (equirectangular and fisheye sources) each eye is the square center of the source eye, cropDegrees across and down, measured against the lens's field of view. With crop full_eye (stereo 3D films) each eye is the whole source eye scaled to fit, keeping its aspect, and cropDegrees is absent. The clip is H.264 with no audio, sampled like the preview.
  */
 export type StereoPreviewLayout = {
   packing: 'side_by_side';
@@ -2014,6 +2079,18 @@ export type PlaybackTimedActionResource = {
   bindingOffsetMs: number;
   parserVersion: string;
   detectedVersion: string;
+  variant?: TimedActionVariant;
+  label?: string;
+  /**
+   * The script a player picks for this axis unless the viewer chooses another.
+   */
+  isDefault?: boolean;
+};
+
+export type TimedActionDeviceLink = {
+  url: string;
+  csvUrl: string;
+  expiresAt: string;
 };
 
 export type PlaybackPresentation = {
@@ -2202,7 +2279,7 @@ export type CanonicalRendition = {
    */
   chromaSubsampling?: '420' | '422' | '444' | '400';
   /**
-   * The first video stream's inspected colour properties in FFprobe's names (for example primaries bt2020, transfer smpte2084, matrix bt2020nc, range tv). Absent fields are unknown.
+   * The first video stream's inspected color properties in FFprobe's names (for example primaries bt2020, transfer smpte2084, matrix bt2020nc, range tv). Absent fields are unknown.
    */
   colour?: {
     primaries?: string;
@@ -2233,6 +2310,9 @@ export type CanonicalRendition = {
 export type RenditionTimedAction = {
   assetId: string;
   axis: TimedActionAxis;
+  variant?: TimedActionVariant;
+  label?: string;
+  isDefault?: boolean;
   status: 'playable' | 'invalid';
   diagnosticCode: string;
   parserVersion: string;
@@ -2264,6 +2344,25 @@ export type TimedActionAxis =
   | 'suction'
   | 'lubricate';
 
+/**
+ * One of up to four scripts on an axis; a rendition holds at most ten in all. Empty is the unnamed script.
+ */
+export type TimedActionVariant = string;
+
+export type TimedActionChoice = {
+  axis: TimedActionAxis;
+  variant: TimedActionVariant;
+  updatedAt: string;
+};
+
+export type TimedActionChoiceList = {
+  items: Array<TimedActionChoice>;
+};
+
+export type TimedActionChoiceInput = {
+  variant: TimedActionVariant;
+};
+
 export type RenditionTimedActionList = {
   items: Array<RenditionTimedAction>;
 };
@@ -2272,6 +2371,12 @@ export type SetRenditionTimedActionRequest = {
   assetId: string;
   axis: TimedActionAxis;
   previousAxis?: TimedActionAxis;
+  variant?: TimedActionVariant;
+  label?: string;
+  /**
+   * Make this the axis default. Omit to keep the current choice.
+   */
+  isDefault?: boolean;
   bindingOffsetMs: number;
   enabled: boolean;
 };
@@ -2943,6 +3048,14 @@ export type MetadataProvider = {
    * End of the provider's active Provider Hold, set when the provider asked Core to wait; null when it is not held. No run is queued for a held provider until then, unless an administrator clears the hold.
    */
   holdUntil: string | null;
+  /**
+   * When an administrator allowed this plugin connection's base URL on the local network. Absent otherwise.
+   */
+  localNetworkConfirmedAt?: string;
+  /**
+   * The plugin connection options turned on. Absent on older servers.
+   */
+  connectionOptions?: Array<string>;
   attribution: string;
   createdAt: string;
   updatedAt: string;
@@ -3047,7 +3160,7 @@ export type CreateMetadataProviderRequest = {
 
 export type MetadataProviderSetupRequest = {
   /**
-   * Every preset is plugin-backed. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
+   * Every preset is plugin-backed. plugin connects the installed metadata provider plugin named by pluginId in this library only, following its manifest; its setup test checks that the plugin is ready and that the request matches what the manifest declares, without contacting the provider. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
    */
   provider:
     | 'stashdb'
@@ -3057,8 +3170,24 @@ export type MetadataProviderSetupRequest = {
     | 'timestamp_trade'
     | 'babepedia'
     | 'boobpedia'
-    | 'javdb';
+    | 'javdb'
+    | 'plugin';
+  /**
+   * Required for plugin and rejected for every other provider.
+   */
+  pluginId?: string;
+  /**
+   * For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment, unless localNetwork); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
+   */
   endpoint: string;
+  /**
+   * For plugin only, when the manifest declares administratorBaseUrlLocalNetwork. The administrator confirms that Velvet may connect to this base URL on the local network. Recorded with the connection.
+   */
+  localNetwork?: boolean;
+  /**
+   * For plugin only. Connection options from the manifest to turn on; all are off by default.
+   */
+  connectionOptions?: Array<string>;
   acceptTerms: boolean;
   includeImages: boolean;
   /**
@@ -4466,7 +4595,7 @@ export type MediaRuntimeInUse = {
    */
   stashParity: 'verified' | 'unverified';
   /**
-   * identifying until the bounded identification finishes; then identified, with error set if any command failed (what was learnt before the failure is kept, and flags it would have settled are null).
+   * identifying until the bounded identification finishes; then identified, with error set if any command failed (what was learned before the failure is kept, and flags it would have settled are null).
    */
   state: 'identifying' | 'identified';
   /**
@@ -4952,20 +5081,61 @@ export type StartSyntheticMediaJobRequest = {
 };
 
 /**
- * Whisparr webhook payload. Velvet accepts a top-level path or the standard movieFile.path, movie.path, or movie.folderPath fields and ignores unrelated Whisparr fields.
+ * What changed. For `renamed`, send the new paths.
  */
-export type WhisparrWebhookRequest = {
+export type LibraryChangeEvent = 'added' | 'upgraded' | 'renamed' | 'deleted' | 'changed' | 'test';
+
+/**
+ * Provider-neutral library-change webhook body.
+ */
+export type LibraryChangeWebhookRequest = {
+  event: LibraryChangeEvent;
+  /**
+   * Absolute changed file or directory paths in the sender's namespace. Required unless the event is `test`.
+   */
+  paths?: Array<string>;
+  idempotencyKey?: string;
+};
+
+export type LibraryChangeWebhookResult = {
+  accepted: boolean;
+  event: LibraryChangeEvent;
+  /**
+   * One path scan job per scanned path.
+   */
+  jobs: Array<OperationalJob>;
+  /**
+   * Paths of a `deleted` event that no longer exist.
+   */
+  skippedPaths: number;
+};
+
+/**
+ * *arr webhook body. Core scans the top-level path, movieFile.path, episodeFile.path, episodeFiles[].path and renamed file paths; with none, the movie or series folder. eventType Test is a connection test; Download is added (upgraded with isUpgrade); Rename is renamed; any *Delete event is deleted. Other fields are ignored.
+ */
+export type ArrWebhookRequest = {
   eventType?: string;
+  isUpgrade?: boolean;
   path?: string;
-  movieFile?: {
-    path?: string;
-    [key: string]: unknown;
-  };
+  movieFile?: ArrWebhookFile;
+  episodeFile?: ArrWebhookFile;
+  episodeFiles?: Array<ArrWebhookFile>;
+  renamedMovieFiles?: Array<ArrWebhookFile>;
+  renamedEpisodeFiles?: Array<ArrWebhookFile>;
   movie?: {
     path?: string;
     folderPath?: string;
     [key: string]: unknown;
   };
+  series?: {
+    path?: string;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+};
+
+export type ArrWebhookFile = {
+  path?: string;
   [key: string]: unknown;
 };
 
@@ -6401,7 +6571,7 @@ export type CatalogEntityAliasWritable = {
 
 export type MetadataProviderSetupRequestWritable = {
   /**
-   * Every preset is plugin-backed. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
+   * Every preset is plugin-backed. plugin connects the installed metadata provider plugin named by pluginId in this library only, following its manifest; its setup test checks that the plugin is ready and that the request matches what the manifest declares, without contacting the provider. javdb uses the optional app.velvet.metadata.javdb plugin for exact-code scene review and linked source-ID refresh, with no credentials or fingerprints; selected covers use c0.jdbstatic.com. It refreshes known links only on interest and never automatically searches unmatched scenes. stashdb, theporndb, and fansdb fetch through app.velvet.metadata.stashbox, tmdb through app.velvet.metadata.tmdb, timestamp_trade through app.velvet.metadata.timestamp-trade, babepedia through app.velvet.metadata.babepedia, and boobpedia through app.velvet.metadata.boobpedia. Saving timestamp_trade before its plugin is installed and enabled leaves a provider that needs its plugin; babepedia and boobpedia answer 503 metadata_plugin_unavailable until their plugin is ready, because setup links performers whose stored URLs already name the site. The timestamp_trade, babepedia, and boobpedia setup tests answer 503 metadata_plugin_unavailable until their plugin is ready; the other presets' setup tests check the credential with the provider directly. babepedia and boobpedia always import images, never send fingerprints, and refresh only on interest.
    */
   provider:
     | 'stashdb'
@@ -6411,12 +6581,28 @@ export type MetadataProviderSetupRequestWritable = {
     | 'timestamp_trade'
     | 'babepedia'
     | 'boobpedia'
-    | 'javdb';
+    | 'javdb'
+    | 'plugin';
   /**
-   * Required for stashdb, theporndb, fansdb, and tmdb. timestamp_trade, babepedia, boobpedia, and javdb need none and accept an empty value.
+   * Required for stashdb, theporndb, fansdb, and tmdb. timestamp_trade, babepedia, boobpedia, and javdb need none and accept an empty value. For plugin it is required exactly when the plugin's manifest declares credential handles.
    */
   apiKey: string;
+  /**
+   * Required for plugin and rejected for every other provider.
+   */
+  pluginId?: string;
+  /**
+   * For plugin, the base URL when the manifest declares administratorBaseUrl (https on the default port, no query or fragment, unless localNetwork); otherwise an https URL on one of the plugin's allowed hosts, defaulting to its first.
+   */
   endpoint: string;
+  /**
+   * For plugin only, when the manifest declares administratorBaseUrlLocalNetwork. The administrator confirms that Velvet may connect to this base URL on the local network. Recorded with the connection.
+   */
+  localNetwork?: boolean;
+  /**
+   * For plugin only. Connection options from the manifest to turn on; all are off by default.
+   */
+  connectionOptions?: Array<string>;
   acceptTerms: boolean;
   includeImages: boolean;
   /**
@@ -6593,7 +6779,7 @@ export type SceneContentCategory = ContentCategory;
 export type ExpectedAccountQuery = ExpectedAccount;
 
 /**
- * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+ * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
  *
  */
 export type ExpectedAccountRemovalQuery = ExpectedAccount;
@@ -6605,7 +6791,7 @@ export type ExpectedAccountRemovalQuery = ExpectedAccount;
 export type ProblemReportExpectedAccountQuery = ExpectedAccount;
 
 /**
- * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+ * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
  *
  */
 export type ExpectedAccountWriteQuery = ExpectedAccount;
@@ -6773,7 +6959,7 @@ export type PutRecommendationFeedbackData = {
   path?: never;
   query?: {
     /**
-     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -10108,6 +10294,139 @@ export type GetPlaybackSessionManifestResponses = {
 export type GetPlaybackSessionManifestResponse =
   GetPlaybackSessionManifestResponses[keyof GetPlaybackSessionManifestResponses];
 
+export type CreateTimedActionDeviceLinkData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path: {
+    /**
+     * Opaque, expiring playback-session identifier.
+     */
+    sessionId: string;
+    /**
+     * Opaque resource identifier valid only inside the playback session.
+     */
+    resourceId: string;
+  };
+  query?: never;
+  url: '/api/v1/playback-sessions/{sessionId}/resources/{resourceId}/device-link';
+};
+
+export type CreateTimedActionDeviceLinkErrors = {
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The playback session or opaque resource is unavailable, expired, or revoked.
+   */
+  404: ApiError;
+  /**
+   * Code device_link_unavailable means the server has no public origin.
+   */
+  409: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * Code device_link_limit means too many links are open.
+   */
+  429: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type CreateTimedActionDeviceLinkError =
+  CreateTimedActionDeviceLinkErrors[keyof CreateTimedActionDeviceLinkErrors];
+
+export type CreateTimedActionDeviceLinkResponses = {
+  /**
+   * Device link. Private, no-store.
+   */
+  201: TimedActionDeviceLink;
+};
+
+export type CreateTimedActionDeviceLinkResponse =
+  CreateTimedActionDeviceLinkResponses[keyof CreateTimedActionDeviceLinkResponses];
+
+export type GetTimedActionDeviceLinkData = {
+  body?: never;
+  path: {
+    /**
+     * Secret random single-script capability, not an account credential.
+     */
+    token: string;
+    file: 'script.funscript' | 'script.csv';
+  };
+  query?: never;
+  url: '/api/v1/timed-action-links/{token}/{file}';
+};
+
+export type GetTimedActionDeviceLinkErrors = {
+  /**
+   * The playback session or opaque resource is unavailable, expired, or revoked.
+   */
+  404: ApiError;
+};
+
+export type GetTimedActionDeviceLinkError =
+  GetTimedActionDeviceLinkErrors[keyof GetTimedActionDeviceLinkErrors];
+
+export type GetTimedActionDeviceLinkResponses = {
+  /**
+   * The script as funscript JSON or "at,pos" CSV rows.
+   */
+  200: Blob | File;
+};
+
+export type GetTimedActionDeviceLinkResponse =
+  GetTimedActionDeviceLinkResponses[keyof GetTimedActionDeviceLinkResponses];
+
+export type HeadTimedActionDeviceLinkData = {
+  body?: never;
+  path: {
+    /**
+     * Secret random single-script capability, not an account credential.
+     */
+    token: string;
+    file: 'script.funscript' | 'script.csv';
+  };
+  query?: never;
+  url: '/api/v1/timed-action-links/{token}/{file}';
+};
+
+export type HeadTimedActionDeviceLinkErrors = {
+  /**
+   * The playback session or opaque resource is unavailable, expired, or revoked.
+   */
+  404: ApiError;
+};
+
+export type HeadTimedActionDeviceLinkError =
+  HeadTimedActionDeviceLinkErrors[keyof HeadTimedActionDeviceLinkErrors];
+
+export type HeadTimedActionDeviceLinkResponses = {
+  /**
+   * Script available.
+   */
+  200: unknown;
+};
+
 export type RecordPlaybackActivityData = {
   body: PlaybackActivityInput;
   headers?: {
@@ -11901,7 +12220,12 @@ export type DeleteRenditionTimedActionData = {
     renditionId: string;
     axis: TimedActionAxis;
   };
-  query?: never;
+  query?: {
+    /**
+     * Remove only this variant. Without it every variant of the axis is removed.
+     */
+    variant?: TimedActionVariant;
+  };
   url: '/api/v1/libraries/{libraryId}/renditions/{renditionId}/timed-actions/{axis}';
 };
 
@@ -12112,7 +12436,7 @@ export type DeleteSceneResumeData = {
      */
     clearGeneration: ClearGeneration;
     /**
-     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -12249,7 +12573,7 @@ export type PutSceneResumeData = {
   };
   query: {
     /**
-     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -12336,7 +12660,7 @@ export type DeleteSceneFavoriteData = {
      */
     clearGeneration: ClearGeneration;
     /**
-     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -12414,7 +12738,7 @@ export type PutSceneFavoriteData = {
   };
   query: {
     /**
-     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -13500,7 +13824,7 @@ export type UpdateReleaseFollowingData = {
   path?: never;
   query?: {
     /**
-     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -13855,7 +14179,7 @@ export type ClearEntityFavoritesData = {
   };
   query?: {
     /**
-     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -13983,7 +14307,7 @@ export type DeleteEntityFavoriteData = {
      */
     clearGeneration: ClearGeneration;
     /**
-     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -14056,7 +14380,7 @@ export type PutEntityFavoriteData = {
   };
   query: {
     /**
-     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -14403,7 +14727,7 @@ export type DeletePlaylistData = {
      */
     clearGeneration: ClearGeneration;
     /**
-     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -14531,7 +14855,7 @@ export type PutPlaylistData = {
   };
   query: {
     /**
-     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -14670,7 +14994,7 @@ export type DeleteSavedSearchData = {
      */
     clearGeneration: ClearGeneration;
     /**
-     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -14744,7 +15068,7 @@ export type PutSavedSearchData = {
   };
   query: {
     /**
-     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -14875,7 +15199,7 @@ export type DeleteClipData = {
      */
     clearGeneration: ClearGeneration;
     /**
-     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -14948,7 +15272,7 @@ export type PutClipData = {
   };
   query: {
     /**
-     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -15014,6 +15338,226 @@ export type PutClipResponses = {
 
 export type PutClipResponse = PutClipResponses[keyof PutClipResponses];
 
+export type GetTimedActionChoicesData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path: {
+    sceneId: string;
+  };
+  query?: never;
+  url: '/api/v1/timed-action-choices/{sceneId}';
+};
+
+export type GetTimedActionChoicesErrors = {
+  /**
+   * The request is invalid.
+   */
+  400: ApiError;
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The canonical scene does not exist.
+   */
+  404: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * User data is unavailable (`user_data_unavailable`), or the enabled user-data plugin must be upgraded to serve home-rails.v6, which every user-data operation needs, home-rails.v7, which saved searches need, or home-rails.v8, which clips need (`user_data_upgrade_required`).
+   *
+   */
+  503: ApiError;
+};
+
+export type GetTimedActionChoicesError =
+  GetTimedActionChoicesErrors[keyof GetTimedActionChoicesErrors];
+
+export type GetTimedActionChoicesResponses = {
+  /**
+   * The scene's choices, by axis.
+   */
+  200: TimedActionChoiceList;
+};
+
+export type GetTimedActionChoicesResponse =
+  GetTimedActionChoicesResponses[keyof GetTimedActionChoicesResponses];
+
+export type DeleteTimedActionChoiceData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path: {
+    sceneId: string;
+    axis: TimedActionAxis;
+  };
+  query: {
+    /**
+     * The clear generation of the category this write changes (ClearGenerationCategory), as the client last learned it from GET /api/v1/user-data, a Velvet-Clear-Generations header, or a 409 user_data_erased. The user-data plugin applies the write only while that is the category's current generation, so a write made before a clear can never bring cleared data back: an earlier (or later) generation answers 409 user_data_erased and nothing is written. Missing, it answers 428 clear_generation_required; malformed (not 1 to 15 decimal digits, or given twice), 400 invalid_request. Both are checked before expectedAccount (409 account_mismatch), Account Scope (404) and the plugin.
+     *
+     */
+    clearGeneration: ClearGeneration;
+    /**
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
+     *
+     */
+    expectedAccount?: ExpectedAccount;
+  };
+  url: '/api/v1/timed-action-choices/{sceneId}/{axis}';
+};
+
+export type DeleteTimedActionChoiceErrors = {
+  /**
+   * The request is invalid.
+   */
+  400: ApiError;
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * account_mismatch: expectedAccount names another account than the authenticated principal; nothing was read or written (see AccountMismatch). user_data_erased: the category was cleared after the write was made; nothing was written, and error.details and the Velvet-Clear-Generations header carry the category and the account's clear generations (see UserDataErased).
+   *
+   */
+  409: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * clear_generation_required: the write did not name the clear generation of the category it changes. Nothing was written; read the generations (GET /api/v1/user-data) and send the write with clearGeneration.
+   *
+   */
+  428: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * User data is unavailable (`user_data_unavailable`), or the enabled user-data plugin must be upgraded to serve home-rails.v6, which every user-data operation needs, home-rails.v7, which saved searches need, or home-rails.v8, which clips need (`user_data_upgrade_required`).
+   *
+   */
+  503: ApiError;
+};
+
+export type DeleteTimedActionChoiceError =
+  DeleteTimedActionChoiceErrors[keyof DeleteTimedActionChoiceErrors];
+
+export type DeleteTimedActionChoiceResponses = {
+  /**
+   * Choice removed or was already absent
+   */
+  204: void;
+};
+
+export type DeleteTimedActionChoiceResponse =
+  DeleteTimedActionChoiceResponses[keyof DeleteTimedActionChoiceResponses];
+
+export type PutTimedActionChoiceData = {
+  body: TimedActionChoiceInput;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path: {
+    sceneId: string;
+    axis: TimedActionAxis;
+  };
+  query: {
+    /**
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
+     *
+     */
+    expectedAccount?: ExpectedAccount;
+    /**
+     * The clear generation of the category this write changes (ClearGenerationCategory), as the client last learned it from GET /api/v1/user-data, a Velvet-Clear-Generations header, or a 409 user_data_erased. The user-data plugin applies the write only while that is the category's current generation, so a write made before a clear can never bring cleared data back: an earlier (or later) generation answers 409 user_data_erased and nothing is written. Missing, it answers 428 clear_generation_required; malformed (not 1 to 15 decimal digits, or given twice), 400 invalid_request. Both are checked before expectedAccount (409 account_mismatch), Account Scope (404) and the plugin.
+     *
+     */
+    clearGeneration: ClearGeneration;
+  };
+  url: '/api/v1/timed-action-choices/{sceneId}/{axis}';
+};
+
+export type PutTimedActionChoiceErrors = {
+  /**
+   * The request is invalid.
+   */
+  400: ApiError;
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The canonical scene does not exist.
+   */
+  404: ApiError;
+  /**
+   * account_mismatch: expectedAccount names another account than the authenticated principal; nothing was read or written (see AccountMismatch). user_data_erased: the category was cleared after the write was made; nothing was written, and error.details and the Velvet-Clear-Generations header carry the category and the account's clear generations (see UserDataErased).
+   *
+   */
+  409: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * clear_generation_required: the write did not name the clear generation of the category it changes. Nothing was written; read the generations (GET /api/v1/user-data) and send the write with clearGeneration.
+   *
+   */
+  428: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * User data is unavailable (`user_data_unavailable`), or the enabled user-data plugin must be upgraded to serve home-rails.v6, which every user-data operation needs, home-rails.v7, which saved searches need, or home-rails.v8, which clips need (`user_data_upgrade_required`).
+   *
+   */
+  503: ApiError;
+};
+
+export type PutTimedActionChoiceError =
+  PutTimedActionChoiceErrors[keyof PutTimedActionChoiceErrors];
+
+export type PutTimedActionChoiceResponses = {
+  /**
+   * The stored choice.
+   */
+  200: TimedActionChoice;
+};
+
+export type PutTimedActionChoiceResponse =
+  PutTimedActionChoiceResponses[keyof PutTimedActionChoiceResponses];
+
 export type ClearViewingHistoryData = {
   body?: never;
   headers?: {
@@ -15025,7 +15569,7 @@ export type ClearViewingHistoryData = {
   path?: never;
   query?: {
     /**
-     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -15145,7 +15689,7 @@ export type RecordViewingHistoryData = {
   };
   query: {
     /**
-     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behaviour.
+     * The account the client makes this change for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account, after the clearGeneration checks and before Account Scope and the user-data plugin, so nothing is written for the account now signed in. A malformed value answers 400. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -15229,7 +15773,7 @@ export type EraseUserDataData = {
      */
     categories?: Array<ClearGenerationCategory>;
     /**
-     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behaviour.
+     * The account the client removes these records for (see ExpectedAccount). A shared session can switch account after the client last checked it; when present, Core answers 409 account_mismatch for another account before the user-data plugin is invoked, so nothing of the account now signed in is removed. Omit it to keep the previous behavior.
      *
      */
     expectedAccount?: ExpectedAccount;
@@ -16473,7 +17017,7 @@ export type CancelLibraryVrReclassificationErrors = {
    */
   404: ApiError;
   /**
-   * The run's state changed while it was being cancelled (job_conflict); read it again.
+   * The run's state changed while it was being canceled (job_conflict); read it again.
    */
   409: ApiError;
   /**
@@ -20961,8 +21505,69 @@ export type StartSyntheticMediaJobResponses = {
 export type StartSyntheticMediaJobResponse =
   StartSyntheticMediaJobResponses[keyof StartSyntheticMediaJobResponses];
 
+export type ReceiveLibraryChangeWebhookData = {
+  body: LibraryChangeWebhookRequest | ArrWebhookRequest;
+  path: {
+    /**
+     * Opaque logical library identifier.
+     */
+    libraryId: string;
+  };
+  query?: {
+    /**
+     * Body format. Omit for LibraryChangeWebhookRequest; `arr` accepts an *arr (Radarr, Sonarr and compatible) webhook body.
+     */
+    format?: 'arr';
+  };
+  url: '/api/v1/libraries/{libraryId}/webhooks/library-change';
+};
+
+export type ReceiveLibraryChangeWebhookErrors = {
+  /**
+   * The request is invalid.
+   */
+  400: ApiError;
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The request is invalid.
+   */
+  422: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type ReceiveLibraryChangeWebhookError =
+  ReceiveLibraryChangeWebhookErrors[keyof ReceiveLibraryChangeWebhookErrors];
+
+export type ReceiveLibraryChangeWebhookResponses = {
+  /**
+   * Nothing new to queue; existing idempotent jobs are listed.
+   */
+  200: LibraryChangeWebhookResult;
+  /**
+   * At least one durable path scan job accepted.
+   */
+  202: LibraryChangeWebhookResult;
+};
+
+export type ReceiveLibraryChangeWebhookResponse =
+  ReceiveLibraryChangeWebhookResponses[keyof ReceiveLibraryChangeWebhookResponses];
+
 export type ReceiveWhisparrWebhookData = {
-  body: WhisparrWebhookRequest;
+  body: ArrWebhookRequest;
   path: {
     /**
      * Opaque logical library identifier.

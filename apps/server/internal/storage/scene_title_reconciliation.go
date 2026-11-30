@@ -103,7 +103,7 @@ func HoldSceneTitleReconciliationForTest(t interface{ Cleanup(func()) }, hook fu
 //
 // Each batch is one short transaction that also records how far it got, so
 // an interrupted pass, even across a restart, resumes after the last
-// committed batch; a cancelled context stops it between batches, and a batch
+// committed batch; a canceled context stops it between batches, and a batch
 // in progress ends within its bounded work. A finished pass records its
 // version and later calls return at once until the rule changes.
 func (database *Database) ReconcileUntouchedSceneProviderTitles(ctx context.Context,
@@ -176,8 +176,8 @@ func (database *Database) ReconcileUntouchedSceneProviderTitles(ctx context.Cont
 }
 
 // beginSceneTitleTx gets a connection, giving up after
-// sceneTitleAcquireTimeout or when ctx is cancelled, and begins a transaction
-// on it that cancelling ctx does not interrupt: a transaction cancelled
+// sceneTitleAcquireTimeout or when ctx is canceled, and begins a transaction
+// on it that canceling ctx does not interrupt: a transaction canceled
 // mid-write is rolled back on another goroutine, which can still hold its
 // row locks after the server's Close returns. Its statements run with work,
 // which ends at sceneTitleBatchDeadline whatever ctx does, so a statement
@@ -326,7 +326,7 @@ func (database *Database) sceneTitleCandidatesTx(ctx context.Context, tx *sql.Tx
 }
 
 // eachRowTx runs query in tx and calls scan for each row until scan returns
-// false or an error. PostgreSQL honours ctx while rows are read, so the
+// false or an error. PostgreSQL honors ctx while rows are read, so the
 // background title pass's statements stop at its batch deadline.
 func (database *Database) eachRowTx(ctx context.Context, tx *sql.Tx, query string, args []any,
 	scan func(*sql.Rows) (bool, error)) error {

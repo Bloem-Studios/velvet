@@ -257,7 +257,7 @@ func TestPinnedBackgroundDeviceStillPassesTheSpeedRule(t *testing.T) {
 }
 
 // A speed measurement belongs to the job that
-// started it. Cancelling the job ends the measurement at once (well inside
+// started it. Canceling the job ends the measurement at once (well inside
 // graphSpeedBudget), and the cut-short measurement records nothing, neither
 // a speed nor a failure: it says nothing about the device.
 func TestSpeedMeasurementEndsWithItsJob(t *testing.T) {
@@ -286,13 +286,13 @@ func TestSpeedMeasurementEndsWithItsJob(t *testing.T) {
 			t.Fatal("a measurement cut short by its job was recorded")
 		}
 	case <-time.After(5 * time.Second):
-		t.Fatal("the measurement outlived its cancelled job")
+		t.Fatal("the measurement outlived its canceled job")
 	}
 	if elapsed := time.Since(began); elapsed > 5*time.Second {
-		t.Fatalf("measurement ran %s after its job was cancelled", elapsed)
+		t.Fatalf("measurement ran %s after its job was canceled", elapsed)
 	}
 	if _, known, failed := prober.cachedSpeed("key"); known || failed {
-		t.Fatalf("cancelled measurement left known=%t failed=%t", known, failed)
+		t.Fatalf("canceled measurement left known=%t failed=%t", known, failed)
 	}
 }
 

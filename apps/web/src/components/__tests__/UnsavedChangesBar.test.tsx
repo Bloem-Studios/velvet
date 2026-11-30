@@ -168,7 +168,7 @@ describe('UnsavedChangesBar', () => {
   });
 
   /**
-   * Catches a bar left behind after the reason for it goes: saved, cancelled (discarded) or
+   * Catches a bar left behind after the reason for it goes: saved, canceled (discarded) or
    * the header scrolled back. Three renders and observer reports, ~30 ms.
    */
   it('goes away after save, after cancel, and when the header scrolls back', () => {

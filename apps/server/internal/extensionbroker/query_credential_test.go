@@ -32,7 +32,7 @@ func queryKeyPolicy(store extensionbroker.CredentialStore) extensionbroker.Polic
 func newQueryKeyBroker(t *testing.T, transport roundTripFunc) (*extensionbroker.Service, *auditRecorder) {
 	t.Helper()
 	audits := &auditRecorder{}
-	service, err := extensionbroker.New(extensionbroker.Config{Credentials: queryKeyStore(), Audit: audits,
+	service, err := extensionbroker.New(extensionbroker.Config{SelfPorts: []int{8080}, Credentials: queryKeyStore(), Audit: audits,
 		RoundTripper: transport, MaxConcurrentRequests: 1})
 	if err != nil {
 		t.Fatalf("create broker: %v", err)

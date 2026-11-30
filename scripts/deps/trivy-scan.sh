@@ -15,10 +15,11 @@
 # third-party images: each pinned reference in scripts/deps/third-party-images.txt, read from its
 # registry by digest for VELVET_SCAN_PLATFORM (default linux/amd64), with that image's own
 # exceptions (scripts/deps/trivyignore/<repository>.yaml). The images and archives modes also scan
-# the SBOM of the Intel media stack the server image builds from source
-# (apps/server/media/intel-media-stack.cdx.json, generated from its lock): those libraries are
-# neither Debian packages nor language artifacts, so the image scan cannot see them; rootfs scans
-# the copy the tree ships, and only if it ships one. Exit status: 0 when nothing fixable of HIGH
+# the SBOM of the Intel media stack velvet-base builds from source, as the amd64 server image ships
+# it (/usr/share/velvet/intel-media-stack.cdx.json), when VELVET_SCAN_INTEL_SBOM names a copy:
+# those libraries are neither Debian packages nor language artifacts, so the image scan cannot see
+# them. scan-images.sh copies it out of an image it scans; the release workflow passes it. rootfs
+# scans the copy the tree ships, and only if it ships one. Exit status: 0 when nothing fixable of HIGH
 # or CRITICAL severity was found, 1 when something was, 2 when the list is missing, empty or
 # malformed (scripts/deps/third-party-list.sh), 3 when Trivy could not run (say the network is
 # down): a scan that did not run never passes.
@@ -100,7 +101,11 @@ image_input() {
 	input=$unpacked/$2
 }
 
-sbom=apps/server/media/intel-media-stack.cdx.json
+sbom=${VELVET_SCAN_INTEL_SBOM:-}
+if [ -n "$sbom" ] && [ ! -f "$sbom" ]; then
+	echo "trivy-scan: VELVET_SCAN_INTEL_SBOM names $sbom, which does not exist" >&2
+	exit 2
+fi
 case "$mode" in
 images)
 	scan "server image ($1)" image --ignorefile apps/server/.trivyignore.yaml "$1"

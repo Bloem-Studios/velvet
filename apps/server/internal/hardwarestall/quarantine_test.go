@@ -1162,7 +1162,7 @@ func TestARacingAllowNeverLetsTheGPUTakeTheFileEarly(t *testing.T) {
 
 // TestLockWaitsHonourTheirDeadline checks that a
 // decision waiting for a busy file waits within its own budget, started
-// before the wait, and a cancelled one stops waiting; the stalls that come
+// before the wait, and a canceled one stops waiting; the stalls that come
 // while the file is busy join its dirty record instead of each holding a
 // goroutine, and are written in one write after.
 func TestLockWaitsHonourTheirDeadline(t *testing.T) {
@@ -1191,7 +1191,7 @@ func TestLockWaitsHonourTheirDeadline(t *testing.T) {
 	quarantine.decisionTimeout = time.Hour
 	if _, err := quarantine.Decide(cancelled, DecisionKeepCPU, []string{"blob-a"},
 		decideIn(store, DecisionKeepCPU, "blob-a")); !errors.Is(err, context.Canceled) {
-		t.Fatalf("a cancelled decision = %v", err)
+		t.Fatalf("a canceled decision = %v", err)
 	}
 	done := make(chan struct{})
 	go func() {

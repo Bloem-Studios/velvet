@@ -42,7 +42,8 @@ import (
 // one of the reserved handles below and injected by the broker only into a
 // request to a manifest host or the approved provider endpoint host; the
 // plugin chooses the handle (and therefore the header or query scheme), never
-// the header or parameter name or the value. A plugin that declares
+// the value. A reviewed manifest may name the header or parameter for its own
+// handles with credentialPlacements. A plugin that declares
 // MetadataCredentialQueryAPIKey is also told the bound credential's kind, so it
 // can pick the handle that kind needs for each request.
 const (
@@ -156,6 +157,15 @@ type MetadataProviderPlugin struct {
 	ProviderEndpointHosts bool
 	CredentialHandles     []string
 	IdentityURLs          []string
+	// CredentialPlacements are the manifest's own credential placements.
+	CredentialPlacements []CredentialPlacement
+	// AdministratorBaseURL is true when the provider endpoint is an
+	// administrator-entered base URL (see HTTPBrokerDeclaration).
+	AdministratorBaseURL bool
+	// LocalNetwork is true when that base URL may be on the local network.
+	LocalNetwork bool
+	// ConnectionOptions are the manifest's per-connection switches.
+	ConnectionOptions []ConnectionOption
 	// PendingCredentialHandles are the credential handles of an update staged
 	// for review, which the plugin cannot use until it is approved.
 	PendingCredentialHandles []string
@@ -183,6 +193,8 @@ type MetadataFetchProvider struct {
 	// and sends it only to a plugin that declares
 	// MetadataCredentialQueryAPIKey; it never sends the value.
 	CredentialKind string `json:"credentialKind,omitempty"`
+	// Options are the connection options an administrator turned on.
+	Options map[string]bool `json:"options,omitempty"`
 }
 
 // MetadataCredentialKind is the kind of a bound credential: "api_key" for
@@ -245,6 +257,12 @@ type MetadataProviderCall struct {
 	ApprovedHosts    MetadataApprovedHosts
 	MaxRequests      int
 	MaxResponseBytes int64
+	// MaxResultBytes bounds the plugin's result envelope; zero keeps the
+	// manifest limit.
+	MaxResultBytes int64
+	// LocalNetwork is the administrator's confirmation that the base URL
+	// may be on the local network.
+	LocalNetwork bool
 }
 
 // MetadataApprovedHosts are the hosts an administrator approved for one
@@ -270,6 +288,8 @@ type MetadataCandidateImagesCall struct {
 	ApprovedHosts    MetadataApprovedHosts
 	MaxRequests      int
 	MaxResponseBytes int64
+	MaxResultBytes   int64
+	LocalNetwork     bool
 }
 
 // MetadataCandidateImage is one image URL the plugin resolved, in preference
@@ -395,7 +415,11 @@ func metadataProviderPlugin(item Installation) MetadataProviderPlugin {
 		plugin.AllowedHosts = append([]string(nil), item.Manifest.HTTPBroker.AllowedHosts...)
 		plugin.ProviderEndpointHosts = item.Manifest.HTTPBroker.ProviderEndpointHosts
 		plugin.CredentialHandles = append([]string(nil), item.Manifest.HTTPBroker.CredentialHandles...)
+		plugin.CredentialPlacements = append([]CredentialPlacement(nil), item.Manifest.HTTPBroker.CredentialPlacements...)
+		plugin.AdministratorBaseURL = item.Manifest.HTTPBroker.AdministratorBaseURL
+		plugin.LocalNetwork = plugin.AdministratorBaseURL && item.Manifest.HTTPBroker.AdministratorBaseURLLocalNetwork
 	}
+	plugin.ConnectionOptions = append([]ConnectionOption(nil), item.Manifest.ConnectionOptions...)
 	if item.PendingUpdate != nil && item.PendingUpdate.Manifest.HTTPBroker != nil {
 		plugin.PendingCredentialHandles = append([]string(nil),
 			item.PendingUpdate.Manifest.HTTPBroker.CredentialHandles...)
@@ -435,10 +459,12 @@ func (registry *Registry) InvokeMetadataProvider(ctx context.Context, id string,
 	invocation, err := registry.invokeMetadataOperation(ctx, id, MetadataProviderFetch, func(plugin MetadataProviderPlugin) any {
 		request := call.Request
 		request.Provider.CredentialKind = disclosedCredentialKind(plugin, call.Credential)
+		request.Provider.Options = declaredConnectionOptions(plugin, request.Provider.Options)
 		return request
 	}, metadataBinding{
 		credential: call.Credential, hosts: call.ApprovedHosts, maxRequests: call.MaxRequests,
-		maxResponseBytes: call.MaxResponseBytes})
+		maxResponseBytes: call.MaxResponseBytes, endpoint: call.Request.Provider.Endpoint,
+		maxResultBytes: call.MaxResultBytes, localNetwork: call.LocalNetwork})
 	result := MetadataProviderResult{Plugin: invocation.plugin, Requests: invocation.requests, Throttle: invocation.throttle}
 	if err != nil {
 		return result, err
@@ -467,12 +493,14 @@ func (registry *Registry) InvokeMetadataCandidateImages(ctx context.Context, id 
 	invocation, err := registry.invokeMetadataOperation(ctx, id, MetadataProviderCandidateImages, func(plugin MetadataProviderPlugin) any {
 		provider := call.Provider
 		provider.CredentialKind = disclosedCredentialKind(plugin, call.Credential)
+		provider.Options = declaredConnectionOptions(plugin, provider.Options)
 		return struct {
 			Provider  MetadataFetchProvider `json:"provider"`
 			Candidate MetadataCandidate     `json:"candidate"`
 		}{Provider: provider, Candidate: call.Candidate}
 	}, metadataBinding{credential: call.Credential,
-		hosts: call.ApprovedHosts, maxRequests: call.MaxRequests, maxResponseBytes: call.MaxResponseBytes})
+		hosts: call.ApprovedHosts, maxRequests: call.MaxRequests, maxResponseBytes: call.MaxResponseBytes,
+		endpoint: call.Provider.Endpoint, maxResultBytes: call.MaxResultBytes, localNetwork: call.LocalNetwork})
 	result := MetadataCandidateImagesResult{Plugin: invocation.plugin, Requests: invocation.requests, Throttle: invocation.throttle}
 	if err != nil {
 		return result, err
@@ -491,6 +519,12 @@ type metadataBinding struct {
 	hosts            MetadataApprovedHosts
 	maxRequests      int
 	maxResponseBytes int64
+	// endpoint is the provider endpoint; it binds the broker's base URL for
+	// a plugin that declares administratorBaseUrl.
+	endpoint string
+	// maxResultBytes bounds the result envelope; zero keeps the manifest limit.
+	maxResultBytes int64
+	localNetwork   bool
 }
 
 // metadataInvocation is one completed plugin call before its envelope is
@@ -555,8 +589,13 @@ func (registry *Registry) invokeMetadataOperation(ctx context.Context, id, opera
 	}
 	options := &invocationOptions{maxRequests: binding.maxRequests, maxResponseBytes: binding.maxResponseBytes,
 		providerHosts: binding.hosts.brokerHosts()}
+	if plugin.AdministratorBaseURL {
+		options.providerBaseURL = binding.endpoint
+		options.providerBaseURLLocal = plugin.LocalNetwork && binding.localNetwork
+	}
 	if binding.credential != "" {
-		options.credentials = metadataCredentialStore{extensionID: id, value: binding.credential}
+		options.credentials = metadataCredentialStore{extensionID: id, value: binding.credential,
+			placements: plugin.CredentialPlacements}
 	}
 	requestID := metadataRequestID()
 	response, err := registry.invokeMetadataPlugin(ctx, id, credential, requestID, payload, options)
@@ -579,6 +618,9 @@ func (registry *Registry) invokeMetadataOperation(ctx context.Context, id, opera
 	}
 	if !response.OK {
 		return invocation, fmt.Errorf("%w: the plugin rejected the request", ErrMetadataProviderFailed)
+	}
+	if binding.maxResultBytes > 0 && int64(len(response.Payload)) > binding.maxResultBytes {
+		return invocation, fmt.Errorf("%w: the result exceeds the provider's limit", ErrMetadataProviderFailed)
 	}
 	invocation.payload = response.Payload
 	return invocation, nil
@@ -657,9 +699,23 @@ func validMetadataBinding(credential string, hosts MetadataApprovedHosts, maxReq
 	return true
 }
 
+// declaredConnectionOptions keeps the enabled options the plugin declares.
+func declaredConnectionOptions(plugin MetadataProviderPlugin, options map[string]bool) map[string]bool {
+	var kept map[string]bool
+	for _, option := range plugin.ConnectionOptions {
+		if options[option.Key] {
+			if kept == nil {
+				kept = map[string]bool{}
+			}
+			kept[option.Key] = true
+		}
+	}
+	return kept
+}
+
 func validMetadataProvider(provider MetadataFetchProvider) bool {
 	if strings.TrimSpace(provider.Key) == "" || len(provider.Key) > 120 || len(provider.Name) > 240 || len(provider.Endpoint) > 2048 ||
-		len(provider.AllowedFields) == 0 || len(provider.AllowedFields) > 100 {
+		len(provider.AllowedFields) == 0 || len(provider.AllowedFields) > 100 || len(provider.Options) > 8 {
 		return false
 	}
 	for _, field := range provider.AllowedFields {
@@ -849,10 +905,21 @@ func jsonObject(value json.RawMessage, limit int) bool {
 }
 
 // metadataCredentialStore binds one Core-held credential to the reserved
-// handles of one extension for one invocation.
+// handles and the manifest's placements of one extension for one invocation.
 type metadataCredentialStore struct {
 	extensionID string
 	value       string
+	placements  []CredentialPlacement
+}
+
+// reservedMetadataCredentialHandle reports a handle whose placement Core
+// fixes, which a manifest cannot redeclare.
+func reservedMetadataCredentialHandle(handle string) bool {
+	switch handle {
+	case MetadataCredentialBearer, MetadataCredentialAPIKey, MetadataCredentialQueryAPIKey:
+		return true
+	}
+	return false
 }
 
 func (store metadataCredentialStore) ResolveExtensionCredential(ctx context.Context, extensionID, handle string) (extensionbroker.Credential, error) {
@@ -872,9 +939,17 @@ func (store metadataCredentialStore) ResolveExtensionCredential(ctx context.Cont
 			return extensionbroker.Credential{}, extensionbroker.ErrCredentialUnavailable
 		}
 		return extensionbroker.Credential{QueryName: "api_key", QueryValue: store.value}, nil
-	default:
-		return extensionbroker.Credential{}, extensionbroker.ErrCredentialUnavailable
 	}
+	for _, placement := range store.placements {
+		if placement.Handle != handle {
+			continue
+		}
+		if placement.Query != "" {
+			return extensionbroker.Credential{QueryName: placement.Query, QueryValue: store.value}, nil
+		}
+		return extensionbroker.Credential{HeaderName: placement.Header, HeaderValue: placement.Prefix + store.value}, nil
+	}
+	return extensionbroker.Credential{}, extensionbroker.ErrCredentialUnavailable
 }
 
 func metadataRequestID() string {

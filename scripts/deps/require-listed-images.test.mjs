@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { parsePinnedList } from './third-party-images.mjs';
 
-// Runs the real release and bundle scripts (deploy/rc/build-local-images.sh and
+// Runs the real release and bundle scripts (deploy/compose/build-local-images.sh and
 // apps/server/scripts/create-offline-bundle.sh) in a scratch repository with Docker stubbed, so
 // these tests prove that what they pull or save is exactly a listed image whatever the environment
 // says: the static check only reads the scripts' defaults.
@@ -58,7 +58,7 @@ function repository() {
     copyFileSync(join(root, path), join(dir, path));
   };
   for (const path of [
-    'deploy/rc/build-local-images.sh',
+    'deploy/compose/build-local-images.sh',
     'apps/server/scripts/create-offline-bundle.sh',
     'scripts/deps/require-listed-images.sh',
     'scripts/deps/third-party-list.sh',
@@ -106,7 +106,7 @@ function run(dir, script, args, env = {}) {
   return { status: result.status, stderr: result.stderr, calls };
 }
 
-const build = (dir, env) => run(dir, 'deploy/rc/build-local-images.sh', [], env);
+const build = (dir, env) => run(dir, 'deploy/compose/build-local-images.sh', [], env);
 const bundle = (dir, env) => run(dir, './scripts/create-offline-bundle.sh', ['velvet-server:x', join(dir, 'bundle')], env);
 
 const refused = {

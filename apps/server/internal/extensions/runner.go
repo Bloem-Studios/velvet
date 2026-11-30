@@ -56,8 +56,11 @@ type invocationOptions struct {
 	maxRequests      int
 	maxResponseBytes int64
 	providerHosts    []extensionbroker.ProviderHost
-	httpRequests     int
-	throttle         MetadataProviderThrottle
+	providerBaseURL  string
+	// providerBaseURLLocal applies the local-network rules to providerBaseURL.
+	providerBaseURLLocal bool
+	httpRequests         int
+	throttle             MetadataProviderThrottle
 }
 
 // Actor is the narrow caller identity exposed to an extension. ID is stable

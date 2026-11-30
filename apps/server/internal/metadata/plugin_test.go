@@ -95,7 +95,7 @@ func TestPluginProviderClaimsEnterThePipelineWithCoreProvenance(t *testing.T) {
 	}
 	call := plugins.calls[0]
 	request := call.Request
-	if call.Credential != "row-secret" || call.MaxRequests != 3 || call.MaxResponseBytes != 8192 ||
+	if call.Credential != "row-secret" || call.MaxRequests != 3 || call.MaxResponseBytes != 0 || call.MaxResultBytes != 8192 ||
 		request.Provider.Key != "fixture" ||
 		request.Provider.Endpoint != "https://provider.example" || request.Entity.Kind != "scene" ||
 		request.Entity.Name != "Scene title" || request.Entity.ExternalID != "remote-1" ||

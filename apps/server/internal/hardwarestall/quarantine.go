@@ -57,7 +57,7 @@ import (
 //     file's dirty record first (failing when it cannot), then applies the
 //     change in one transaction.
 //
-// Every lock wait honours its deadline and cancellation: a file's lock is a
+// Every lock wait honors its deadline and cancellation: a file's lock is a
 // one-slot channel, and each change's budget starts before it waits.
 //
 // A revision still numbers each change, so the store refuses one older than

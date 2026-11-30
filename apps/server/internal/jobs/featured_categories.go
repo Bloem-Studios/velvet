@@ -377,7 +377,7 @@ func (service *Service) refreshFeaturedCategories(ctx context.Context, cancel co
 		}
 	default:
 	}
-	// The outcome is recorded even when shutdown cancelled the run; a fenced
+	// The outcome is recorded even when shutdown canceled the run; a fenced
 	// claim records nothing.
 	finishCtx, finishCancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer finishCancel()

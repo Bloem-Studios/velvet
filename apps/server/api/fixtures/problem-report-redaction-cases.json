@@ -242,6 +242,12 @@
       "redactions": 1
     },
     {
+      "expected": "device fetch /api/v1/timed-action-links/[resource]/script.csv",
+      "input": "device fetch /api/v1/timed-action-links/dGhpcy1pcy1hLXNpbmdsZS1zY3JpcHQtbGluay10b2tlbg/script.csv",
+      "name": "device link",
+      "redactions": 1
+    },
+    {
       "expected": "segment 404 /api/v1/playback-sessions/0195f3a2-1111-7000-8000-000000000001/resources/[resource]",
       "input": "segment 404 /api/v1/playback-sessions/0195f3a2-1111-7000-8000-000000000001/resources/r-7f3a9c2e",
       "name": "playback session resource",

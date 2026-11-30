@@ -1,4 +1,4 @@
-// The error every Velvet SDK call rejects with. Its own module, so code that only recognises it
+// The error every Velvet SDK call rejects with. Its own module, so code that only recognizes it
 // (the query client's retry rule, loaded with the entry) does not load the SDK's transport.
 export class VelvetSdkError extends Error {
   readonly code?: string;

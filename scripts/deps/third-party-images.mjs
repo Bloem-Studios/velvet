@@ -10,7 +10,9 @@
 // not pinned by tag and digest, a reference it cannot resolve to an image, a listed image nothing
 // references, a list line without its recorded major version or with a tag of another major, a
 // listed image without its own exceptions file, a Compose file it neither reads nor excludes, and
-// a script the release path runs that it neither reads nor excludes. Run by
+// a script the release path runs that it neither reads nor excludes. The server image's base
+// (ghcr.io/velvet-project/velvet-base, built in its own repository) ships inside every release, so
+// it is listed and scanned like a third-party image, recorded as `# base` instead of a major. Run by
 // `node --test scripts/deps/` (make check, and CI's monorepo job on every push), so a new or
 // re-pinned image cannot land without the list, and so the scan, following it.
 //
@@ -29,12 +31,12 @@ export const exceptionsDirectory = 'scripts/deps/trivyignore';
 // is a directory reads every Compose file in it (compose*.y*ml, docker-compose*.y*ml and the
 // *.example.y*ml overlays), so a new overlay is read without being added here.
 export const checkedFiles = {
-  compose: ['deploy/rc', 'apps/server', 'apps/server/deploy/compose', 'apps/server/demo', 'apps/web/docker-compose.yml'],
+  compose: ['deploy/compose', 'apps/server', 'apps/server/deploy/compose', 'apps/server/demo', 'apps/web/docker-compose.yml'],
   // The deployment docs tell operators to copy these to .env, which overrides the Compose
   // defaults: an image named here is what actually runs.
-  env: ['deploy/rc/.env.example', 'apps/server/.env.example', 'apps/server/demo/.env.example', 'apps/web/.env.example'],
+  env: ['deploy/compose/.env.example', 'apps/server/.env.example', 'apps/server/demo/.env.example', 'apps/web/.env.example'],
   script: [
-    'deploy/rc/build-local-images.sh',
+    'deploy/compose/build-local-images.sh',
     'apps/server/scripts/create-offline-bundle.sh',
     // What the release workflow runs on the way to the offline bundle.
     'apps/server/scripts/run-offline-release-conformance.sh',
@@ -49,6 +51,9 @@ export const checkedFiles = {
     // What transcode-hardware-conformance.yml runs.
     'apps/server/scripts/run-transcode-conformance.sh',
   ],
+  // Only their FROM lines naming a published Velvet image: the base the shipped image starts from.
+  // Build stages (Go, Debian) ship nothing and are held to Debian by TestStepsRunOnlyDebianImages.
+  dockerfile: ['apps/server/Dockerfile'],
   workflow: [
     '.github/workflows/release-container.yml',
     // Not a release, but it runs the release deployment and cleans up with its data-init image.
@@ -86,6 +91,7 @@ export const uncheckedScripts = {
     'the release gate itself; it runs Trivy and Go in CI\'s pinned Debian images ' +
     '(TestStepsRunOnlyDebianImages) and ships nothing',
   'scripts/deps/assert-same-image.sh': 'compares two image configs; runs no image',
+  'scripts/release/channel-tags.sh': 'picks the moving tags from git tags; runs no image',
   'scripts/deps/require-listed-images.sh':
     'holds the references the release and bundle paths resolved to the list; runs no image',
   'apps/server/scripts/test-in-runtime-image.sh':
@@ -143,7 +149,9 @@ const pinned = new RegExp(`^${repository}:${tagPart}@${digestPart}$`);
 const imageShape = new RegExp(`^(${repository})(?::(${tagPart}))?(?:@${digestPart})?$`);
 // Our own images: the local and release tags (velvet-server:<version>) and the published ones
 // (ghcr.io/velvet-project/velvet-server:<tag>), whatever the tag.
-const ours = (image) => /^(?:ghcr\.io\/velvet-project\/)?velvet-[a-z0-9-]+(?::|@|$)/.test(image);
+// The base is ours too, but it ships in the server image from its own repository, so it is listed.
+export const isBase = (image) => /^ghcr\.io\/velvet-project\/velvet-base[:@]/.test(image);
+const ours = (image) => !isBase(image) && /^(?:ghcr\.io\/velvet-project\/)?velvet-[a-z0-9-]+(?::|@|$)/.test(image);
 
 // looksLikeImage tells an image reference from another `name:value` string (a host and port, a
 // scope such as server:admin, a digest) held in a variable whose name does not say it is an
@@ -165,7 +173,8 @@ export function looksLikeImage(value) {
 export const majorOf = (image) => image.replace(/@.*/, '').split('/').at(-1).match(/:(\d+)[^:]*$/)?.[1];
 
 // parsePinnedList reads the list: one name:tag@sha256:<digest> reference a line, each followed by
-// its recorded major version (`# major 17`), `#` comments and blank lines.
+// its recorded major version (`# major 17`), or `# base` for the date-tagged velvet-base, `#`
+// comments and blank lines.
 export function parsePinnedList(text) {
   const entries = [];
   const problems = [];
@@ -178,6 +187,10 @@ export function parsePinnedList(text) {
       problems.push(`${at}: ${line} is not a name:tag@sha256:<digest> reference`);
     } else if (entries.some((entry) => entry.image === line)) {
       problems.push(`${at}: ${line} is listed twice`);
+    } else if (isBase(line) !== /#\s*base\s*$/.test(raw)) {
+      problems.push(`${at}: ${line}: \`# base\` marks velvet-base, and only it`);
+    } else if (isBase(line)) {
+      entries.push({ image: line, major: 'base' });
     } else if (!recorded) {
       problems.push(`${at}: ${line} has no recorded major version; end the line with \`# major ${majorOf(line) ?? 'N'}\``);
     } else if (majorOf(line) !== recorded) {
@@ -645,6 +658,11 @@ export function calledScripts(root, file, text) {
   return [...called].filter((path) => path !== file);
 }
 
+// dockerfileBases lists the published Velvet images a Dockerfile's stages start FROM.
+export function dockerfileBases(text) {
+  return [...text.matchAll(/^FROM[ \t]+(?:--platform=\S+[ \t]+)?(ghcr\.io\/velvet-project\/\S+)/gim)].map((match) => match[1]);
+}
+
 // referencedImages maps each third-party image the releases reference to the files naming it, and
 // collects every reference it could not resolve and every file it should have read but did not.
 // checked is checkedFiles, or a fixture's own in the tests.
@@ -689,6 +707,9 @@ export function referencedImages(root, checked = checkedFiles) {
   for (const file of compose) read(file, 'compose');
   for (const [kind, files] of [['env', checked.env], ['script', checked.script], ['workflow', checked.workflow]]) {
     for (const file of files.filter((entry) => existsSync(join(root, entry)))) read(file, kind);
+  }
+  for (const file of (checked.dockerfile ?? []).filter((entry) => existsSync(join(root, entry)))) {
+    add(file, dockerfileBases(text(file)));
   }
 
   for (const file of discoverComposeFiles(root)) {

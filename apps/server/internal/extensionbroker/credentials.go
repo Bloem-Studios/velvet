@@ -96,3 +96,21 @@ func validHeaderToken(value string) bool {
 	}
 	return value != ""
 }
+
+// ValidCredentialHeaderName reports whether a credential may be sent in the
+// named request header.
+func ValidCredentialHeaderName(name string) bool {
+	return validCredentialHeader(http.CanonicalHeaderKey(strings.TrimSpace(name)))
+}
+
+// ValidQueryCredentialName reports whether a credential may be sent as the
+// named query parameter.
+func ValidQueryCredentialName(name string) bool {
+	return queryCredentialPattern.MatchString(name)
+}
+
+// ValidHostName reports whether host is a lowercase domain name the broker
+// accepts.
+func ValidHostName(host string) bool {
+	return validDomainName(host)
+}

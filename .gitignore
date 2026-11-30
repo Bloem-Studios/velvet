@@ -1,7 +1,7 @@
-/deploy/rc/.env
-/deploy/rc/release.env
+/deploy/compose/.env
+/deploy/compose/release.env
 # An operator's own Compose override (auto-loaded): their networks and settings, never tracked.
-/deploy/rc/compose.override.yaml
+/deploy/compose/compose.override.yaml
 /.scratch/
 /.tmp/
 /demo-corpus/

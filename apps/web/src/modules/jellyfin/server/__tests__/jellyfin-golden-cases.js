@@ -28,7 +28,7 @@ const SEGMENT_ETAG = `"${crypto
   .update(Buffer.from(PLAYBACK.segmentBytesBase64, 'base64'))
   .digest('hex')}"`;
 
-// Why a case records broken behaviour on purpose; the plugin is expected to differ there.
+// Why a case records broken behavior on purpose; the plugin is expected to differ there.
 const NO_OP_USER_DATA =
   'User data reaches a no-op store: the adapter reads favorites, resume and played state from the gateway user-data provider, and none is registered since user data moved to Core (design, Problem 2). Nothing is read or kept.';
 // For writes the answer itself is right: it is the success answer a fixed plugin gives too.

@@ -122,6 +122,7 @@ describe('useTimedActionPlugin connection lifecycle', () => {
     window.localStorage.setItem('velvet.interactive.plugin', 'app.test.interactive');
     const video = document.createElement('video');
     Object.defineProperty(video, 'currentTime', { value: 0, writable: true });
+    Object.defineProperty(video, 'paused', { value: false, configurable: true });
     const source = `/api/v1/playback-sessions/${manifest.sessionId}/master.m3u8`;
     const hook = renderHook(() => useTimedActionPlugin(video, source));
 
@@ -174,6 +175,7 @@ describe('useTimedActionPlugin connection lifecycle', () => {
     window.localStorage.setItem('velvet.interactive.plugin', 'app.test.failure-cleanup');
     const video = document.createElement('video');
     Object.defineProperty(video, 'currentTime', { value: 0, writable: true });
+    Object.defineProperty(video, 'paused', { value: false, configurable: true });
     const source = `/api/v1/playback-sessions/${manifest.sessionId}/master.m3u8`;
     const hook = renderHook(() => useTimedActionPlugin(video, source));
 

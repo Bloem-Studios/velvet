@@ -321,29 +321,29 @@ func TestFailedAndCancelledScansDoNotMarkLocationsMissing(t *testing.T) {
 		t.Fatal("failed scan marked an unobserved location missing")
 	}
 
-	cancelledLibraryID := createTestLibrary(t, app, "Cancelled Reconciliation Collection")
+	cancelledLibraryID := createTestLibrary(t, app, "Canceled Reconciliation Collection")
 	cancelledRoot := t.TempDir()
 	cancelledPath := filepath.Join(cancelledRoot, "retained.mp4")
 	if err := os.WriteFile(cancelledPath, []byte("cancelled-content"), 0o600); err != nil {
-		t.Fatalf("write cancelled-scan fixture: %v", err)
+		t.Fatalf("write canceled-scan fixture: %v", err)
 	}
-	createTestSourceInLibrary(t, app, cancelledLibraryID, "Cancelled local", cancelledRoot)
+	createTestSourceInLibrary(t, app, cancelledLibraryID, "Canceled local", cancelledRoot)
 	cancelledInitial := startTestScan(t, app, cancelledLibraryID, http.StatusAccepted)
 	waitForScanStatus(t, app, cancelledLibraryID, cancelledInitial.ID, "completed")
 	if err := os.Remove(cancelledPath); err != nil {
-		t.Fatalf("remove cancelled-scan fixture: %v", err)
+		t.Fatalf("remove canceled-scan fixture: %v", err)
 	}
 	largePath := filepath.Join(cancelledRoot, "large.mkv")
 	large, err := os.Create(largePath)
 	if err != nil {
-		t.Fatalf("create cancelled large fixture: %v", err)
+		t.Fatalf("create canceled large fixture: %v", err)
 	}
 	if err := large.Truncate(512 << 20); err != nil {
 		_ = large.Close()
-		t.Fatalf("size cancelled large fixture: %v", err)
+		t.Fatalf("size canceled large fixture: %v", err)
 	}
 	if err := large.Close(); err != nil {
-		t.Fatalf("close cancelled large fixture: %v", err)
+		t.Fatalf("close canceled large fixture: %v", err)
 	}
 	cancelled := startTestScan(t, app, cancelledLibraryID, http.StatusAccepted)
 	waitForScanStatus(t, app, cancelledLibraryID, cancelled.ID, "running")
@@ -355,12 +355,12 @@ func TestFailedAndCancelledScansDoNotMarkLocationsMissing(t *testing.T) {
 	}
 	waitForScanStatus(t, app, cancelledLibraryID, cancelled.ID, "cancelled")
 	if !listTestFiles(t, app, cancelledLibraryID)["retained.mp4"].Available {
-		t.Fatal("cancelled scan marked an unobserved location missing")
+		t.Fatal("canceled scan marked an unobserved location missing")
 	}
 }
 
 // A scan request while a scan runs returns that scan, even once its source
-// went offline mid-scan, and the running scan can be cancelled. The scan is
+// went offline mid-scan, and the running scan can be canceled. The scan is
 // held with its file open (scanner.HoldFileHashForTest) for as long as the test
 // acts, until the cancellation ends it; it used to rely on a large file still
 // hashing after a 20 ms sleep, and under load the rename could land before the
@@ -422,7 +422,7 @@ func TestLibraryScanReusesActiveJobAndCanBeCancelled(t *testing.T) {
 }
 
 // The general jobs endpoint cancels a library scan through its ScanJob: the
-// scan stops, and the scan and its shared job both end cancelled with the
+// scan stops, and the scan and its shared job both end canceled with the
 // request time recorded on the shared job.
 func TestJobsEndpointCancelsALibraryScanThroughItsScan(t *testing.T) {
 	app := newTestApplication(t)
@@ -457,7 +457,7 @@ func TestJobsEndpointCancelsALibraryScanThroughItsScan(t *testing.T) {
 	}
 	var accepted sharedJob
 	if err := json.NewDecoder(cancel.Body).Decode(&accepted); err != nil {
-		t.Fatalf("decode cancelled job: %v", err)
+		t.Fatalf("decode canceled job: %v", err)
 	}
 	if accepted.ID != scan.ID || (accepted.Status != "cancelling" && accepted.Status != "cancelled") ||
 		accepted.CancellationRequestedAt == nil {

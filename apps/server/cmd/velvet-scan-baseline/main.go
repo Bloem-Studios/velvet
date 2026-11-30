@@ -6,7 +6,7 @@
 // It runs the real server in-process, drives it through the public HTTP API,
 // and observes it from outside: a read-only database connection, a write
 // counter attached through the database driver, and an optional process
-// shim that counts FFmpeg launches. It changes no server behaviour, and it
+// shim that counts FFmpeg launches. It changes no server behavior, and it
 // never reads customer media: every fixture is generated with FFmpeg.
 //
 // Usage:

@@ -1,7 +1,6 @@
 # Performance
 
-How Velvet measures and improves speed. The rule: find something to measure, make it a number that can
-only go down, then improve it.
+How Velvet measures and improves speed.
 
 ## Journeys
 
@@ -47,19 +46,13 @@ track real user timings.
 Native benchmarks (Android Macrobenchmark, iOS XCTest launch and signpost metrics) need a device or
 simulator and run outside the default CI.
 
-## The loop
+## Improving a step
 
-1. Pick a slow step in a journey, ideally with a recording or a field p75.
-2. Reproduce it with a lab benchmark. Add one if none covers it.
-3. Change the code in pull requests sized for review. Put anything users can see behind a flag.
-4. Ship, then read the journey p75 in Admin → Performance per platform and build.
-5. If it improved, lower the baseline (`--update`). If not, turn the flag off and try again.
-6. Move on to the next slow step in the same journey.
-
-A named person decides on changes users can see, using before-and-after recordings. Roll risky changes out
-to a trusted deployment first.
+Add a lab benchmark for a slow journey step, ship the change behind a flag, then lower the baseline
+only if the field p75 drops.
 
 ## Diagnostics
 
 `VELVET_PPROF=on` exposes Go profiling under `/api/v1/admin/debug/pprof/` to administrators only. Leave it
-off except while investigating.
+off except while investigating; [deployment](../apps/server/docs/deployment.md#performance-journeys-and-startup-diagnostics)
+has the limits and capture commands.

@@ -1,5 +1,5 @@
 // Container healthcheck: GET /healthz on the address Web listens on (HOST, PORT), so binding
-// only the proxy-facing interface (deploy/rc: VELVET_WEB_HOST) keeps the container healthy.
+// only the proxy-facing interface (deploy/compose: VELVET_WEB_HOST) keeps the container healthy.
 // A wildcard or unset HOST listens on loopback too, so that is checked instead.
 //
 //   node src/server/healthcheck.js      exits 0 when healthy, 1 otherwise

@@ -105,7 +105,7 @@ class AccountSyncHttpTransport(scope: OfflineScope, private val api: DefaultApi,
         }
     }
 
-    /** The call runs on the client's dispatcher and this thread only waits. Cancelling
+    /** The call runs on the client's dispatcher and this thread only waits. Canceling
      * [cancellation] or interrupting this thread (a stopped worker, `runInterruptible`)
      * cancels the OkHttp call, whether it is waiting for headers or reading the body,
      * and throws [CancellationException]. */

@@ -198,7 +198,7 @@ describe('LOG_LEVEL', () => {
   });
 
   // The gateway trust mode is a startup notice, visible without raising LOG_LEVEL.
-  it('writes startup notices at the default level, labelled and redacted', async () => {
+  it('writes startup notices at the default level, labeled and redacted', async () => {
     delete process.env.LOG_LEVEL;
     const logger = (await import('../logger.js')).default;
 

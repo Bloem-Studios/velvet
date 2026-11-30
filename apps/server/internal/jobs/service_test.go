@@ -1625,7 +1625,7 @@ func TestServiceAcknowledgesAssistedApplyCancellation(t *testing.T) {
 	job, created, err := service.StartAssistedApply(ctx, library.ID, jobs.StartAssistedApplyParams{
 		PreviewID: "preview-blocked", IdempotencyKey: "assisted-cancel-1", Actor: "cancel-admin"})
 	if err != nil || !created {
-		t.Fatalf("start cancellable assisted job: created=%t, err=%v", created, err)
+		t.Fatalf("start cancelable assisted job: created=%t, err=%v", created, err)
 	}
 	select {
 	case <-repository.started:

@@ -189,7 +189,10 @@ const (
 	migrationScrubberPriority               int64 = 20261124003500
 	migrationDevicePairings                 int64 = 20261128100000
 	migrationPerformerStaysSeen             int64 = 20261129200000
-	currentSchemaVersion                          = migrationPerformerStaysSeen
+	migrationMetadataConnectionSettings     int64 = 20261129210000
+	migrationMetadataSceneCredits           int64 = 20261129210100
+	migrationTimedActionVariants            int64 = 20261129220000
+	currentSchemaVersion                          = migrationTimedActionVariants
 )
 
 const defaultLibraryID = "00000000-0000-4000-8000-000000000001"
@@ -2158,7 +2161,7 @@ var migrations = []migration{
 		// Continue, Favorites, and resume belong to the user-data plugin.
 		// This migration only records that Core has stopped treating the
 		// legacy tables as its source of truth. The runtime handoff exports
-		// any remaining rows, waits for acknowledgement, and then drops the
+		// any remaining rows, waits for acknowledgment, and then drops the
 		// tables. Startup stays up when the plugin is not usable yet.
 		version: migrationUserDataHandoff,
 		name:    "hand off home rails to the user-data extension",
@@ -3150,7 +3153,7 @@ var migrations = []migration{
 	{
 		version: migrationDirectPlayFirstColour,
 		name:    "Direct play first: inspected colour properties",
-		// Colour primaries, transfer, matrix and range let a client probe an
+		// Color primaries, transfer, matrix and range let a client probe an
 		// exact VP9 or AV1 codec string. The shared repair is idempotent, so
 		// this also converges a database that applied an earlier direct-play build.
 		statements: []string{`SELECT 1`},
@@ -3354,7 +3357,7 @@ var migrations = []migration{
 		name:    "Scene metadata discovery runs",
 		// Each scene discovery run's job, from its creation, once its
 		// discovery target is gone, until it ends: while one is
-		// queued, running or cancelling, the scene's frame-grab cover waits
+		// queued, running or canceling, the scene's frame-grab cover waits
 		// for the agent's. A finished, failed or pruned job releases it by
 		// itself. One row per job, so a later run never hides an earlier one.
 		// The runs the scheduler dispatched before this migration, their
@@ -3498,7 +3501,7 @@ var migrations = []migration{
 		// every five seconds per open panel. retry_scheduled records that
 		// retry on the job; a constant default adds it without a table
 		// rewrite. Jobs that ended with the deferral before this column
-		// existed are recognised by the message that path always wrote.
+		// existed are recognized by the message that path always wrote.
 		//
 		// operational_jobs_recent_failures_idx covers the failure count: a
 		// range of completed_at over failed jobs only, with the reason and
@@ -4092,7 +4095,7 @@ var migrations = []migration{
 		// "Seen" on a provider ID move card whose every ID stays:
 		// one row per pair the card showed (the provider ID, its current record
 		// and the proposed one), with a fingerprint of the evidence it showed,
-		// who and when. A review acknowledgement only, never identity evidence:
+		// who and when. A review acknowledgment only, never identity evidence:
 		// the identity check and every decision ignore it. The card leaves the
 		// pending list while the fingerprint matches its evidence.
 		statements: []string{
@@ -4107,6 +4110,36 @@ var migrations = []migration{
 				seen_at VARCHAR(35) NOT NULL,
 				PRIMARY KEY (library_id, namespace, external_id, source_id, destination_id)
 			)`,
+		},
+	},
+	{
+		version: migrationMetadataConnectionSettings,
+		name:    "metadata provider connection settings",
+		// A plugin connection's local-network confirmation and enabled options.
+		statements: []string{`ALTER TABLE metadata_providers ADD COLUMN IF NOT EXISTS connection_settings_json TEXT`},
+	},
+	{
+		version: migrationMetadataSceneCredits,
+		name:    "metadata scene credits",
+		// TMDB and plugin connections with the default fields also accept credits.
+		statements: []string{
+			`UPDATE metadata_providers SET allowed_fields_json='["credits","external_alias","name","overview","performers","poster_path","release_date","studio"]'
+				WHERE provider_key='tmdb' AND allowed_fields_json IN ('["external_alias","name","overview","performers","poster_path","release_date","studio"]','["external_alias","name","overview","poster_path","release_date","studio","performers"]')`,
+			`UPDATE metadata_providers SET allowed_fields_json='["aliases","band_size","birth_date","breast_type","career_end_year","career_start_year","cast_names","code","country","credits","cup_size","death_date","details","director","disambiguation","ethnicity","external_alias","eye_color","gender","hair_color","height_cm","hip_size","marker_set","name","overview","performers","piercings","release_date","studio","tags","tattoos","title","urls","waist_size"]'
+				WHERE provider_key LIKE 'plugin-%' AND allowed_fields_json='["aliases","band_size","birth_date","breast_type","career_end_year","career_start_year","cast_names","code","country","cup_size","death_date","details","director","disambiguation","ethnicity","external_alias","eye_color","gender","hair_color","height_cm","hip_size","marker_set","name","overview","performers","piercings","release_date","studio","tags","tattoos","title","urls","waist_size"]'`,
+		},
+	},
+	{
+		version: migrationTimedActionVariants,
+		name:    "timed action variants",
+		statements: []string{
+			`ALTER TABLE media_timed_action_bindings ADD COLUMN IF NOT EXISTS variant VARCHAR(40) NOT NULL DEFAULT ''`,
+			`ALTER TABLE media_timed_action_bindings ADD COLUMN IF NOT EXISTS label VARCHAR(64) NOT NULL DEFAULT ''`,
+			`ALTER TABLE media_timed_action_bindings ADD COLUMN IF NOT EXISTS is_default BOOLEAN NOT NULL DEFAULT TRUE`,
+			`ALTER TABLE media_timed_action_bindings DROP CONSTRAINT IF EXISTS media_timed_action_bindings_pkey`,
+			`ALTER TABLE media_timed_action_bindings ADD PRIMARY KEY (rendition_id, axis, variant)`,
+			`CREATE UNIQUE INDEX IF NOT EXISTS media_timed_action_bindings_default_idx
+				ON media_timed_action_bindings (rendition_id, axis) WHERE is_default`,
 		},
 	},
 }

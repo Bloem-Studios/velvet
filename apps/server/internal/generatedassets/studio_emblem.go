@@ -29,7 +29,7 @@ import (
 //     source image the logo was made from.
 //   - The first part is clearly taller than the rest, at least
 //     emblemMinHeightRatio times the rest's ink height. A wordmark's first
-//     letter set apart by a space ("A LIST") is as tall as its neighbours and
+//     letter set apart by a space ("A LIST") is as tall as its neighbors and
 //     is not cut; an emblem stands above its lettering.
 //
 // The cut is the first part's ink box, one pixel wider on each side where

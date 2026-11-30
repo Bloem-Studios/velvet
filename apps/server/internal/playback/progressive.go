@@ -26,6 +26,7 @@ type packagePublisher struct {
 	raw, destination string
 	names            map[string]namedPlaybackResource
 	checksums        map[string]string
+	iframes          *iframeIndex
 	published        map[string]string
 	timed            []storage.CreatePlaybackResourceParams
 	last             string
@@ -102,7 +103,8 @@ func newPackagePublisher(service *DeliveryService, work storage.PlaybackSessionW
 	}
 	return &packagePublisher{service: service, repository: repository, session: work.Session, raw: raw,
 		destination: filepath.Join(service.config.PersistentRoot, "playback", work.Session.ID),
-		names:       make(map[string]namedPlaybackResource), checksums: make(map[string]string), published: make(map[string]string)}
+		names:       make(map[string]namedPlaybackResource), checksums: make(map[string]string), iframes: newIFrameIndex(),
+		published: make(map[string]string)}
 }
 
 func (p *packagePublisher) resetUnpublished() {
@@ -112,6 +114,7 @@ func (p *packagePublisher) resetUnpublished() {
 		}
 		p.names = make(map[string]namedPlaybackResource)
 		p.checksums = make(map[string]string)
+		p.iframes = newIFrameIndex()
 		p.last = ""
 		p.held = "" // a retry's identical first playlist is checked again
 		p.timed = nil
@@ -253,7 +256,8 @@ func (p *packagePublisher) publish(ctx context.Context, final bool) error {
 			return err
 		}
 	}
-	resources, err := rewritePlaybackSnapshot(ctx, p.session.ID, snapshot, p.session.Bitrate, p.names, p.checksums, playbackStreamPlan(p.session).ExpectedDurationMS,
+	resources, err := rewritePlaybackSnapshot(ctx, p.session.ID, snapshot, p.session.Bitrate, p.names, p.checksums, p.iframes,
+		playbackStreamPlan(p.session).ExpectedDurationMS,
 		p.session.StartPositionMS)
 	if err != nil {
 		return err

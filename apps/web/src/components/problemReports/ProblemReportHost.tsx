@@ -15,7 +15,7 @@ const ProblemReportDialog = React.lazy(() => import('./ProblemReportDialog'));
  * until then, and the sheet's code loads only on the first open. The sheet belongs to the account
  * signed in when it opened: when that account ends here (sign-out, another account, a re-session,
  * Core refusing it), the sheet closes and its draft, frozen parts and screenshot go with it, and
- * every problem-report query is cancelled and dropped.
+ * every problem-report query is canceled and dropped.
  */
 const ProblemReportHost: React.FC<{ queryClient?: QueryClient }> = ({
   queryClient = appQueryClient,

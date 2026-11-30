@@ -86,7 +86,7 @@ func TestExtensionEventGapRequiresAdminAcknowledgement(t *testing.T) {
 		strings.TrimSuffix(valid, "}") + `,"acknowledgeDiscardedEvents":true}`} {
 		response := call(admin, http.MethodPost, base, body)
 		if response.Code != 400 {
-			t.Fatalf("accepted invalid acknowledgement %q: %d %s", body, response.Code, response.Body.String())
+			t.Fatalf("accepted invalid acknowledgment %q: %d %s", body, response.Code, response.Body.String())
 		}
 	}
 	reader := httpapi.NewTestHandler(t, httpapi.Dependencies{Extensions: registry, Audit: audit,

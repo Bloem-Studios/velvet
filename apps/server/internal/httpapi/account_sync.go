@@ -56,7 +56,7 @@ func principalAccount(principal Principal) string {
 // account than the authenticated principal: a session shared between tabs can
 // switch account before every tab notices. It is a scope check before the
 // provider is invoked; nothing is read, written or kept. An absent
-// expectedAccount keeps the previous behaviour; a present one, even empty, must
+// expectedAccount keeps the previous behavior; a present one, even empty, must
 // name an account.
 func requireExpectedAccount(response http.ResponseWriter, request *http.Request, principal Principal, given *string) bool {
 	if given == nil {

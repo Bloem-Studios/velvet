@@ -20,7 +20,7 @@ const policyRefreshInterval = 250 * time.Millisecond
 type Work uint8
 
 const (
-	// Gate takes no permit: it honours a pause and policy read failures only.
+	// Gate takes no permit: it honors a pause and policy read failures only.
 	Gate Work = iota
 	// Hashing is the scanner's byte pass over a new or changed file.
 	Hashing

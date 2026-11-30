@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // The options addressRateLimit hands express-rate-limit. A caller's
-// keyGenerator and validate never win, whatever order the factory spreads them in; the behaviour
+// keyGenerator and validate never win, whatever order the factory spreads them in; the behavior
 // side (a rotating caller key still answers 429) is in address-rate-limit.test.js.
 
 const passed = [];

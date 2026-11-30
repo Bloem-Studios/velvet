@@ -590,7 +590,12 @@ const VidstackVideoPlayer: React.FC<VidstackVideoPlayerProps> = ({
     };
   }, [projectionVideo, vrProjection, effectiveSource]);
   const mediaSource = inferVidstackSource(effectiveSource);
-  useTimedActionPlugin(projectionVideo, effectiveSource, interactiveDevicesAllowed);
+  const interactive = useTimedActionPlugin(
+    projectionVideo,
+    effectiveSource,
+    interactiveDevicesAllowed,
+    progressSceneId
+  );
 
   useEffect(() => {
     if (canonicalPlayback.failed) setRecoveryFailed(true);
@@ -1407,7 +1412,7 @@ const VidstackVideoPlayer: React.FC<VidstackVideoPlayerProps> = ({
       data-vr-projection={isVRProjectionActive ? 'active' : 'flat'}
       className={`relative overflow-hidden rounded-xl bg-black ${isVRProjectionActive ? 'vr180-projection-active' : projectionScope && projectionScope.repeatX < 1 ? 'vr180-flat-left-eye' : ''} ${className ?? ''}`}
     >
-      <TimedActionStopControl />
+      <TimedActionStopControl interactive={interactive} />
       <MediaPlayer
         ref={mediaPlayerRef}
         src={mediaSource}

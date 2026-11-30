@@ -99,7 +99,7 @@ var (
 )
 
 // ValidateRunRequest trims a run's options and refuses combinations no
-// provider run can honour. Every caller validates through it and maps the
+// provider run can honor. Every caller validates through it and maps the
 // error to its own.
 func ValidateRunRequest(request RunRequest) (RunRequest, error) {
 	request.SearchQuery = strings.TrimSpace(request.SearchQuery)

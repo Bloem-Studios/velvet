@@ -177,7 +177,7 @@ func TestOfflinePlaybackGrantIsBoundToAccountInstallationAndContentAndNeedsADown
 	// and the grant carries the canonical lowercase installation.
 	upper := performJSONRequest(t, fixture.handler, http.MethodPost, grantsPath, grantRequest(strings.ToUpper(grantInstallation)), http.StatusOK)
 	if claims := verifyGrantToken(t, upper["token"].(string), fixture.trusted); claims.Installation != grantInstallation {
-		t.Fatalf("uppercase installation was not canonicalised: %q", claims.Installation)
+		t.Fatalf("uppercase installation was not canonicalized: %q", claims.Installation)
 	}
 
 	// Invalid requests.

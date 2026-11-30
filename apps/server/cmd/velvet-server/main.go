@@ -38,7 +38,7 @@ const usage = `usage:
 
 // runCommand dispatches the binary's arguments and returns its exit status. With no arguments it
 // starts the server through serve, as the image's entrypoint expects. An argument it does not
-// recognise is a usage error (status 2) rather than a second server: the image has no shell, so
+// recognize is a usage error (status 2) rather than a second server: the image has no shell, so
 // asking it anything must never start one by accident.
 func runCommand(arguments []string, stdout, stderr io.Writer, serve func() error) int {
 	var err error
