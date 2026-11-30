@@ -37,7 +37,8 @@ names are `VELVET_SERVER_IMAGE` and `VELVET_WEB_IMAGE` in CT192's `.env`, set by
    `node` on PATH (on develop: `~/projects/toolchains/go1.27.3/bin`). Exit 0 ends with
    `Fixture automatic artwork, clean-install, scan, media delivery, backup, restart,
    unchanged-rescan deduplication, and read-only persistence smoke passed.`
-5. Deploy with the infrastructure repository's Velvet deploy, only after Jim says go; every deploy
+5. Deploy with the infrastructure repository's Velvet deploy (CT192 is a test server: Jim, 2026-11-30, "deploy as needed
+   at will"); every deploy
    starts with `/opt/velvet/backup.sh`. Landing on `bloem` is not a deploy.
 
 ## The overlay images
@@ -103,6 +104,36 @@ one would stop Velvet starting after that merge. So:
 - Upstream tables are never altered by the fork; extra data goes in our own tables keyed by
   upstream IDs.
 - Phase 1 changes no schema at all: `migrations_registry.go` equals the tag's (the schema guard).
+
+Since Phase 3 the fork track exists: `apps/server/internal/bloem/schema/schema.go` (`Migrate`, run by one line in
+`storage.Open` right after upstream's `migrate`). To add a fork step: append `{version: <next integer>, name, statements}`
+to its list, additive SQL on `bloem_` objects only (`CREATE ... IF NOT EXISTS`, new nullable or defaulted columns), never
+edit or reorder an applied step, and add a test next to `schema_test.go`. It runs in one transaction under its own
+advisory lock (`0x626c6f656d6d6967`). An image that finds a newer fork version than it knows only logs a warning, which
+keeps rollbacks working, so a step must never be needed by older code. Velvet's in-app installation backup exports only
+upstream's registered tables; the `bloem_` tables are covered by the host's `pg_dump`.
+
+## What Phase 3 relies on in upstream code (check on every upstream merge)
+
+The admin Now Playing / Play History feature reads and hooks upstream code. After merging a release, check:
+
+- `playback_sessions` columns read by `internal/bloem/activity/store_read.go` (`ListLive`): `id`, `status`,
+  `expires_at`, `created_at`, `owner_subject_digest`, `library_id`, `scene_id`, `intent`, `executor`,
+  `executor_device`, `rendition_width`, `rendition_height`, `bitrate`, `activity_kind`, `activity_position_ms`,
+  `activity_duration_ms`, `activity_occurred_at` (text RFC 3339), plus `scenes.title` and `libraries.name`.
+  `store_read_test.go` creates sessions through upstream storage, so a rename fails there first.
+- The four hook lines in `internal/httpapi/playback.go` (session start in `resolvePlaybackInput`, activity in
+  `recordPlaybackActivity`, owner revoke in `revokePlaybackSession`, policy revoke in `requirePlaybackSessionPolicy`),
+  the route append in `routes.go` and the wiring in `internal/application/application.go`.
+- Private symbols `internal/httpapi/bloem_activity*.go` use: `handler.devicePairing.gatewayPeers`,
+  `isAdministrativePrincipal`, `PrincipalIdentityDigest`, `requireAuthorization`, `writeAuthorizationError`,
+  `GetPlaybackSession` / `RevokePlaybackSession` signatures, `playbackCancellation.Cancel`.
+- Upstream re-generates `internal/problemreports/api_routes.go` and the problem-report schema fixtures from the route
+  table; after a merge run the commands in that test's comment so the five Bloem routes stay listed.
+- Web gateway: `createVelvetServerGatewayRequest` (the `bloemClient` branch), `normalizeRoute`, the `onAccountProfile`
+  hook in `oidc-session-refresh.js`, and `Admin.tsx`'s section list. `make sdk-sync` after merging `openapi.yaml`.
+- Known behaviour to keep in mind: a device token with `server:admin` can read Now Playing and History (upstream's admin
+  predicate).
 
 ## Merge drill 2026-11
 
