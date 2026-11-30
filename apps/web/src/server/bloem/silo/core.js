@@ -1,14 +1,30 @@
 // Bloem: the Silo façade's client for Velvet Core's play log (Phase 3,
-// apps/server/internal/httpapi/bloem_activity_routes.go). Every call carries the gateway's own
-// service token (VELVET_SERVER_GATEWAY_TOKEN, a device token with server:admin), Velvet's API
-// version and a timeout. The token stays in the request header: it is never in a result, an error
-// or a log line. Anything but the answers mapped here is a CoreUnavailableError, which the façade
-// answers with 503 {"error":"service_unavailable"}.
+// apps/server/internal/httpapi/bloem_activity_routes.go) and scene covers (artwork.go, images.go).
+// Every call carries the gateway's own service token (VELVET_SERVER_GATEWAY_TOKEN, a device token
+// with server:admin), Velvet's API version and a timeout, and refuses redirects. The token stays in
+// the request header: it is never in a result, an error or a log line. Anything but the answers
+// mapped here is a CoreUnavailableError, which the façade answers with 503
+// {"error":"service_unavailable"}.
 
 export const CORE_TIMEOUT_MS = 10_000;
 
 const LIVE_PATH = '/api/v1/bloem/admin/activity/live';
 const HISTORY_PATH = '/api/v1/bloem/admin/activity/history';
+
+// Core answers a cover's metadata with the asset's own content route (artwork.go
+// generatedAssetContentURL). Only that exact shape is followed with the service token.
+const CONTENT_PATH =
+  /^\/api\/v1\/libraries\/[A-Za-z0-9_-]{1,128}\/generated-assets\/[A-Za-z0-9_-]{1,128}\/content$/;
+/** Image types a cover is passed on as; anything else (SVG, HTML, …) is refused. */
+export const COVER_TYPES = Object.freeze([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+]);
+/** The largest cover the façade passes on, in bytes. */
+export const COVER_MAX_BYTES = 10 * 1024 * 1024;
 
 /** Core could not answer as expected. Carries only a reason and an HTTP status, never a body. */
 export class CoreUnavailableError extends Error {
@@ -28,7 +44,7 @@ const isNonEmptyString = (value) => typeof value === 'string' && value.trim() !=
 const discard = (response) => response.body?.cancel().catch(() => {});
 
 /**
- * `createCoreClient({ baseUrl, serviceToken, fetchImpl })`: listLive, listHistory and
+ * `createCoreClient({ baseUrl, serviceToken, fetchImpl })`: listLive, listHistory, getCover and
  * stopSession. Without a base URL or token every call rejects with CoreUnavailableError.
  */
 export function createCoreClient({
@@ -42,7 +58,7 @@ export function createCoreClient({
   const token = configured ? serviceToken.trim() : '';
 
   /** One Core request; resolves with the Response, which the caller reads or discards. */
-  async function call(operation, method, path) {
+  async function call(operation, method, path, accept = 'application/json') {
     if (!configured) throw new CoreUnavailableError(operation, { reason: 'not_configured' });
     const signal = AbortSignal.timeout(timeoutMs);
     try {
@@ -51,8 +67,9 @@ export function createCoreClient({
         headers: {
           Authorization: `Bearer ${token}`,
           'Velvet-API-Version': 'v1',
-          Accept: 'application/json',
+          Accept: accept,
         },
+        redirect: 'error',
         signal,
       });
     } catch {
@@ -63,21 +80,25 @@ export function createCoreClient({
   }
 
   /** The JSON object of a 2xx answer; anything else is CoreUnavailableError. */
-  async function readJson(operation, response) {
+  async function readObject(operation, response) {
     if (!response.ok) {
       await discard(response);
       throw new CoreUnavailableError(operation, { status: response.status });
     }
-    let body;
     try {
-      body = await response.json();
+      const body = await response.json();
+      if (body && typeof body === 'object' && !Array.isArray(body)) return body;
     } catch {
-      throw new CoreUnavailableError(operation, { reason: 'bad_body' });
+      // Falls through to bad_body.
     }
-    if (!body || typeof body !== 'object' || !Array.isArray(body.items)) {
-      throw new CoreUnavailableError(operation, { reason: 'bad_body' });
-    }
-    return body;
+    throw new CoreUnavailableError(operation, { reason: 'bad_body' });
+  }
+
+  /** A 2xx JSON object with an `items` array (Core's list answers). */
+  async function readJson(operation, response) {
+    const body = await readObject(operation, response);
+    if (Array.isArray(body.items)) return body;
+    throw new CoreUnavailableError(operation, { reason: 'bad_body' });
   }
 
   /** Core's error code from a JSON error body (`{"error":{"code":…}}`), or null. */
@@ -116,6 +137,59 @@ export function createCoreClient({
         items: body.items,
         nextCursor: isNonEmptyString(body.nextCursor) ? body.nextCursor : null,
       };
+    },
+
+    /**
+     * A scene's cover: `{body, contentType, contentLength}` with the image's byte stream (the
+     * caller reads or cancels it), or null when the scene has no ready cover (Core 404, or no
+     * asset URL yet). Reads the cover's metadata, then the asset content it names, both with the
+     * service token. Content that is not one of COVER_TYPES, or announces more than
+     * COVER_MAX_BYTES, is CoreUnavailableError.
+     */
+    async getCover({ libraryId, sceneId } = {}) {
+      if (!isNonEmptyString(libraryId) || !isNonEmptyString(sceneId)) return null;
+      const operation = 'get cover';
+      const metadataPath =
+        `/api/v1/libraries/${encodeURIComponent(libraryId)}/artwork/scene/` +
+        `${encodeURIComponent(sceneId)}/cover`;
+      const metadata = await call(operation, 'GET', metadataPath);
+      if (metadata.status === 404) {
+        await discard(metadata);
+        return null;
+      }
+      const artwork = await readObject(operation, metadata);
+      if (artwork.url === '' || artwork.url === undefined || artwork.url === null) return null;
+      if (typeof artwork.url !== 'string' || !CONTENT_PATH.test(artwork.url)) {
+        throw new CoreUnavailableError(operation, { reason: 'bad_body' });
+      }
+
+      const content = await call(operation, 'GET', artwork.url, COVER_TYPES.join(', '));
+      if (content.status === 404) {
+        await discard(content);
+        return null;
+      }
+      if (!content.ok || !content.body) {
+        await discard(content);
+        throw new CoreUnavailableError(operation, { status: content.status });
+      }
+      const contentType = (content.headers.get('content-type') ?? '')
+        .split(';', 1)[0]
+        .trim()
+        .toLowerCase();
+      const lengthHeader = content.headers.get('content-length');
+      const contentLength =
+        lengthHeader !== null && /^\d{1,15}$/.test(lengthHeader.trim())
+          ? Number(lengthHeader.trim())
+          : null;
+      if (!COVER_TYPES.includes(contentType)) {
+        await discard(content);
+        throw new CoreUnavailableError(operation, { reason: 'not_an_image' });
+      }
+      if (contentLength !== null && contentLength > COVER_MAX_BYTES) {
+        await discard(content);
+        throw new CoreUnavailableError(operation, { reason: 'too_large' });
+      }
+      return { body: content.body, contentType, contentLength };
     },
 
     /**

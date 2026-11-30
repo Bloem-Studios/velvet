@@ -1,18 +1,27 @@
 // @vitest-environment node
 import crypto from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import http from 'node:http';
-import { once } from 'node:events';
 
-import express from 'express';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CoreUnavailableError, createCoreClient } from '../core.js';
 import { verifyPoster } from '../crypto.js';
-import { createSiloFacadeRouter } from '../router.js';
 import { toSiloSession } from '../sessions.js';
-import { createSiloTokenStore } from '../tokenStore.js';
-import { fakeClock, fakeStore } from './helpers/memoryStore.js';
+import {
+  ADA,
+  CORE,
+  INSTANT,
+  LIVE_FIXTURE as FIXTURE,
+  LIVE_PATH,
+  POSTER_KEY,
+  SECRET_VALUES,
+  SERVICE_TOKEN,
+  closeServers,
+  fakeCore,
+  jsonType,
+  logged,
+  posterToken,
+  startFacade,
+} from './helpers/facade.js';
 
 // Contracts these tests pin:
 // - Silo (bloem-server internal/apiv2): AdminPlaybackSession (admin_sessions.go), the command and
@@ -23,206 +32,13 @@ import { fakeClock, fakeStore } from './helpers/memoryStore.js';
 // - iOS (bloem-admin-apple origin/main Streams/AdminSession.swift, synthesized Decodable).
 // - Neither app decodes the stop or terminate receipt (Android postOnce<Unit>, iOS EmptyResponse).
 
-const FIXTURE = JSON.parse(readFileSync(new URL('./fixtures/velvet-live.json', import.meta.url)));
-const CORE = 'http://core.test';
-const SERVICE_TOKEN = `gateway-service-token-${'s'.repeat(40)}`;
-const PUBLIC_URL = 'https://velvet.example.test';
-const ISSUER = 'https://auth.example.test/application/o/velvet/';
-const POSTER_KEY = crypto.randomBytes(32).toString('base64');
-const ENV = Object.freeze({
-  BLOEM_SILO_TOKEN_KEY: crypto.randomBytes(32).toString('base64'),
-  BLOEM_SILO_POSTER_KEY: POSTER_KEY,
-  BLOEM_SILO_SERVER_ID: '3f2a9d5e-6b1c-4c7e-9a0d-2f4b8c1e7a35',
-});
-const LIVE_PATH = '/api/v1/bloem/admin/activity/live';
-const ADA = FIXTURE.items[0].accountDigest;
 const COMMAND_ID = '3FA85F64-5717-4562-B3FC-2C963F66AFA6';
-const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-// Values the façade must never log (tokens, emails, client addresses).
-const SECRET_VALUES = [SERVICE_TOKEN, 'ada@example.test', '203.0.113.7', '198.51.100.23'];
+afterEach(closeServers);
 
-const fakeOidc = () => ({
-  authority: ISSUER,
-  clientId: 'velvet',
-  clientSecret: 'client-secret',
-  discovery: vi.fn(),
-  buildAuthorizationUrl: vi.fn(),
-  authorizationCodeGrant: vi.fn(),
-  refreshTokenGrant: vi.fn(),
-  fetchUserInfo: vi.fn(),
-  randomNonce: () => 'nonce',
-});
-
-/** Core's play log routes over a fake fetch: live list and stop, with switchable failures. */
-function fakeCore(items = FIXTURE.items) {
-  const state = {
-    live: items.map((item) => ({ ...item })),
-    // 'throw' | 'hang' | a status number | 'html' | null
-    failure: null,
-    calls: [],
-  };
-  const fetchImpl = vi.fn(async (url, init = {}) => {
-    const target = new URL(String(url));
-    const method = init.method ?? 'GET';
-    state.calls.push({
-      method,
-      path: target.pathname,
-      search: target.search,
-      headers: init.headers,
-    });
-    if (state.failure === 'throw') throw new TypeError('fetch failed: connect ECONNREFUSED');
-    if (state.failure === 'hang') {
-      return new Promise((resolve, reject) => {
-        init.signal?.addEventListener('abort', () => reject(init.signal.reason));
-      });
-    }
-    if (typeof state.failure === 'number') {
-      return Response.json(
-        { error: { code: 'internal_error', message: `token ${SERVICE_TOKEN}` } },
-        { status: state.failure }
-      );
-    }
-    if (state.failure === 'html') {
-      return new Response('<html>bad gateway</html>', {
-        status: 200,
-        headers: { 'content-type': 'text/html' },
-      });
-    }
-    if (method === 'GET' && target.pathname === LIVE_PATH) {
-      return Response.json({ items: state.live });
-    }
-    if (method === 'DELETE' && target.pathname.startsWith(`${LIVE_PATH}/`)) {
-      const id = decodeURIComponent(target.pathname.slice(LIVE_PATH.length + 1));
-      const index = state.live.findIndex((item) => item.sessionId === id);
-      if (index < 0) {
-        return Response.json(
-          { error: { code: 'playback_not_found', message: 'The playback session was not found.' } },
-          { status: 404 }
-        );
-      }
-      state.live.splice(index, 1);
-      return new Response(null, { status: 204 });
-    }
-    return Response.json({ error: { code: 'not_found' } }, { status: 404 });
-  });
-  return { state, fetchImpl };
-}
-
-const servers = [];
-afterEach(async () => {
-  await Promise.all(
-    servers.splice(0).map(
-      (server) =>
-        new Promise((resolve) => {
-          server.closeAllConnections();
-          server.close(resolve);
-        })
-    )
-  );
-});
-
-async function start({ items, coreOptions = {}, ...overrides } = {}) {
-  const clock = fakeClock();
-  const store = fakeStore(clock);
-  const core = fakeCore(items);
-  const logger = { notice: vi.fn(), warn: vi.fn(), error: vi.fn(), info: vi.fn() };
-  const limited = [];
-  const app = express();
-  app.use(
-    createSiloFacadeRouter({
-      env: ENV,
-      store,
-      oidc: fakeOidc(),
-      logger,
-      rateLimiter: (req, res, next) => {
-        limited.push(`${req.method} ${req.path}`);
-        next();
-      },
-      publicUrl: PUBLIC_URL,
-      core: createCoreClient({
-        baseUrl: `${CORE}/`,
-        serviceToken: SERVICE_TOKEN,
-        fetchImpl: core.fetchImpl,
-        ...coreOptions,
-      }),
-      now: clock.now,
-      ...overrides,
-    })
-  );
-  app.use((req, res) => res.status(299).type('text/plain').send('velvet'));
-  const server = http.createServer(app);
-  servers.push(server);
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  const { port } = server.address();
-
-  const request = (method, path, { headers = {}, body } = {}) =>
-    new Promise((resolve, reject) => {
-      const payload =
-        body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body);
-      const req = http.request(
-        {
-          host: '127.0.0.1',
-          port,
-          method,
-          path,
-          // One connection per request: a 401 that leaves a body unread closes its socket.
-          agent: false,
-          headers: {
-            ...(payload === undefined ? {} : { 'content-type': 'application/json' }),
-            ...headers,
-          },
-        },
-        (res) => {
-          const chunks = [];
-          res.on('data', (chunk) => chunks.push(chunk));
-          res.on('end', () => {
-            const text = Buffer.concat(chunks).toString('utf8');
-            let json;
-            try {
-              json = JSON.parse(text);
-            } catch {
-              json = undefined;
-            }
-            resolve({ status: res.statusCode, headers: res.headers, text, json });
-          });
-        }
-      );
-      req.on('error', reject);
-      if (payload !== undefined) req.write(payload);
-      req.end();
-    });
-
-  const tokens = createSiloTokenStore({
-    store,
-    tokenKey: ENV.BLOEM_SILO_TOKEN_KEY,
-    now: clock.now,
-  });
-  const issued = await tokens.issueTokens(
-    {
-      subject: 'ak-sub-1',
-      issuer: ISSUER,
-      accountDigest: ADA,
-      displayName: 'Ada Admin',
-      email: 'ada@example.test',
-      username: 'ada',
-    },
-    'ak-refresh-1'
-  );
-  const auth = { authorization: `Bearer ${issued.accessToken}` };
-  const as = (method, path, options = {}) =>
-    request(method, path, { ...options, headers: { ...auth, ...options.headers } });
-  return { request, as, auth, clock, core, logger, limited };
-}
-
-/** Everything the façade logged, as one string. */
-const logged = (logger) =>
-  JSON.stringify(
-    Object.values(logger).flatMap((fn) =>
-      typeof fn === 'function' && fn.mock ? fn.mock.calls : []
-    )
-  );
+/** The façade with Core's live list holding `items` (the live fixture by default). */
+const start = ({ items, ...options } = {}) =>
+  startFacade({ ...(items ? { fake: { live: items } } : {}), ...options });
 
 const rowsById = (res) => Object.fromEntries(res.json.items.map((row) => [row.session_id, row]));
 
@@ -296,9 +112,6 @@ const ANDROID_STRING_OPTIONAL = [
   'routing_network_provider',
 ];
 
-const jsonType = (value) =>
-  value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
-
 function assertAndroidDecodes(row) {
   for (const [key, type] of Object.entries(ANDROID_REQUIRED)) {
     expect(Object.hasOwn(row, key), `${row.session_id}: ${key} present`).toBe(true);
@@ -365,7 +178,6 @@ function assertIosDecodes(row) {
   }
 }
 
-const posterToken = (url) => url.slice('/api/bloem/silo/poster/'.length);
 const posterExp = (url) =>
   Number(Buffer.from(posterToken(url).split('.')[0], 'base64url').toString('utf8').split('|')[2]);
 

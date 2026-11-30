@@ -10,7 +10,9 @@ import {
   registerAuthRoutes,
   sendError,
 } from './authRoutes.js';
-import { createPosterUrl, registerSessionRoutes } from './sessions.js';
+import { registerHistoryRoutes } from './history.js';
+import { createPosterUrl, registerPosterRoute } from './posters.js';
+import { registerSessionRoutes } from './sessions.js';
 import { SiloTokenStoreError, createSiloTokenStore } from './tokenStore.js';
 
 // Bloem: the Silo admin façade, so the Bloem Admin apps can add Velvet as a server. One router,
@@ -19,8 +21,10 @@ import { SiloTokenStoreError, createSiloTokenStore } from './tokenStore.js';
 //   Velvet-Device-Class (the web SDK) or the web session cookie stays Velvet's (Core's component
 //   health behind the browser gateway).
 // - /api/v2/*: Silo's paths; anything the façade does not serve is 404 {"error":"not_found"}.
-//   Admin sessions read and stop Velvet's play log through Core (sessions.js, core.js).
-// - /api/bloem/silo/*: the façade's Authentik callback (and Task 4's posters).
+//   Admin sessions and playback history read (and stop) Velvet's play log through Core
+//   (sessions.js, history.js, core.js).
+// - /api/bloem/silo/*: the façade's Authentik callback and the signed, unauthenticated poster
+//   links on session cards (posters.js).
 // Without BLOEM_SILO_TOKEN_KEY, BLOEM_SILO_POSTER_KEY (both 32 bytes, base64) and
 // BLOEM_SILO_SERVER_ID (a UUID), or without OIDC and PUBLIC_URL, the façade is off: /api/v2/* and
 // /api/bloem/silo/* answer 404 and /api/v1/health stays Velvet's.
@@ -151,8 +155,8 @@ const errorHandler = (logger) => (error, req, res, next) => {
  * The façade router. `store` is the gateway's redisClient (setIfAbsent is required), `oidc` the
  * gateway's openid-client object, `rateLimiter` its apiRateLimiter, `scope` the web sign-in's
  * configured OIDC scopes. `coreBaseUrl` and `fetchImpl` reach Core for the account-profile push;
- * `core` is the Core client holding the gateway's service token (core.js), for the admin sessions
- * (without one they answer 503).
+ * `core` is the Core client holding the gateway's service token (core.js), for the admin sessions,
+ * history and posters (without one they answer 503).
  */
 export function createSiloFacadeRouter({
   env = process.env,
@@ -241,15 +245,22 @@ export function createSiloFacadeRouter({
     });
   });
 
+  const clock = now ?? Date.now;
   registerSessionRoutes(router, {
     core,
     requireSiloAdmin,
     rateLimiter,
-    posterUrl: createPosterUrl({ posterKey: env.BLOEM_SILO_POSTER_KEY, now: now ?? Date.now }),
-    now: now ?? Date.now,
+    posterUrl: createPosterUrl({ posterKey: env.BLOEM_SILO_POSTER_KEY, now: clock }),
+    now: clock,
   });
-
-  // Task 4 registers the history and poster routes here, before the catch-alls below.
+  registerHistoryRoutes(router, { core, requireSiloAdmin, rateLimiter, now: clock });
+  registerPosterRoute(router, {
+    core,
+    rateLimiter,
+    posterKey: env.BLOEM_SILO_POSTER_KEY,
+    now: clock,
+    logger,
+  });
 
   router.use(['/api/v2', '/api/bloem/silo'], rateLimiter, notFound);
   router.use(errorHandler(logger));
