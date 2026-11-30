@@ -392,7 +392,9 @@ func (database *Database) reconcileTimedActionBindingKeyTx(ctx context.Context, 
 			variant,label,is_default)
 			SELECT ?,?,?,?,?,?,?,?,?,'','',NOT EXISTS (SELECT 1 FROM media_timed_action_bindings d
 				WHERE d.rendition_id=? AND d.axis=? AND d.is_default)
-			WHERE (SELECT COUNT(*) FROM media_timed_action_bindings c WHERE c.rendition_id=?) < ?
+			WHERE ((SELECT COUNT(*) FROM media_timed_action_bindings c WHERE c.rendition_id=?) < ?
+				AND (SELECT COUNT(*) FROM media_timed_action_bindings c
+					WHERE c.rendition_id=? AND c.axis=?) < ?)
 				OR EXISTS (SELECT 1 FROM media_timed_action_bindings c
 					WHERE c.rendition_id=? AND c.axis=? AND c.variant='')
 			ON CONFLICT (rendition_id,axis,variant) DO UPDATE SET
@@ -401,7 +403,8 @@ func (database *Database) reconcileTimedActionBindingKeyTx(ctx context.Context, 
 			WHERE media_timed_action_bindings.association_method <> 'manual'`
 		if _, err := tx.ExecContext(ctx, database.bind(statement), renditions[0], script.assetID, script.axis,
 			0, "sidecar", 1.0, true, formatTime(now), formatTime(now), renditions[0], script.axis,
-			renditions[0], MaxRenditionTimedActions, renditions[0], script.axis); err != nil {
+			renditions[0], MaxRenditionTimedActions, renditions[0], script.axis, MaxTimedActionVariants,
+			renditions[0], script.axis); err != nil {
 			return fmt.Errorf("bind timed-action sidecar: %w", err)
 		}
 	}
