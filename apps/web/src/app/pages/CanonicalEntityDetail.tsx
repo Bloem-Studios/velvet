@@ -51,6 +51,7 @@ import { useFavorites } from '../../hooks/useFavorites';
 import { useSettings } from '../context/SettingsProvider';
 import { canonicalVideoFilter } from '../../utils/canonicalVideoFilter';
 import { librariesQueryOptions, resolveLibraryId } from '../../platform/velvet/librarySelection';
+import { useSceneNoun } from '../../bloem/movieNoun';
 
 interface CanonicalEntityDetailProps {
   kind: Extract<CatalogEntityKind, 'performer' | 'studio'>;
@@ -223,6 +224,7 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
   const libraryId =
     entityQuery.data?.entity.libraryId ?? (canonicalIdentity ? '' : legacyLibraryId);
   const clientPolicy = useScopedClientPolicy(libraryId);
+  const sceneNoun = useSceneNoun(libraryId); // Bloem: "Movies" in a movie library
   const canonicalID = entityQuery.data?.entity.id;
   const sceneEntityID = canonicalID ?? resolvedID;
   useEffect(() => {
@@ -499,7 +501,7 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
   const profileTabs =
     kind === 'studio'
       ? [
-          { section: 'scenes' as const, label: t`Scenes` },
+          { section: 'scenes' as const, label: sceneNoun.Other },
           ...(clientPolicy.galleriesAllowed && showGalleries
             ? [{ section: 'galleries' as const, label: t`Galleries` }]
             : []),
@@ -508,7 +510,7 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
             : []),
         ]
       : [
-          { section: 'scenes' as const, label: t`Scenes` },
+          { section: 'scenes' as const, label: sceneNoun.Other },
           ...(clientPolicy.galleriesAllowed && showGalleries
             ? [{ section: 'galleries' as const, label: t`Galleries` }]
             : []),
@@ -661,7 +663,11 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
                   )}
                 {(kind === 'performer' || mobileStudio) && (
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-pearl-400">
-                    <span>{plural(sceneTotal, { one: '# scene', other: '# scenes' })}</span>
+                    <span>
+                      {sceneNoun.isMovies
+                        ? plural(sceneTotal, { one: '# movie', other: '# movies' })
+                        : plural(sceneTotal, { one: '# scene', other: '# scenes' })}
+                    </span>
                     {(performerProfile || isMobile) && (
                       <button
                         id={`${profileTabsId}-about-button`}
@@ -686,7 +692,11 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
                 )}
                 {kind === 'studio' && !mobileStudio && (
                   <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-pearl-400">
-                    <span>{plural(sceneTotal, { one: '# scene', other: '# scenes' })}</span>
+                    <span>
+                      {sceneNoun.isMovies
+                        ? plural(sceneTotal, { one: '# movie', other: '# movies' })
+                        : plural(sceneTotal, { one: '# scene', other: '# scenes' })}
+                    </span>
                     {graph.childCount > 0 && (
                       <>
                         <span className="text-pearl-600" aria-hidden="true">
@@ -774,10 +784,14 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
                                   kind === 'performer'
                                     ? result.queued === 0
                                       ? t`This performer's metadata refresh is already queued.`
-                                      : t`Queued ${result.queued} metadata refreshes for this performer and their scenes.`
+                                      : sceneNoun.isMovies
+                                        ? t`Queued ${result.queued} metadata refreshes for this performer and their movies.`
+                                        : t`Queued ${result.queued} metadata refreshes for this performer and their scenes.`
                                     : result.queued === 0
                                       ? t`This studio's metadata refresh is already queued.`
-                                      : t`Queued ${result.queued} metadata refreshes for this studio and its scenes.`
+                                      : sceneNoun.isMovies
+                                        ? t`Queued ${result.queued} metadata refreshes for this studio and its movies.`
+                                        : t`Queued ${result.queued} metadata refreshes for this studio and its scenes.`
                                 );
                               })
                               .catch((error: unknown) => {
@@ -1009,7 +1023,7 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
                 to="/studio/$id"
                 params={{ id: studio.id }}
                 search={{}}
-                aria-label={`${studio.name}, ${studio.sceneCount} ${t`Scenes`}`}
+                aria-label={`${studio.name}, ${studio.sceneCount} ${sceneNoun.Other}`}
                 className="group min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
               >
                 <div className="flex aspect-video items-center justify-center overflow-hidden rounded-md border border-noir-700 bg-noir-900 p-3 transition-colors group-hover:border-noir-600">
@@ -1037,7 +1051,7 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
                   <bdi>{studio.name}</bdi>
                 </h3>
                 <p className="mt-1 text-xs text-pearl-500">
-                  {studio.sceneCount} {t`Scenes`}
+                  {studio.sceneCount} {sceneNoun.Other}
                 </p>
               </Link>
             ))}
@@ -1135,13 +1149,15 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
         aria-labelledby={sectionTabs ? `${profileTabsId}-scenes-tab` : 'related-scenes-heading'}
       >
         <h2 id="related-scenes-heading" className={sectionHeadingClass}>
-          {t`Scenes`} <span className="font-normal text-pearl-500">({sceneTotal})</span>
+          {sceneNoun.Other} <span className="font-normal text-pearl-500">({sceneTotal})</span>
         </h2>
         {scenesQuery.isPending ? (
           <p className="mt-5 text-sm text-pearl-500">{t`Loading…`}</p>
         ) : scenesQuery.isError && scenes.length === 0 ? (
           <div className="mt-5 text-sm text-pearl-400">
-            <p role="alert">{t`Scenes could not be loaded.`}</p>
+            <p role="alert">
+              {sceneNoun.isMovies ? t`Movies could not be loaded.` : t`Scenes could not be loaded.`}
+            </p>
             <button
               type="button"
               onClick={() => void scenesQuery.refetch()}
@@ -1179,7 +1195,11 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
             )}
           </>
         ) : (
-          <p className="mt-4 text-sm text-pearl-500">{t`No related scenes are available.`}</p>
+          <p className="mt-4 text-sm text-pearl-500">
+            {sceneNoun.isMovies
+              ? t`No related movies are available.`
+              : t`No related scenes are available.`}
+          </p>
         )}
       </section>
     </article>

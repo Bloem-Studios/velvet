@@ -5,6 +5,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 
 import { useSessionAuth } from '../context/SessionAuthProvider';
+import { useSceneNoun } from '../../bloem/movieNoun';
 import { hasAdminAccess } from '../../platform/admin/access';
 import type {
   CatalogDiscoveryRequest,
@@ -58,6 +59,7 @@ const kindLabel = (kind: DiscoveryKind): string => {
 const Search: React.FC = () => {
   const route = useCatalogBrowseRoute(parseCatalogSearchRouteSearch);
   const { libraryId, libraries, setSearch } = route;
+  const sceneNoun = useSceneNoun(libraryId); // Bloem: "Movies" in a movie library
   const { user } = useSessionAuth();
   const isAdmin = hasAdminAccess(user);
   const availableKinds = useMemo(
@@ -330,7 +332,8 @@ const Search: React.FC = () => {
             aria-pressed={activeKind === kind}
             className={`min-h-[40px] rounded-md px-3 text-sm ${activeKind === kind ? 'bg-crimson-600 text-white' : 'text-pearl-400 hover:bg-noir-800'}`}
           >
-            {kindLabel(kind)} <span aria-hidden="true">{counts[kind] ?? 0}</span>
+            {kind === 'scene' ? sceneNoun.Other : kindLabel(kind)}{' '}
+            <span aria-hidden="true">{counts[kind] ?? 0}</span>
           </button>
         ))}
       </nav>
@@ -392,7 +395,9 @@ const Search: React.FC = () => {
 
       {isAdmin && statistics.data && (
         <aside className="mt-5 border-y border-noir-700 py-3 text-xs text-pearl-500">
-          {t`${statistics.data.scenes} scenes · ${statistics.data.editions} editions · ${statistics.data.renditions} renditions · ${statistics.data.blobs} unique blobs · ${statistics.data.availableLocations} available locations`}
+          {sceneNoun.isMovies
+            ? t`${statistics.data.scenes} movies · ${statistics.data.editions} editions · ${statistics.data.renditions} renditions · ${statistics.data.blobs} unique blobs · ${statistics.data.availableLocations} available locations`
+            : t`${statistics.data.scenes} scenes · ${statistics.data.editions} editions · ${statistics.data.renditions} renditions · ${statistics.data.blobs} unique blobs · ${statistics.data.availableLocations} available locations`}
         </aside>
       )}
       {isAdmin && statistics.isError && (
@@ -433,7 +438,7 @@ const Search: React.FC = () => {
                 )}
               </div>
               <span className="text-xs uppercase tracking-wide text-pearl-500">
-                {kindLabel(item.kind)}
+                {item.kind === 'scene' ? sceneNoun.Other : kindLabel(item.kind)}
               </span>
             </>
           );

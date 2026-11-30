@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ClockIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { fetchTrendingSearchTags, type TrendingSearchTag } from '../searchClient';
 import { t } from '@lingui/core/macro';
+import { useSceneNoun } from '../../../bloem/movieNoun';
 
 interface SearchEmptyStateProps {
   recentSearches: string[];
@@ -17,6 +18,7 @@ const SearchEmptyState: React.FC<SearchEmptyStateProps> = ({
   onClearRecent,
 }) => {
   const [trendingTags, setTrendingTags] = useState<TrendingSearchTag[]>([]);
+  const sceneNoun = useSceneNoun(); // Bloem: "Movies" in a movie library
 
   useEffect(() => {
     const controller = new AbortController();
@@ -95,7 +97,9 @@ const SearchEmptyState: React.FC<SearchEmptyStateProps> = ({
       {/* Fully empty — no recent searches and no trending tags yet */}
       {recentSearches.length === 0 && trendingTags.length === 0 && (
         <p className="text-sm text-pearl-500 text-center py-6">
-          {t`Search for scenes, performers, studios, or tags to get started.`}
+          {sceneNoun.isMovies
+            ? t`Search for movies, performers, studios, or tags to get started.`
+            : t`Search for scenes, performers, studios, or tags to get started.`}
         </p>
       )}
     </div>

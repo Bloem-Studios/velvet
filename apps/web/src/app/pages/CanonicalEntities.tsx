@@ -35,6 +35,7 @@ import { contentCategoryParameter } from '../../utils/contentCategory';
 import { hasAdminAccess } from '../../platform/admin/access';
 import { queryKeys } from '../../platform/query/keys';
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll';
+import { useSceneNoun } from '../../bloem/movieNoun';
 import {
   isDirectoryCursorExpired,
   restartDirectoryWalk,
@@ -175,6 +176,7 @@ const CanonicalEntities: React.FC<CanonicalEntitiesProps> = ({ kind, featured = 
   // The raw URL search, exactly as the browser holds it, for Save search.
   const rawSearch = useSearch({ strict: false }) as Record<string, unknown>;
   const { libraryId, libraries } = route;
+  const sceneNoun = useSceneNoun(libraryId); // Bloem: "Movies" in a movie library
   const { query, letter, sort, direction, parentMode } = route.search;
   const { user } = useSessionAuth();
   const { vrFilter, contentCategory } = useSettings();
@@ -523,7 +525,11 @@ const CanonicalEntities: React.FC<CanonicalEntitiesProps> = ({ kind, featured = 
               >
                 <option value="name">{t`Name`}</option>
                 <option value="created_at">{t`Date added`}</option>
-                {kind !== 'tag' && <option value="sceneCount">{t`Scene count`}</option>}
+                {kind !== 'tag' && (
+                  <option value="sceneCount">
+                    {sceneNoun.isMovies ? t`Movie count` : t`Scene count`}
+                  </option>
+                )}
                 {kind === 'performer' && <option value="birth_date">{t`Birth date`}</option>}
                 {kind !== 'tag' && <option value="random">{t`Random`}</option>}
               </select>
@@ -724,7 +730,9 @@ const CanonicalEntities: React.FC<CanonicalEntitiesProps> = ({ kind, featured = 
                             className="text-xs text-pearl-400"
                           />
                           <span className="rounded bg-noir-950/60 px-1.5 py-0.5 font-mono text-xs text-pearl-400">
-                            {plural(entity.sceneCount, { one: '# scene', other: '# scenes' })}
+                            {sceneNoun.isMovies
+                              ? plural(entity.sceneCount, { one: '# movie', other: '# movies' })
+                              : plural(entity.sceneCount, { one: '# scene', other: '# scenes' })}
                           </span>
                         </EntityLink>
                       ) : (
@@ -788,7 +796,9 @@ const CanonicalEntities: React.FC<CanonicalEntitiesProps> = ({ kind, featured = 
                             </div>
                             <AlsoKnownAs alias={entity.matchedAlias} />
                             <p className="mt-1 text-xs text-pearl-500">
-                              {plural(entity.sceneCount, { one: '# scene', other: '# scenes' })}
+                              {sceneNoun.isMovies
+                                ? plural(entity.sceneCount, { one: '# movie', other: '# movies' })
+                                : plural(entity.sceneCount, { one: '# scene', other: '# scenes' })}
                             </p>
                             {kind !== 'performer' && entity.description && (
                               <p className="mt-1 line-clamp-2 text-xs text-pearl-500">

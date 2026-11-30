@@ -7,6 +7,7 @@ import { useAppScrollSurface } from '../context/AppScrollSurfaceContext';
 import { useSessionHistory } from '../../hooks/useSessionHistory';
 import { useFavorites } from '../../hooks/useFavorites';
 import { onlyInLibrary, useCurrentLibraryScope } from '../../bloem/libraryScope';
+import { movieFavoritesEmptyText, useSceneNoun } from '../../bloem/movieNoun';
 import SceneCard from '../../components/SceneCard';
 import PerformerAvatar from '../../components/PerformerAvatar';
 import StudioAvatar from '../../components/StudioAvatar';
@@ -159,6 +160,7 @@ const Favorites: React.FC = () => {
   const { favorites, isLoading: loading } = useFavorites();
   // Bloem: favorite scenes of the current library only (Favorites are account-wide in Core).
   const libraryScope = useCurrentLibraryScope({ enabled: favorites.scenes.length > 0 });
+  const sceneNoun = useSceneNoun(); // Bloem: "Movies" in a movie library
   const scrollSurface = useAppScrollSurface();
   const reducedMotion = useReducedMotion();
   const { summaries, loading: historyLoading } = useHistorySceneSummaries(history);
@@ -365,7 +367,11 @@ const Favorites: React.FC = () => {
 
         {totalSavedItems > 0 && (
           <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <FavoritesStatCard icon={FilmIcon} label="Scenes" value={sortedFavorites.scenes.length} />
+            <FavoritesStatCard
+              icon={FilmIcon}
+              label={sceneNoun.Other}
+              value={sortedFavorites.scenes.length}
+            />
             <FavoritesStatCard
               icon={UserIcon}
               label="Performers"
@@ -396,7 +402,7 @@ const Favorites: React.FC = () => {
                 },
                 {
                   key: 'scenes',
-                  label: tabLabel('scenes'),
+                  label: sceneNoun.Other,
                   icon: FilmIcon,
                   count: sortedFavorites.scenes.length,
                 },
@@ -502,7 +508,7 @@ const Favorites: React.FC = () => {
           <div>
             {activeTab !== 'all' && (
               <div className="mb-6 flex items-center justify-between text-sm text-pearl-400">
-                <span className="text-pearl-400">{t`Viewing: ${tabLabel(activeTab)}`}</span>
+                <span className="text-pearl-400">{t`Viewing: ${activeTab === 'scenes' ? sceneNoun.Other : tabLabel(activeTab)}`}</span>
                 <span className="text-xs text-pearl-500">
                   {t`Page`} {currentPage} {t`of`} {Math.max(1, totalPages)}
                 </span>
@@ -515,7 +521,7 @@ const Favorites: React.FC = () => {
                 {/* Scenes */}
                 {sortedFavorites.scenes.length > 0 && (
                   <div className="mb-8">
-                    <h3 className="mb-4 font-display text-2xl text-pearl-50">{t`Scenes`}</h3>
+                    <h3 className="mb-4 font-display text-2xl text-pearl-50">{sceneNoun.Other}</h3>
                     <div className={getSceneGridClasses()}>
                       {sortedFavorites.scenes.map((scene) => (
                         <SceneCard key={scene.id} scene={scene} />
@@ -553,7 +559,7 @@ const Favorites: React.FC = () => {
                               <div className="text-xs text-pearl-400">
                                 {performer.sceneCount && performer.sceneCount > 0 && (
                                   <span>
-                                    {performer.sceneCount} {t`scenes`}
+                                    {performer.sceneCount} {sceneNoun.other}
                                   </span>
                                 )}
                               </div>
@@ -594,7 +600,7 @@ const Favorites: React.FC = () => {
                               <div className="text-xs text-pearl-400">
                                 {studio.sceneCount && studio.sceneCount > 0 && (
                                   <span>
-                                    {studio.sceneCount} {t`scenes`}
+                                    {studio.sceneCount} {sceneNoun.other}
                                   </span>
                                 )}
                               </div>
@@ -641,7 +647,9 @@ const Favorites: React.FC = () => {
                 );
 
                 if (!currentItems || currentItems.length === 0) {
-                  const empty = emptyTabText(activeTab);
+                  const empty =
+                    (sceneNoun.isMovies && movieFavoritesEmptyText(activeTab)) ||
+                    emptyTabText(activeTab);
                   return (
                     <div className="rounded-lg border border-noir-700 bg-noir-850 px-6 py-12 text-center">
                       <div className="mb-2 text-lg font-medium text-pearl-100">{empty.title}</div>
@@ -688,7 +696,7 @@ const Favorites: React.FC = () => {
                                 <div className="text-xs text-pearl-400">
                                   {performer.sceneCount && performer.sceneCount > 0 && (
                                     <span>
-                                      {performer.sceneCount} {t`scenes`}
+                                      {performer.sceneCount} {sceneNoun.other}
                                     </span>
                                   )}
                                 </div>
@@ -735,7 +743,7 @@ const Favorites: React.FC = () => {
                                 <div className="text-xs text-pearl-400">
                                   {studio.sceneCount && studio.sceneCount > 0 && (
                                     <span>
-                                      {studio.sceneCount} {t`scenes`}
+                                      {studio.sceneCount} {sceneNoun.other}
                                     </span>
                                   )}
                                 </div>

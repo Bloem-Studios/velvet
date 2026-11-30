@@ -5,6 +5,7 @@ import SearchSectionHeader from './SearchSectionHeader';
 import { getSearchNavigationIntent, normalizeSearchResult } from '../searchContracts';
 
 import { t } from '@lingui/core/macro';
+import { useSceneNoun } from '../../../bloem/movieNoun';
 
 interface PerformerResult {
   id: string;
@@ -29,6 +30,7 @@ const PerformerResultsList: React.FC<PerformerResultsListProps> = ({
   onSelect,
 }) => {
   const navigate = useNavigate();
+  const sceneNoun = useSceneNoun(); // Bloem: "Movies" in a movie library
 
   if (performers.length === 0) return null;
 
@@ -76,7 +78,7 @@ const PerformerResultsList: React.FC<PerformerResultsListProps> = ({
               </div>
               {performer.sceneCount !== undefined && (
                 <div className="text-xs text-pearl-500">
-                  {performer.sceneCount} {t`scenes`}
+                  {performer.sceneCount} {sceneNoun.other}
                 </div>
               )}
             </div>

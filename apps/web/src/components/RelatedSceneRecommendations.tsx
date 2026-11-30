@@ -7,6 +7,7 @@ import { applyRecommendationFeedback } from '../modules/user-data/recommendation
 import { queryKeys } from '../platform/query/keys';
 import { useQuery } from '@tanstack/react-query';
 import { t } from '@lingui/core/macro';
+import { useSceneNoun } from '../bloem/movieNoun';
 import { listRelatedScenes, recommendationReason } from '../platform/velvet/recommendationsSdk';
 import CanonicalSceneCard from './CanonicalSceneCard';
 
@@ -21,6 +22,7 @@ function RelatedSceneRecommendations({
   imagesAllowed: boolean;
 }) {
   const feedback = useRecommendationFeedback();
+  const sceneNoun = useSceneNoun(libraryId); // Bloem: "Movies" in a movie library
   const { excludedEntities } = useSettings();
   const query = useQuery({
     queryKey: queryKeys.relatedScenes(libraryId, sceneId),
@@ -39,8 +41,13 @@ function RelatedSceneRecommendations({
     feedback.items
   );
   return (
-    <section aria-label={t`Related scenes`} className="pt-2">
-      <h2 className="text-xl font-semibold text-pearl-50 sm:text-2xl">{t`Related scenes`}</h2>
+    <section
+      aria-label={sceneNoun.isMovies ? t`Related movies` : t`Related scenes`}
+      className="pt-2"
+    >
+      <h2 className="text-xl font-semibold text-pearl-50 sm:text-2xl">
+        {sceneNoun.isMovies ? t`Related movies` : t`Related scenes`}
+      </h2>
       <RecommendationFeedbackStatus feedback={feedback} />
       {query.isPending ? (
         <p role="status" className="mt-4 text-sm text-pearl-400">{t`Loading…`}</p>

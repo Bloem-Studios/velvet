@@ -3,7 +3,7 @@ import React from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import SearchSectionHeader from './SearchSectionHeader';
 import { getSearchNavigationIntent, normalizeSearchResult } from '../searchContracts';
-import { t } from '@lingui/core/macro';
+import { useSceneNoun } from '../../../bloem/movieNoun';
 
 interface SceneResult {
   id: string;
@@ -37,12 +37,13 @@ const SceneResultsList: React.FC<SceneResultsListProps> = ({
   onSelect,
 }) => {
   const navigate = useNavigate();
+  const sceneNoun = useSceneNoun(); // Bloem: "Movies" in a movie library
 
   if (scenes.length === 0) return null;
 
   return (
     <div>
-      <SearchSectionHeader title={t`Scenes`} compact />
+      <SearchSectionHeader title={sceneNoun.Other} compact />
       {scenes.map((scene, i) => {
         const globalIndex = baseIndex + i;
         const isSelected = selectedIndex === globalIndex;
