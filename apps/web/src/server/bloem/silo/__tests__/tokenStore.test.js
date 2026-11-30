@@ -411,3 +411,28 @@ describe('poster signatures', () => {
     expect(() => signPoster({ sceneId, libraryId, exp: 'soon' }, POSTER_KEY)).toThrow();
   });
 });
+
+describe('hardening', () => {
+  it('refuses a store without setIfAbsent (keyValueStore by mistake)', () => {
+    const clock = fakeClock();
+    const { setIfAbsent: _omit, ...withoutClaim } = fakeStore(clock);
+    expect(() => createSiloTokenStore({ store: withoutClaim, tokenKey: TOKEN_KEY, now: clock.now })).toThrow(
+      /setIfAbsent/
+    );
+  });
+
+  it('refuses a malformed key even if it would decode to 32 bytes', () => {
+    const clock = fakeClock();
+    const garbled = `${TOKEN_KEY.slice(0, 10)}!!${TOKEN_KEY.slice(10)}`;
+    expect(() => createSiloTokenStore({ store: fakeStore(clock), tokenKey: garbled, now: clock.now })).toThrow();
+  });
+
+  it('treats a failed strict read of the revocation marker as revoked', async () => {
+    const { store, tokens } = setup();
+    const issued = await tokens.issueTokens(identity, AK_REFRESH);
+    store.getStrict = async () => {
+      throw new Error('Redis is not connected');
+    };
+    expect(await tokens.verifyAccessToken(issued.accessToken)).toBeNull();
+  });
+});

@@ -55,7 +55,10 @@ const pickIdentity = (identity) => {
 };
 
 export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }) {
-  if (!store) throw new TypeError('createSiloTokenStore needs a store');
+  if (!store || typeof store.setIfAbsent !== 'function') {
+    // redisClient, not keyValueStore: single use rests on an atomic set-if-absent.
+    throw new TypeError('createSiloTokenStore needs a store with setIfAbsent');
+  }
   assertKey(tokenKey, 'token key');
 
   const keys = {
@@ -121,10 +124,18 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
   /** The live, unrevoked family record, or null. */
   async function readFamily(familyId) {
     if (!isNonEmptyString(familyId)) return null;
-    const [family, revoked] = await Promise.all([
-      store.get(keys.family(familyId)),
-      store.get(keys.familyRevoked(familyId)),
-    ]);
+    // The revocation marker is read strictly where the store can: a failed read must not pass for "not revoked".
+    let family, revoked;
+    try {
+      [family, revoked] = await Promise.all([
+        store.get(keys.family(familyId)),
+        typeof store.getStrict === 'function'
+          ? store.getStrict(keys.familyRevoked(familyId))
+          : store.get(keys.familyRevoked(familyId)),
+      ]);
+    } catch {
+      return null;
+    }
     if (revoked || !family || family.revoked || !family.identity) return null;
     return family;
   }

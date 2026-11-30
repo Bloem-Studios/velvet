@@ -10,7 +10,9 @@ const KEY_BYTES = 32;
 
 /** Decodes a base64 (or base64url) key and insists on 32 bytes, so a misconfigured env fails loudly. */
 function decodeKey(keyB64, name = 'key') {
-  const key = typeof keyB64 === 'string' ? Buffer.from(keyB64, 'base64') : Buffer.alloc(0);
+  // Strict alphabet: Buffer.from(…, 'base64') silently skips stray characters.
+  const wellFormed = typeof keyB64 === 'string' && /^[A-Za-z0-9+/_-]{42,43}={0,2}$/.test(keyB64);
+  const key = wellFormed ? Buffer.from(keyB64, 'base64') : Buffer.alloc(0);
   if (key.length !== KEY_BYTES) {
     throw new Error(`Bloem Silo ${name} must be ${KEY_BYTES} bytes of base64`);
   }
