@@ -10,12 +10,15 @@ import {
 import { useCollectionsAvailability } from '../app/context/CollectionsProvider';
 import MobileMoreSheet from './MobileMoreSheet';
 import ScenesNavLabel from '../bloem/ScenesNavLabel';
+import { useCurrentLibraryNavTab } from '../bloem/libraryNavItems';
 
 import { t } from '@lingui/core/macro';
 
 const MobileTabBar: React.FC = () => {
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
+  // Bloem: with two or more libraries the Scenes tab is the current library's, named after it.
+  const libraryTab = useCurrentLibraryNavTab();
 
   // Close sheet on route change
   useEffect(() => {
@@ -81,9 +84,11 @@ const MobileTabBar: React.FC = () => {
           </Link>
 
           {/* Scenes */}
-          <Link to="/scenes" className={tabClass(isActive('/scenes'))}>
+          <Link to="/scenes" search={libraryTab?.search} className={tabClass(isActive('/scenes'))}>
             <FilmIcon className="h-5 w-5" />
-            <span className="text-xs font-medium leading-tight"><ScenesNavLabel /></span>
+            <span className="max-w-[5rem] truncate text-xs font-medium leading-tight">
+              {libraryTab ? libraryTab.label : <ScenesNavLabel />}
+            </span>
           </Link>
 
           {/* Search */}

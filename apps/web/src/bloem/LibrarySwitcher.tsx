@@ -5,19 +5,10 @@ import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
 import { t } from '@lingui/core/macro';
 
 import { useLibrarySelection } from '../platform/velvet/librarySelection';
-import { switchCurrentLibrary } from './currentLibrary';
+import { switchCurrentLibrary, urlLibrary } from './currentLibrary';
 
 // Bloem: the header's library switcher, styled like VideoTypeDropdown. It lists the libraries
 // in API order and shows only when there are two or more.
-
-// Admin uses `library` for the library being administered (its picker and review links), not
-// the one being browsed, so on /admin and below the address never names the browsing library.
-const isAdminPath = (pathname: string): boolean =>
-  pathname === '/admin' || pathname.startsWith('/admin/');
-
-/** The browsing library the address names, or '' when it names none. */
-const urlLibrary = (pathname: string, search: Record<string, unknown>): string =>
-  !isAdminPath(pathname) && typeof search.library === 'string' ? search.library : '';
 
 interface LibrarySwitcherProps {
   /** Icon only, for the narrow mobile header. */

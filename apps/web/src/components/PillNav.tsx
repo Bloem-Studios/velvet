@@ -15,6 +15,7 @@ import { useAppLocale } from '../i18n/LinguiAppProvider';
 import { useCollectionsAvailability } from '../app/context/CollectionsProvider';
 import { t } from '@lingui/core/macro';
 import ScenesNavLabel from '../bloem/ScenesNavLabel';
+import { useLibraryNavItems } from '../bloem/libraryNavItems';
 
 type NavigationPath =
   | '/'
@@ -27,11 +28,14 @@ type NavigationPath =
   | '/favorites';
 
 interface NavItem {
+  key?: string; // Bloem: several items share /scenes, one per library
   path: NavigationPath;
   label: React.ReactNode;
   exact?: boolean;
   Icon: React.FC<{ className?: string }>;
   matchPaths?: string[]; // additional paths that count as "active"
+  search?: { library: string }; // Bloem: a library tab's library
+  active?: boolean; // Bloem: a library tab knows itself whether it is active
 }
 
 interface PillNavProps {
@@ -44,11 +48,15 @@ const PillNav: React.FC<PillNavProps> = ({ compactSearchOpen = false }) => {
   const moreRef = useRef<HTMLDetailsElement>(null);
 
   const { available: showCollection } = useCollectionsAvailability();
+  // Bloem: one tab per library in place of Scenes, when there are two or more.
+  const libraryItems = useLibraryNavItems();
 
   const navItems = useMemo<NavItem[]>(() => {
     const items: NavItem[] = [
       { path: '/', label: t`Home`, exact: true, Icon: HomeIcon },
-      { path: '/scenes', label: <ScenesNavLabel />, Icon: FilmIcon },
+      ...(libraryItems ?? [
+        { path: '/scenes' as const, label: <ScenesNavLabel />, Icon: FilmIcon },
+      ]),
       { path: '/performers', label: t`Performers`, Icon: UserGroupIcon },
       { path: '/studios', label: t`Studios`, Icon: BuildingOffice2Icon },
       {
@@ -75,9 +83,10 @@ const PillNav: React.FC<PillNavProps> = ({ compactSearchOpen = false }) => {
     }
 
     return items;
-  }, [locale, showCollection]); // eslint-disable-line react-hooks/exhaustive-deps -- locale refreshes Lingui macro output.
+  }, [locale, showCollection, libraryItems]); // eslint-disable-line react-hooks/exhaustive-deps -- locale refreshes Lingui macro output.
 
   const isActive = (item: NavItem) => {
+    if (item.active !== undefined) return item.active;
     if (item.exact) return location.pathname === item.path;
     if (item.matchPaths) {
       return item.matchPaths.some((p) => location.pathname.startsWith(p));
@@ -112,15 +121,18 @@ const PillNav: React.FC<PillNavProps> = ({ compactSearchOpen = false }) => {
     };
   }, []);
 
-  const primaryItemCount = compactSearchOpen ? 2 : 3;
+  // Bloem: library tabs are always primary; what follows them moves to More instead.
+  const primaryItemCount =
+    (compactSearchOpen ? 2 : 3) + (libraryItems ? libraryItems.length - 1 : 0);
   const primaryItems = navItems.slice(0, primaryItemCount);
   const secondaryItems = navItems.slice(primaryItemCount);
   const secondaryActive = secondaryItems.some(isActive);
 
   const renderLink = (item: NavItem, menu = false) => (
     <Link
-      key={item.path}
+      key={item.key ?? item.path}
       to={item.path}
+      search={item.search}
       className={`flex min-h-[36px] items-center gap-1.5 whitespace-nowrap border-b-2 text-[13px] font-medium transition-colors duration-150 ${
         menu ? 'w-full px-3 py-2' : 'px-3 py-1.5'
       } ${

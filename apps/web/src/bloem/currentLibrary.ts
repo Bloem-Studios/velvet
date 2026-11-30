@@ -67,6 +67,15 @@ export const reloadCurrentLibraryFromStorage = (): void => {
 export const useCurrentLibraryId = (): string | null =>
   useSyncExternalStore(subscribeCurrentLibrary, getCurrentLibraryId, getCurrentLibraryId);
 
+// Admin uses `library` for the library being administered (its picker and review links), not
+// the one being browsed, so on /admin and below the address never names the browsing library.
+const isAdminPath = (pathname: string): boolean =>
+  pathname === '/admin' || pathname.startsWith('/admin/');
+
+/** The browsing library the address names, or '' when it names none. */
+export const urlLibrary = (pathname: string, search: Record<string, unknown>): string =>
+  !isAdminPath(pathname) && typeof search.library === 'string' ? search.library : '';
+
 /**
  * Reads whose key does not name a library but whose fetch asks getDefaultLibraryId: the older
  * browse lists (scenes, performers, studios, tags). Reads that name their library in the key
