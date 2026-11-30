@@ -93,7 +93,7 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
   // As upstream's scene page: a movie held by the mini player hands its live position back, and
   // the page player takes over from it.
   const miniPlayerHandoff = useSceneMiniPlayerHandoff(
-    scene && selected
+    scene && selected && sceneId === scene.id
       ? {
           sceneId: scene.id,
           libraryId: scene.library.id,
