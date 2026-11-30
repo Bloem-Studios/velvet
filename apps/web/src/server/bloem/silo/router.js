@@ -32,7 +32,33 @@ const OIDC_FUNCTIONS = [
   'randomNonce',
 ];
 
+// Authentik's discovery document is reused this long; a failed discovery is never kept.
+export const DISCOVERY_TTL_MS = 60 * 60 * 1000;
+
 const passThrough = (req, res, next) => next();
+
+/**
+ * Cached Authentik discovery (openid-client's Configuration), shared by start, callback and
+ * refresh. Concurrent callers share one lookup; a rejected lookup is dropped so the next call
+ * tries again.
+ */
+export function createCachedDiscovery(oidc, { now = Date.now, ttlMs = DISCOVERY_TTL_MS } = {}) {
+  let cached = null;
+  return () => {
+    if (cached && now() - cached.at < ttlMs) return cached.promise;
+    const entry = {
+      at: now(),
+      promise: Promise.resolve().then(() =>
+        oidc.discovery(new URL(oidc.authority), oidc.clientId, oidc.clientSecret)
+      ),
+    };
+    cached = entry;
+    entry.promise.catch(() => {
+      if (cached === entry) cached = null;
+    });
+    return entry.promise;
+  };
+}
 const notFound = (req, res) => sendError(res, 404, 'not_found');
 
 /** Velvet's version from a package.json, or 'unknown'. */
@@ -105,8 +131,8 @@ const errorHandler = (logger) => (error, req, res, next) => {
 
 /**
  * The façade router. `store` is the gateway's redisClient (setIfAbsent is required), `oidc` the
- * gateway's openid-client object, `rateLimiter` its apiRateLimiter. `coreBaseUrl` and `fetchImpl`
- * reach Core for the account-profile push.
+ * gateway's openid-client object, `rateLimiter` its apiRateLimiter, `scope` the web sign-in's
+ * configured OIDC scopes. `coreBaseUrl` and `fetchImpl` reach Core for the account-profile push.
  */
 export function createSiloFacadeRouter({
   env = process.env,
@@ -120,6 +146,7 @@ export function createSiloFacadeRouter({
   coreBaseUrl,
   fetchImpl,
   sessionCookieName,
+  scope,
   now,
 }) {
   const router = Router();
@@ -172,12 +199,14 @@ export function createSiloFacadeRouter({
   registerAuthRoutes(router, {
     tokens,
     oidc,
+    discover: createCachedDiscovery(oidc),
     logger,
     rateLimiter,
     publicUrl,
     serverId,
     coreBaseUrl,
     fetchImpl,
+    scope,
   });
 
   // getAdminServerStatus: the apps' administrator probe. Velvet has no restart state.

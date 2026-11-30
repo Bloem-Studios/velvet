@@ -6,7 +6,8 @@ import { once } from 'node:events';
 import express from 'express';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { pkceS256 } from '../crypto.js';
+import { applyGatewayTrust, gatewayTrustFromEnv } from '../../../client-address.js';
+import { pkceS256, sha256b64url } from '../crypto.js';
 import { velvetAccountDigest } from '../identity.js';
 import { createSiloFacadeRouter } from '../router.js';
 import { fakeClock, fakeStore } from './helpers/memoryStore.js';
@@ -29,6 +30,11 @@ const CALLBACK = `${PUBLIC_URL}/api/bloem/silo/oauth/callback`;
 const SERVER_ID = '3f2a9d5e-6b1c-4c7e-9a0d-2f4b8c1e7a35';
 const ISSUER = 'https://auth.example.test/application/o/velvet/';
 const STARTED_AT = Date.UTC(2026, 10, 30, 8, 0, 0, 5);
+const BINDER_COOKIE = 'bloem_silo_oauth_binder';
+// The web sign-in's default scopes (oidc-session-settings.js).
+const WEB_SCOPE = 'openid profile email groups';
+// The test client connects from 127.0.0.1: listed, it is the trusted proxy.
+const TRUSTED_PEER = Object.freeze({ VELVET_WEB_TRUSTED_PROXIES: '127.0.0.1' });
 const ENV = Object.freeze({
   BLOEM_SILO_TOKEN_KEY: crypto.randomBytes(32).toString('base64'),
   BLOEM_SILO_POSTER_KEY: crypto.randomBytes(32).toString('base64'),
@@ -110,7 +116,7 @@ afterEach(async () => {
   );
 });
 
-async function start(overrides = {}) {
+async function start({ trustEnv = TRUSTED_PEER, ...overrides } = {}) {
   const clock = fakeClock();
   const store = overrides.store ?? fakeStore(clock);
   const oidc = 'oidc' in overrides ? overrides.oidc : fakeOidc();
@@ -118,8 +124,8 @@ async function start(overrides = {}) {
   const logger = { notice: vi.fn(), warn: vi.fn(), error: vi.fn(), info: vi.fn() };
   const limited = [];
   const app = express();
-  // Production uses applyGatewayTrust; here the forwarded proto and Host name the origin.
-  app.set('trust proxy', true);
+  // The gateway's own trust policy: forwarded proto and host count only from a trusted peer.
+  applyGatewayTrust(app, gatewayTrustFromEnv(trustEnv));
   app.use(
     createSiloFacadeRouter({
       env: ENV,
@@ -136,6 +142,7 @@ async function start(overrides = {}) {
       coreBaseUrl: 'http://core.test',
       fetchImpl,
       sessionCookieName: 'velvet.sid',
+      scope: WEB_SCOPE,
       now: clock.now,
       ...overrides,
     })
@@ -185,7 +192,9 @@ async function start(overrides = {}) {
       req.end();
     });
 
-  return { request, clock, store, oidc, fetchImpl, logger, limited };
+  // Binder cookies by Authentik state, as the browser that started each flow holds them.
+  const binders = new Map();
+  return { request, clock, store, oidc, fetchImpl, logger, limited, binders };
 }
 
 const newVerifier = () => crypto.randomBytes(32).toString('base64url');
@@ -206,15 +215,36 @@ async function beginSignIn(ctx) {
   const res = await ctx.request('GET', startQuery({ challenge: pkceS256(verifier), appState }));
   expect(res.status).toBe(302);
   const authorize = new URL(res.headers.location);
-  return { verifier, appState, authorize, state: authorize.searchParams.get('state') };
+  const state = authorize.searchParams.get('state');
+  const setCookie = [res.headers['set-cookie'] ?? []]
+    .flat()
+    .find((line) => line.startsWith(`${BINDER_COOKIE}=`));
+  const binder = setCookie?.split(';')[0].slice(BINDER_COOKIE.length + 1);
+  if (binder) ctx.binders.set(state, binder);
+  return { verifier, appState, authorize, state, setCookie, binder };
 }
 
-/** Authentik's redirect back to the façade; returns the app redirect. */
-async function callback(ctx, state, extra = {}) {
+/**
+ * Authentik's redirect back to the façade, from the browser holding the flow's binder (or the
+ * `cookie` value given; null sends none). Returns the response.
+ */
+async function callback(ctx, state, extra = {}, { cookie = ctx.binders.get(state) } = {}) {
   const query = new URLSearchParams({ code: 'ak-code', state, iss: ISSUER, ...extra });
-  const res = await ctx.request('GET', `/api/bloem/silo/oauth/callback?${query}`);
-  return res;
+  return ctx.request('GET', `/api/bloem/silo/oauth/callback?${query}`, {
+    headers: cookie ? { cookie: `theme=dark; ${BINDER_COOKIE}=${cookie}` } : {},
+  });
 }
+
+/** Whether a response clears the binder cookie. */
+const clearsBinder = (res) =>
+  [res.headers['set-cookie'] ?? []]
+    .flat()
+    .some(
+      (line) =>
+        line.startsWith(`${BINDER_COOKIE}=;`) &&
+        /Path=\/api\/bloem\/silo\/oauth\/callback/.test(line) &&
+        /Expires=Thu, 01 Jan 1970/.test(line)
+    );
 
 const appRedirect = (res) => {
   expect(res.status).toBe(302);
@@ -354,10 +384,87 @@ describe('Silo façade: native start', () => {
       'https://auth.example.test/application/o/authorize/'
     );
     expect(location.searchParams.get('redirect_uri')).toBe(CALLBACK);
-    expect(location.searchParams.get('scope')).toBe('openid profile email offline_access');
+    // The web's configured scopes (where Authentik releases the admin role) plus offline_access.
+    expect(location.searchParams.get('scope')).toBe('openid profile email groups offline_access');
     expect(location.searchParams.get('state')).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(location.searchParams.get('nonce')).toBeTruthy();
+    // PKCE on the Authentik leg too.
+    expect(location.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(location.searchParams.get('code_challenge_method')).toBe('S256');
     expect([...ctx.store.data.keys()].filter((key) => key.includes(':flow:'))).toHaveLength(1);
+
+    // The browser-binding cookie, scoped to the façade callback for the flow's life.
+    const binderCookie = [res.headers['set-cookie']]
+      .flat()
+      .find((line) => line.startsWith(`${BINDER_COOKIE}=`));
+    expect(binderCookie).toBeTruthy();
+    const attributes = binderCookie.split(';').map((part) => part.trim());
+    expect(attributes[0]).toMatch(new RegExp(`^${BINDER_COOKIE}=[A-Za-z0-9_-]{43}$`));
+    expect(attributes).toEqual(
+      expect.arrayContaining([
+        'Max-Age=600',
+        'Path=/api/bloem/silo/oauth/callback',
+        'HttpOnly',
+        'Secure',
+        'SameSite=Lax',
+      ])
+    );
+    // Only its hash is stored.
+    const binder = attributes[0].slice(BINDER_COOKIE.length + 1);
+    const raw = ctx.store
+      .rawValues()
+      .map(([key, value]) => key + value)
+      .join('\n');
+    expect(raw).not.toContain(binder);
+    expect(raw).toContain(sha256b64url(binder));
+  });
+
+  it('requests exactly the web scopes plus offline_access, once each', async () => {
+    const ctx = await start({ scope: 'openid  profile email groups offline_access openid' });
+    const res = await ctx.request(
+      'GET',
+      startQuery({ challenge: pkceS256(newVerifier()), appState: newAppState() })
+    );
+    expect(new URL(res.headers.location).searchParams.get('scope')).toBe(
+      'openid profile email groups offline_access'
+    );
+  });
+
+  it('ignores forwarded headers from an untrusted peer in the origin check', async () => {
+    // No trusted proxy: X-Forwarded-Proto and X-Forwarded-Host from the peer do not count.
+    const ctx = await start({ trustEnv: {} });
+    const path = startQuery({ challenge: pkceS256(newVerifier()), appState: newAppState() });
+    for (const headers of [
+      { 'x-forwarded-proto': 'https' },
+      { host: 'evil.example.test', 'x-forwarded-host': PUBLIC_HOST, 'x-forwarded-proto': 'https' },
+    ]) {
+      const res = await ctx.request('GET', path, { headers });
+      expect(res.status).toBe(400);
+      expect(res.headers['content-type']).toMatch(/^text\/plain/);
+      expect(res.headers.location).toBeUndefined();
+    }
+    // From the trusted proxy, its forwarded host and proto name the origin.
+    const trusted = await start();
+    const ok = await trusted.request('GET', path, {
+      headers: { host: '10.0.0.5:3000', 'x-forwarded-host': PUBLIC_HOST },
+    });
+    expect(ok.status).toBe(302);
+  });
+
+  it('reuses Authentik discovery, and looks again after a failure', async () => {
+    const ctx = await start();
+    await signIn(ctx).then(({ tokens }) =>
+      ctx.request('POST', '/api/v2/auth/refresh', { body: { refresh_token: tokens.refresh_token } })
+    );
+    expect(ctx.oidc.discovery).toHaveBeenCalledTimes(1);
+
+    const failing = await start();
+    failing.oidc.discovery.mockRejectedValueOnce(new Error('unreachable'));
+    const path = () => startQuery({ challenge: pkceS256(newVerifier()), appState: newAppState() });
+    expect(appRedirect(await failing.request('GET', path())).get('error')).toBe('login_failed');
+    const retried = await failing.request('GET', path());
+    expect(new URL(retried.headers.location).origin).toBe('https://auth.example.test');
+    expect(failing.oidc.discovery).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -380,6 +487,12 @@ describe('Silo façade: Authentik callback', () => {
       expectedState: begun.state,
       expectedNonce: begun.authorize.searchParams.get('nonce'),
     });
+    // The grant gets the verifier of the authorize request's PKCE challenge.
+    expect(pkceS256(grant.checks.pkceCodeVerifier)).toBe(
+      begun.authorize.searchParams.get('code_challenge')
+    );
+    // The binder serves this one callback.
+    expect(clearsBinder(res)).toBe(true);
     expect(ctx.oidc.calls.userinfo).toEqual([
       { accessToken: 'ak-access-1', expectedSubject: 'ak-sub-1' },
     ]);
@@ -391,6 +504,57 @@ describe('Silo façade: Authentik callback', () => {
     expect(replay.headers.location).toBeUndefined();
     // So is an unknown state.
     expect((await callback(ctx, 'x'.repeat(43))).status).toBe(400);
+  });
+
+  it('test_callback_without_binder_cookie_gets_no_redirect', async () => {
+    const ctx = await start();
+    const begun = await beginSignIn(ctx);
+    const res = await callback(ctx, begun.state, {}, { cookie: null });
+    expect(res.status).toBe(400);
+    expect(res.headers['content-type']).toMatch(/^text\/plain/);
+    expect(res.headers.location).toBeUndefined();
+    expect(res.text).not.toContain(begun.appState);
+    expect(clearsBinder(res)).toBe(true);
+    // Nothing reached Authentik, and no completion code exists.
+    expect(ctx.oidc.authorizationCodeGrant).not.toHaveBeenCalled();
+    expect([...ctx.store.data.keys()].filter((key) => key.includes(':code:'))).toEqual([]);
+    // The flow is spent: the right browser cannot use it afterwards either.
+    expect((await callback(ctx, begun.state)).status).toBe(400);
+
+    // Authentik's error answer is no exception: still no redirect without the binder.
+    const declined = await beginSignIn(ctx);
+    const declinedRes = await callback(
+      ctx,
+      declined.state,
+      { error: 'access_denied' },
+      {
+        cookie: null,
+      }
+    );
+    expect(declinedRes.status).toBe(400);
+    expect(declinedRes.headers.location).toBeUndefined();
+  });
+
+  it('test_callback_with_wrong_binder_400', async () => {
+    const ctx = await start();
+    // The attacker's start and the victim's browser: each holds only its own binder.
+    const attacker = await beginSignIn(ctx);
+    const victim = await beginSignIn(ctx);
+    const res = await callback(ctx, attacker.state, {}, { cookie: victim.binder });
+    expect(res.status).toBe(400);
+    expect(res.headers['content-type']).toMatch(/^text\/plain/);
+    expect(res.headers.location).toBeUndefined();
+    expect(clearsBinder(res)).toBe(true);
+    expect(ctx.oidc.authorizationCodeGrant).not.toHaveBeenCalled();
+    // A forged value of the right shape fails too.
+    const other = await beginSignIn(ctx);
+    const forged = await callback(ctx, other.state, {}, { cookie: 'A'.repeat(43) });
+    expect(forged.status).toBe(400);
+    expect(forged.headers.location).toBeUndefined();
+    // The victim's own flow still works in the victim's browser.
+    expect(appRedirect(await callback(ctx, victim.state)).get('code')).toMatch(
+      /^[A-Za-z0-9_-]{43}$/
+    );
   });
 
   it('test_callback_non_admin_redirects_with_access_denied', async () => {
@@ -409,10 +573,7 @@ describe('Silo façade: Authentik callback', () => {
     // Authentik's own refusal (the person declined) reaches the app as access_denied too.
     const declined = await beginSignIn(ctx);
     const declinedParams = appRedirect(
-      await ctx.request(
-        'GET',
-        `/api/bloem/silo/oauth/callback?${new URLSearchParams({ error: 'access_denied', state: declined.state })}`
-      )
+      await callback(ctx, declined.state, { error: 'access_denied' })
     );
     expect(declinedParams.get('error')).toBe('access_denied');
     expect(declinedParams.get('state')).toBe(declined.appState);
@@ -625,6 +786,32 @@ describe('Silo façade: completion, refresh, logout', () => {
         })
       ).status
     ).toBe(401);
+  });
+
+  it('logs a failed revoke after a failed re-check at error level, without secrets', async () => {
+    const clock = fakeClock();
+    const working = fakeStore(clock);
+    const store = { ...working, set: vi.fn(working.set) };
+    const ctx = await start({ store, now: clock.now });
+    const { tokens } = await signIn(ctx);
+    ctx.oidc.state.userinfo = { ...ADMIN, roles: [] };
+    store.set.mockResolvedValue(false);
+    const res = await ctx.request('POST', '/api/v2/auth/refresh', {
+      body: { refresh_token: tokens.refresh_token },
+    });
+    expect(res.status).toBe(401);
+    expect(ctx.logger.error).toHaveBeenCalledWith(expect.stringContaining('could not be revoked'), {
+      reason: 'write_failed',
+    });
+    const logged = JSON.stringify([ctx.logger.error.mock.calls, ctx.logger.warn.mock.calls]);
+    for (const secret of [
+      tokens.refresh_token,
+      tokens.access_token,
+      'ak-refresh-1',
+      'ak-access-2',
+    ]) {
+      expect(logged).not.toContain(secret);
+    }
   });
 
   it('test_logout_revokes', async () => {

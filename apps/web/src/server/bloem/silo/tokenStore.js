@@ -142,14 +142,35 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
 
   return {
     // `nonce` is the OIDC nonce of the flow's Authentik request (not a secret: it comes back in
-    // the ID token); the flow id itself is the Authentik `state`.
-    async createFlow({ codeChallenge, appState, nonce = null }) {
+    // the ID token); the flow id itself is the Authentik `state`. `binderHash` is the SHA-256 of
+    // the browser-binding cookie the start set (the callback must present it), and
+    // `authentikCodeVerifier` the PKCE verifier of the Authentik leg, stored sealed.
+    async createFlow({
+      codeChallenge,
+      appState,
+      nonce = null,
+      binderHash = null,
+      authentikCodeVerifier = null,
+    }) {
       if (!isNonEmptyString(codeChallenge) || !isNonEmptyString(appState)) {
         throw new TypeError('createFlow needs codeChallenge and appState');
       }
       const flowId = randomToken();
       const expiresAt = nowMs() + FLOW_TTL_SECONDS * 1000;
-      await put(keys.flow(flowId), { codeChallenge, appState, nonce, expiresAt }, FLOW_TTL_SECONDS);
+      await put(
+        keys.flow(flowId),
+        {
+          codeChallenge,
+          appState,
+          nonce,
+          binderHash,
+          authentikCodeVerifierSealed: isNonEmptyString(authentikCodeVerifier)
+            ? sealSecret(authentikCodeVerifier, tokenKey)
+            : null,
+          expiresAt,
+        },
+        FLOW_TTL_SECONDS
+      );
       return flowId;
     },
 
@@ -159,10 +180,17 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
       if (!isLive(record)) return null;
       if (!(await claim(keys.flowTaken(flowId), 1, secondsLeft(record.expiresAt)))) return null;
       await drop(keys.flow(flowId));
+      const authentikCodeVerifier = record.authentikCodeVerifierSealed
+        ? tryOpen(record.authentikCodeVerifierSealed)
+        : null;
+      // A sealed verifier that no longer opens leaves a flow its callback cannot finish.
+      if (record.authentikCodeVerifierSealed && !authentikCodeVerifier) return null;
       return {
         codeChallenge: record.codeChallenge,
         appState: record.appState,
         ...(isNonEmptyString(record.nonce) ? { nonce: record.nonce } : {}),
+        ...(isNonEmptyString(record.binderHash) ? { binderHash: record.binderHash } : {}),
+        ...(authentikCodeVerifier ? { authentikCodeVerifier } : {}),
       };
     },
 

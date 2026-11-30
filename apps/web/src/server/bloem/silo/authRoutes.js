@@ -1,8 +1,11 @@
 import express from 'express';
+import { calculatePKCECodeChallenge, randomPKCECodeVerifier } from 'openid-client';
 
 import { hasVelvetAdministratorClaim } from '../../../platform/admin/adminAccessClaims.js';
 import { pushAccountProfile } from '../accountProfile.js';
+import { randomToken, safeEqual, sha256b64url } from './crypto.js';
 import { velvetAccountDigest } from './identity.js';
+import { FLOW_TTL_SECONDS } from './tokenStore.js';
 
 // Bloem: Silo's native OAuth/PKCE sign-in, run in front of Authentik, for the Bloem Admin apps.
 // Contract: bloem-server internal/apiv2/oauth_handshakes.go (startNativeOAuthLogin),
@@ -10,9 +13,11 @@ import { velvetAccountDigest } from './identity.js';
 // (completeOAuthLogin, logout) and auth_sessions.go (listAuthProviders, refreshSession).
 //
 // 1. The app opens NATIVE_START_PATH with an S256 code_challenge and its app_state. The façade keeps
-//    a single-use flow (10 min) whose id is the Authentik `state`, and sends the browser to
-//    Authentik with its own callback and `offline_access`.
-// 2. Authentik returns to FACADE_CALLBACK_PATH. The façade takes the flow, exchanges the code,
+//    a single-use flow (10 min) whose id is the Authentik `state`, sets the browser-binding cookie
+//    (its hash is in the flow, as Silo's binder) and sends the browser to Authentik with its own
+//    callback, the web's scopes plus `offline_access`, a nonce and PKCE.
+// 2. Authentik returns to FACADE_CALLBACK_PATH. The façade takes the flow, requires the binder
+//    cookie of the browser that started it (else a plain-text 400, no redirect), exchanges the code,
 //    reads UserInfo and requires the web's administrator role. It answers the app redirect
 //    org.siloserver.silo:/auth/callback with a single-use 60 s completion code bound to the app's
 //    challenge, or with error=access_denied|login_failed. Every app redirect carries state, server
@@ -26,7 +31,27 @@ export const SERVER_NAME = 'Velvet';
 export const NATIVE_START_PATH = '/api/v2/auth/oauth/1/native/start';
 export const FACADE_CALLBACK_PATH = '/api/bloem/silo/oauth/callback';
 export const APP_REDIRECT_URI = 'org.siloserver.silo:/auth/callback';
-export const AUTHENTIK_SCOPES = 'openid profile email offline_access';
+// The browser-binding cookie (Silo's binder): set by the native start, required by the callback.
+export const BINDER_COOKIE = 'bloem_silo_oauth_binder';
+const BINDER_COOKIE_OPTIONS = Object.freeze({
+  httpOnly: true,
+  secure: true,
+  sameSite: 'lax',
+  path: FACADE_CALLBACK_PATH,
+});
+const DEFAULT_WEB_SCOPE = 'openid profile email';
+
+/**
+ * The façade's Authentik scopes: the web sign-in's configured scopes (oidc-session-settings.js,
+ * `groups` by default, under which Authentik releases the "Velvet: roles" admin role) plus
+ * offline_access, which the façade's re-checks need. Deduplicated, in order.
+ */
+export const facadeScope = (webScope = DEFAULT_WEB_SCOPE) => {
+  const names = String(webScope || DEFAULT_WEB_SCOPE)
+    .split(/\s+/)
+    .filter(Boolean);
+  return [...new Set([...names, 'offline_access'])].join(' ');
+};
 
 // auth.ValidCodeChallenge: 43 characters of unpadded base64url (SHA-256).
 const CODE_CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
@@ -64,6 +89,16 @@ const noStore = (res) => {
 
 // Handshake failures are plain text, as Silo's http.Error answers them.
 const plainBadRequest = (res, message) => res.status(400).type('text/plain').send(message);
+
+/** One cookie's value from a Cookie header, or null. */
+const cookieValue = (header, name) => {
+  if (typeof header !== 'string') return null;
+  for (const part of header.split(';')) {
+    const at = part.indexOf('=');
+    if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
+  }
+  return null;
+};
 
 /** The façade bearer token of a request, or null. Only façade-shaped values are looked up. */
 export const bearerToken = (req) => {
@@ -150,12 +185,26 @@ const reasonOf = (error) =>
  */
 export function registerAuthRoutes(
   router,
-  { tokens, oidc, logger, rateLimiter, publicUrl, serverId, coreBaseUrl, fetchImpl }
+  {
+    tokens,
+    oidc,
+    discover,
+    logger,
+    rateLimiter,
+    publicUrl,
+    serverId,
+    coreBaseUrl,
+    fetchImpl,
+    scope,
+  }
 ) {
   const publicBase = publicUrl.replace(/\/+$/, '');
   const publicOrigin = new URL(publicBase).origin;
   const callbackUri = `${publicBase}${FACADE_CALLBACK_PATH}`;
   const jsonBody = express.json({ limit: '16kb' });
+  const authentikScope = facadeScope(scope);
+  const pkceVerifier = oidc.randomPKCECodeVerifier ?? randomPKCECodeVerifier;
+  const pkceChallenge = oidc.calculatePKCECodeChallenge ?? calculatePKCECodeChallenge;
 
   const warn = (message, fields) => {
     try {
@@ -165,7 +214,13 @@ export function registerAuthRoutes(
     }
   };
 
-  const discover = () => oidc.discovery(new URL(oidc.authority), oidc.clientId, oidc.clientSecret);
+  const logError = (message, fields) => {
+    try {
+      logger?.error?.(message, fields);
+    } catch {
+      // Logging never changes an answer.
+    }
+  };
 
   /** The app redirect: `values` plus state's companions iss and server (appRedirect in Silo). */
   const appRedirect = (values) => {
@@ -231,25 +286,46 @@ export function registerAuthRoutes(
     let configuration;
     let flowId;
     let nonce;
+    let authentikChallenge;
+    // The browser that started the flow must be the one that finishes it (Silo's binder): a code
+    // for an admin's browser never reaches a start someone else opened with their own challenge.
+    const binder = randomToken();
     try {
       configuration = await discover();
       nonce = oidc.randomNonce();
-      flowId = await tokens.createFlow({ codeChallenge, appState, nonce });
+      const authentikCodeVerifier = pkceVerifier();
+      authentikChallenge = await pkceChallenge(authentikCodeVerifier);
+      flowId = await tokens.createFlow({
+        codeChallenge,
+        appState,
+        nonce,
+        binderHash: sha256b64url(binder),
+        authentikCodeVerifier,
+      });
     } catch (error) {
       warn('Silo sign-in could not start', { reason: reasonOf(error) });
       return fail();
     }
     const authorizeUrl = oidc.buildAuthorizationUrl(configuration, {
       redirect_uri: callbackUri,
-      scope: AUTHENTIK_SCOPES,
+      scope: authentikScope,
       state: flowId,
       nonce,
+      code_challenge: authentikChallenge,
+      code_challenge_method: 'S256',
+    });
+    res.cookie(BINDER_COOKIE, binder, {
+      ...BINDER_COOKIE_OPTIONS,
+      maxAge: FLOW_TTL_SECONDS * 1000,
     });
     return res.redirect(302, authorizeUrl.href);
   });
 
   router.get(FACADE_CALLBACK_PATH, rateLimiter, async (req, res) => {
     noStore(res);
+    // The binder serves one callback, whatever its outcome.
+    const binder = cookieValue(req.headers.cookie, BINDER_COOKIE);
+    res.clearCookie(BINDER_COOKIE, BINDER_COOKIE_OPTIONS);
     const state = req.query.state;
     let flow = null;
     if (typeof state === 'string' && FACADE_TOKEN.test(state)) {
@@ -264,6 +340,19 @@ export function registerAuthRoutes(
       return plainBadRequest(
         res,
         'This sign-in is unknown or has expired. Start it again in the app.'
+      );
+    }
+    // Checked before any app redirect: a browser without the start's binder learns nothing about
+    // where the flow would have gone.
+    if (
+      !isNonEmptyString(binder) ||
+      !isNonEmptyString(flow.binderHash) ||
+      !safeEqual(sha256b64url(binder), flow.binderHash)
+    ) {
+      warn('Silo sign-in callback without the browser that started it');
+      return plainBadRequest(
+        res,
+        'This sign-in did not start in this browser. Start it again in the app.'
       );
     }
     const fail = (reason) =>
@@ -285,6 +374,7 @@ export function registerAuthRoutes(
       grant = await oidc.authorizationCodeGrant(configuration, currentUrl, {
         expectedState: state,
         ...(flow.nonce ? { expectedNonce: flow.nonce } : {}),
+        ...(flow.authentikCodeVerifier ? { pkceCodeVerifier: flow.authentikCodeVerifier } : {}),
       });
     } catch (error) {
       warn('Silo sign-in: the Authentik code exchange failed', { reason: reasonOf(error) });
@@ -392,7 +482,9 @@ export function registerAuthRoutes(
           await tokens.revokeFamily(used.familyId);
         } catch (error) {
           // The refresh token is spent already; the access token ends within the hour.
-          warn('Silo refresh: the family could not be revoked', { reason: reasonOf(error) });
+          logError('Silo refresh: the family could not be revoked after a failed re-check', {
+            reason: reasonOf(error),
+          });
         }
         return sendError(res, 401, 'session_expired');
       }

@@ -397,6 +397,27 @@ describe('additions for sign-in (Task 2)', () => {
     expect(await tokens.takeFlow(flowId)).toBeNull();
   });
 
+  it('a flow keeps the binder hash and the Authentik PKCE verifier (sealed)', async () => {
+    const { store, tokens } = setup();
+    const flowId = await tokens.createFlow({
+      codeChallenge: pkceS256(verifier),
+      appState: 'app-state',
+      nonce: 'nonce-1',
+      binderHash: sha256b64url('binder'),
+      authentikCodeVerifier: 'authentik-pkce-PLAINTEXT-5e1d',
+    });
+    for (const [key, raw] of store.rawValues()) {
+      expect(key + raw).not.toContain('authentik-pkce-PLAINTEXT-5e1d');
+    }
+    expect(await tokens.takeFlow(flowId)).toEqual({
+      codeChallenge: pkceS256(verifier),
+      appState: 'app-state',
+      nonce: 'nonce-1',
+      binderHash: sha256b64url('binder'),
+      authentikCodeVerifier: 'authentik-pkce-PLAINTEXT-5e1d',
+    });
+  });
+
   it('a completion code carries the Authentik access token sealed, for the profile push', async () => {
     const { store, tokens } = setup();
     const code = await tokens.createCompletionCode({

@@ -391,6 +391,7 @@ app.use(
     startedAt: Date.now(),
     coreBaseUrl: VELVET_SERVER_URL,
     sessionCookieName: SESSION_COOKIE_NAME,
+    scope: OIDC_SCOPE,
   })
 );
 
