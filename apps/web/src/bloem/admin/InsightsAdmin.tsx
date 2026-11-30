@@ -245,11 +245,11 @@ const TopTitles: React.FC<{ insights: BloemActivityInsights }> = ({ insights }) 
             const value = `${playsText(title.plays)} · ${runtimeText(title.watchedMs)}`;
             return (
               <li key={title.sceneId} className="min-w-0 text-sm">
-                <div className="flex items-baseline justify-between gap-3">
+                <div className="flex items-center justify-between gap-3">
                   <Link
                     to="/scene/$id"
                     params={{ id: title.sceneId }}
-                    className="min-w-0 break-words font-medium text-pearl-100 hover:text-crimson-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
+                    className="inline-flex min-h-[44px] min-w-0 items-center break-words font-medium text-pearl-100 hover:text-crimson-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400 sm:min-h-0"
                   >
                     {name}
                   </Link>

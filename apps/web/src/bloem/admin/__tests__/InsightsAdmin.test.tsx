@@ -233,6 +233,12 @@ describe('InsightsAdmin', () => {
       'href',
       '/scene/scene-1'
     );
+    // A 44 px touch target on phones.
+    expect(within(titles).getByRole('link', { name: 'The Long Walk' })).toHaveClass(
+      'inline-flex',
+      'min-h-[44px]',
+      'items-center'
+    );
     const people = screen.getByRole('list', { name: /^Top people/ });
     await userEvent.click(within(people).getByRole('button', { name: 'Anna Visser' }));
     expect(openPersonPanel).toHaveBeenCalledWith('abcdef0123456789');
