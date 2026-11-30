@@ -157,6 +157,31 @@ The admin Now Playing / Play History feature reads and hooks upstream code. Afte
 - **Insights time zones**: the server checks the tz with PostgreSQL first (a zone it rejects → 400) and buckets with
   `AT TIME ZONE`.
 
+## What the Silo admin façade relies on in upstream code (check on every upstream merge)
+
+The façade (`apps/web/src/server/bloem/silo/`, deployed 2026-11-30 as `8e2498745f4a`) lets the Bloem Admin apps add
+Velvet as a server. Upstream surface it depends on:
+
+- **Mount** (`server.js`, seam rows for `ea181e0`, `f159ea5`, `1021d42`): one block right after `apiRateLimiter` is
+  created, ahead of the native API proxy, sessions, the cross-site guard, `express.json`, helmet, the request logger and
+  the SPA. Keep it there: moved after the session middleware it would mint web sessions for app calls; after the
+  logger, the callback query and poster tokens would reach the request log. It passes `store: redisClient` (needs
+  `setIfAbsent` and `getStrict`), `oidc`/`oidcClient`, `PUBLIC_URL`, `OIDC_SCOPE`, `sessionCookieName`, and a Core
+  client from `VELVET_SERVER_URL` + `VELVET_SERVER_GATEWAY_TOKEN`.
+- **Admin check**: `hasVelvetAdministratorClaim` (UserInfo `roles` contains `admin`), the web's own.
+- **Gateway trust**: the native start compares `req.protocol`/`req.host` with `PUBLIC_URL`, so it relies on the
+  gateway's trust-proxy policy (`VELVET_WEB_TRUSTED_PROXIES`).
+- **Core endpoints** (with the gateway token, `server:admin`): the fork's `/api/v1/bloem/admin/activity/{live,history}`
+  and `DELETE …/live/{id}`; upstream `/api/v1/libraries/{lib}/artwork/scene/{scene}/cover` → `{url}` and its
+  `/api/v1/libraries/{lib}/generated-assets/{id}/content` (poster bytes; the path shape is pinned by a regex in
+  `core.js`: an upstream change there makes posters 503, not a leak).
+- **Health**: a cookieless request without `Velvet-API-Version`/`Velvet-Device-Class` to `GET /api/v1/health` is the
+  façade's; anything else stays upstream's.
+- **Contract**: the apps decode Silo's `/api/v2` (bloem-server `contracts/api/v2/openapi.json`); upstream Velvet merges do
+  not touch it, Bloem Admin app releases might: re-check the decoders (`PlaybackSession`, `PlaybackHistoryEntry`,
+  token response) on their origin/main when the apps change.
+- **Env**: `BLOEM_SILO_TOKEN_KEY`, `BLOEM_SILO_POSTER_KEY`, `BLOEM_SILO_SERVER_ID`; any missing → off (`/api/v2/*` 404).
+
 ## Merge drill 2026-11
 
 Done 2026-11-29 to check the process before we need it. A throwaway branch `drill/upstream-main`
