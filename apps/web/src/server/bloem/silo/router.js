@@ -1,0 +1,200 @@
+import { readFileSync } from 'node:fs';
+
+import { Router } from 'express';
+
+import { assertKey } from './crypto.js';
+import {
+  SERVER_NAME,
+  createRequireSiloAdmin,
+  registerAuthRoutes,
+  sendError,
+} from './authRoutes.js';
+import { SiloTokenStoreError, createSiloTokenStore } from './tokenStore.js';
+
+// Bloem: the Silo admin façade, so the Bloem Admin apps can add Velvet as a server. One router,
+// mounted by server.js ahead of Velvet's API routing, for exactly:
+// - GET /api/v1/health, for app clients only: a request carrying Velvet-API-Version,
+//   Velvet-Device-Class (the web SDK) or the web session cookie stays Velvet's (Core's component
+//   health behind the browser gateway).
+// - /api/v2/*: Silo's paths; anything the façade does not serve is 404 {"error":"not_found"}.
+// - /api/bloem/silo/*: the façade's Authentik callback (and Task 4's posters).
+// Without BLOEM_SILO_TOKEN_KEY, BLOEM_SILO_POSTER_KEY (both 32 bytes, base64) and
+// BLOEM_SILO_SERVER_ID (a UUID), or without OIDC and PUBLIC_URL, the façade is off: /api/v2/* and
+// /api/bloem/silo/* answer 404 and /api/v1/health stays Velvet's.
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const OIDC_FUNCTIONS = [
+  'discovery',
+  'buildAuthorizationUrl',
+  'authorizationCodeGrant',
+  'refreshTokenGrant',
+  'fetchUserInfo',
+  'randomNonce',
+];
+
+const passThrough = (req, res, next) => next();
+const notFound = (req, res) => sendError(res, 404, 'not_found');
+
+/** Velvet's version from a package.json, or 'unknown'. */
+export function readPackageVersion(packageJsonPath) {
+  try {
+    const version = JSON.parse(readFileSync(packageJsonPath, 'utf8')).version;
+    return typeof version === 'string' && version ? version : 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+const isHttpUrl = (value) => {
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
+
+/** Why the façade is off (setting names only, never values); empty when it can run. */
+export function siloFacadeProblems({ env = {}, oidc, publicUrl }) {
+  const problems = [];
+  for (const name of ['BLOEM_SILO_TOKEN_KEY', 'BLOEM_SILO_POSTER_KEY']) {
+    try {
+      assertKey(env[name], name);
+    } catch {
+      problems.push(name);
+    }
+  }
+  if (typeof env.BLOEM_SILO_SERVER_ID !== 'string' || !UUID.test(env.BLOEM_SILO_SERVER_ID.trim())) {
+    problems.push('BLOEM_SILO_SERVER_ID');
+  }
+  if (!oidc || OIDC_FUNCTIONS.some((name) => typeof oidc[name] !== 'function') || !oidc.authority) {
+    problems.push('OIDC');
+  }
+  if (!isHttpUrl(publicUrl)) problems.push('PUBLIC_URL');
+  return problems;
+}
+
+const hasCookie = (header, name) =>
+  Boolean(name) &&
+  typeof header === 'string' &&
+  header.split(';').some((part) => part.split('=', 1)[0].trim() === name);
+
+/** True when GET /api/v1/health is Velvet's own request, not an app's. */
+const isVelvetRequest = (req, sessionCookieName) =>
+  req.headers['velvet-api-version'] !== undefined ||
+  req.headers['velvet-device-class'] !== undefined ||
+  hasCookie(req.headers.cookie, sessionCookieName);
+
+/** Store failures are 503 (the app shows the section error); a revoked family is 401. */
+const errorHandler = (logger) => (error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  if (error instanceof SiloTokenStoreError) {
+    if (error.code === 'family_revoked') return sendError(res, 401, 'session_expired');
+    return sendError(res, 503, 'service_unavailable');
+  }
+  if (error?.type === 'entity.parse.failed' || error?.status === 400) {
+    return sendError(res, 400, 'invalid_request');
+  }
+  if (error?.status === 413) return sendError(res, 413, 'payload_too_large');
+  try {
+    logger?.error?.('Silo façade request failed', { reason: error?.name || 'error' });
+  } catch {
+    // Logging never changes an answer.
+  }
+  return sendError(res, 500, 'internal_error');
+};
+
+/**
+ * The façade router. `store` is the gateway's redisClient (setIfAbsent is required), `oidc` the
+ * gateway's openid-client object, `rateLimiter` its apiRateLimiter. `coreBaseUrl` and `fetchImpl`
+ * reach Core for the account-profile push.
+ */
+export function createSiloFacadeRouter({
+  env = process.env,
+  store,
+  oidc,
+  logger,
+  rateLimiter = passThrough,
+  publicUrl,
+  version = 'unknown',
+  startedAt = Date.now(),
+  coreBaseUrl,
+  fetchImpl,
+  sessionCookieName,
+  now,
+}) {
+  const router = Router();
+  const problems = siloFacadeProblems({ env, oidc, publicUrl });
+  let tokens = null;
+  if (problems.length === 0) {
+    try {
+      tokens = createSiloTokenStore({
+        store,
+        tokenKey: env.BLOEM_SILO_TOKEN_KEY,
+        ...(now ? { now } : {}),
+      });
+    } catch {
+      problems.push('store');
+    }
+  }
+  if (problems.length > 0) {
+    try {
+      // A startup notice (always shown), naming settings only, never their values.
+      const log = typeof logger?.notice === 'function' ? logger.notice : logger?.warn;
+      log?.call(logger, 'Bloem Silo admin façade is off; /api/v2 answers 404', {
+        missing: problems,
+      });
+    } catch {
+      // Logging never changes an answer.
+    }
+    router.use(['/api/v2', '/api/bloem/silo'], rateLimiter, notFound);
+    return router;
+  }
+
+  const serverId = env.BLOEM_SILO_SERVER_ID.trim().toLowerCase();
+  const startedAtText = new Date(startedAt).toISOString();
+  const requireSiloAdmin = createRequireSiloAdmin(tokens);
+
+  router.get(
+    '/api/v1/health',
+    (req, res, next) => (isVelvetRequest(req, sessionCookieName) ? next('route') : next()),
+    rateLimiter,
+    (req, res) => {
+      res.set('Cache-Control', 'no-store');
+      res.json({ status: 'ok', server_name: SERVER_NAME, version });
+    }
+  );
+
+  router.get('/api/v2/system/identity', rateLimiter, (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ server_id: serverId, server_name: SERVER_NAME });
+  });
+
+  registerAuthRoutes(router, {
+    tokens,
+    oidc,
+    logger,
+    rateLimiter,
+    publicUrl,
+    serverId,
+    coreBaseUrl,
+    fetchImpl,
+  });
+
+  // getAdminServerStatus: the apps' administrator probe. Velvet has no restart state.
+  router.get('/api/v2/admin/server/status', rateLimiter, requireSiloAdmin, (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      started_at: startedAtText,
+      restart_required: false,
+      restart_requested: false,
+      version,
+    });
+  });
+
+  // Tasks 3 and 4 register the admin session, history and poster routes here, with
+  // `requireSiloAdmin` and a `core` dependency, before the catch-alls below.
+
+  router.use(['/api/v2', '/api/bloem/silo'], rateLimiter, notFound);
+  router.use(errorHandler(logger));
+  return router;
+}

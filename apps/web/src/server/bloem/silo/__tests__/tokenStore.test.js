@@ -12,6 +12,7 @@ import {
   verifyPoster,
 } from '../crypto.js';
 import { createSiloTokenStore, SiloTokenStoreError } from '../tokenStore.js';
+import { fakeClock, fakeStore } from './helpers/memoryStore.js';
 
 const TOKEN_KEY = crypto.randomBytes(32).toString('base64');
 const POSTER_KEY = crypto.randomBytes(32).toString('base64');
@@ -25,65 +26,6 @@ const identity = Object.freeze({
   email: 'ada@example.test',
   username: 'ada',
 });
-
-function fakeClock(start = 1_800_000_000_000) {
-  let t = start;
-  return {
-    now: () => t,
-    advance: (seconds) => {
-      t += seconds * 1000;
-    },
-  };
-}
-
-// Mirrors src/server/redis.js: get/set JSON-(de)serialize, setIfAbsent/deleteIfEquals work on the
-// raw string (SET NX EX / WATCH-compare-DEL). TTLs run on the fake clock.
-function fakeStore(clock) {
-  const data = new Map();
-  const live = (key) => {
-    const entry = data.get(key);
-    if (!entry) return null;
-    if (entry.expiresAt !== null && entry.expiresAt <= clock.now()) {
-      data.delete(key);
-      return null;
-    }
-    return entry;
-  };
-  const put = (key, raw, ttl) =>
-    data.set(key, { raw, expiresAt: ttl > 0 ? clock.now() + ttl * 1000 : null });
-  return {
-    data,
-    rawValues: () => [...data.entries()].map(([key, entry]) => [key, entry.raw]),
-    async get(key) {
-      const entry = live(key);
-      if (!entry) return null;
-      try {
-        return JSON.parse(entry.raw);
-      } catch {
-        return null;
-      }
-    },
-    async set(key, value, ttl = 3600) {
-      put(key, JSON.stringify(value), ttl);
-      return true;
-    },
-    async del(key) {
-      data.delete(key);
-      return true;
-    },
-    async setIfAbsent(key, value, ttlSeconds) {
-      if (live(key)) return false;
-      put(key, String(value), Math.max(1, Math.floor(ttlSeconds)));
-      return true;
-    },
-    async deleteIfEquals(key, value) {
-      const entry = live(key);
-      if (!entry || entry.raw !== String(value)) return false;
-      data.delete(key);
-      return true;
-    },
-  };
-}
 
 function setup() {
   const clock = fakeClock();
@@ -416,15 +358,17 @@ describe('hardening', () => {
   it('refuses a store without setIfAbsent (keyValueStore by mistake)', () => {
     const clock = fakeClock();
     const { setIfAbsent: _omit, ...withoutClaim } = fakeStore(clock);
-    expect(() => createSiloTokenStore({ store: withoutClaim, tokenKey: TOKEN_KEY, now: clock.now })).toThrow(
-      /setIfAbsent/
-    );
+    expect(() =>
+      createSiloTokenStore({ store: withoutClaim, tokenKey: TOKEN_KEY, now: clock.now })
+    ).toThrow(/setIfAbsent/);
   });
 
   it('refuses a malformed key even if it would decode to 32 bytes', () => {
     const clock = fakeClock();
     const garbled = `${TOKEN_KEY.slice(0, 10)}!!${TOKEN_KEY.slice(10)}`;
-    expect(() => createSiloTokenStore({ store: fakeStore(clock), tokenKey: garbled, now: clock.now })).toThrow();
+    expect(() =>
+      createSiloTokenStore({ store: fakeStore(clock), tokenKey: garbled, now: clock.now })
+    ).toThrow();
   });
 
   it('treats a failed strict read of the revocation marker as revoked', async () => {
@@ -434,5 +378,48 @@ describe('hardening', () => {
       throw new Error('Redis is not connected');
     };
     expect(await tokens.verifyAccessToken(issued.accessToken)).toBeNull();
+  });
+});
+
+describe('additions for sign-in (Task 2)', () => {
+  it('a flow keeps the Authentik nonce and hands it back once', async () => {
+    const { tokens } = setup();
+    const flowId = await tokens.createFlow({
+      codeChallenge: pkceS256(verifier),
+      appState: 'app-state',
+      nonce: 'nonce-1',
+    });
+    expect(await tokens.takeFlow(flowId)).toEqual({
+      codeChallenge: pkceS256(verifier),
+      appState: 'app-state',
+      nonce: 'nonce-1',
+    });
+    expect(await tokens.takeFlow(flowId)).toBeNull();
+  });
+
+  it('a completion code carries the Authentik access token sealed, for the profile push', async () => {
+    const { store, tokens } = setup();
+    const code = await tokens.createCompletionCode({
+      codeChallenge: pkceS256(verifier),
+      identity,
+      authentikRefreshToken: AK_REFRESH,
+      authentikAccessToken: 'authentik-access-PLAINTEXT-91c2',
+    });
+    for (const [key, raw] of store.rawValues()) {
+      expect(key + raw).not.toContain('authentik-access-PLAINTEXT-91c2');
+    }
+    const redeemed = await tokens.redeemCompletionCode(code, verifier);
+    expect(redeemed.authentikAccessToken).toBe('authentik-access-PLAINTEXT-91c2');
+    expect(redeemed.authentikRefreshToken).toBe(AK_REFRESH);
+  });
+
+  it('revokeAccessTokenFamily ends the family of a live access token', async () => {
+    const { tokens } = setup();
+    const issued = await tokens.issueTokens(identity, AK_REFRESH);
+    expect(await tokens.revokeAccessTokenFamily('not-a-token')).toBe(false);
+    expect(await tokens.revokeAccessTokenFamily(issued.accessToken)).toBe(true);
+    expect(await tokens.verifyAccessToken(issued.accessToken)).toBeNull();
+    expect(await tokens.useRefreshToken(issued.refreshToken)).toBeNull();
+    expect(await tokens.revokeAccessTokenFamily(issued.accessToken)).toBe(false);
   });
 });

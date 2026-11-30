@@ -82,6 +82,7 @@ import { mountOwnBodyParsers } from './own-body-parsers.js';
 import { buildRuntimeConfig } from './runtime-config.js';
 import { createBloemConfigRouter } from './bloem/config.js';
 import { pushAccountProfile } from './bloem/accountProfile.js';
+import { createSiloFacadeRouter, readPackageVersion } from './bloem/silo/router.js';
 import { CUSTOM_LOGO_ROUTE, createCustomLogoRoute, loadCustomLogo } from './custom-logo.js';
 import { createVelvetServerGateway, isVelvetAdministrator } from './velvet-server-gateway.js';
 import { createBrowserGatewayRoutes } from './velvet-gateway-routes.js';
@@ -372,6 +373,26 @@ await initializeOIDC();
 // Independently bounded playback dependencies and ordinary API traffic.
 // The PIN budget trusts X-Forwarded-For only from explicitly listed proxies (empty by default).
 const apiRateLimiter = createApiRateLimiter({ trustedProxies: WEB_TRUST });
+
+// Bloem: the Silo admin façade for the Bloem Admin apps (bloem/silo/router.js): /api/v2/*,
+// /api/bloem/silo/* and, for app clients only, /api/v1/health. Ahead of the native API proxy and
+// the browser gateway; requests carrying Velvet-API-Version, Velvet-Device-Class or the web session
+// cookie keep Velvet's /api/v1/health. Off (404) without its BLOEM_SILO_* settings.
+app.use(
+  createSiloFacadeRouter({
+    env: process.env,
+    store: redisClient,
+    oidc: oidcClient,
+    logger,
+    rateLimiter: apiRateLimiter,
+    publicUrl: process.env.PUBLIC_URL || '',
+    version:
+      process.env.VELVET_APP_VERSION || readPackageVersion(path.join(repoRoot, 'package.json')),
+    startedAt: Date.now(),
+    coreBaseUrl: VELVET_SERVER_URL,
+    sessionCookieName: SESSION_COOKIE_NAME,
+  })
+);
 
 // Versioned native API requests use their own Server credentials, never a Web session.
 // Velvet Server is the auth boundary for them; Web adds only admission, a body cap and catalog

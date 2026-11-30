@@ -141,13 +141,15 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
   }
 
   return {
-    async createFlow({ codeChallenge, appState }) {
+    // `nonce` is the OIDC nonce of the flow's Authentik request (not a secret: it comes back in
+    // the ID token); the flow id itself is the Authentik `state`.
+    async createFlow({ codeChallenge, appState, nonce = null }) {
       if (!isNonEmptyString(codeChallenge) || !isNonEmptyString(appState)) {
         throw new TypeError('createFlow needs codeChallenge and appState');
       }
       const flowId = randomToken();
       const expiresAt = nowMs() + FLOW_TTL_SECONDS * 1000;
-      await put(keys.flow(flowId), { codeChallenge, appState, expiresAt }, FLOW_TTL_SECONDS);
+      await put(keys.flow(flowId), { codeChallenge, appState, nonce, expiresAt }, FLOW_TTL_SECONDS);
       return flowId;
     },
 
@@ -157,10 +159,21 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
       if (!isLive(record)) return null;
       if (!(await claim(keys.flowTaken(flowId), 1, secondsLeft(record.expiresAt)))) return null;
       await drop(keys.flow(flowId));
-      return { codeChallenge: record.codeChallenge, appState: record.appState };
+      return {
+        codeChallenge: record.codeChallenge,
+        appState: record.appState,
+        ...(isNonEmptyString(record.nonce) ? { nonce: record.nonce } : {}),
+      };
     },
 
-    async createCompletionCode({ codeChallenge, identity, authentikRefreshToken }) {
+    // `authentikAccessToken` (optional) rides along sealed so the redemption can push the account
+    // profile to Core as the user.
+    async createCompletionCode({
+      codeChallenge,
+      identity,
+      authentikRefreshToken,
+      authentikAccessToken = null,
+    }) {
       if (!isNonEmptyString(codeChallenge) || !isNonEmptyString(authentikRefreshToken)) {
         throw new TypeError('createCompletionCode needs codeChallenge and authentikRefreshToken');
       }
@@ -172,6 +185,9 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
           codeChallenge,
           identity: pickIdentity(identity),
           authentikRefreshTokenSealed: sealSecret(authentikRefreshToken, tokenKey),
+          authentikAccessTokenSealed: isNonEmptyString(authentikAccessToken)
+            ? sealSecret(authentikAccessToken, tokenKey)
+            : null,
           expiresAt,
         },
         COMPLETION_CODE_TTL_SECONDS
@@ -190,7 +206,14 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
       if (!safeEqual(pkceS256(codeVerifier), record.codeChallenge)) return null;
       const authentikRefreshToken = tryOpen(record.authentikRefreshTokenSealed);
       if (!authentikRefreshToken) return null;
-      return { identity: record.identity, authentikRefreshToken };
+      const authentikAccessToken = record.authentikAccessTokenSealed
+        ? tryOpen(record.authentikAccessTokenSealed)
+        : null;
+      return {
+        identity: record.identity,
+        authentikRefreshToken,
+        ...(authentikAccessToken ? { authentikAccessToken } : {}),
+      };
     },
 
     async issueTokens(identity, authentikRefreshToken, familyId) {
@@ -271,6 +294,15 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
         return null;
       }
       return { identity: family.identity, authentikRefreshToken, familyId: record.familyId };
+    },
+
+    /** Revokes the family of a live access token (logout). True when there was one to revoke. */
+    async revokeAccessTokenFamily(accessToken) {
+      if (!isNonEmptyString(accessToken)) return false;
+      const record = await store.get(keys.access(accessToken));
+      if (!isLive(record) || !(await readFamily(record.familyId))) return false;
+      await revokeFamily(record.familyId);
+      return true;
     },
 
     revokeFamily,
