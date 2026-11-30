@@ -141,3 +141,4 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/modules/search/components/SceneResultsList.tsx` | `47891aa` | Movie wording: the section header is `sceneNoun.Other` (the Lingui import it no longer needs is replaced by the hook import), one hook line. |
 | `apps/web/src/modules/search/components/PerformerResultsList.tsx` | `47891aa` | Movie wording: import, one hook line, "N scenes" uses `sceneNoun.other`. |
 | `apps/web/src/modules/search/components/SearchEmptyState.tsx` | `47891aa` | Movie wording: import, one hook line, the empty-search sentence picks the movies sentence. |
+| `apps/web/src/app/pages/Favorites.tsx` | `1a38207` | The stat card keeps upstream's literal "Scenes" label outside movie libraries. (SearchAutocomplete.tsx reverted to upstream in this commit: unmounted, no visible effect.) |
