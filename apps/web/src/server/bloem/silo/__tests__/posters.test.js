@@ -120,6 +120,9 @@ describe('Silo façade: signed posters', () => {
     ]) {
       expectBare404(await ctx.request('GET', `${POSTER}${encodeURIComponent(token)}`), label);
     }
+    // A malformed percent-escape (Express cannot decode it into :token) is the same bare 404.
+    expectBare404(await ctx.request('GET', `${POSTER}%E0%A4%A`), 'malformed escape');
+    expectBare404(await ctx.request('GET', `${POSTER}${payload}%2E${sig}`), 'escaped dot');
     // Core is never asked for a token the façade did not sign.
     expect(ctx.core.state.calls).toEqual([]);
 

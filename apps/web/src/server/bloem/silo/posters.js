@@ -58,6 +58,9 @@ const notFound = (res) => {
  * a failure while streaming breaks the connection, so the app never shows half an image.
  */
 export function registerPosterRoute(router, { core, rateLimiter, posterKey, now, logger }) {
+  // Poster tokens are base64url, so a percent-escape is never ours; answering here keeps a
+  // malformed one (which Express would fail to decode into :token, a 400) a bare 404.
+  router.use(POSTER_PATH, (req, res, next) => (req.url.includes('%') ? notFound(res) : next()));
   router.get(`${POSTER_PATH}:token`, rateLimiter, async (req, res, next) => {
     const { token } = req.params;
     const poster =
