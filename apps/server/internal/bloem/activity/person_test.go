@@ -233,3 +233,30 @@ func TestPersonDetailNotFound(t *testing.T) {
 		t.Fatalf("profile only lists = %+v", got)
 	}
 }
+
+func TestPersonDetailCapsDevicesAndAddressesAtMostRecent(t *testing.T) {
+	store := newTestStore(t)
+	var vs []viewing
+	for i := 0; i < personSeenLimit+3; i++ {
+		start := t0.Add(time.Duration(i) * time.Hour)
+		vs = append(vs, viewing{account: digest("c"), start: start, last: start.Add(time.Minute), watched: 60_000,
+			duration: 120_000, device: fmt.Sprintf("Device %02d", i), ip: fmt.Sprintf("203.0.113.%d", i+1)})
+	}
+	insertViewings(t, store, vs...)
+	got := personDetail(t, store, digest("c"))
+	if got.Plays != personSeenLimit+3 {
+		t.Fatalf("plays = %d, want every viewing counted", got.Plays)
+	}
+	if len(got.Devices) != personSeenLimit || len(got.Addresses) != personSeenLimit {
+		t.Fatalf("devices/addresses = %d/%d, want %d each", len(got.Devices), len(got.Addresses), personSeenLimit)
+	}
+	newest := fmt.Sprintf("Device %02d", personSeenLimit+2)
+	if got.Devices[0].Label != newest || got.Addresses[0].IP != fmt.Sprintf("203.0.113.%d", personSeenLimit+3) {
+		t.Fatalf("first device/address = %q/%q, want the most recently seen", got.Devices[0].Label, got.Addresses[0].IP)
+	}
+	for _, d := range got.Devices {
+		if d.Label == "Device 00" {
+			t.Fatal("the oldest device is still listed")
+		}
+	}
+}

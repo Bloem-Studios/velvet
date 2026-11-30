@@ -5571,12 +5571,12 @@ export type BloemActivityPerson = {
      */
     recent: Array<BloemPlayHistoryEntry>;
     /**
-     * Device labels the account watched on, most recently seen first. Viewings without a known device (not through the web gateway) are not listed.
+     * Device labels the account watched on, most recently seen first, at most 25. Viewings without a known device (not through the web gateway) are not listed.
      *
      */
     devices: Array<BloemActivityPersonDevice>;
     /**
-     * Client addresses (an address or IPv6 /64) the account watched from, most recently seen first. Viewings without a known address are not listed.
+     * Client addresses (an address or IPv6 /64) the account watched from, most recently seen first, at most 25. Viewings without a known address are not listed.
      *
      */
     addresses: Array<BloemActivityPersonAddress>;

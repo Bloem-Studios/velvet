@@ -11,6 +11,9 @@ import (
 // personRecentLimit is how many viewings PersonDetail lists as recent.
 const personRecentLimit = 20
 
+// personSeenLimit caps the devices and the addresses PersonDetail lists: the most recently seen first.
+const personSeenLimit = 25
+
 // ErrPersonNotFound reports an account digest with neither a profile nor a
 // play log row.
 var ErrPersonNotFound = errors.New("bloem person not found")
@@ -140,7 +143,7 @@ func personSeen(ctx context.Context, tx *sql.Tx, accountDigest, column string,
 	rows, err := tx.QueryContext(ctx, `SELECT `+column+`, COUNT(*), MIN(started_at), MAX(last_activity_at)
 		FROM bloem_play_log WHERE account_digest = $1 AND `+column+` <> ''
 		GROUP BY `+column+`
-		ORDER BY MAX(last_activity_at) DESC, COUNT(*) DESC, `+column, accountDigest)
+		ORDER BY MAX(last_activity_at) DESC, COUNT(*) DESC, `+column+` LIMIT $2`, accountDigest, personSeenLimit)
 	if err != nil {
 		return fmt.Errorf("bloem person %s: %w", column, err)
 	}
