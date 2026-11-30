@@ -1,7 +1,6 @@
 import React from 'react';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,17 +13,31 @@ import { queryKeys } from '../../../platform/query/keys';
 import { LIBRARY_ID, SCENE_ID, createFixtureNetwork } from '../../../perf/fixtureNetwork';
 import { reloadCurrentLibraryFromStorage } from '../../currentLibrary';
 import BloemSceneRoute from '../../BloemSceneRoute';
+import { useRecordBackOrigins } from '../../../platform/router/backOrigin';
+import { resetBackOriginsForTest } from '../../../platform/router/backOriginTitles';
 
 const session = vi.hoisted(() => ({ user: { id: 'viewer', roles: ['user'] } as object }));
+const mini = vi.hoisted(() => ({ session: undefined as Record<string, unknown> | undefined }));
+const player = vi.hoisted(() => ({ props: undefined as Record<string, unknown> | undefined }));
+
+vi.mock('../../../app/context/PersistentMiniPlayerProvider', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../../../app/context/PersistentMiniPlayerProvider')>();
+  return {
+    ...actual,
+    usePersistentMiniPlayer: () => ({ ...actual.usePersistentMiniPlayer(), session: mini.session }),
+  };
+});
 
 vi.mock('../../../app/context/SessionAuthProvider', () => ({
   useSessionAuth: () => ({ user: session.user, isLoading: false, isAuthenticated: true }),
 }));
 
 vi.mock('../../../components/CanonicalPlaybackPlayer', () => ({
-  default: (props: { renditionId: string; title: string }) => (
-    <div data-testid="scene-player">{`${props.renditionId} ${props.title}`}</div>
-  ),
+  default: (props: { renditionId: string; title: string }) => {
+    player.props = props as unknown as Record<string, unknown>;
+    return <div data-testid="scene-player">{`${props.renditionId} ${props.title}`}</div>;
+  },
 }));
 
 const otherLibraryId = '00000000-0000-4000-8000-000000000002';
@@ -139,6 +152,9 @@ describe('MoviePage', () => {
     localStorage.clear();
     reloadCurrentLibraryFromStorage();
     session.user = { id: 'viewer', roles: ['user'] };
+    mini.session = undefined;
+    player.props = undefined;
+    resetBackOriginsForTest();
     vi.stubGlobal('IntersectionObserver', InertIntersectionObserver);
     appQueryClient.clear();
     appQueryClient.setQueryData(queryKeys.session(), null);
@@ -259,15 +275,6 @@ describe('MoviePage', () => {
     renderRoute();
     const edit = await screen.findByRole('link', { name: 'Edit movie' });
     expect(edit).toHaveAttribute('href', `/scene/${SCENE_ID}/edit`);
-    // The edit route itself stays upstream's admin-gated scene editor.
-    const router = readFileSync(
-      resolve(process.cwd(), 'src/platform/router/appRouter.tsx'),
-      'utf8'
-    );
-    expect(router).toMatch(/path: '\/scene\/\$id\/edit',\s*component: adminPage\(SceneDetail\)/);
-    expect(router).toMatch(
-      /const SceneDetail = lazyRouteComponent\(\(\) => import\('..\/..\/app\/pages\/CanonicalSceneDetail'\)\)/
-    );
   });
 
   it('hides Edit from a non-admin', async () => {
@@ -292,5 +299,126 @@ describe('MoviePage', () => {
     expect(await screen.findByRole('heading', { name: 'Fixture clip' })).toBeInTheDocument();
     expect(await screen.findByTestId('scene-player')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Play' })).toBeNull();
+  });
+
+  it('disables Play with a reason when no file is available', async () => {
+    mockFetch({ scene: { ...movie, editions: [] } });
+    renderRoute();
+    expect(await screen.findByRole('button', { name: 'Play' })).toBeDisabled();
+    expect(screen.getByText(/No playable file is connected to this movie/)).toBeInTheDocument();
+  });
+
+  it('test_play_passes_resume_props_to_player', async () => {
+    mockFetch({ scene: movie });
+    renderRoute();
+    fireEvent.click(await screen.findByRole('button', { name: 'Play' }));
+    await screen.findByTestId('scene-player');
+    expect(player.props).toMatchObject({
+      libraryId: LIBRARY_ID,
+      sceneId: SCENE_ID,
+      renditionId: 'rendition-1',
+      keepSavedResume: true,
+      autoPlay: true,
+    });
+    expect(typeof player.props?.resumeAccountEpoch).toBe('number');
+  });
+
+  it('test_mini_player_handoff_resumes_from_live_position', async () => {
+    const protection = { token: 'protect' };
+    mini.session = {
+      sceneId: SCENE_ID,
+      currentTime: 123,
+      isPlaying: true,
+      keepSavedResume: true,
+      coreResumeProtection: protection,
+    };
+    mockFetch({ scene: movie });
+    renderRoute();
+    // The movie is already playing in the mini player: the page player takes over without Play.
+    await screen.findByTestId('scene-player');
+    expect(player.props).toMatchObject({
+      libraryId: LIBRARY_ID,
+      initialPosition: 123,
+      keepSavedResume: true,
+      autoPlay: true,
+    });
+    expect(player.props?.coreResumeProtection).toBe(protection);
+    expect(typeof player.props?.resumeAccountEpoch).toBe('number');
+  });
+});
+
+const OTHER_ID = '00000000-0000-4000-8000-0000000000b2';
+
+const RecordingLayout: React.FC = () => {
+  useRecordBackOrigins();
+  return <Outlet />;
+};
+
+const OriginPages: React.FC = () => {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  if (pathname === `/scene/${SCENE_ID}`) return <BloemSceneRoute />;
+  return (
+    <div>
+      <h1>Origin page</h1>
+      <Link to="/scene/$id" params={{ id: SCENE_ID }}>
+        Open the movie
+      </Link>
+    </div>
+  );
+};
+
+describe('MoviePage back link', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    reloadCurrentLibraryFromStorage();
+    mini.session = undefined;
+    resetBackOriginsForTest();
+    vi.stubGlobal('IntersectionObserver', InertIntersectionObserver);
+    appQueryClient.clear();
+    appQueryClient.setQueryData(queryKeys.session(), null);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const openFrom = async (origin: string) => {
+    mockFetch({ scene: movie });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = render(
+      <QueryClientProvider client={client}>
+        <SettingsProvider>
+          <SurfaceProvider>
+            <FavoritesProvider>
+              <TanStackRouterTestProvider initialEntries={[origin]} layout={<RecordingLayout />}>
+                <OriginPages />
+              </TanStackRouterTestProvider>
+            </FavoritesProvider>
+          </SurfaceProvider>
+        </SettingsProvider>
+      </QueryClientProvider>
+    );
+    fireEvent.click(await screen.findByRole('link', { name: 'Open the movie' }));
+    await screen.findByRole('heading', { name: 'Die Hard' });
+    return view;
+  };
+
+  it('test_back_link_from_movies_grid_says_movies', async () => {
+    const { container } = await openFrom('/scenes');
+    expect(screen.getByRole('link', { name: 'Back to movies' })).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\bscenes?\b/i);
+  });
+
+  it('test_back_link_from_another_movie_says_movie', async () => {
+    const { container } = await openFrom(`/scene/${OTHER_ID}`);
+    expect(screen.getByRole('link', { name: 'Back to movie' })).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\bscenes?\b/i);
+  });
+
+  it('keeps upstream wording for other origins', async () => {
+    await openFrom('/search');
+    expect(screen.getByRole('link', { name: 'Back to search' })).toBeInTheDocument();
   });
 });

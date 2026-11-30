@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { FilmIcon, PencilSquareIcon, PlayIcon } from '@heroicons/react/24/solid';
@@ -7,10 +7,12 @@ import { t } from '@lingui/core/macro';
 import { useSessionAuth } from '../../app/context/SessionAuthProvider';
 import { useScopedClientPolicy } from '../../app/context/ClientPolicyProvider';
 import { ClampedDescription, StarringLine } from '../../app/pages/sceneDetailSections';
-import BackLink from '../../components/BackLink';
 import CanonicalPlaybackPlayer from '../../components/CanonicalPlaybackPlayer';
 import LoadErrorState from '../../components/LoadErrorState';
 import PolicyImage from '../../components/PolicyImage';
+import { useSceneMiniPlayerHandoff } from '../../app/pages/useSceneMiniPlayerHandoff';
+import { useBackOriginTitle } from '../../platform/router/backOriginTitles';
+import type { CoreResumeProtection } from '../../modules/playback/coreResumeProtection';
 import { useScenePlayback } from '../../modules/playback/useScenePlayback';
 import { hasAdminAccess } from '../../platform/admin/access';
 import { catalogArtworkQuery } from '../../platform/admin/generatedAssetsQueries';
@@ -21,10 +23,12 @@ import {
 import {
   canonicalPlaybackOptions,
   readySeekThumbnailUrl,
+  sceneVRView,
   selectCanonicalPlayback,
 } from '../../platform/velvet/canonicalPlaybackSelection';
 import { useSceneCoverDisplay } from '../../platform/velvet/sceneCoverDisplay';
 import { formatRuntime } from './formatRuntime';
+import MovieBackLink from './MovieBackLink';
 
 // Bloem: a movie's page, shown instead of upstream's scene page in a movie library. Play embeds
 // upstream's CanonicalPlaybackPlayer with the same resume read (useScenePlayback) the scene page
@@ -84,13 +88,48 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
   const selected = selectCanonicalPlayback(playbackOptions, undefined, 'flat');
   const playable = Boolean(selected?.rendition.availability.some((location) => location.available));
   const [playing, setPlaying] = useState(false);
+  // The next page's back link names this movie.
+  useBackOriginTitle(scene?.title);
+  // As upstream's scene page: a movie held by the mini player hands its live position back, and
+  // the page player takes over from it.
+  const miniPlayerHandoff = useSceneMiniPlayerHandoff(
+    scene && selected
+      ? {
+          sceneId: scene.id,
+          libraryId: scene.library.id,
+          renditionId: selected.rendition.id,
+          title: scene.title,
+          poster: clientPolicy.imagesAllowed && coverUrl ? coverUrl : undefined,
+          duration: selected.rendition.durationMs / 1000,
+          vttPath: readySeekThumbnailUrl(selected.rendition.seekAssets),
+          ...sceneVRView(playbackOptions, selected),
+        }
+      : null
+  );
+  const showPlayer = playing || miniPlayerHandoff.initialPosition !== undefined;
   const playback = useScenePlayback({
-    sceneId: playing ? sceneId : undefined,
+    sceneId: showPlayer ? sceneId : undefined,
     editionId: selected?.edition.id,
-    libraryId: playing ? libraryId : undefined,
+    libraryId: showPlayer ? libraryId : undefined,
     durationSeconds: selected ? selected.rendition.durationMs / 1000 : undefined,
+    handoffSeconds: miniPlayerHandoff.initialPosition,
+    handoffKeepsSavedResume: miniPlayerHandoff.keepSavedResume,
+    handoffAccountEpoch: miniPlayerHandoff.resumeAccountEpoch,
     surface: 'flat',
   });
+  const { onPlaybackStateChange: reportHandoffPlaybackState } = miniPlayerHandoff;
+  const { keepSavedResume, resumeAccountEpoch } = playback;
+  const onPlayerPlaybackStateChange = useCallback(
+    (isPlaying: boolean, resumeProtection?: CoreResumeProtection, position?: number) =>
+      reportHandoffPlaybackState(
+        isPlaying,
+        keepSavedResume,
+        resumeAccountEpoch,
+        resumeProtection,
+        position
+      ),
+    [keepSavedResume, reportHandoffPlaybackState, resumeAccountEpoch]
+  );
 
   if (sceneQuery.isError) {
     return (
@@ -136,24 +175,23 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
 
   return (
     <article className="mx-auto min-h-full max-w-6xl px-4 py-6 pb-32 sm:px-6 lg:px-8">
-      <BackLink
-        fallbackTo="/scenes"
-        fallbackLibrary={libraryId}
-        fallbackLabel={t`Back to movies`}
+      <MovieBackLink
+        libraryId={libraryId}
         className="inline-flex min-h-[44px] items-center gap-2 text-sm text-pearl-500 transition-colors hover:text-pearl-200"
       />
 
-      {playing && selected && playable && playback.ready ? (
+      {showPlayer && selected && playable && playback.ready ? (
         <section
           aria-label={t`Playback`}
           className="mt-2 overflow-hidden rounded-xl bg-black shadow-2xl shadow-black/40"
         >
           <CanonicalPlaybackPlayer
-            key={`${selected.rendition.id}:${playback.resumeAccountEpoch}`}
+            key={`${selected.rendition.id}:${resumeAccountEpoch}`}
             sceneId={scene.id}
             libraryId={libraryId}
-            keepSavedResume={playback.keepSavedResume}
-            resumeAccountEpoch={playback.resumeAccountEpoch}
+            keepSavedResume={keepSavedResume}
+            coreResumeProtection={miniPlayerHandoff.coreResumeProtection}
+            resumeAccountEpoch={resumeAccountEpoch}
             editionId={selected.edition.id}
             presentationId={selected.presentation.id}
             renditionId={selected.rendition.id}
@@ -166,6 +204,9 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
             prominent
             chapters={playback.chapters}
             initialPosition={playback.startSeconds}
+            autoPlay={miniPlayerHandoff.autoPlay}
+            onReady={miniPlayerHandoff.onReady}
+            onPlaybackStateChange={onPlayerPlaybackStateChange}
           />
         </section>
       ) : (
@@ -187,17 +228,11 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
           <div className="absolute inset-0 bg-gradient-to-t from-noir-950 via-noir-950/30 to-transparent" />
         </div>
       )}
-      {playing && !playback.ready && (
+      {showPlayer && playable && !playback.ready && (
         <div role="status" className="py-3 text-center text-sm text-pearl-500">
           {t`Loading movie…`}
         </div>
       )}
-      {playing && !playable && (
-        <p role="alert" className="py-3 text-center text-sm text-pearl-400">
-          {t`Playback unavailable`}
-        </p>
-      )}
-
       <div className="relative -mt-16 flex flex-col gap-6 px-2 sm:-mt-24 sm:flex-row sm:px-6">
         <div className="w-36 shrink-0 sm:w-52">
           {coverUrl ? (
@@ -231,17 +266,15 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            {playable && (
-              <button
-                type="button"
-                onClick={() => setPlaying(true)}
-                disabled={playing}
-                className={`${actionClass} bg-crimson-600 text-white hover:bg-crimson-500 disabled:opacity-60`}
-              >
-                <PlayIcon aria-hidden="true" className="h-5 w-5" />
-                {t`Play`}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setPlaying(true)}
+              disabled={!playable || showPlayer}
+              className={`${actionClass} bg-crimson-600 text-white hover:bg-crimson-500 disabled:opacity-60`}
+            >
+              <PlayIcon aria-hidden="true" className="h-5 w-5" />
+              {t`Play`}
+            </button>
             {tmdb && (
               <a
                 href={`https://www.themoviedb.org/movie/${encodeURIComponent(tmdb.externalId.trim())}`}
@@ -264,6 +297,11 @@ const MoviePage: React.FC<{ sceneId: string }> = ({ sceneId }) => {
               </Link>
             )}
           </div>
+          {!playable && (
+            <p className="mt-2 text-sm text-pearl-500">
+              {t`No playable file is connected to this movie.`}
+            </p>
+          )}
 
           {scene.description.trim() !== '' && (
             <div className="mt-5">
