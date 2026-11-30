@@ -32,7 +32,7 @@ const EXTENSION_NAME = '[a-z][a-z0-9.-]*';
 const USER_DATA_EXTENSION = 'app\\.velvet\\.user-data';
 const RELATIONSHIP_KIND = 'performer|studio|tag|group';
 const ARTWORK_TARGET = 'scene|image|gallery|marker|performer|studio';
-const ARTWORK_ROLE = 'cover|thumbnail|marker|portrait|logo|mark';
+const ARTWORK_ROLE = 'cover|thumbnail|marker|portrait|logo|mark|backdrop';
 const TIMED_ACTION_AXIS = 'stroke|surge|sway|twist|roll|pitch|vibrate|valve|suction|lubricate';
 const EXTENSION_PARAMS = {
   extensionId: EXTENSION_NAME,
@@ -817,6 +817,12 @@ export const GATEWAY_ROUTES = Object.freeze(
     }),
 
     // Artwork and generated assets.
+    // Bloem: a scene's backdrop is read by every viewer (the movie page), as Core allows with
+    // readImages; listed before the administrator entry so it matches first.
+    route('GET', '/api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}', {
+      tier: 'read',
+      params: { targetKind: 'scene', role: 'backdrop' },
+    }),
     ...['GET', 'POST', 'PUT', 'DELETE'].map((method) =>
       route(method, '/api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}', {
         tier: 'admin',
