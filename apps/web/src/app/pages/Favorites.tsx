@@ -559,7 +559,7 @@ const Favorites: React.FC = () => {
                               <div className="text-xs text-pearl-400">
                                 {performer.sceneCount && performer.sceneCount > 0 && (
                                   <span>
-                                    {performer.sceneCount} {sceneNoun.other}
+                                    {performer.sceneCount} {t`scenes`}
                                   </span>
                                 )}
                               </div>
@@ -600,7 +600,7 @@ const Favorites: React.FC = () => {
                               <div className="text-xs text-pearl-400">
                                 {studio.sceneCount && studio.sceneCount > 0 && (
                                   <span>
-                                    {studio.sceneCount} {sceneNoun.other}
+                                    {studio.sceneCount} {t`scenes`}
                                   </span>
                                 )}
                               </div>
@@ -696,7 +696,7 @@ const Favorites: React.FC = () => {
                                 <div className="text-xs text-pearl-400">
                                   {performer.sceneCount && performer.sceneCount > 0 && (
                                     <span>
-                                      {performer.sceneCount} {sceneNoun.other}
+                                      {performer.sceneCount} {t`scenes`}
                                     </span>
                                   )}
                                 </div>
@@ -743,7 +743,7 @@ const Favorites: React.FC = () => {
                                 <div className="text-xs text-pearl-400">
                                   {studio.sceneCount && studio.sceneCount > 0 && (
                                     <span>
-                                      {studio.sceneCount} {sceneNoun.other}
+                                      {studio.sceneCount} {t`scenes`}
                                     </span>
                                   )}
                                 </div>
