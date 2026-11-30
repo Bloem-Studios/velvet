@@ -66,6 +66,11 @@ describe('Admin with the Bloem activity sections', () => {
     const history = within(navigation).getByRole('link', { name: 'Play History' });
     expect(nowPlaying).toHaveAttribute('href', '#now-playing');
     expect(history).toHaveAttribute('href', '#play-history');
+    // Insights follows Play History.
+    const links = within(navigation).getAllByRole('link');
+    const insights = within(navigation).getByRole('link', { name: 'Insights' });
+    expect(insights).toHaveAttribute('href', '#insights');
+    expect(links.indexOf(insights)).toBe(links.indexOf(history) + 1);
     // Upstream's own "Activity" section stays as it was.
     expect(within(navigation).getByRole('link', { name: 'Activity' })).toHaveAttribute(
       'href',

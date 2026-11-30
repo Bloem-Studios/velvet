@@ -1,18 +1,26 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
 import {
+  getBloemActivityInsights,
   listBloemActivityAccounts,
   listBloemLiveActivity,
   listBloemPlayHistory,
   stopBloemLiveSession,
   type BloemActivityAccount,
+  type BloemActivityInsights,
   type BloemLiveSession,
   type BloemPlayHistoryEntry,
   type BloemPlayHistoryPage,
 } from '../../platform/velvet/generated';
 import { callVelvetSdk, compatibleVelvetSignal } from '../../platform/velvet/sdkTransport';
 
-export type { BloemActivityAccount, BloemLiveSession, BloemPlayHistoryEntry, BloemPlayHistoryPage };
+export type {
+  BloemActivityAccount,
+  BloemActivityInsights,
+  BloemLiveSession,
+  BloemPlayHistoryEntry,
+  BloemPlayHistoryPage,
+};
 
 export type DeliveryIntent = 'direct' | 'remux' | 'transcode';
 
@@ -103,6 +111,47 @@ export const listActivityAccounts = async (signal?: AbortSignal): Promise<BloemA
     )
   ).items;
 
+/** The Insights range and library, as local days; an empty libraryId means every library. */
+export interface InsightsFilter {
+  /** First local day, YYYY-MM-DD. */
+  from: string;
+  /** Last local day (inclusive), YYYY-MM-DD. */
+  to: string;
+  libraryId: string;
+}
+
+/** The browser's IANA time zone, for the server's day and hour buckets; undefined if unknown. */
+const browserTimeZone = (): string | undefined => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+export const getInsights = async (
+  filter: InsightsFilter,
+  signal?: AbortSignal
+): Promise<BloemActivityInsights> => {
+  const from = localMidnight(filter.from);
+  // `to` is exclusive on the server: midnight after the last day shown.
+  const to = localMidnight(filter.to, 1);
+  if (!from || !to) throw new Error('insights range is not complete');
+  const tz = browserTimeZone();
+  return callVelvetSdk(() =>
+    getBloemActivityInsights({
+      query: {
+        from,
+        to,
+        ...(filter.libraryId ? { libraryId: filter.libraryId } : {}),
+        ...(tz ? { tz } : {}),
+      },
+      signal: compatibleVelvetSignal(signal),
+      throwOnError: true,
+    })
+  );
+};
+
 /**
  * The Bloem activity query keys. They live here, not in upstream's platform/query/keys.ts, so the
  * fork does not touch that file; nothing upstream reads or invalidates them.
@@ -111,6 +160,7 @@ export const bloemActivityKeys = {
   live: () => ['bloem', 'activity', 'live'] as const,
   history: (filter: PlayHistoryFilter) => ['bloem', 'activity', 'history', filter] as const,
   accounts: () => ['bloem', 'activity', 'accounts'] as const,
+  insights: (filter: InsightsFilter) => ['bloem', 'activity', 'insights', filter] as const,
 };
 
 /** Sessions playing now; refreshed every 5 s while the page is visible. */
@@ -136,4 +186,16 @@ export const accountsQueryOptions = () =>
     queryKey: bloemActivityKeys.accounts(),
     queryFn: ({ signal }) => listActivityAccounts(signal),
     staleTime: 60_000,
+  });
+
+/** Insights for a complete, forward range; nothing is requested otherwise. */
+export const insightsQueryOptions = (filter: InsightsFilter) =>
+  queryOptions({
+    queryKey: bloemActivityKeys.insights(filter),
+    queryFn: ({ signal }) => getInsights(filter, signal),
+    enabled:
+      localMidnight(filter.from) !== null &&
+      localMidnight(filter.to) !== null &&
+      !isDateRangeReversed(filter),
+    placeholderData: (previous) => previous,
   });
