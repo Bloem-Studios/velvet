@@ -4,7 +4,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ScanJob } from '../../../platform/admin/libraryScansApi';
-import ScanProgressAdmin from '../ScanProgressAdmin';
+import ScanProgressAdmin, { IDLE_SCAN_POLL_MS } from '../ScanProgressAdmin';
 
 const mocks = vi.hoisted(() => ({
   listLibraryScans: vi.fn(),
@@ -158,5 +158,45 @@ describe('ScanProgressAdmin', () => {
     expect(waiting.queryByRole('progressbar')).toBeNull();
     const never = within(screen.getByRole('article', { name: /Library never/ }));
     expect(never.getByText('No scans yet')).toBeInTheDocument();
+  });
+
+  it('test_scan_progress_polls_only_while_active', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      serveScans({
+        busy: [scan({ id: 'busy-1', libraryId: 'busy' })],
+        idle: [
+          scan({
+            id: 'idle-1',
+            libraryId: 'idle',
+            status: 'completed',
+            phase: 'complete',
+            completedAt: new Date().toISOString(),
+          }),
+        ],
+      });
+      renderPage();
+      await screen.findByRole('article', { name: /Library idle/ });
+      await within(screen.getByRole('article', { name: /Library busy/ })).findByText('Verifying');
+      const reads = (id: string) =>
+        mocks.listLibraryScans.mock.calls.filter(([libraryId]) => libraryId === id).length;
+      const busyBefore = reads('busy');
+      const idleBefore = reads('idle');
+
+      // Twenty seconds: the active library polls at upstream's 2.5 s; the idle one not at all.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(20_000);
+      });
+      expect(reads('busy') - busyBefore).toBeGreaterThanOrEqual(6);
+      expect(reads('idle')).toBe(idleBefore);
+
+      // The idle library is read again once a minute, so a newly started scan still shows up.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(IDLE_SCAN_POLL_MS);
+      });
+      expect(reads('idle') - idleBefore).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

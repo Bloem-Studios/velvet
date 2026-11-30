@@ -1,15 +1,32 @@
 import React, { useRef } from 'react';
 import { t } from '@lingui/core/macro';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 
 import { libraryScansQuery } from '../../platform/admin/libraryScansQueries';
 import { isActiveLibraryScan, type ScanJob } from '../../platform/admin/libraryScansApi';
 import { librariesQueryOptions } from '../../platform/velvet/librarySelection';
 import { filesDone, scanEta, scanRate, type ScanSample } from './scanRate';
 
-const POLL_MS = 5_000;
-// Enough for a minute of polls plus slack.
-const MAX_SAMPLES = 24;
+// Every read of a library's scans is an audited `administer` call upstream (two audit rows each),
+// so the page polls no faster than it must: a library whose newest scan is active polls at
+// upstream's own pace (libraryScansQuery's refetchInterval, 2.5 s, as the library settings page);
+// an idle library is read once a minute, so a scan the scan queue or another admin starts still
+// shows up without a reload, at about 120 audit rows an hour per idle library rather than 1,440.
+export const IDLE_SCAN_POLL_MS = 60_000;
+// A minute of polls at the active pace (2.5 s) plus slack.
+const MAX_SAMPLES = 32;
+
+/** Upstream's conditional interval while the newest scan is active; else the idle interval. */
+const scanProgressQuery = (libraryId: string) => {
+  const options = libraryScansQuery(libraryId);
+  const upstream = options.refetchInterval;
+  return queryOptions({
+    ...options,
+    refetchInterval: (query) =>
+      (typeof upstream === 'function' ? upstream(query) : upstream) || IDLE_SCAN_POLL_MS,
+    refetchIntervalInBackground: false,
+  });
+};
 
 const number = (value: number): string => value.toLocaleString('en-US');
 
@@ -193,17 +210,14 @@ const LibraryScanCard: React.FC<{
 
 /**
  * Scan progress for every library (Bloem): each library's newest scan with files, bytes read,
- * live rate and, while verifying, an ETA. Polls every 5 seconds while the page is visible.
+ * live rate and, while verifying, an ETA. While the page is visible, a running scan refreshes every
+ * few seconds and an idle library once a minute (see IDLE_SCAN_POLL_MS).
  */
 const ScanProgressAdmin: React.FC = () => {
   const libraries = useQuery(librariesQueryOptions());
   const list = libraries.data ?? [];
   const scans = useQueries({
-    queries: list.map((library) => ({
-      ...libraryScansQuery(library.id),
-      refetchInterval: POLL_MS,
-      refetchIntervalInBackground: false,
-    })),
+    queries: list.map((library) => scanProgressQuery(library.id)),
   });
 
   return (
@@ -216,7 +230,7 @@ const ScanProgressAdmin: React.FC = () => {
         {t`Scan Progress`}
       </h2>
       <p className="mt-1 max-w-2xl text-sm text-pearl-500">
-        {t`The newest scan of every library. This page refreshes every few seconds; rates cover the last minute.`}
+        {t`The newest scan of every library. Running scans refresh every few seconds, the others once a minute; rates cover the last minute.`}
       </p>
       {libraries.isPending ? (
         <p role="status" className="mt-6 text-sm text-pearl-500">
