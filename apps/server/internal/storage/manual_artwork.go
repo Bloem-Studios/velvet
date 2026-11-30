@@ -76,7 +76,9 @@ func (database *Database) ensureManualArtworkSourceTx(ctx context.Context, tx *s
 	if err != nil {
 		return "", err
 	}
-	name := "Manual artwork " + libraryID
+	// Bloem: the root's folder is part of the name, so local-nfo and manual-artwork sources of one library
+	// don't collide on library_sources' unique name (existing rows are found by locator above).
+	name := "Manual artwork " + libraryID + " (" + filepath.Base(locator) + ")"
 	stamp := formatTime(now)
 	if _, err := tx.ExecContext(ctx, database.bind(`INSERT INTO library_sources
 		(id,name,name_key,kind,locator,locator_hash,enabled,writable,system_managed,created_at,updated_at)
