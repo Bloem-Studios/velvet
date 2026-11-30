@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Velvet-Project/velvet-server/internal/bloem/schema"
 	"github.com/Velvet-Project/velvet-server/internal/postgresconn"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/multitracer"
@@ -77,6 +78,11 @@ func Open(ctx context.Context, config Config) (*Database, error) {
 	if err := migrate(ctx, database); err != nil {
 		_ = database.Close()
 		return nil, fmt.Errorf("migrate postgres database: %w", err)
+	}
+	// Bloem: the fork's own migration track (bloem_ tables), after upstream's.
+	if err := schema.Migrate(ctx, database.sql); err != nil {
+		_ = database.Close()
+		return nil, fmt.Errorf("bloem migrations: %w", err)
 	}
 	if _, err := database.backfillMetadataQueueClasses(ctx, metadataQueueBackfillBatch); err != nil {
 		_ = database.Close()
