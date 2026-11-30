@@ -5604,6 +5604,144 @@ export type BloemActivityAccountList = {
   items: Array<BloemActivityAccount>;
 };
 
+/**
+ * Aggregates over the viewings that overlap the range. Every number is 0 and every list empty when there are none; days and hours are still filled.
+ *
+ */
+export type BloemActivityInsights = {
+  /**
+   * Viewings in the range.
+   */
+  plays: number;
+  /**
+   * Distinct accounts among them.
+   */
+  viewers: number;
+  /**
+   * Their total watched time.
+   */
+  watchedMs: number;
+  /**
+   * Completed viewings divided by viewings with a known duration (durationMs > 0), from 0 to 1. 0 when no viewing has a duration (never NaN).
+   *
+   */
+  completionRate: number;
+  /**
+   * The most viewings overlapping at one instant, a viewing spanning its start to its end (or, while open, its last activity), cut to the range.
+   *
+   */
+  peakConcurrent: number;
+  /**
+   * The first instant peakConcurrent was reached; null when the range has no viewings.
+   */
+  peakAt: string | null;
+  /**
+   * Every calendar day in tz that the range touches, oldest first, days without viewings included.
+   */
+  days: Array<BloemActivityInsightsDay>;
+  /**
+   * Exactly 24 entries, hour 0 to 23 in tz.
+   */
+  hours: [
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+    BloemActivityInsightsHour,
+  ];
+  /**
+   * Up to 10 scenes, most plays first (ties by watched time).
+   */
+  topTitles: Array<BloemActivityInsightsTitle>;
+  /**
+   * Up to 10 accounts, most watched time first (ties by plays).
+   */
+  topPeople: Array<BloemActivityInsightsPerson>;
+  delivery: BloemActivityInsightsDelivery;
+  /**
+   * Every library with a viewing in the range, most plays first.
+   */
+  libraries: Array<BloemActivityInsightsLibrary>;
+};
+
+export type BloemActivityInsightsDay = {
+  /**
+   * YYYY-MM-DD in tz.
+   */
+  date: string;
+  plays: number;
+  watchedMs: number;
+};
+
+export type BloemActivityInsightsHour = {
+  hour: number;
+  plays: number;
+};
+
+/**
+ * One scene. Names are empty strings when the scene or library is gone.
+ */
+export type BloemActivityInsightsTitle = {
+  sceneId: string;
+  sceneTitle: string;
+  libraryId: string;
+  libraryName: string;
+  plays: number;
+  watchedMs: number;
+};
+
+/**
+ * One account. Names are empty strings when the account has pushed no profile.
+ */
+export type BloemActivityInsightsPerson = {
+  accountDigest: string;
+  displayName: string;
+  email: string;
+  plays: number;
+  watchedMs: number;
+};
+
+/**
+ * Viewings by their latest delivery. transcode = transcodeGpu (any executor but software) + transcodeSoftware.
+ *
+ */
+export type BloemActivityInsightsDelivery = {
+  direct: number;
+  remux: number;
+  transcode: number;
+  transcodeGpu: number;
+  transcodeSoftware: number;
+};
+
+/**
+ * One library. The name is an empty string when the library is gone.
+ */
+export type BloemActivityInsightsLibrary = {
+  libraryId: string;
+  libraryName: string;
+  plays: number;
+  watchedMs: number;
+};
+
 export type BloemAccountProfile = {
   displayName?: string;
   email?: string;
@@ -25034,6 +25172,76 @@ export type ListBloemActivityAccountsResponses = {
 
 export type ListBloemActivityAccountsResponse =
   ListBloemActivityAccountsResponses[keyof ListBloemActivityAccountsResponses];
+
+export type GetBloemActivityInsightsData = {
+  body?: never;
+  headers?: {
+    /**
+     * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+     */
+    'Velvet-API-Version'?: 'v1';
+  };
+  path?: never;
+  query: {
+    /**
+     * Inclusive start: RFC 3339 timestamp or YYYY-MM-DD (00:00 UTC).
+     */
+    from: string;
+    /**
+     * Exclusive end: RFC 3339 timestamp or YYYY-MM-DD (00:00 UTC).
+     */
+    to: string;
+    /**
+     * Only viewings in this library.
+     */
+    libraryId?: string;
+    /**
+     * IANA time zone of the day and hour buckets, e.g. Europe/Amsterdam. An unknown zone is 400 invalid_request.
+     */
+    tz?: string;
+  };
+  url: '/api/v1/bloem/admin/activity/insights';
+};
+
+export type GetBloemActivityInsightsErrors = {
+  /**
+   * A parameter is missing or not valid (`invalid_request`).
+   */
+  400: ApiError;
+  /**
+   * A valid OIDC access token or Velvet device token is required.
+   */
+  401: ApiError;
+  /**
+   * The authenticated identity lacks the required user/admin role or device command scope.
+   */
+  403: ApiError;
+  /**
+   * The requested API version is not supported.
+   */
+  426: ApiError;
+  /**
+   * The operation failed without exposing internal details.
+   */
+  500: ApiError;
+  /**
+   * The backing service is unavailable.
+   */
+  503: ApiError;
+};
+
+export type GetBloemActivityInsightsError =
+  GetBloemActivityInsightsErrors[keyof GetBloemActivityInsightsErrors];
+
+export type GetBloemActivityInsightsResponses = {
+  /**
+   * The range's aggregates.
+   */
+  200: BloemActivityInsights;
+};
+
+export type GetBloemActivityInsightsResponse =
+  GetBloemActivityInsightsResponses[keyof GetBloemActivityInsightsResponses];
 
 export type PutBloemAccountProfileData = {
   body: BloemAccountProfile;

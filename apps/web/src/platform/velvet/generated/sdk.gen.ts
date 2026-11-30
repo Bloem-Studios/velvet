@@ -273,6 +273,9 @@ import type {
   GetBackupStillData,
   GetBackupStillErrors,
   GetBackupStillResponses,
+  GetBloemActivityInsightsData,
+  GetBloemActivityInsightsErrors,
+  GetBloemActivityInsightsResponses,
   GetCanonicalSceneData,
   GetCanonicalSceneErrors,
   GetCanonicalSceneResponses,
@@ -7295,6 +7298,25 @@ export const listBloemActivityAccounts = <ThrowOnError extends boolean = false>(
   >({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/bloem/admin/activity/accounts',
+    ...options,
+  });
+
+/**
+ * Summarise the play log over a date range (Bloem)
+ *
+ * For administrators only (any other identity gets 403 command_forbidden). Aggregates the viewings that overlap [from, to): a viewing counts when it started before `to` and its last activity is at or after `from`. Each viewing counts once, with its whole watched time, in the day and hour of the later of its start and `from`, in the time zone `tz`. `from` and `to` are required; each is an RFC 3339 timestamp (any offset) or a calendar date YYYY-MM-DD, which means 00:00 UTC of that day. `to` must be after `from` and at most 400 calendar days later in `tz`: to cover local days, send RFC 3339 timestamps of local midnight and the browser's time zone. An empty parameter counts as absent and a parameter given twice is 400 invalid_request. Not audited. Answers Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+ *
+ */
+export const getBloemActivityInsights = <ThrowOnError extends boolean = false>(
+  options: Options<GetBloemActivityInsightsData, ThrowOnError>
+): RequestResult<GetBloemActivityInsightsResponses, GetBloemActivityInsightsErrors, ThrowOnError> =>
+  (options.client ?? client).get<
+    GetBloemActivityInsightsResponses,
+    GetBloemActivityInsightsErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/bloem/admin/activity/insights',
     ...options,
   });
 

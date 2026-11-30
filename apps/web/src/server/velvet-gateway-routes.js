@@ -1049,6 +1049,7 @@ export const GATEWAY_ROUTES = Object.freeze(
     }),
     route('GET', '/api/v1/bloem/admin/activity/history', { tier: 'admin', noStore: true }),
     route('GET', '/api/v1/bloem/admin/activity/accounts', { tier: 'admin', noStore: true }),
+    route('GET', '/api/v1/bloem/admin/activity/insights', { tier: 'admin', noStore: true }),
     route('PUT', '/api/v1/bloem/account-profile', { tier: 'native' }),
   ].map((entry) => Object.freeze(normalizeRoute(entry)))
 );

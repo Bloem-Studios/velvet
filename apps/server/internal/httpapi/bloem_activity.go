@@ -46,6 +46,7 @@ type BloemActivity interface {
 	ListLive(context.Context) ([]activity.LiveSession, error)
 	ListHistory(context.Context, activity.HistoryFilter) (activity.HistoryPage, error)
 	ListAccounts(context.Context) ([]activity.Account, error)
+	Insights(context.Context, activity.InsightsQuery) (activity.Insights, error)
 }
 
 var _ BloemActivity = (*activity.Store)(nil)

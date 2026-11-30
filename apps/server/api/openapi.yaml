@@ -8336,6 +8336,42 @@ paths:
         '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/bloem/admin/activity/insights:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+    get:
+      operationId: getBloemActivityInsights
+      tags: [Bloem]
+      summary: Summarise the play log over a date range (Bloem)
+      description: >
+        For administrators only (any other identity gets 403 command_forbidden). Aggregates the viewings that overlap
+        [from, to): a viewing counts when it started before `to` and its last activity is at or after `from`. Each
+        viewing counts once, with its whole watched time, in the day and hour of the later of its start and `from`,
+        in the time zone `tz`. `from` and `to` are required; each is an RFC 3339 timestamp (any offset) or a calendar
+        date YYYY-MM-DD, which means 00:00 UTC of that day. `to` must be after `from` and at most 400 calendar days
+        later in `tz`: to cover local days, send RFC 3339 timestamps of local midnight and the browser's time zone.
+        An empty parameter counts as absent and a parameter given twice is 400 invalid_request. Not audited. Answers
+        Cache-Control: no-store. 503 service_unavailable when the play log is not configured.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string }, description: 'Inclusive start: RFC 3339 timestamp or YYYY-MM-DD (00:00 UTC).' }
+        - { name: to, in: query, required: true, schema: { type: string }, description: 'Exclusive end: RFC 3339 timestamp or YYYY-MM-DD (00:00 UTC).' }
+        - { name: libraryId, in: query, required: false, schema: { type: string }, description: Only viewings in this library. }
+        - { name: tz, in: query, required: false, schema: { type: string, default: UTC }, description: 'IANA time zone of the day and hour buckets, e.g. Europe/Amsterdam. An unknown zone is 400 invalid_request.' }
+      responses:
+        '200':
+          description: The range's aggregates.
+          content: { application/json: { schema: { $ref: '#/components/schemas/BloemActivityInsights' } } }
+        '400':
+          description: A parameter is missing or not valid (`invalid_request`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/v1/bloem/account-profile:
     parameters:
       - $ref: '#/components/parameters/APIVersionHeader'
@@ -16479,6 +16515,113 @@ components:
         items:
           type: array
           items: { $ref: '#/components/schemas/BloemActivityAccount' }
+    BloemActivityInsights:
+      type: object
+      description: >
+        Aggregates over the viewings that overlap the range. Every number is 0 and every list empty when there are
+        none; days and hours are still filled.
+      required: [plays, viewers, watchedMs, completionRate, peakConcurrent, peakAt, days, hours, topTitles, topPeople,
+        delivery, libraries]
+      properties:
+        plays: { type: integer, description: Viewings in the range. }
+        viewers: { type: integer, description: Distinct accounts among them. }
+        watchedMs: { type: integer, format: int64, description: Their total watched time. }
+        completionRate:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: >
+            Completed viewings divided by viewings with a known duration (durationMs > 0), from 0 to 1. 0 when no
+            viewing has a duration (never NaN).
+        peakConcurrent:
+          type: integer
+          description: >
+            The most viewings overlapping at one instant, a viewing spanning its start to its end (or, while open, its
+            last activity), cut to the range.
+        peakAt:
+          type: [string, 'null']
+          format: date-time
+          description: The first instant peakConcurrent was reached; null when the range has no viewings.
+        days:
+          type: array
+          description: Every calendar day in tz that the range touches, oldest first, days without viewings included.
+          items: { $ref: '#/components/schemas/BloemActivityInsightsDay' }
+        hours:
+          type: array
+          description: Exactly 24 entries, hour 0 to 23 in tz.
+          minItems: 24
+          maxItems: 24
+          items: { $ref: '#/components/schemas/BloemActivityInsightsHour' }
+        topTitles:
+          type: array
+          description: Up to 10 scenes, most plays first (ties by watched time).
+          maxItems: 10
+          items: { $ref: '#/components/schemas/BloemActivityInsightsTitle' }
+        topPeople:
+          type: array
+          description: Up to 10 accounts, most watched time first (ties by plays).
+          maxItems: 10
+          items: { $ref: '#/components/schemas/BloemActivityInsightsPerson' }
+        delivery: { $ref: '#/components/schemas/BloemActivityInsightsDelivery' }
+        libraries:
+          type: array
+          description: Every library with a viewing in the range, most plays first.
+          items: { $ref: '#/components/schemas/BloemActivityInsightsLibrary' }
+    BloemActivityInsightsDay:
+      type: object
+      required: [date, plays, watchedMs]
+      properties:
+        date: { type: string, format: date, description: YYYY-MM-DD in tz. }
+        plays: { type: integer }
+        watchedMs: { type: integer, format: int64 }
+    BloemActivityInsightsHour:
+      type: object
+      required: [hour, plays]
+      properties:
+        hour: { type: integer, minimum: 0, maximum: 23 }
+        plays: { type: integer }
+    BloemActivityInsightsTitle:
+      type: object
+      description: One scene. Names are empty strings when the scene or library is gone.
+      required: [sceneId, sceneTitle, libraryId, libraryName, plays, watchedMs]
+      properties:
+        sceneId: { type: string }
+        sceneTitle: { type: string }
+        libraryId: { type: string }
+        libraryName: { type: string }
+        plays: { type: integer }
+        watchedMs: { type: integer, format: int64 }
+    BloemActivityInsightsPerson:
+      type: object
+      description: One account. Names are empty strings when the account has pushed no profile.
+      required: [accountDigest, displayName, email, plays, watchedMs]
+      properties:
+        accountDigest: { type: string }
+        displayName: { type: string }
+        email: { type: string }
+        plays: { type: integer }
+        watchedMs: { type: integer, format: int64 }
+    BloemActivityInsightsDelivery:
+      type: object
+      description: >
+        Viewings by their latest delivery. transcode = transcodeGpu (any executor but software) + transcodeSoftware.
+      required: [direct, remux, transcode, transcodeGpu, transcodeSoftware]
+      properties:
+        direct: { type: integer }
+        remux: { type: integer }
+        transcode: { type: integer }
+        transcodeGpu: { type: integer }
+        transcodeSoftware: { type: integer }
+    BloemActivityInsightsLibrary:
+      type: object
+      description: One library. The name is an empty string when the library is gone.
+      required: [libraryId, libraryName, plays, watchedMs]
+      properties:
+        libraryId: { type: string }
+        libraryName: { type: string }
+        plays: { type: integer }
+        watchedMs: { type: integer, format: int64 }
     BloemAccountProfile:
       type: object
       additionalProperties: false

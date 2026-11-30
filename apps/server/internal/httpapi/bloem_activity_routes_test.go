@@ -21,15 +21,17 @@ import (
 // filter, profile and ended session it is handed, and fails every call with
 // err when set.
 type bloemAdminFake struct {
-	mu        sync.Mutex
-	err       error
-	live      []activity.LiveSession
-	page      activity.HistoryPage
-	accounts  []activity.Account
-	filters   []activity.HistoryFilter
-	profiles  []activity.Profile
-	ended     []string
-	listCalls int
+	mu              sync.Mutex
+	err             error
+	live            []activity.LiveSession
+	page            activity.HistoryPage
+	accounts        []activity.Account
+	filters         []activity.HistoryFilter
+	profiles        []activity.Profile
+	ended           []string
+	listCalls       int
+	insights        activity.Insights
+	insightsQueries []activity.InsightsQuery
 }
 
 func (fake *bloemAdminFake) RecordSessionStart(context.Context, activity.SessionStart) error {
@@ -80,6 +82,14 @@ func (fake *bloemAdminFake) ListAccounts(context.Context) ([]activity.Account, e
 	defer fake.mu.Unlock()
 	fake.listCalls++
 	return fake.accounts, fake.err
+}
+
+func (fake *bloemAdminFake) Insights(_ context.Context, query activity.InsightsQuery) (activity.Insights, error) {
+	fake.mu.Lock()
+	defer fake.mu.Unlock()
+	fake.listCalls++
+	fake.insightsQueries = append(fake.insightsQueries, query)
+	return fake.insights, fake.err
 }
 
 // bloemCountingAudit accepts every audit write and counts them.

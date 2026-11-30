@@ -34,6 +34,7 @@ func (handler *Handler) bloemRoutes() []route {
 		{del, "/api/v1/bloem/admin/activity/live/{sessionId}", handler.bloemStopLive, administer, versioned},
 		{get, "/api/v1/bloem/admin/activity/history", handler.bloemListHistory, readCatalog, versioned},
 		{get, "/api/v1/bloem/admin/activity/accounts", handler.bloemListAccounts, readCatalog, versioned},
+		{get, "/api/v1/bloem/admin/activity/insights", handler.bloemActivityInsights, readCatalog, versioned},
 		{put, "/api/v1/bloem/account-profile", handler.bloemPutAccountProfile, readCatalog, versioned},
 	}
 }
