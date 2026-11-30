@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { Router } from 'express';
 
+import { CoreUnavailableError, createCoreClient } from './core.js';
 import { assertKey } from './crypto.js';
 import {
   SERVER_NAME,
@@ -9,6 +10,7 @@ import {
   registerAuthRoutes,
   sendError,
 } from './authRoutes.js';
+import { createPosterUrl, registerSessionRoutes } from './sessions.js';
 import { SiloTokenStoreError, createSiloTokenStore } from './tokenStore.js';
 
 // Bloem: the Silo admin façade, so the Bloem Admin apps can add Velvet as a server. One router,
@@ -17,6 +19,7 @@ import { SiloTokenStoreError, createSiloTokenStore } from './tokenStore.js';
 //   Velvet-Device-Class (the web SDK) or the web session cookie stays Velvet's (Core's component
 //   health behind the browser gateway).
 // - /api/v2/*: Silo's paths; anything the façade does not serve is 404 {"error":"not_found"}.
+//   Admin sessions read and stop Velvet's play log through Core (sessions.js, core.js).
 // - /api/bloem/silo/*: the façade's Authentik callback (and Task 4's posters).
 // Without BLOEM_SILO_TOKEN_KEY, BLOEM_SILO_POSTER_KEY (both 32 bytes, base64) and
 // BLOEM_SILO_SERVER_ID (a UUID), or without OIDC and PUBLIC_URL, the façade is off: /api/v2/* and
@@ -110,9 +113,28 @@ const isVelvetRequest = (req, sessionCookieName) =>
   req.headers['velvet-device-class'] !== undefined ||
   hasCookie(req.headers.cookie, sessionCookieName);
 
-/** Store failures are 503 (the app shows the section error); a revoked family is 401. */
+const safeLog = (logger, level, message, fields) => {
+  try {
+    logger?.[level]?.(message, fields);
+  } catch {
+    // Logging never changes an answer.
+  }
+};
+
+/**
+ * Store and Core failures are 503 (the app shows the section error); a revoked family is 401.
+ * A Core failure is logged by operation and status only.
+ */
 const errorHandler = (logger) => (error, req, res, next) => {
   if (res.headersSent) return next(error);
+  if (error instanceof CoreUnavailableError) {
+    safeLog(logger, 'warn', 'Silo façade: Velvet Core did not answer', {
+      operation: error.operation,
+      ...(error.status ? { status: error.status } : {}),
+      ...(error.reason ? { reason: error.reason } : {}),
+    });
+    return sendError(res, 503, 'service_unavailable');
+  }
   if (error instanceof SiloTokenStoreError) {
     if (error.code === 'family_revoked') return sendError(res, 401, 'session_expired');
     return sendError(res, 503, 'service_unavailable');
@@ -121,18 +143,16 @@ const errorHandler = (logger) => (error, req, res, next) => {
     return sendError(res, 400, 'invalid_request');
   }
   if (error?.status === 413) return sendError(res, 413, 'payload_too_large');
-  try {
-    logger?.error?.('Silo façade request failed', { reason: error?.name || 'error' });
-  } catch {
-    // Logging never changes an answer.
-  }
+  safeLog(logger, 'error', 'Silo façade request failed', { reason: error?.name || 'error' });
   return sendError(res, 500, 'internal_error');
 };
 
 /**
  * The façade router. `store` is the gateway's redisClient (setIfAbsent is required), `oidc` the
  * gateway's openid-client object, `rateLimiter` its apiRateLimiter, `scope` the web sign-in's
- * configured OIDC scopes. `coreBaseUrl` and `fetchImpl` reach Core for the account-profile push.
+ * configured OIDC scopes. `coreBaseUrl` and `fetchImpl` reach Core for the account-profile push;
+ * `core` is the Core client holding the gateway's service token (core.js), for the admin sessions
+ * (without one they answer 503).
  */
 export function createSiloFacadeRouter({
   env = process.env,
@@ -147,6 +167,7 @@ export function createSiloFacadeRouter({
   fetchImpl,
   sessionCookieName,
   scope,
+  core = createCoreClient(),
   now,
 }) {
   const router = Router();
@@ -220,8 +241,15 @@ export function createSiloFacadeRouter({
     });
   });
 
-  // Tasks 3 and 4 register the admin session, history and poster routes here, with
-  // `requireSiloAdmin` and a `core` dependency, before the catch-alls below.
+  registerSessionRoutes(router, {
+    core,
+    requireSiloAdmin,
+    rateLimiter,
+    posterUrl: createPosterUrl({ posterKey: env.BLOEM_SILO_POSTER_KEY, now: now ?? Date.now }),
+    now: now ?? Date.now,
+  });
+
+  // Task 4 registers the history and poster routes here, before the catch-alls below.
 
   router.use(['/api/v2', '/api/bloem/silo'], rateLimiter, notFound);
   router.use(errorHandler(logger));

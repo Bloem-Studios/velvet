@@ -82,6 +82,7 @@ import { mountOwnBodyParsers } from './own-body-parsers.js';
 import { buildRuntimeConfig } from './runtime-config.js';
 import { createBloemConfigRouter } from './bloem/config.js';
 import { pushAccountProfile } from './bloem/accountProfile.js';
+import { createCoreClient as createSiloCoreClient } from './bloem/silo/core.js';
 import { createSiloFacadeRouter, readPackageVersion } from './bloem/silo/router.js';
 import { CUSTOM_LOGO_ROUTE, createCustomLogoRoute, loadCustomLogo } from './custom-logo.js';
 import { createVelvetServerGateway, isVelvetAdministrator } from './velvet-server-gateway.js';
@@ -392,6 +393,11 @@ app.use(
     coreBaseUrl: VELVET_SERVER_URL,
     sessionCookieName: SESSION_COOKIE_NAME,
     scope: OIDC_SCOPE,
+    // The play log, read and stopped with the gateway's own service token (never sent onward).
+    core: createSiloCoreClient({
+      baseUrl: VELVET_SERVER_URL,
+      serviceToken: VELVET_SERVER_GATEWAY_TOKEN,
+    }),
   })
 );
 
