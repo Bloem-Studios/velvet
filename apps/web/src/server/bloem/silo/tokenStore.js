@@ -55,9 +55,10 @@ const pickIdentity = (identity) => {
 };
 
 export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }) {
-  if (!store || typeof store.setIfAbsent !== 'function') {
-    // redisClient, not keyValueStore: single use rests on an atomic set-if-absent.
-    throw new TypeError('createSiloTokenStore needs a store with setIfAbsent');
+  if (!store || typeof store.setIfAbsent !== 'function' || typeof store.getStrict !== 'function') {
+    // redisClient, not keyValueStore: single use rests on an atomic set-if-absent, and a read
+    // that fails must throw (getStrict), never pass for "no record" or "not revoked".
+    throw new TypeError('createSiloTokenStore needs a store with setIfAbsent and getStrict');
   }
   assertKey(tokenKey, 'token key');
 
@@ -93,7 +94,6 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
    * app drops to sign-in). Never fails open: an error is never read as a live record.
    */
   async function read(key) {
-    if (typeof store.getStrict !== 'function') return store.get(key);
     try {
       return await store.getStrict(key);
     } catch {
@@ -309,6 +309,10 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
         return null;
       }
       if (!isLive(record)) return null;
+      // The family is read before the token is spent, so a store outage here (503) leaves the
+      // refresh token usable for the app's retry.
+      const family = await readFamily(record.familyId);
+      if (!family) return null;
       // The claim key is the tombstone; it lives as long as the refresh token would have.
       const claimed = await claim(
         keys.refreshUsed(refreshToken),
@@ -321,8 +325,6 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
         return null;
       }
       await drop(keys.refresh(refreshToken));
-      const family = await readFamily(record.familyId);
-      if (!family) return null;
       const authentikRefreshToken = tryOpen(family.authentikRefreshTokenSealed);
       if (!authentikRefreshToken) {
         // Nothing in this family can be re-checked with Authentik any more.

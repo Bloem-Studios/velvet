@@ -384,6 +384,30 @@ describe('hardening', () => {
     });
   });
 
+  it('refuses a store without getStrict', () => {
+    const clock = fakeClock();
+    const { getStrict, ...lenient } = fakeStore(clock);
+    expect(getStrict).toBeTypeOf('function');
+    expect(() =>
+      createSiloTokenStore({ store: lenient, tokenKey: TOKEN_KEY, now: clock.now })
+    ).toThrow(/getStrict/);
+  });
+
+  it('an outage at the family read does not spend the refresh token', async () => {
+    const { store, tokens } = setup();
+    const issued = await tokens.issueTokens(identity, AK_REFRESH);
+    const get = store.getStrict.bind(store);
+    store.getStrict = async (key) => {
+      if (key.includes(':family:')) throw new Error('Redis is not connected');
+      return get(key);
+    };
+    await expect(tokens.useRefreshToken(issued.refreshToken)).rejects.toMatchObject({
+      code: 'read_failed',
+    });
+    store.getStrict = get;
+    expect(await tokens.useRefreshToken(issued.refreshToken)).toMatchObject({ identity });
+  });
+
   it('a store outage is an error, not "no such token", and spends nothing', async () => {
     const { store, tokens } = setup();
     const issued = await tokens.issueTokens(identity, AK_REFRESH);
