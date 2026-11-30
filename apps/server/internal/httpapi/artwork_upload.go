@@ -151,7 +151,7 @@ func (handler *Handler) uploadArtwork(response http.ResponseWriter, request *htt
 		handler.writeArtworkError(response, request, err)
 		return
 	}
-	width, height := artworkUploadDimensions(targetKind)
+	width, height := artworkUploadDimensions(targetKind, role)
 	if body.Framing != nil {
 		config, _, _ := image.DecodeConfig(bytes.NewReader(data))
 		scale := math.Min(1, 2048/float64(max(config.Width, config.Height)))
@@ -189,9 +189,12 @@ func validArtworkFraming(f *storage.ArtworkFraming) bool {
 	return f.X >= 0 && f.Y >= 0 && f.Width >= 0.01 && f.Height >= 0.01 && f.X+f.Width <= 1.000001 && f.Y+f.Height <= 1.000001
 }
 
-func artworkUploadDimensions(kind storage.ArtworkTargetKind) (int64, int64) {
+func artworkUploadDimensions(kind storage.ArtworkTargetKind, role string) (int64, int64) {
 	switch kind {
 	case storage.ArtworkTargetScene:
+		if storage.ArtworkRole(role) == storage.ArtworkRoleBackdrop {
+			return 1920, 1080
+		}
 		return 1280, 720
 	case storage.ArtworkTargetMarker:
 		return 640, 360

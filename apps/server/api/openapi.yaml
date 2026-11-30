@@ -13846,8 +13846,8 @@ components:
       enum: [scene, image, gallery, marker, performer, studio]
     ArtworkRole:
       type: string
-      description: A studio has a wide logo and, optionally, a square mark.
-      enum: [cover, thumbnail, marker, portrait, logo, mark]
+      description: A studio has a wide logo and, optionally, a square mark. A scene has a cover and, optionally, a wide backdrop.
+      enum: [cover, thumbnail, marker, portrait, logo, mark, backdrop]
     ArtworkGenerationRequest:
       type: object
       additionalProperties: false

@@ -3455,9 +3455,9 @@ export type AssistedPreview = {
 export type ArtworkTargetKind = 'scene' | 'image' | 'gallery' | 'marker' | 'performer' | 'studio';
 
 /**
- * A studio has a wide logo and, optionally, a square mark.
+ * A studio has a wide logo and, optionally, a square mark. A scene has a cover and, optionally, a wide backdrop.
  */
-export type ArtworkRole = 'cover' | 'thumbnail' | 'marker' | 'portrait' | 'logo' | 'mark';
+export type ArtworkRole = 'cover' | 'thumbnail' | 'marker' | 'portrait' | 'logo' | 'mark' | 'backdrop';
 
 export type ArtworkGenerationRequest = {
     idempotencyKey: string;

@@ -29,6 +29,10 @@ const (
 	// and chips where a wide logo shrinks to illegible lines. A studio has a
 	// logo and, optionally, a mark.
 	ArtworkRoleMark ArtworkRole = "mark"
+	// ArtworkRoleBackdrop is a scene's wide backdrop (Bloem: the art behind a
+	// movie page). It is uploaded or selected, never generated, and is never
+	// the cover.
+	ArtworkRoleBackdrop ArtworkRole = "backdrop"
 )
 
 var artworkRoles = map[ArtworkTargetKind]ArtworkRole{
@@ -132,6 +136,10 @@ func (database *Database) ResolveArtworkRecipe(ctx context.Context, libraryID st
 	if !validArtworkRole(targetKind, role) || libraryID == "" || targetID == "" {
 		return ArtworkRecipe{}, ErrArtworkInvalid
 	}
+	if ArtworkRole(role) == ArtworkRoleBackdrop {
+		// A backdrop is supplied, not cut from a video frame.
+		return ArtworkRecipe{}, ErrArtworkInvalid
+	}
 	recipe := ArtworkRecipe{LibraryID: libraryID, TargetKind: targetKind, TargetID: targetID, Role: role}
 	var err error
 	switch targetKind {
@@ -188,6 +196,9 @@ func (database *Database) ResolveArtworkRecipe(ctx context.Context, libraryID st
 func validArtworkRole(kind ArtworkTargetKind, role string) bool {
 	expected, found := artworkRoles[kind]
 	if kind == ArtworkTargetStudio && ArtworkRole(role) == ArtworkRoleMark {
+		return true
+	}
+	if kind == ArtworkTargetScene && ArtworkRole(role) == ArtworkRoleBackdrop {
 		return true
 	}
 	return found && expected == ArtworkRole(role)

@@ -163,3 +163,12 @@ GET /api/v1/libraries/{libraryId}/catalog-export added the new `2.00` enum value
 GET /api/v1/libraries/{libraryId}/catalog-export added the new `3.00` enum value to the `manifest/version` response property for the response status `200`
 POST /api/v1/libraries/{libraryId}/stash-imports/plan added the new `2.00` enum value to the `snapshot/manifest/version` response property for the response status `200`
 POST /api/v1/libraries/{libraryId}/stash-imports/plan added the new `3.00` enum value to the `snapshot/manifest/version` response property for the response status `200`
+
+# Bloem: a scene has a wide backdrop beside its cover, so the ArtworkRole enum gains `backdrop` and
+# every response that carries an artwork role may name it.
+GET /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `backdrop` enum value to the `role` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `backdrop` enum value to the `artwork/role` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `backdrop` enum value to the `artwork/role` response property for the response status `202`
+PUT /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role} added the new `backdrop` enum value to the `role` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `backdrop` enum value to the `artwork/role` response property for the response status `200`
+POST /api/v1/libraries/{libraryId}/artwork/{targetKind}/{targetId}/{role}/upload added the new `backdrop` enum value to the `artwork/role` response property for the response status `202`
