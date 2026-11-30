@@ -84,7 +84,7 @@ msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# فایل} other {# فایل}}"
 
 #. placeholder {0}: bulkResult.accepted.length
-#: src/app/pages/CanonicalScenes.tsx:805
+#: src/app/pages/CanonicalScenes.tsx:808
 msgid "{0, plural, one {# fingerprint request accepted.} other {# fingerprint requests accepted.}}"
 msgstr "{0, plural, one {# درخواست اثر انگشت پذیرفته شد.} other {# درخواست اثر انگشت پذیرفته شد.}}"
 
@@ -104,7 +104,7 @@ msgid "{0, plural, one {# metadata claim} other {# metadata claims}}"
 msgstr "{0, plural, one {# ادعای فراداده} other {# ادعای فراداده}}"
 
 #. placeholder {0}: bulkResult.requestCount
-#: src/app/pages/CanonicalScenes.tsx:809
+#: src/app/pages/CanonicalScenes.tsx:812
 msgid "{0, plural, one {# metadata provider request accepted.} other {# metadata provider requests accepted.}}"
 msgstr "{0, plural, one {# درخواست به ارائه‌دهندگان فراداده پذیرفته شد.} other {# درخواست به ارائه‌دهندگان فراداده پذیرفته شد.}}"
 
@@ -139,7 +139,7 @@ msgid "{0, plural, one {# report stored, {storedSize}.} other {# reports stored,
 msgstr "{0, plural, one {# گزارش ذخیره شده، {storedSize}.} other {# گزارش ذخیره شده، {storedSize}.}}"
 
 #. placeholder {0}: bulkResult.failed.length
-#: src/app/pages/CanonicalScenes.tsx:826
+#: src/app/pages/CanonicalScenes.tsx:829
 msgid "{0, plural, one {# request could not be queued. Retry the selected scenes.} other {# requests could not be queued. Retry the selected scenes.}}"
 msgstr "{0, plural, one {# درخواست در صف قرار نگرفت. برای صحنه‌های انتخاب‌شده دوباره تلاش کنید.} other {# درخواست در صف قرار نگرفتند. برای صحنه‌های انتخاب‌شده دوباره تلاش کنید.}}"
 
@@ -160,7 +160,7 @@ msgid "{0, plural, one {# scene} other {# scenes}}"
 msgstr "{0, plural, one {# صحنه} other {# صحنه}}"
 
 #. placeholder {0}: selectedIds.size
-#: src/app/pages/CanonicalScenes.tsx:765
+#: src/app/pages/CanonicalScenes.tsx:768
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# مورد انتخاب‌شده} other {# مورد انتخاب‌شده}}"
 
@@ -770,7 +770,7 @@ msgstr "{total, plural, one {# تصویر} other {# تصویر}}"
 msgid "{total, plural, one {# performer} other {# performers}}"
 msgstr "{total, plural, one {# اجراکننده} other {# اجراکننده}}"
 
-#: src/app/pages/CanonicalScenes.tsx:256
+#: src/app/pages/CanonicalScenes.tsx:259
 msgid "{total, plural, one {# scene} other {# scenes}}"
 msgstr "{total, plural, one {# صحنه} other {# صحنه}}"
 
@@ -854,7 +854,7 @@ msgstr "1 مورد فایلی برای گرفتن اثر انگشت ندارد."
 msgid "1 to 90 days. A new period applies to reports received from now on."
 msgstr "1 تا 90 روز. دورهٔ جدید برای گزارش‌هایی اعمال می‌شود که از این پس دریافت می‌شوند."
 
-#: src/app/pages/CanonicalScenes.tsx:538
+#: src/app/pages/CanonicalScenes.tsx:541
 msgid "1–2 hours"
 msgstr "1 تا 2 ساعت"
 
@@ -862,7 +862,7 @@ msgstr "1 تا 2 ساعت"
 msgid "1."
 msgstr "1."
 
-#: src/app/pages/CanonicalScenes.tsx:535
+#: src/app/pages/CanonicalScenes.tsx:538
 msgid "10–20 minutes"
 msgstr "10 تا 20 دقیقه"
 
@@ -878,7 +878,7 @@ msgstr "2."
 msgid "2.4 GB of 15 GB used"
 msgstr "2.4 گیگابایت از 15 گیگابایت استفاده شده است"
 
-#: src/app/pages/CanonicalScenes.tsx:536
+#: src/app/pages/CanonicalScenes.tsx:539
 msgid "20–40 minutes"
 msgstr "20 تا 40 دقیقه"
 
@@ -894,7 +894,7 @@ msgstr "3."
 msgid "3D hover-preview generation"
 msgstr "تولید پیش‌نمایش سه‌بعدی هنگام نگه‌داشتن نشانگر"
 
-#: src/app/pages/CanonicalScenes.tsx:537
+#: src/app/pages/CanonicalScenes.tsx:540
 msgid "40–60 minutes"
 msgstr "40 تا 60 دقیقه"
 
@@ -903,7 +903,7 @@ msgid "4K"
 msgstr "4K"
 
 #: src/app/pages/CanonicalEntities.tsx:539
-#: src/app/pages/CanonicalScenes.tsx:509
+#: src/app/pages/CanonicalScenes.tsx:512
 msgid "A → Z"
 msgstr "A → Z"
 
@@ -1072,7 +1072,7 @@ msgstr "فعال"
 msgid "Active (30m)"
 msgstr "فعال (30 دقیقه)"
 
-#: src/app/pages/CanonicalScenes.tsx:691
+#: src/app/pages/CanonicalScenes.tsx:694
 msgid "Active filters"
 msgstr "فیلترهای فعال"
 
@@ -1192,19 +1192,19 @@ msgstr "افزودن برچسب"
 msgid "Added by hand"
 msgstr "دستی اضافه شده"
 
-#: src/app/pages/CanonicalScenes.tsx:346
+#: src/app/pages/CanonicalScenes.tsx:349
 msgid "Added in the last month"
 msgstr "افزوده‌شده در ماه گذشته"
 
-#: src/app/pages/CanonicalScenes.tsx:345
+#: src/app/pages/CanonicalScenes.tsx:348
 msgid "Added in the last week"
 msgstr "افزوده‌شده در هفتهٔ گذشته"
 
-#: src/app/pages/CanonicalScenes.tsx:347
+#: src/app/pages/CanonicalScenes.tsx:350
 msgid "Added in the last year"
 msgstr "افزوده‌شده در سال گذشته"
 
-#: src/app/pages/CanonicalScenes.tsx:344
+#: src/app/pages/CanonicalScenes.tsx:347
 msgid "Added today"
 msgstr "افزوده‌شده امروز"
 
@@ -1321,8 +1321,8 @@ msgstr "همهٔ عملیات"
 msgid "All performers"
 msgstr "همهٔ اجراکنندگان"
 
-#: src/app/pages/CanonicalScenes.tsx:663
-#: src/app/pages/CanonicalScenes.tsx:675
+#: src/app/pages/CanonicalScenes.tsx:666
+#: src/app/pages/CanonicalScenes.tsx:678
 #: src/modules/browse/savedSearchState.ts:136
 msgid "All scenes"
 msgstr "همهٔ صحنه‌ها"
@@ -1347,7 +1347,7 @@ msgstr "همهٔ استودیوها"
 msgid "All tags"
 msgstr "همه برچسب‌ها"
 
-#: src/app/pages/CanonicalScenes.tsx:519
+#: src/app/pages/CanonicalScenes.tsx:522
 msgid "All time"
 msgstr "همهٔ زمان‌ها"
 
@@ -1491,7 +1491,7 @@ msgstr "اجراکننده‌ای دیگر"
 msgid "Any"
 msgstr "هر کدام"
 
-#: src/app/pages/CanonicalScenes.tsx:533
+#: src/app/pages/CanonicalScenes.tsx:536
 msgid "Any length"
 msgstr "هر مدتی"
 
@@ -1521,7 +1521,7 @@ msgid "Apple VideoToolbox"
 msgstr "Apple VideoToolbox"
 
 #: src/app/pages/CanonicalEntities.tsx:618
-#: src/app/pages/CanonicalScenes.tsx:683
+#: src/app/pages/CanonicalScenes.tsx:686
 msgid "Apply filters"
 msgstr "اعمال فیلترها"
 
@@ -1638,7 +1638,7 @@ msgstr "با بیشترین سرعتی که مسیرهای پردازش اجاز
 msgid "Ascending"
 msgstr "صعودی"
 
-#: src/app/pages/CanonicalScenes.tsx:391
+#: src/app/pages/CanonicalScenes.tsx:394
 msgid "Ascending order"
 msgstr "ترتیب صعودی"
 
@@ -2319,7 +2319,7 @@ msgstr "UUID کاتالوگ"
 msgid "Categories"
 msgstr "دسته‌بندی‌ها"
 
-#: src/app/pages/CanonicalScenes.tsx:369
+#: src/app/pages/CanonicalScenes.tsx:372
 msgid "Category"
 msgstr "دسته‌بندی"
 
@@ -2395,7 +2395,7 @@ msgstr "بررسی این اجراکننده در JavDB"
 
 #: src/app/pages/CanonicalEntities.tsx:452
 #: src/app/pages/CanonicalEntities.tsx:668
-#: src/app/pages/CanonicalScenes.tsx:407
+#: src/app/pages/CanonicalScenes.tsx:410
 #: src/components/LoadErrorState.tsx:21
 #: src/modules/homepage/components/HomepageFeed.tsx:135
 msgid "Check your connection and try again."
@@ -3594,7 +3594,7 @@ msgid "Direct play failed on the device"
 msgstr "پخش مستقیم در دستگاه ناموفق بود"
 
 #: src/app/pages/CanonicalEntities.tsx:532
-#: src/app/pages/CanonicalScenes.tsx:502
+#: src/app/pages/CanonicalScenes.tsx:505
 #: src/app/pages/Search.tsx:301
 msgid "Direction"
 msgstr "جهت"
@@ -3807,7 +3807,7 @@ msgstr "اکنون سررسید"
 msgid "Duplicate performer check"
 msgstr "بررسی مجریان تکراری"
 
-#: src/app/pages/CanonicalScenes.tsx:498
+#: src/app/pages/CanonicalScenes.tsx:501
 #: src/app/pages/sceneDetailSections.tsx:17
 #: src/app/pages/Stats.tsx:122
 msgid "Duration"
@@ -4156,7 +4156,7 @@ msgid "Excluded from import"
 msgstr "مستثنی از درون‌ریزی"
 
 #: src/app/context/SettingsProvider.tsx:267
-#: src/app/pages/CanonicalScenes.tsx:578
+#: src/app/pages/CanonicalScenes.tsx:581
 msgid "Exclusions"
 msgstr "موارد مستثنا"
 
@@ -4401,8 +4401,8 @@ msgstr "فیلتر بر اساس وضعیت"
 
 #: src/app/pages/CanonicalEntities.tsx:503
 #: src/app/pages/CanonicalEntities.tsx:506
-#: src/app/pages/CanonicalScenes.tsx:475
 #: src/app/pages/CanonicalScenes.tsx:478
+#: src/app/pages/CanonicalScenes.tsx:481
 #: src/components/BrowsePageHeader.tsx:36
 msgid "Filters"
 msgstr "فیلترها"
@@ -4431,7 +4431,7 @@ msgstr "یافتن تطابق — {0}"
 msgid "Find scenes, performers, studios, or tags from anywhere in the standard app."
 msgstr "صحنه‌ها، اجراکنندگان، استودیوها یا برچسب‌ها را از هر جایی در برنامه استاندارد پیدا کنید."
 
-#: src/app/pages/CanonicalScenes.tsx:669
+#: src/app/pages/CanonicalScenes.tsx:672
 #: src/components/EntityMetadataRefresh.tsx:1294
 #: src/components/EntityMetadataRefresh.tsx:1299
 #: src/components/EntityMetadataRefresh.tsx:1494
@@ -4551,7 +4551,7 @@ msgstr "برای هر پوشهٔ Stash، مکان Velvet را که همان فا
 msgid "For example: the video stopped after a minute and didn't come back."
 msgstr "برای مثال: ویدیو پس از یک دقیقه متوقف شد و دیگر ادامه پیدا نکرد."
 
-#: src/app/pages/CanonicalScenes.tsx:776
+#: src/app/pages/CanonicalScenes.tsx:779
 #: src/components/EntityMetadataRefresh.tsx:1326
 msgid "Force fingerprint"
 msgstr "اجبار تولید اثر انگشت"
@@ -5021,7 +5021,7 @@ msgstr "مخفی کردن کلید API یا توکن دسترسی خواندن A
 msgid "Hide for now"
 msgstr "فعلاً پنهان کن"
 
-#: src/app/pages/CanonicalScenes.tsx:581
+#: src/app/pages/CanonicalScenes.tsx:584
 msgid "Hide performer"
 msgstr "مخفی کردن اجراکننده"
 
@@ -5029,11 +5029,11 @@ msgstr "مخفی کردن اجراکننده"
 msgid "Hide sent reports"
 msgstr "پنهان کردن گزارش‌های ارسال‌شده"
 
-#: src/app/pages/CanonicalScenes.tsx:588
+#: src/app/pages/CanonicalScenes.tsx:591
 msgid "Hide studio"
 msgstr "مخفی کردن استودیو"
 
-#: src/app/pages/CanonicalScenes.tsx:595
+#: src/app/pages/CanonicalScenes.tsx:598
 msgid "Hide tag"
 msgstr "مخفی کردن برچسب"
 
@@ -5389,8 +5389,8 @@ msgstr "محور تعاملی"
 msgid "Interactive devices"
 msgstr "دستگاه‌های تعاملی"
 
-#: src/app/pages/CanonicalScenes.tsx:384
-#: src/app/pages/CanonicalScenes.tsx:640
+#: src/app/pages/CanonicalScenes.tsx:387
+#: src/app/pages/CanonicalScenes.tsx:643
 msgid "Interactive only"
 msgstr "فقط تعاملی"
 
@@ -5733,7 +5733,7 @@ msgstr "برای بعد گذاشته شد."
 msgid "Left out because they failed the server's checks: {0}"
 msgstr "کنار گذاشته شدند چون از بررسی‌های سرور رد نشدند: {0}"
 
-#: src/app/pages/CanonicalScenes.tsx:725
+#: src/app/pages/CanonicalScenes.tsx:728
 msgid "Legacy Stash filters cannot be applied here. Choose the canonical performer, studio, or tag again."
 msgstr "فیلترهای قدیمی Stash را نمی‌توان اینجا اعمال کرد. اجراکننده، استودیو یا برچسب مرجع را دوباره انتخاب کنید."
 
@@ -5741,7 +5741,7 @@ msgstr "فیلترهای قدیمی Stash را نمی‌توان اینجا اع
 msgid "Legacy Web server plugins"
 msgstr "افزونه‌های قدیمی سرور وب"
 
-#: src/app/pages/CanonicalScenes.tsx:527
+#: src/app/pages/CanonicalScenes.tsx:530
 msgid "Length"
 msgstr "طول"
 
@@ -5763,10 +5763,11 @@ msgstr "کتابخانه‌ها بارگیری نشدند."
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:84
 #: src/app/pages/AdminPerformerReview.tsx:49
 #: src/app/pages/CanonicalEntities.tsx:477
-#: src/app/pages/CanonicalScenes.tsx:437
 #: src/app/pages/CanonicalScenes.tsx:440
+#: src/app/pages/CanonicalScenes.tsx:443
 #: src/app/pages/Images.tsx:153
 #: src/app/pages/Search.tsx:219
+#: src/bloem/LibrarySwitcher.tsx:93
 msgid "Library"
 msgstr "کتابخانه"
 
@@ -5783,6 +5784,10 @@ msgstr "اسکن کتابخانه"
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:229
 msgid "Library sources could not be loaded."
 msgstr "منابع کتابخانه بارگیری نشد."
+
+#: src/bloem/LibrarySwitcher.tsx:81
+msgid "Library: {currentName}"
+msgstr ""
 
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:1148
 msgid "Library: {libraryName}"
@@ -5843,7 +5848,7 @@ msgstr "بارگیری اعضا برای تفکیک"
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:361
 #: src/app/pages/admin/JobOperationsAdmin.tsx:332
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:722
-#: src/app/pages/CanonicalScenes.tsx:886
+#: src/app/pages/CanonicalScenes.tsx:889
 #: src/app/pages/Galleries.tsx:501
 #: src/app/pages/Images.tsx:400
 #: src/app/pages/Search.tsx:460
@@ -5986,7 +5991,7 @@ msgstr "در حال بارگیری برچسب ها..."
 msgid "Loading libraries…"
 msgstr "در حال بارگیری کتابخانه‌ها…"
 
-#: src/app/pages/CanonicalScenes.tsx:399
+#: src/app/pages/CanonicalScenes.tsx:402
 #: src/app/pages/Galleries.tsx:174
 #: src/app/pages/Images.tsx:132
 msgid "Loading library…"
@@ -6087,7 +6092,7 @@ msgstr "در حال بارگیری تاریخچهٔ اسکن…"
 msgid "Loading scene…"
 msgstr "در حال بارگیری صحنه…"
 
-#: src/app/pages/CanonicalScenes.tsx:82
+#: src/app/pages/CanonicalScenes.tsx:85
 msgid "Loading scenes…"
 msgstr "در حال بارگیری صحنه‌ها…"
 
@@ -6149,7 +6154,7 @@ msgstr "در حال بارگیری..."
 #: src/app/pages/CanonicalEntityDetail.tsx:1141
 #: src/app/pages/CanonicalEntityDetail.tsx:1176
 #: src/app/pages/CanonicalPerformerEdit.tsx:61
-#: src/app/pages/CanonicalScenes.tsx:886
+#: src/app/pages/CanonicalScenes.tsx:889
 #: src/app/pages/CanonicalStudioEdit.tsx:114
 #: src/app/pages/Favorites.tsx:488
 #: src/app/pages/Favorites.tsx:699
@@ -6226,7 +6231,7 @@ msgstr "مکان‌های {libraryName}"
 msgid "Locations in this library could not be loaded."
 msgstr "مکان‌های این کتابخانه بارگیری نشد."
 
-#: src/components/Layout.tsx:268
+#: src/components/Layout.tsx:277
 msgid "Log out"
 msgstr "از سیستم خارج شوید"
 
@@ -6409,7 +6414,7 @@ msgid "Match threshold"
 msgstr "آستانهٔ تطابق"
 
 #: src/app/pages/CanonicalEntities.tsx:612
-#: src/app/pages/CanonicalScenes.tsx:664
+#: src/app/pages/CanonicalScenes.tsx:667
 #: src/components/EntityMetadataRefresh.tsx:745
 #: src/components/EntityMetadataRefresh.tsx:1000
 #: src/components/EntityMetadataRefresh.tsx:1107
@@ -6987,7 +6992,7 @@ msgstr "مسیر جدید نسبت به منبع"
 msgid "New This Week"
 msgstr "جدید این هفته"
 
-#: src/app/pages/CanonicalScenes.tsx:508
+#: src/app/pages/CanonicalScenes.tsx:511
 msgid "Newest first"
 msgstr "جدیدترین‌ها اول"
 
@@ -7053,7 +7058,7 @@ msgstr "هیچ کار پس‌زمینه‌ای در صف نیست."
 msgid "No blocked content yet."
 msgstr "هنوز محتوای مسدود شده ای وجود ندارد."
 
-#: src/app/pages/CanonicalScenes.tsx:743
+#: src/app/pages/CanonicalScenes.tsx:746
 msgid "No canonical scenes match this view."
 msgstr "هیچ صحنهٔ مرجعی با این نما مطابقت ندارد."
 
@@ -7333,7 +7338,7 @@ msgstr "هیچ نتیجه ای برای \"{query}\" وجود ندارد"
 msgid "No scans yet."
 msgstr "هنوز اسکنی انجام نشده است."
 
-#: src/app/pages/CanonicalScenes.tsx:824
+#: src/app/pages/CanonicalScenes.tsx:827
 msgid "No scene metadata providers are enabled."
 msgstr "هیچ ارائه‌دهندهٔ فرادادهٔ صحنه فعال نیست."
 
@@ -7470,7 +7475,7 @@ msgstr "هنوز محاسبه نشده است. نخستین محاسبه در پ
 msgid "Not configured"
 msgstr "پیکربندی نشده"
 
-#: src/app/pages/CanonicalScenes.tsx:676
+#: src/app/pages/CanonicalScenes.tsx:679
 msgid "Not fingerprinted"
 msgstr "بدون اثر انگشت"
 
@@ -7587,7 +7592,7 @@ msgstr "old/prefix=new/prefix"
 msgid "Oldest due"
 msgstr "قدیمی‌ترین سررسید"
 
-#: src/app/pages/CanonicalScenes.tsx:509
+#: src/app/pages/CanonicalScenes.tsx:512
 msgid "Oldest first"
 msgstr "قدیمی‌ترین‌ها اول"
 
@@ -7628,11 +7633,11 @@ msgstr "یک رکورد، چند اجراکنندهٔ StashDB"
 msgid "Only filesystem locations can be scanned."
 msgstr "فقط مکان‌های سیستم فایل قابل اسکن هستند."
 
-#: src/app/pages/CanonicalScenes.tsx:793
+#: src/app/pages/CanonicalScenes.tsx:796
 msgid "Only selected, loaded scenes are submitted."
 msgstr "فقط صحنه‌های انتخاب‌شده و بارگیری‌شده ارسال می‌شوند."
 
-#: src/app/pages/CanonicalScenes.tsx:792
+#: src/app/pages/CanonicalScenes.tsx:795
 msgid "Only selected, loaded scenes are submitted. Metadata refreshes after fingerprinting succeeds."
 msgstr "فقط صحنه‌های انتخاب‌شده و بارگیری‌شده ارسال می‌شوند. فراداده پس از موفقیت گرفتن اثر انگشت تازه‌سازی می‌شود."
 
@@ -7804,7 +7809,7 @@ msgstr "مهلت درخواست‌های خروجی"
 msgid "Outdated"
 msgstr "منسوخ"
 
-#: src/app/pages/CanonicalScenes.tsx:539
+#: src/app/pages/CanonicalScenes.tsx:542
 msgid "Over 2 hours"
 msgstr "بیش از 2 ساعت"
 
@@ -7985,7 +7990,7 @@ msgstr "تا <0>{until}</0> متوقف شده است. سرویس از Velvet خ�
 msgid "Pending"
 msgstr "در انتظار"
 
-#: src/app/pages/CanonicalScenes.tsx:543
+#: src/app/pages/CanonicalScenes.tsx:546
 msgid "People and tags"
 msgstr "افراد و برچسب‌ها"
 
@@ -8021,8 +8026,8 @@ msgid "Performance"
 msgstr "عملکرد"
 
 #: src/app/pages/CanonicalEntityDetail.tsx:456
-#: src/app/pages/CanonicalScenes.tsx:339
-#: src/app/pages/CanonicalScenes.tsx:546
+#: src/app/pages/CanonicalScenes.tsx:342
+#: src/app/pages/CanonicalScenes.tsx:549
 #: src/components/CatalogEntityEditDialog.tsx:36
 msgid "Performer"
 msgstr "اجراکننده"
@@ -8591,7 +8596,7 @@ msgid "Provider images were imported, but artwork generation could not be queued
 msgstr "تصاویر ارائه‌دهنده درون‌ریزی شدند، اما تولید تصویر هنری در صف قرار نگرفت."
 
 #: src/app/pages/CanonicalEntities.tsx:605
-#: src/app/pages/CanonicalScenes.tsx:657
+#: src/app/pages/CanonicalScenes.tsx:660
 msgid "Provider match"
 msgstr "تطبیق با ارائه‌دهنده"
 
@@ -8696,8 +8701,8 @@ msgid "Queuing search…"
 msgstr "در حال قرار دادن جستجو در صف…"
 
 #: src/app/pages/CanonicalEntityDetail.tsx:752
-#: src/app/pages/CanonicalScenes.tsx:775
-#: src/app/pages/CanonicalScenes.tsx:786
+#: src/app/pages/CanonicalScenes.tsx:778
+#: src/app/pages/CanonicalScenes.tsx:789
 msgid "Queuing…"
 msgstr "در صف…"
 
@@ -8811,7 +8816,7 @@ msgstr "مرکز کردن دوباره"
 msgid "Recenter view"
 msgstr "مرکز کردن دوبارهٔ نما"
 
-#: src/app/pages/CanonicalScenes.tsx:495
+#: src/app/pages/CanonicalScenes.tsx:498
 msgid "Recently added"
 msgstr "اخیراً اضافه‌شده"
 
@@ -8819,7 +8824,7 @@ msgstr "اخیراً اضافه‌شده"
 msgid "Recently Released"
 msgstr "به تازگی منتشر شده است"
 
-#: src/app/pages/CanonicalScenes.tsx:496
+#: src/app/pages/CanonicalScenes.tsx:499
 msgid "Recently updated"
 msgstr "اخیراً به‌روزرسانی‌شده"
 
@@ -8913,12 +8918,12 @@ msgid "Refresh finished."
 msgstr "تازه‌سازی پایان یافت."
 
 #: src/app/pages/CanonicalEntityDetail.tsx:793
-#: src/app/pages/CanonicalScenes.tsx:787
+#: src/app/pages/CanonicalScenes.tsx:790
 #: src/components/EntityMetadataRefresh.tsx:1340
 msgid "Refresh metadata"
 msgstr "به‌روزرسانی فراداده"
 
-#: src/app/pages/CanonicalScenes.tsx:838
+#: src/app/pages/CanonicalScenes.tsx:841
 msgid "Refresh results"
 msgstr "تازه‌سازی نتایج"
 
@@ -9125,11 +9130,11 @@ msgstr "حذف شناسهٔ خارجی {0}"
 msgid "Remove field"
 msgstr "حذف فیلد"
 
-#: src/app/pages/CanonicalScenes.tsx:699
+#: src/app/pages/CanonicalScenes.tsx:702
 msgid "Remove filter: {label}"
 msgstr "حذف فیلتر: {label}"
 
-#: src/app/pages/CanonicalScenes.tsx:699
+#: src/app/pages/CanonicalScenes.tsx:702
 msgid "Remove filter: {typeLabel} {label}"
 msgstr "حذف فیلتر: {typeLabel} {label}"
 
@@ -9241,7 +9246,7 @@ msgstr "در حال درخواست…"
 msgid "Requests"
 msgstr "درخواست ها"
 
-#: src/app/pages/CanonicalScenes.tsx:799
+#: src/app/pages/CanonicalScenes.tsx:802
 msgid "Requests could not be queued. Try again."
 msgstr "درخواست‌ها در صف قرار نگرفتند. دوباره تلاش کنید."
 
@@ -9340,7 +9345,7 @@ msgid "Result type"
 msgstr "نوع نتیجه"
 
 #: src/app/pages/CanonicalEntities.tsx:663
-#: src/app/pages/CanonicalScenes.tsx:722
+#: src/app/pages/CanonicalScenes.tsx:725
 msgid "Results for “{query}”"
 msgstr "نتایج برای «{query}»"
 
@@ -9395,7 +9400,7 @@ msgstr "گردش‌های کار بازنشستهٔ Stash"
 #: src/app/pages/admin/FirstRunPluginSetup.tsx:150
 #: src/app/pages/admin/PerformerReviewQueue.tsx:291
 #: src/app/pages/CanonicalSceneDetail.tsx:1809
-#: src/app/pages/CanonicalScenes.tsx:736
+#: src/app/pages/CanonicalScenes.tsx:739
 #: src/components/CanonicalPlaybackPlayer.tsx:290
 #: src/components/CanonicalPlaybackPlayer.tsx:310
 #: src/components/CanonicalPlaybackPlayer.tsx:331
@@ -9916,7 +9921,7 @@ msgstr "صحنه ها"
 #: src/app/pages/CanonicalEntityDetail.tsx:1012
 #: src/app/pages/CanonicalEntityDetail.tsx:1040
 #: src/app/pages/CanonicalEntityDetail.tsx:1138
-#: src/app/pages/CanonicalScenes.tsx:418
+#: src/app/pages/CanonicalScenes.tsx:421
 #: src/app/pages/Favorites.tsx:73
 #: src/app/pages/Favorites.tsx:514
 #: src/app/pages/Search.tsx:44
@@ -9962,7 +9967,7 @@ msgid "Scrubbers"
 msgstr "نوارهای پیمایش"
 
 #: src/app/pages/CanonicalEntities.tsx:508
-#: src/app/pages/CanonicalScenes.tsx:480
+#: src/app/pages/CanonicalScenes.tsx:483
 #: src/app/pages/Search.tsx:215
 #: src/app/pages/Search.tsx:255
 #: src/components/CatalogEntityMerge.tsx:112
@@ -10204,14 +10209,14 @@ msgstr "تولید نقشهٔ نوار جستجوی زمانی"
 msgid "Seen"
 msgstr "دیده شد"
 
-#: src/app/pages/CanonicalScenes.tsx:862
+#: src/app/pages/CanonicalScenes.tsx:865
 msgid "Select"
 msgstr "انتخاب"
 
 #. placeholder {0}: gallery.name
 #. placeholder {0}: image.title || t`untitled image`
 #. placeholder {0}: scene.title
-#: src/app/pages/CanonicalScenes.tsx:851
+#: src/app/pages/CanonicalScenes.tsx:854
 #: src/app/pages/Galleries.tsx:436
 #: src/components/CatalogImageGrid.tsx:156
 msgid "Select {0}"
@@ -10269,7 +10274,7 @@ msgstr "انتخاب دارایی موجود"
 msgid "Select galleries"
 msgstr "انتخاب گالری‌ها"
 
-#: src/app/pages/CanonicalScenes.tsx:762
+#: src/app/pages/CanonicalScenes.tsx:765
 msgid "Select loaded scenes"
 msgstr "انتخاب صحنه‌های بارگیری‌شده"
 
@@ -10551,7 +10556,7 @@ msgstr "نمایش بیشتر"
 msgid "Show shorter description"
 msgstr "نمایش توضیحات کوتاه‌تر"
 
-#: src/app/pages/CanonicalScenes.tsx:651
+#: src/app/pages/CanonicalScenes.tsx:654
 msgid "Show viewed"
 msgstr "نمایش تماشاشده‌ها"
 
@@ -10642,7 +10647,7 @@ msgstr "رد کردن از ابتدا"
 msgid "Skip tiles that overlap (%)"
 msgstr "رد کردن کاشی‌های همپوشان (%)"
 
-#: src/components/Layout.tsx:194
+#: src/components/Layout.tsx:195
 msgid "Skip to main content"
 msgstr "به محتوای اصلی بروید"
 
@@ -10666,7 +10671,7 @@ msgstr "برخی تغییرات ذخیره نشد. ویرایش‌های ذخی�
 msgid "Some images could not be pulled. Check Activity and try again."
 msgstr "برخی تصاویر دریافت نشد. فعالیت را بررسی کنید و دوباره تلاش کنید."
 
-#: src/app/pages/CanonicalScenes.tsx:825
+#: src/app/pages/CanonicalScenes.tsx:828
 msgid "Some metadata providers could not be queued. Retry the selected scenes."
 msgstr "برخی ارائه‌دهندگان فراداده در صف قرار نگرفتند. برای صحنه‌های انتخاب‌شده دوباره تلاش کنید."
 
@@ -10700,7 +10705,7 @@ msgid "Sort"
 msgstr "مرتب‌سازی"
 
 #: src/app/pages/CanonicalEntities.tsx:518
-#: src/app/pages/CanonicalScenes.tsx:489
+#: src/app/pages/CanonicalScenes.tsx:492
 msgid "Sort by"
 msgstr "مرتب‌سازی بر اساس"
 
@@ -10996,7 +11001,7 @@ msgstr "توقف دنبال کردن {0}"
 #. placeholder {0}: entity.name
 #. placeholder {0}: tagName(id)
 #: src/app/pages/admin/FeaturedCategoriesAdmin.tsx:246
-#: src/app/pages/CanonicalScenes.tsx:612
+#: src/app/pages/CanonicalScenes.tsx:615
 msgid "Stop hiding {0}"
 msgstr "توقف مخفی کردن {0}"
 
@@ -11040,8 +11045,8 @@ msgid "Stroke"
 msgstr "ضربه (Stroke)"
 
 #: src/app/pages/CanonicalEntityDetail.tsx:456
-#: src/app/pages/CanonicalScenes.tsx:340
-#: src/app/pages/CanonicalScenes.tsx:556
+#: src/app/pages/CanonicalScenes.tsx:343
+#: src/app/pages/CanonicalScenes.tsx:559
 #: src/app/pages/CanonicalStudioEdit.tsx:136
 #: src/app/pages/CanonicalStudioEdit.tsx:181
 #: src/app/pages/CanonicalStudioEdit.tsx:197
@@ -11178,8 +11183,8 @@ msgstr "بررسی رسانهٔ مصنوعی"
 msgid "System default"
 msgstr "پیش فرض سیستم"
 
-#: src/app/pages/CanonicalScenes.tsx:341
-#: src/app/pages/CanonicalScenes.tsx:566
+#: src/app/pages/CanonicalScenes.tsx:344
+#: src/app/pages/CanonicalScenes.tsx:569
 msgid "Tag"
 msgstr "برچسب"
 
@@ -11288,7 +11293,7 @@ msgid "The authentication service may be temporarily unavailable. Try again when
 msgstr "ممکن است سرویس احراز هویت موقتاً در دسترس نباشد. وقتی آماده شد دوباره تلاش کنید."
 
 #: src/app/pages/CanonicalEntities.tsx:667
-#: src/app/pages/CanonicalScenes.tsx:731
+#: src/app/pages/CanonicalScenes.tsx:734
 #: src/app/pages/CanonicalStudioEdit.tsx:120
 #: src/components/CatalogEntityMerge.tsx:131
 msgid "The catalog could not be loaded."
@@ -11427,7 +11432,7 @@ msgid "The library could not be deleted."
 msgstr "کتابخانه حذف نشد."
 
 #: src/app/pages/CanonicalEntities.tsx:451
-#: src/app/pages/CanonicalScenes.tsx:406
+#: src/app/pages/CanonicalScenes.tsx:409
 msgid "The library could not be loaded."
 msgstr "کتابخانه بارگیری نشد."
 
@@ -11827,7 +11832,7 @@ msgstr "این کتابخانه هنوز {locations} و {scenes} دارد. حذ�
 msgid "This mark was cut automatically from the studio's logo."
 msgstr "این نشان به‌طور خودکار از لوگوی استودیو برش داده شد."
 
-#: src/app/pages/CanonicalScenes.tsx:522
+#: src/app/pages/CanonicalScenes.tsx:525
 msgid "This month"
 msgstr "این ماه"
 
@@ -11966,11 +11971,11 @@ msgstr "این نسخه به Velvet Server جدیدتری نیاز دارد."
 msgid "This view could not be saved in this browser."
 msgstr "این نما در این مرورگر ذخیره نشد."
 
-#: src/app/pages/CanonicalScenes.tsx:521
+#: src/app/pages/CanonicalScenes.tsx:524
 msgid "This week"
 msgstr "این هفته"
 
-#: src/app/pages/CanonicalScenes.tsx:523
+#: src/app/pages/CanonicalScenes.tsx:526
 msgid "This year"
 msgstr "امسال"
 
@@ -12033,7 +12038,7 @@ msgstr "کاشی"
 msgid "Time"
 msgstr "زمان"
 
-#: src/app/pages/CanonicalScenes.tsx:513
+#: src/app/pages/CanonicalScenes.tsx:516
 msgid "Time period"
 msgstr "بازهٔ زمانی"
 
@@ -12054,7 +12059,7 @@ msgstr "مهر زمانی (ms)"
 msgid "Timestamps refreshed"
 msgstr "مهرهای زمانی تازه‌سازی شدند"
 
-#: src/app/pages/CanonicalScenes.tsx:497
+#: src/app/pages/CanonicalScenes.tsx:500
 #: src/app/pages/Images.tsx:190
 #: src/app/pages/Images.tsx:231
 #: src/components/LocalMetadataImport.tsx:36
@@ -12082,7 +12087,7 @@ msgstr "تنظیمات API در TMDB (در زبانهٔ جدید باز می‌�
 msgid "to me"
 msgstr "به من"
 
-#: src/app/pages/CanonicalScenes.tsx:520
+#: src/app/pages/CanonicalScenes.tsx:523
 msgid "Today"
 msgstr "امروز"
 
@@ -12219,7 +12224,7 @@ msgstr "جستجوی دیگری را امتحان کنید."
 msgid "Try again"
 msgstr "تلاش دوباره"
 
-#: src/app/pages/CanonicalScenes.tsx:408
+#: src/app/pages/CanonicalScenes.tsx:411
 #: src/components/LoadErrorState.tsx:36
 msgid "Try Again"
 msgstr "تلاش دوباره"
@@ -12256,7 +12261,7 @@ msgstr "در دسترس نیست"
 msgid "Unbind"
 msgstr "لغو اتصال"
 
-#: src/app/pages/CanonicalScenes.tsx:534
+#: src/app/pages/CanonicalScenes.tsx:537
 msgid "Under 10 minutes"
 msgstr "کمتر از 10 دقیقه"
 
@@ -12328,7 +12333,7 @@ msgid "Unknown tag"
 msgstr "برچسب ناشناخته"
 
 #: src/app/pages/CanonicalEntities.tsx:613
-#: src/app/pages/CanonicalScenes.tsx:665
+#: src/app/pages/CanonicalScenes.tsx:668
 #: src/components/CanonicalSceneCard.tsx:321
 msgid "Unmatched"
 msgstr "تطبیق داده نشده"
@@ -12746,7 +12751,7 @@ msgstr "مشاهده کنید"
 msgid "View {0}, ID {id}"
 msgstr "مشاهدهٔ {0}، شناسهٔ {id}"
 
-#: src/app/pages/CanonicalScenes.tsx:818
+#: src/app/pages/CanonicalScenes.tsx:821
 #: src/components/EntityMetadataRefresh.tsx:1137
 msgid "View Activity"
 msgstr "مشاهدهٔ فعالیت"
@@ -13124,7 +13129,7 @@ msgid "YYYY, YYYY-MM or YYYY-MM-DD"
 msgstr "YYYY، YYYY-MM یا YYYY-MM-DD"
 
 #: src/app/pages/CanonicalEntities.tsx:540
-#: src/app/pages/CanonicalScenes.tsx:508
+#: src/app/pages/CanonicalScenes.tsx:511
 msgid "Z → A"
 msgstr "Z → A"
 

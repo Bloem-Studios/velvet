@@ -41,7 +41,10 @@ import {
   type SceneWithPlaybackProgress,
 } from '../homeFeed';
 import { listEntityViews } from '../../../platform/velvet/catalogViewModels';
-import { librariesQueryOptions, resolveLibraryId } from '../../../platform/velvet/librarySelection';
+import {
+  librariesQueryOptions,
+  useResolvedLibraryId,
+} from '../../../platform/velvet/librarySelection';
 import { HOME_CONTINUE_LIMIT } from '../../../platform/query/continueWatchingQueryOptions';
 import { queryKeys } from '../../../platform/query/keys';
 
@@ -92,13 +95,20 @@ const homeScenesQuery = (
  * stay on the server.
  */
 const homePerformersQuery = (
+  libraryId: string,
   video: HomeVideo,
   category: HomeCategory,
   priority?: RequestPriority
 ) => ({
-  queryKey: queryKeys.homepagePerformers('created_at', category ?? 'all', video ?? 'all'),
+  queryKey: queryKeys.homepagePerformers(
+    'created_at',
+    category ?? 'all',
+    video ?? 'all',
+    libraryId
+  ),
   queryFn: ({ signal }: { signal: AbortSignal }) =>
     listEntityViews('performer', null, signal, 100, undefined, 'created_at', {
+      libraryId,
       category,
       ...(video ? { video } : {}),
       firstPageOnly: true,
@@ -198,7 +208,7 @@ export function useHomepageFeed({
   const [pagedCursor, setPagedCursor] = useState<ScopedCursor | null>(null);
   const [pagedCandidateCursor, setPagedCandidateCursor] = useState<ScopedCursor | null>(null);
   const librariesQuery = useQuery(librariesQueryOptions());
-  const libraryId = resolveLibraryId(librariesQuery.data);
+  const libraryId = useResolvedLibraryId(librariesQuery.data);
   const video = canonicalVideoFilter(vrFilter);
   // Core drops what the content category hides from every list below, so pages stay full.
   const category = contentCategoryParameter(contentCategory);
@@ -292,7 +302,8 @@ export function useHomepageFeed({
     setLoadingMore(false);
   }, [libraryId, video, personalAccount, candidateScope]);
   const performersQuery = useQuery({
-    ...homePerformersQuery(video, category),
+    ...homePerformersQuery(libraryId, video, category),
+    enabled: Boolean(libraryId),
     refetchInterval: sortingRefetch(false),
     placeholderData: keepPreviousData,
   });
@@ -324,7 +335,7 @@ export function useHomepageFeed({
           staleTime: 60_000,
         });
         void queryClient.prefetchQuery({
-          ...homePerformersQuery(other, category, 'low'),
+          ...homePerformersQuery(libraryId, other, category, 'low'),
           staleTime: 60_000,
         });
       }

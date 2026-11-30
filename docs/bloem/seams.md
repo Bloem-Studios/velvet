@@ -4,9 +4,9 @@ Every upstream file a Bloem commit changes, with the commit and why. Check this 
 upstream merge conflicts, and add to it in the same commit that touches a new upstream file.
 
 These paths are Bloem-only and are not seams: `bloem/`, `docs/bloem/`, `docs/superpowers/`
-(specs and plans).
+(specs and plans), `apps/web/src/bloem/` (Bloem web code and its tests).
 
-To check the list is complete: `git diff --stat <upstream tag> bloem -- . ':!bloem' ':!docs/bloem' ':!docs/superpowers'`
+To check the list is complete: `git diff --stat <upstream tag> bloem -- . ':!bloem' ':!docs/bloem' ':!docs/superpowers' ':!apps/web/src/bloem'`
 must show exactly the files below.
 
 | Upstream file | Commit | Why |
@@ -21,3 +21,14 @@ must show exactly the files below.
 | `apps/server/internal/storage/artwork_bloem_backdrop_test.go` | `feat(bloem): scenes accept a backdrop artwork role` | New tests for the backdrop role (storage). |
 | `apps/server/internal/httpapi/artwork_bloem_backdrop_test.go` | `feat(bloem): scenes accept a backdrop artwork role` | New test: backdrop upload through the HTTP route, 1920x1080, cover untouched. |
 | `apps/server/api/acknowledged-breaking-changes.txt` | `feat(bloem): scenes accept a backdrop artwork role` | Acknowledges the six oasdiff errors for the new `ArtworkRole` enum value `backdrop` (response property enum value added), as the file does for other enum growth. |
+| `apps/web/src/platform/velvet/librarySelection.ts` | `feat(bloem): library switcher that every view follows` | `resolveLibraryId` (and so `getDefaultLibraryId` and `useLibrarySelection`) falls back to the current library from `bloem/currentLibrary` when there is no explicit choice and that library still exists, before the first library. New `useResolvedLibraryId`: the same, for a component, which re-renders on a switch. |
+| `apps/web/src/components/Layout.tsx` | `feat(bloem): library switcher that every view follows` | Mounts `bloem/LibrarySwitcher` beside `VideoTypeDropdown` (desktop), a compact copy in the header below `lg` (the right actions are desktop only and the tab bar has no room), and `LibraryUrlSync` (a `?library=` address sets the current library). |
+| `apps/web/src/platform/query/keys.ts` | `feat(bloem): library switcher that every view follows` | `homepagePerformers` takes the library id (last, so the root and existing callers keep their meaning). |
+| `apps/web/src/modules/homepage/hooks/useHomepageFeed.ts` | `feat(bloem): library switcher that every view follows` | Home reads its library with `useResolvedLibraryId`, so it follows a switch; the performer row passes its library to `listEntityViews` and keys by it. |
+| `apps/web/src/modules/homepage/hooks/__tests__/useHomepageFeed.video.test.tsx` | `feat(bloem): library switcher that every view follows` | Expected performer-row keys include the library id. |
+| `apps/web/src/platform/query/searchQueryOptions.ts` | `feat(bloem): library switcher that every view follows` | The search-results key names the current library, as `fetchSearchResults` searches it. |
+| `apps/web/src/platform/query/__tests__/searchQueryOptions.test.ts` | `feat(bloem): library switcher that every view follows` | Expected search-results keys include `libraryId`. |
+| `apps/web/src/modules/search/useSearchSuggestions.ts` | `feat(bloem): library switcher that every view follows` | Header search suggestions ask again when the current library changes. |
+| `apps/web/src/app/context/ClientPolicyProvider.tsx` | `feat(bloem): library switcher that every view follows` | Client policy and the offline-persistence scope use `useResolvedLibraryId`, so they follow a switch (upstream already resets persistence when the library in the scope changes). |
+| `apps/web/src/app/pages/CanonicalScenes.tsx` | `feat(bloem): library switcher that every view follows` | Scenes page uses `useResolvedLibraryId`, so without `?library=` it follows a switch. |
+| `apps/web/src/locales/*/messages.po`, `apps/web/src/locales/*/messages.js` | `feat(bloem): library switcher that every view follows` | `lingui extract` and `lingui compile`: the new "Library: {currentName}" string and shifted source references. |

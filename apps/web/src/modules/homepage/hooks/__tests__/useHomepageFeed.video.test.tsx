@@ -155,11 +155,11 @@ describe('useHomepageFeed VR choice', () => {
     expect(directory[0].url.searchParams.get('video')).toBe('vr');
     expect(directory[0].url.searchParams.get('category')).toBe('gay');
     expect(
-      client.getQueryData(queryKeys.homepagePerformers('created_at', 'gay', 'vr'))
+      client.getQueryData(queryKeys.homepagePerformers('created_at', 'gay', 'vr', 'library-1'))
     ).toBeTruthy();
-    expect(client.getQueryData(queryKeys.homepagePerformers('created_at', 'gay', 'all'))).toBe(
-      undefined
-    );
+    expect(
+      client.getQueryData(queryKeys.homepagePerformers('created_at', 'gay', 'all', 'library-1'))
+    ).toBe(undefined);
   });
 
   it('keeps the previous page while a new choice loads, and drops the superseded read', async () => {
@@ -214,7 +214,7 @@ describe('useHomepageFeed VR choice', () => {
       expect(seen.url.searchParams.get('category')).toBe('gay');
     expect(client.getQueryData(queryKeys.homepageScenes('library-1', 'vr', 'gay'))).toBeTruthy();
     expect(
-      client.getQueryData(queryKeys.homepagePerformers('created_at', 'gay', 'flat'))
+      client.getQueryData(queryKeys.homepagePerformers('created_at', 'gay', 'flat', 'library-1'))
     ).toBeTruthy();
   });
 

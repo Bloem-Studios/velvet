@@ -88,10 +88,13 @@ export const queryKeys = {
   homepageScenesRoot: () => ['velvet', 'homepage-scenes'] as const,
   homepageScenes: (libraryId: string, video: string, category = 'all') =>
     ['velvet', 'homepage-scenes', libraryId, video, category] as const,
-  /** Home's performer row, by sort, content category and VR choice ('all' for none). */
-  homepagePerformers: (sort?: string, category = 'all', video = 'all') =>
+  /**
+   * Home's performer row, by sort, content category, VR choice ('all' for none) and library
+   * (Bloem: the row follows the library switcher).
+   */
+  homepagePerformers: (sort?: string, category = 'all', video = 'all', libraryId = '') =>
     sort
-      ? (['velvet', 'homepage-performers', sort, category, video] as const)
+      ? (['velvet', 'homepage-performers', sort, category, video, libraryId] as const)
       : (['velvet', 'homepage-performers'] as const),
   playlistContinuation: (
     account: AccountKey,

@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import { getCurrentLibraryId } from '../../bloem/currentLibrary';
 import { fetchSearchResults } from '../../modules/search/searchClient';
 import type { SearchTab } from '../../modules/search/searchRoute';
 import { queryKeys } from './keys';
@@ -18,7 +19,13 @@ export const searchResultsQueryOptions = ({ query, tab, page }: SearchResultsQue
   const normalizedPage = tab === 'all' ? 1 : Math.max(1, page);
 
   return queryOptions({
-    queryKey: queryKeys.searchResults({ query, tab, page: normalizedPage }),
+    // Bloem: fetchSearchResults searches the current library, so the key names it too.
+    queryKey: queryKeys.searchResults({
+      libraryId: getCurrentLibraryId() ?? '',
+      query,
+      tab,
+      page: normalizedPage,
+    }),
     queryFn: ({ signal }) =>
       fetchSearchResults(
         {

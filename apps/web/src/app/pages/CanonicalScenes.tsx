@@ -37,7 +37,10 @@ import { refreshOperationalJobs } from '../../platform/admin/jobsQueries';
 import { queryKeys } from '../../platform/query/keys';
 import { startJourney } from '../../platform/performance/journeys';
 import { useAppReadyWhen, useCompleteJourneyWhen } from '../../platform/performance/useJourney';
-import { librariesQueryOptions, resolveLibraryId } from '../../platform/velvet/librarySelection';
+import {
+  librariesQueryOptions,
+  useResolvedLibraryId,
+} from '../../platform/velvet/librarySelection';
 
 // Search params owned by the filter form; everything else in the URL is kept on submit.
 const FORM_SEARCH_KEYS = [
@@ -144,7 +147,7 @@ const CanonicalScenes: React.FC = () => {
   });
   const { route, query, organization, fingerprint, hasLegacyEntityFilter } = request;
   const librariesQuery = useQuery(librariesQueryOptions());
-  const libraryId = resolveLibraryId(librariesQuery.data, requestedSceneBrowseLibrary(search));
+  const libraryId = useResolvedLibraryId(librariesQuery.data, requestedSceneBrowseLibrary(search));
   // Names of entities picked in this view; the pickers search on the server.
   const [pickedNames, setPickedNames] = useState<Record<string, string>>({});
   const rememberName = useCallback(

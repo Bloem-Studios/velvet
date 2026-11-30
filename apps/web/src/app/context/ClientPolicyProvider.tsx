@@ -13,7 +13,10 @@ import { effectiveClientPolicyQueryOptions } from '../../platform/query/clientPo
 import { accountSubject } from '../../platform/query/accountSubject';
 import { setQueryPersistenceAllowed } from '../../platform/query/persistence';
 import { appRouter } from '../../platform/router/appRouter';
-import { librariesQueryOptions, resolveLibraryId } from '../../platform/velvet/librarySelection';
+import {
+  librariesQueryOptions,
+  useResolvedLibraryId,
+} from '../../platform/velvet/librarySelection';
 
 interface ClientPolicyContextValue {
   policy: EffectiveClientPolicy | null;
@@ -108,7 +111,7 @@ export const ClientPolicyProvider: React.FC<{ children: React.ReactNode }> = ({ 
     ...librariesQueryOptions(),
     enabled: isAuthenticated,
   });
-  const libraryId = resolveLibraryId(libraryQuery.data);
+  const libraryId = useResolvedLibraryId(libraryQuery.data);
   const persistenceScope = `${subject}\u0000${deviceClass}\u0000${libraryId}`;
   const previousPersistenceScope = React.useRef<string | null>(null);
   React.useLayoutEffect(() => {

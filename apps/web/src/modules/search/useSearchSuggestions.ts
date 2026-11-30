@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchSearchSuggestions, type SearchSuggestionsResponse } from './searchClient';
+import { useCurrentLibraryId } from '../../bloem/currentLibrary';
 import { startJourney } from '../../platform/performance/journeys';
 import { useCompleteJourneyWhen } from '../../platform/performance/useJourney';
 
@@ -19,6 +20,8 @@ export function useSearchSuggestions(
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  // Bloem: suggestions come from the current library, so a switch asks again.
+  const libraryId = useCurrentLibraryId();
 
   useEffect(() => {
     abortControllerRef.current?.abort();
@@ -70,7 +73,7 @@ export function useSearchSuggestions(
       window.clearTimeout(timeoutId);
       abortControllerRef.current?.abort();
     };
-  }, [debounceMs, minLength, onClear, onError, onSuccess, query]);
+  }, [debounceMs, libraryId, minLength, onClear, onError, onSuccess, query]);
 
   useCompleteJourneyWhen('search_results', suggestions !== null, suggestions);
 

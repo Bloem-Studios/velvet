@@ -84,7 +84,7 @@ msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# fichier} many {# de fichiers} other {# fichiers}}"
 
 #. placeholder {0}: bulkResult.accepted.length
-#: src/app/pages/CanonicalScenes.tsx:805
+#: src/app/pages/CanonicalScenes.tsx:808
 msgid "{0, plural, one {# fingerprint request accepted.} other {# fingerprint requests accepted.}}"
 msgstr "{0, plural, one {# demande d’empreinte acceptée.} many {# de demandes d’empreinte acceptées.} other {# demandes d’empreinte acceptées.}}"
 
@@ -104,7 +104,7 @@ msgid "{0, plural, one {# metadata claim} other {# metadata claims}}"
 msgstr "{0, plural, one {# revendication de métadonnées} many {# de revendications de métadonnées} other {# revendications de métadonnées}}"
 
 #. placeholder {0}: bulkResult.requestCount
-#: src/app/pages/CanonicalScenes.tsx:809
+#: src/app/pages/CanonicalScenes.tsx:812
 msgid "{0, plural, one {# metadata provider request accepted.} other {# metadata provider requests accepted.}}"
 msgstr "{0, plural, one {# demande aux fournisseurs de métadonnées acceptée.} many {# de demandes aux fournisseurs de métadonnées acceptées.} other {# demandes aux fournisseurs de métadonnées acceptées.}}"
 
@@ -139,7 +139,7 @@ msgid "{0, plural, one {# report stored, {storedSize}.} other {# reports stored,
 msgstr "{0, plural, one {# rapport stocké, {storedSize}.} many {# rapports stockés, {storedSize}.} other {# rapports stockés, {storedSize}.}}"
 
 #. placeholder {0}: bulkResult.failed.length
-#: src/app/pages/CanonicalScenes.tsx:826
+#: src/app/pages/CanonicalScenes.tsx:829
 msgid "{0, plural, one {# request could not be queued. Retry the selected scenes.} other {# requests could not be queued. Retry the selected scenes.}}"
 msgstr "{0, plural, one {# demande n’a pas pu être mise en file d’attente. Réessayez pour les scènes sélectionnées.} many {# de demandes n’ont pas pu être mises en file d’attente. Réessayez pour les scènes sélectionnées.} other {# demandes n’ont pas pu être mises en file d’attente. Réessayez pour les scènes sélectionnées.}}"
 
@@ -160,7 +160,7 @@ msgid "{0, plural, one {# scene} other {# scenes}}"
 msgstr "{0, plural, one {# scène} many {# de scènes} other {# scènes}}"
 
 #. placeholder {0}: selectedIds.size
-#: src/app/pages/CanonicalScenes.tsx:765
+#: src/app/pages/CanonicalScenes.tsx:768
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# sélectionnée} many {# sélectionnées} other {# sélectionnées}}"
 
@@ -770,7 +770,7 @@ msgstr "{total, plural, one {# image} many {# d'images} other {# images}}"
 msgid "{total, plural, one {# performer} other {# performers}}"
 msgstr "{total, plural, one {# interprète} many {# d'interprètes} other {# interprètes}}"
 
-#: src/app/pages/CanonicalScenes.tsx:256
+#: src/app/pages/CanonicalScenes.tsx:259
 msgid "{total, plural, one {# scene} other {# scenes}}"
 msgstr "{total, plural, one {# scène} many {# de scènes} other {# scènes}}"
 
@@ -854,7 +854,7 @@ msgstr "1 n’a aucun fichier disponible pour l’empreinte."
 msgid "1 to 90 days. A new period applies to reports received from now on."
 msgstr "De 1 à 90 jours. Une nouvelle durée s’applique aux rapports reçus à partir de maintenant."
 
-#: src/app/pages/CanonicalScenes.tsx:538
+#: src/app/pages/CanonicalScenes.tsx:541
 msgid "1–2 hours"
 msgstr "1 à 2 heures"
 
@@ -862,7 +862,7 @@ msgstr "1 à 2 heures"
 msgid "1."
 msgstr "1."
 
-#: src/app/pages/CanonicalScenes.tsx:535
+#: src/app/pages/CanonicalScenes.tsx:538
 msgid "10–20 minutes"
 msgstr "10 à 20 minutes"
 
@@ -878,7 +878,7 @@ msgstr "2."
 msgid "2.4 GB of 15 GB used"
 msgstr "2,4 Go sur 15 Go utilisés"
 
-#: src/app/pages/CanonicalScenes.tsx:536
+#: src/app/pages/CanonicalScenes.tsx:539
 msgid "20–40 minutes"
 msgstr "20 à 40 minutes"
 
@@ -894,7 +894,7 @@ msgstr "3."
 msgid "3D hover-preview generation"
 msgstr "Génération d’aperçus 3D au survol"
 
-#: src/app/pages/CanonicalScenes.tsx:537
+#: src/app/pages/CanonicalScenes.tsx:540
 msgid "40–60 minutes"
 msgstr "40 à 60 minutes"
 
@@ -903,7 +903,7 @@ msgid "4K"
 msgstr "4K"
 
 #: src/app/pages/CanonicalEntities.tsx:539
-#: src/app/pages/CanonicalScenes.tsx:509
+#: src/app/pages/CanonicalScenes.tsx:512
 msgid "A → Z"
 msgstr "A → Z"
 
@@ -1072,7 +1072,7 @@ msgstr "Actif"
 msgid "Active (30m)"
 msgstr "Actif (30m)"
 
-#: src/app/pages/CanonicalScenes.tsx:691
+#: src/app/pages/CanonicalScenes.tsx:694
 msgid "Active filters"
 msgstr "Filtres actifs"
 
@@ -1192,19 +1192,19 @@ msgstr "Ajouter une balise"
 msgid "Added by hand"
 msgstr "Ajouté à la main"
 
-#: src/app/pages/CanonicalScenes.tsx:346
+#: src/app/pages/CanonicalScenes.tsx:349
 msgid "Added in the last month"
 msgstr "Ajoutées au cours du dernier mois"
 
-#: src/app/pages/CanonicalScenes.tsx:345
+#: src/app/pages/CanonicalScenes.tsx:348
 msgid "Added in the last week"
 msgstr "Ajoutées au cours de la dernière semaine"
 
-#: src/app/pages/CanonicalScenes.tsx:347
+#: src/app/pages/CanonicalScenes.tsx:350
 msgid "Added in the last year"
 msgstr "Ajoutées au cours de la dernière année"
 
-#: src/app/pages/CanonicalScenes.tsx:344
+#: src/app/pages/CanonicalScenes.tsx:347
 msgid "Added today"
 msgstr "Ajoutées aujourd'hui"
 
@@ -1321,8 +1321,8 @@ msgstr "Toutes les opérations"
 msgid "All performers"
 msgstr "Tous les interprètes"
 
-#: src/app/pages/CanonicalScenes.tsx:663
-#: src/app/pages/CanonicalScenes.tsx:675
+#: src/app/pages/CanonicalScenes.tsx:666
+#: src/app/pages/CanonicalScenes.tsx:678
 #: src/modules/browse/savedSearchState.ts:136
 msgid "All scenes"
 msgstr "Toutes les scènes"
@@ -1347,7 +1347,7 @@ msgstr "Tous les studios"
 msgid "All tags"
 msgstr "Toutes les étiquettes"
 
-#: src/app/pages/CanonicalScenes.tsx:519
+#: src/app/pages/CanonicalScenes.tsx:522
 msgid "All time"
 msgstr "Depuis toujours"
 
@@ -1491,7 +1491,7 @@ msgstr "un autre interprète"
 msgid "Any"
 msgstr "N'importe lequel"
 
-#: src/app/pages/CanonicalScenes.tsx:533
+#: src/app/pages/CanonicalScenes.tsx:536
 msgid "Any length"
 msgstr "N'importe quelle longueur"
 
@@ -1521,7 +1521,7 @@ msgid "Apple VideoToolbox"
 msgstr "Apple VideoToolbox"
 
 #: src/app/pages/CanonicalEntities.tsx:618
-#: src/app/pages/CanonicalScenes.tsx:683
+#: src/app/pages/CanonicalScenes.tsx:686
 msgid "Apply filters"
 msgstr "Appliquer des filtres"
 
@@ -1638,7 +1638,7 @@ msgstr "Aussi vite que les files de traitement le permettent."
 msgid "Ascending"
 msgstr "Croissant"
 
-#: src/app/pages/CanonicalScenes.tsx:391
+#: src/app/pages/CanonicalScenes.tsx:394
 msgid "Ascending order"
 msgstr "Ordre croissant"
 
@@ -2319,7 +2319,7 @@ msgstr "UUID du catalogue"
 msgid "Categories"
 msgstr "Catégories"
 
-#: src/app/pages/CanonicalScenes.tsx:369
+#: src/app/pages/CanonicalScenes.tsx:372
 msgid "Category"
 msgstr "Catégorie"
 
@@ -2395,7 +2395,7 @@ msgstr "Vérifier cet interprète sur JavDB"
 
 #: src/app/pages/CanonicalEntities.tsx:452
 #: src/app/pages/CanonicalEntities.tsx:668
-#: src/app/pages/CanonicalScenes.tsx:407
+#: src/app/pages/CanonicalScenes.tsx:410
 #: src/components/LoadErrorState.tsx:21
 #: src/modules/homepage/components/HomepageFeed.tsx:135
 msgid "Check your connection and try again."
@@ -3594,7 +3594,7 @@ msgid "Direct play failed on the device"
 msgstr "La lecture directe a échoué sur l’appareil"
 
 #: src/app/pages/CanonicalEntities.tsx:532
-#: src/app/pages/CanonicalScenes.tsx:502
+#: src/app/pages/CanonicalScenes.tsx:505
 #: src/app/pages/Search.tsx:301
 msgid "Direction"
 msgstr "Ordre"
@@ -3807,7 +3807,7 @@ msgstr "À traiter maintenant"
 msgid "Duplicate performer check"
 msgstr "Vérification des interprètes en double"
 
-#: src/app/pages/CanonicalScenes.tsx:498
+#: src/app/pages/CanonicalScenes.tsx:501
 #: src/app/pages/sceneDetailSections.tsx:17
 #: src/app/pages/Stats.tsx:122
 msgid "Duration"
@@ -4156,7 +4156,7 @@ msgid "Excluded from import"
 msgstr "Exclus de l'importation"
 
 #: src/app/context/SettingsProvider.tsx:267
-#: src/app/pages/CanonicalScenes.tsx:578
+#: src/app/pages/CanonicalScenes.tsx:581
 msgid "Exclusions"
 msgstr "Exclusions"
 
@@ -4401,8 +4401,8 @@ msgstr "Filtrer par statut"
 
 #: src/app/pages/CanonicalEntities.tsx:503
 #: src/app/pages/CanonicalEntities.tsx:506
-#: src/app/pages/CanonicalScenes.tsx:475
 #: src/app/pages/CanonicalScenes.tsx:478
+#: src/app/pages/CanonicalScenes.tsx:481
 #: src/components/BrowsePageHeader.tsx:36
 msgid "Filters"
 msgstr "Filtres"
@@ -4431,7 +4431,7 @@ msgstr "Trouver une correspondance – {0}"
 msgid "Find scenes, performers, studios, or tags from anywhere in the standard app."
 msgstr "Recherchez des scènes, des artistes, des studios ou des tags depuis n'importe où dans l'application standard."
 
-#: src/app/pages/CanonicalScenes.tsx:669
+#: src/app/pages/CanonicalScenes.tsx:672
 #: src/components/EntityMetadataRefresh.tsx:1294
 #: src/components/EntityMetadataRefresh.tsx:1299
 #: src/components/EntityMetadataRefresh.tsx:1494
@@ -4551,7 +4551,7 @@ msgstr "Pour chaque dossier Stash, choisissez l'emplacement Velvet qui contient 
 msgid "For example: the video stopped after a minute and didn't come back."
 msgstr "Par exemple : la vidéo s’est arrêtée au bout d’une minute et n’est pas revenue."
 
-#: src/app/pages/CanonicalScenes.tsx:776
+#: src/app/pages/CanonicalScenes.tsx:779
 #: src/components/EntityMetadataRefresh.tsx:1326
 msgid "Force fingerprint"
 msgstr "Forcer l'empreinte digitale"
@@ -5021,7 +5021,7 @@ msgstr "Masquer la clé API ou le jeton d’accès en lecture à l’API"
 msgid "Hide for now"
 msgstr "Masquer pour l’instant"
 
-#: src/app/pages/CanonicalScenes.tsx:581
+#: src/app/pages/CanonicalScenes.tsx:584
 msgid "Hide performer"
 msgstr "Masquer l’interprète"
 
@@ -5029,11 +5029,11 @@ msgstr "Masquer l’interprète"
 msgid "Hide sent reports"
 msgstr "Masquer les rapports envoyés"
 
-#: src/app/pages/CanonicalScenes.tsx:588
+#: src/app/pages/CanonicalScenes.tsx:591
 msgid "Hide studio"
 msgstr "Masquer le studio"
 
-#: src/app/pages/CanonicalScenes.tsx:595
+#: src/app/pages/CanonicalScenes.tsx:598
 msgid "Hide tag"
 msgstr "Masquer la balise"
 
@@ -5389,8 +5389,8 @@ msgstr "Axe interactif"
 msgid "Interactive devices"
 msgstr "Appareils interactifs"
 
-#: src/app/pages/CanonicalScenes.tsx:384
-#: src/app/pages/CanonicalScenes.tsx:640
+#: src/app/pages/CanonicalScenes.tsx:387
+#: src/app/pages/CanonicalScenes.tsx:643
 msgid "Interactive only"
 msgstr "Interactives uniquement"
 
@@ -5733,7 +5733,7 @@ msgstr "Laissé pour plus tard."
 msgid "Left out because they failed the server's checks: {0}"
 msgstr "Écartés, car ils n’ont pas passé les contrôles du serveur : {0}"
 
-#: src/app/pages/CanonicalScenes.tsx:725
+#: src/app/pages/CanonicalScenes.tsx:728
 msgid "Legacy Stash filters cannot be applied here. Choose the canonical performer, studio, or tag again."
 msgstr "Les filtres Legacy Stash ne peuvent pas être appliqués ici. Choisissez à nouveau l'interprète canonique, le studio ou le tag."
 
@@ -5741,7 +5741,7 @@ msgstr "Les filtres Legacy Stash ne peuvent pas être appliqués ici. Choisissez
 msgid "Legacy Web server plugins"
 msgstr "Plugins hérités du serveur web"
 
-#: src/app/pages/CanonicalScenes.tsx:527
+#: src/app/pages/CanonicalScenes.tsx:530
 msgid "Length"
 msgstr "Longueur"
 
@@ -5763,10 +5763,11 @@ msgstr "Les bibliothèques n'ont pas pu être chargées."
 #: src/app/pages/admin/StorageLifecycleAdmin.tsx:84
 #: src/app/pages/AdminPerformerReview.tsx:49
 #: src/app/pages/CanonicalEntities.tsx:477
-#: src/app/pages/CanonicalScenes.tsx:437
 #: src/app/pages/CanonicalScenes.tsx:440
+#: src/app/pages/CanonicalScenes.tsx:443
 #: src/app/pages/Images.tsx:153
 #: src/app/pages/Search.tsx:219
+#: src/bloem/LibrarySwitcher.tsx:93
 msgid "Library"
 msgstr "Bibliothèque"
 
@@ -5783,6 +5784,10 @@ msgstr "Analyse de bibliothèque"
 #: src/app/pages/admin/LibrarySourcesAdmin.tsx:229
 msgid "Library sources could not be loaded."
 msgstr "Les sources de la bibliothèque n’ont pas pu être chargées."
+
+#: src/bloem/LibrarySwitcher.tsx:81
+msgid "Library: {currentName}"
+msgstr ""
 
 #: src/app/pages/admin/MetadataProvidersAdmin.tsx:1148
 msgid "Library: {libraryName}"
@@ -5843,7 +5848,7 @@ msgstr "Charger les membres pour le fractionnement"
 #: src/app/pages/admin/GpuQuarantineAdmin.tsx:361
 #: src/app/pages/admin/JobOperationsAdmin.tsx:332
 #: src/app/pages/admin/ProblemReportsAdmin.tsx:722
-#: src/app/pages/CanonicalScenes.tsx:886
+#: src/app/pages/CanonicalScenes.tsx:889
 #: src/app/pages/Galleries.tsx:501
 #: src/app/pages/Images.tsx:400
 #: src/app/pages/Search.tsx:460
@@ -5986,7 +5991,7 @@ msgstr "Chargement des étiquettes..."
 msgid "Loading libraries…"
 msgstr "Chargement des bibliothèques…"
 
-#: src/app/pages/CanonicalScenes.tsx:399
+#: src/app/pages/CanonicalScenes.tsx:402
 #: src/app/pages/Galleries.tsx:174
 #: src/app/pages/Images.tsx:132
 msgid "Loading library…"
@@ -6087,7 +6092,7 @@ msgstr "Chargement de l’historique des analyses…"
 msgid "Loading scene…"
 msgstr "Chargement de la scène…"
 
-#: src/app/pages/CanonicalScenes.tsx:82
+#: src/app/pages/CanonicalScenes.tsx:85
 msgid "Loading scenes…"
 msgstr "Chargement des scènes…"
 
@@ -6149,7 +6154,7 @@ msgstr "Chargement..."
 #: src/app/pages/CanonicalEntityDetail.tsx:1141
 #: src/app/pages/CanonicalEntityDetail.tsx:1176
 #: src/app/pages/CanonicalPerformerEdit.tsx:61
-#: src/app/pages/CanonicalScenes.tsx:886
+#: src/app/pages/CanonicalScenes.tsx:889
 #: src/app/pages/CanonicalStudioEdit.tsx:114
 #: src/app/pages/Favorites.tsx:488
 #: src/app/pages/Favorites.tsx:699
@@ -6226,7 +6231,7 @@ msgstr "Emplacements dans {libraryName}"
 msgid "Locations in this library could not be loaded."
 msgstr "Les emplacements de cette bibliothèque n’ont pas pu être chargés."
 
-#: src/components/Layout.tsx:268
+#: src/components/Layout.tsx:277
 msgid "Log out"
 msgstr "Se déconnecter"
 
@@ -6409,7 +6414,7 @@ msgid "Match threshold"
 msgstr "Seuil de correspondance"
 
 #: src/app/pages/CanonicalEntities.tsx:612
-#: src/app/pages/CanonicalScenes.tsx:664
+#: src/app/pages/CanonicalScenes.tsx:667
 #: src/components/EntityMetadataRefresh.tsx:745
 #: src/components/EntityMetadataRefresh.tsx:1000
 #: src/components/EntityMetadataRefresh.tsx:1107
@@ -6987,7 +6992,7 @@ msgstr "Nouveau chemin relatif à la source"
 msgid "New This Week"
 msgstr "Nouveau cette semaine"
 
-#: src/app/pages/CanonicalScenes.tsx:508
+#: src/app/pages/CanonicalScenes.tsx:511
 msgid "Newest first"
 msgstr "Plus récentes d’abord"
 
@@ -7053,7 +7058,7 @@ msgstr "Aucune tâche en arrière-plan en file d’attente."
 msgid "No blocked content yet."
 msgstr "Aucun contenu bloqué pour l'instant."
 
-#: src/app/pages/CanonicalScenes.tsx:743
+#: src/app/pages/CanonicalScenes.tsx:746
 msgid "No canonical scenes match this view."
 msgstr "Aucune scène canonique ne correspond à ce point de vue."
 
@@ -7333,7 +7338,7 @@ msgstr "Aucun résultat pour « {query} »"
 msgid "No scans yet."
 msgstr "Aucune analyse pour l’instant."
 
-#: src/app/pages/CanonicalScenes.tsx:824
+#: src/app/pages/CanonicalScenes.tsx:827
 msgid "No scene metadata providers are enabled."
 msgstr "Aucun fournisseur de métadonnées de scènes n’est activé."
 
@@ -7470,7 +7475,7 @@ msgstr "Pas encore calculé. Le premier calcul s’exécute en arrière-plan."
 msgid "Not configured"
 msgstr "Non configuré"
 
-#: src/app/pages/CanonicalScenes.tsx:676
+#: src/app/pages/CanonicalScenes.tsx:679
 msgid "Not fingerprinted"
 msgstr "Sans empreinte digitale"
 
@@ -7587,7 +7592,7 @@ msgstr "ancien/préfixe=nouveau/préfixe"
 msgid "Oldest due"
 msgstr "Plus ancienne échéance"
 
-#: src/app/pages/CanonicalScenes.tsx:509
+#: src/app/pages/CanonicalScenes.tsx:512
 msgid "Oldest first"
 msgstr "Plus anciennes d’abord"
 
@@ -7628,11 +7633,11 @@ msgstr "Une fiche, plusieurs interprètes StashDB"
 msgid "Only filesystem locations can be scanned."
 msgstr "Seuls les emplacements du système de fichiers peuvent être analysés."
 
-#: src/app/pages/CanonicalScenes.tsx:793
+#: src/app/pages/CanonicalScenes.tsx:796
 msgid "Only selected, loaded scenes are submitted."
 msgstr "Seules les scènes sélectionnées et chargées sont envoyées."
 
-#: src/app/pages/CanonicalScenes.tsx:792
+#: src/app/pages/CanonicalScenes.tsx:795
 msgid "Only selected, loaded scenes are submitted. Metadata refreshes after fingerprinting succeeds."
 msgstr "Seules les scènes sélectionnées et chargées sont envoyées. Les métadonnées sont actualisées une fois l’empreinte réussie."
 
@@ -7804,7 +7809,7 @@ msgstr "Délai d’expiration sortant"
 msgid "Outdated"
 msgstr "Dépassé"
 
-#: src/app/pages/CanonicalScenes.tsx:539
+#: src/app/pages/CanonicalScenes.tsx:542
 msgid "Over 2 hours"
 msgstr "Plus de 2 heures"
 
@@ -7985,7 +7990,7 @@ msgstr "En pause jusqu’à <0>{until}</0>. Le service a demandé à Velvet d’
 msgid "Pending"
 msgstr "En attente"
 
-#: src/app/pages/CanonicalScenes.tsx:543
+#: src/app/pages/CanonicalScenes.tsx:546
 msgid "People and tags"
 msgstr "Personnes et balises"
 
@@ -8021,8 +8026,8 @@ msgid "Performance"
 msgstr "Performances"
 
 #: src/app/pages/CanonicalEntityDetail.tsx:456
-#: src/app/pages/CanonicalScenes.tsx:339
-#: src/app/pages/CanonicalScenes.tsx:546
+#: src/app/pages/CanonicalScenes.tsx:342
+#: src/app/pages/CanonicalScenes.tsx:549
 #: src/components/CatalogEntityEditDialog.tsx:36
 msgid "Performer"
 msgstr "Interprète"
@@ -8591,7 +8596,7 @@ msgid "Provider images were imported, but artwork generation could not be queued
 msgstr "Les images du fournisseur ont été importées, mais la génération des illustrations n'a pas pu être mise en file d'attente."
 
 #: src/app/pages/CanonicalEntities.tsx:605
-#: src/app/pages/CanonicalScenes.tsx:657
+#: src/app/pages/CanonicalScenes.tsx:660
 msgid "Provider match"
 msgstr "Correspondance fournisseur"
 
@@ -8696,8 +8701,8 @@ msgid "Queuing search…"
 msgstr "Mise en file d’attente de la recherche…"
 
 #: src/app/pages/CanonicalEntityDetail.tsx:752
-#: src/app/pages/CanonicalScenes.tsx:775
-#: src/app/pages/CanonicalScenes.tsx:786
+#: src/app/pages/CanonicalScenes.tsx:778
+#: src/app/pages/CanonicalScenes.tsx:789
 msgid "Queuing…"
 msgstr "Mise en file d'attente…"
 
@@ -8811,7 +8816,7 @@ msgstr "Recentrer"
 msgid "Recenter view"
 msgstr "Recentrer la vue"
 
-#: src/app/pages/CanonicalScenes.tsx:495
+#: src/app/pages/CanonicalScenes.tsx:498
 msgid "Recently added"
 msgstr "Récemment ajouté"
 
@@ -8819,7 +8824,7 @@ msgstr "Récemment ajouté"
 msgid "Recently Released"
 msgstr "Récemment publié"
 
-#: src/app/pages/CanonicalScenes.tsx:496
+#: src/app/pages/CanonicalScenes.tsx:499
 msgid "Recently updated"
 msgstr "Récemment mis à jour"
 
@@ -8913,12 +8918,12 @@ msgid "Refresh finished."
 msgstr "Actualisation terminée."
 
 #: src/app/pages/CanonicalEntityDetail.tsx:793
-#: src/app/pages/CanonicalScenes.tsx:787
+#: src/app/pages/CanonicalScenes.tsx:790
 #: src/components/EntityMetadataRefresh.tsx:1340
 msgid "Refresh metadata"
 msgstr "Actualiser les métadonnées"
 
-#: src/app/pages/CanonicalScenes.tsx:838
+#: src/app/pages/CanonicalScenes.tsx:841
 msgid "Refresh results"
 msgstr "Actualiser les résultats"
 
@@ -9125,11 +9130,11 @@ msgstr "Supprimer l'ID externe {0}"
 msgid "Remove field"
 msgstr "Supprimer le champ"
 
-#: src/app/pages/CanonicalScenes.tsx:699
+#: src/app/pages/CanonicalScenes.tsx:702
 msgid "Remove filter: {label}"
 msgstr "Retirer le filtre : {label}"
 
-#: src/app/pages/CanonicalScenes.tsx:699
+#: src/app/pages/CanonicalScenes.tsx:702
 msgid "Remove filter: {typeLabel} {label}"
 msgstr "Retirer le filtre : {typeLabel} {label}"
 
@@ -9241,7 +9246,7 @@ msgstr "Demande…"
 msgid "Requests"
 msgstr "Demandes"
 
-#: src/app/pages/CanonicalScenes.tsx:799
+#: src/app/pages/CanonicalScenes.tsx:802
 msgid "Requests could not be queued. Try again."
 msgstr "Les demandes n’ont pas pu être mises en file d’attente. Réessayez."
 
@@ -9340,7 +9345,7 @@ msgid "Result type"
 msgstr "Type de résultat"
 
 #: src/app/pages/CanonicalEntities.tsx:663
-#: src/app/pages/CanonicalScenes.tsx:722
+#: src/app/pages/CanonicalScenes.tsx:725
 msgid "Results for “{query}”"
 msgstr "Résultats pour « {query} »"
 
@@ -9395,7 +9400,7 @@ msgstr "Workflows Stash retirés"
 #: src/app/pages/admin/FirstRunPluginSetup.tsx:150
 #: src/app/pages/admin/PerformerReviewQueue.tsx:291
 #: src/app/pages/CanonicalSceneDetail.tsx:1809
-#: src/app/pages/CanonicalScenes.tsx:736
+#: src/app/pages/CanonicalScenes.tsx:739
 #: src/components/CanonicalPlaybackPlayer.tsx:290
 #: src/components/CanonicalPlaybackPlayer.tsx:310
 #: src/components/CanonicalPlaybackPlayer.tsx:331
@@ -9916,7 +9921,7 @@ msgstr "scènes"
 #: src/app/pages/CanonicalEntityDetail.tsx:1012
 #: src/app/pages/CanonicalEntityDetail.tsx:1040
 #: src/app/pages/CanonicalEntityDetail.tsx:1138
-#: src/app/pages/CanonicalScenes.tsx:418
+#: src/app/pages/CanonicalScenes.tsx:421
 #: src/app/pages/Favorites.tsx:73
 #: src/app/pages/Favorites.tsx:514
 #: src/app/pages/Search.tsx:44
@@ -9962,7 +9967,7 @@ msgid "Scrubbers"
 msgstr "Miniatures de défilement"
 
 #: src/app/pages/CanonicalEntities.tsx:508
-#: src/app/pages/CanonicalScenes.tsx:480
+#: src/app/pages/CanonicalScenes.tsx:483
 #: src/app/pages/Search.tsx:215
 #: src/app/pages/Search.tsx:255
 #: src/components/CatalogEntityMerge.tsx:112
@@ -10204,14 +10209,14 @@ msgstr "Génération de la carte de la barre de navigation"
 msgid "Seen"
 msgstr "Vu"
 
-#: src/app/pages/CanonicalScenes.tsx:862
+#: src/app/pages/CanonicalScenes.tsx:865
 msgid "Select"
 msgstr "Sélectionner"
 
 #. placeholder {0}: gallery.name
 #. placeholder {0}: image.title || t`untitled image`
 #. placeholder {0}: scene.title
-#: src/app/pages/CanonicalScenes.tsx:851
+#: src/app/pages/CanonicalScenes.tsx:854
 #: src/app/pages/Galleries.tsx:436
 #: src/components/CatalogImageGrid.tsx:156
 msgid "Select {0}"
@@ -10269,7 +10274,7 @@ msgstr "Sélectionner un actif existant"
 msgid "Select galleries"
 msgstr "Sélectionner des galeries"
 
-#: src/app/pages/CanonicalScenes.tsx:762
+#: src/app/pages/CanonicalScenes.tsx:765
 msgid "Select loaded scenes"
 msgstr "Sélectionner les scènes chargées"
 
@@ -10551,7 +10556,7 @@ msgstr "Afficher plus"
 msgid "Show shorter description"
 msgstr "Afficher une description plus courte"
 
-#: src/app/pages/CanonicalScenes.tsx:651
+#: src/app/pages/CanonicalScenes.tsx:654
 msgid "Show viewed"
 msgstr "Afficher les vues"
 
@@ -10642,7 +10647,7 @@ msgstr "Ignorer au début"
 msgid "Skip tiles that overlap (%)"
 msgstr "Ignorer les tuiles qui se chevauchent (%)"
 
-#: src/components/Layout.tsx:194
+#: src/components/Layout.tsx:195
 msgid "Skip to main content"
 msgstr "Passer au contenu principal"
 
@@ -10666,7 +10671,7 @@ msgstr "Certaines modifications n’ont pas pu être enregistrées. Vos modifica
 msgid "Some images could not be pulled. Check Activity and try again."
 msgstr "Certaines images n’ont pas pu être récupérées. Consultez Activité et réessayez."
 
-#: src/app/pages/CanonicalScenes.tsx:825
+#: src/app/pages/CanonicalScenes.tsx:828
 msgid "Some metadata providers could not be queued. Retry the selected scenes."
 msgstr "Certains fournisseurs de métadonnées n’ont pas pu être mis en file d’attente. Réessayez pour les scènes sélectionnées."
 
@@ -10700,7 +10705,7 @@ msgid "Sort"
 msgstr "Trier"
 
 #: src/app/pages/CanonicalEntities.tsx:518
-#: src/app/pages/CanonicalScenes.tsx:489
+#: src/app/pages/CanonicalScenes.tsx:492
 msgid "Sort by"
 msgstr "Trier par"
 
@@ -10996,7 +11001,7 @@ msgstr "Ne plus suivre {0}"
 #. placeholder {0}: entity.name
 #. placeholder {0}: tagName(id)
 #: src/app/pages/admin/FeaturedCategoriesAdmin.tsx:246
-#: src/app/pages/CanonicalScenes.tsx:612
+#: src/app/pages/CanonicalScenes.tsx:615
 msgid "Stop hiding {0}"
 msgstr "Ne plus masquer {0}"
 
@@ -11040,8 +11045,8 @@ msgid "Stroke"
 msgstr "Va-et-vient"
 
 #: src/app/pages/CanonicalEntityDetail.tsx:456
-#: src/app/pages/CanonicalScenes.tsx:340
-#: src/app/pages/CanonicalScenes.tsx:556
+#: src/app/pages/CanonicalScenes.tsx:343
+#: src/app/pages/CanonicalScenes.tsx:559
 #: src/app/pages/CanonicalStudioEdit.tsx:136
 #: src/app/pages/CanonicalStudioEdit.tsx:181
 #: src/app/pages/CanonicalStudioEdit.tsx:197
@@ -11178,8 +11183,8 @@ msgstr "Vérification de média synthétique"
 msgid "System default"
 msgstr "Valeur par défaut du système"
 
-#: src/app/pages/CanonicalScenes.tsx:341
-#: src/app/pages/CanonicalScenes.tsx:566
+#: src/app/pages/CanonicalScenes.tsx:344
+#: src/app/pages/CanonicalScenes.tsx:569
 msgid "Tag"
 msgstr "Balise"
 
@@ -11288,7 +11293,7 @@ msgid "The authentication service may be temporarily unavailable. Try again when
 msgstr "Le service d'authentification peut être temporairement indisponible. Réessayez quand il sera prêt."
 
 #: src/app/pages/CanonicalEntities.tsx:667
-#: src/app/pages/CanonicalScenes.tsx:731
+#: src/app/pages/CanonicalScenes.tsx:734
 #: src/app/pages/CanonicalStudioEdit.tsx:120
 #: src/components/CatalogEntityMerge.tsx:131
 msgid "The catalog could not be loaded."
@@ -11427,7 +11432,7 @@ msgid "The library could not be deleted."
 msgstr "La bibliothèque n’a pas pu être supprimée."
 
 #: src/app/pages/CanonicalEntities.tsx:451
-#: src/app/pages/CanonicalScenes.tsx:406
+#: src/app/pages/CanonicalScenes.tsx:409
 msgid "The library could not be loaded."
 msgstr "La bibliothèque n'a pas pu être chargée."
 
@@ -11827,7 +11832,7 @@ msgstr "Cette bibliothèque contient encore {locations} et {scenes}. La supprime
 msgid "This mark was cut automatically from the studio's logo."
 msgstr "Cette icône a été découpée automatiquement dans le logo du studio."
 
-#: src/app/pages/CanonicalScenes.tsx:522
+#: src/app/pages/CanonicalScenes.tsx:525
 msgid "This month"
 msgstr "Ce mois-ci"
 
@@ -11966,11 +11971,11 @@ msgstr "Cette version nécessite un Velvet Server plus récent."
 msgid "This view could not be saved in this browser."
 msgstr "Cette vue n'a pas pu être enregistrée dans ce navigateur."
 
-#: src/app/pages/CanonicalScenes.tsx:521
+#: src/app/pages/CanonicalScenes.tsx:524
 msgid "This week"
 msgstr "Cette semaine"
 
-#: src/app/pages/CanonicalScenes.tsx:523
+#: src/app/pages/CanonicalScenes.tsx:526
 msgid "This year"
 msgstr "Cette année"
 
@@ -12033,7 +12038,7 @@ msgstr "Tuile"
 msgid "Time"
 msgstr "Heure"
 
-#: src/app/pages/CanonicalScenes.tsx:513
+#: src/app/pages/CanonicalScenes.tsx:516
 msgid "Time period"
 msgstr "Période"
 
@@ -12054,7 +12059,7 @@ msgstr "Horodatage (ms)"
 msgid "Timestamps refreshed"
 msgstr "Horodatages actualisés"
 
-#: src/app/pages/CanonicalScenes.tsx:497
+#: src/app/pages/CanonicalScenes.tsx:500
 #: src/app/pages/Images.tsx:190
 #: src/app/pages/Images.tsx:231
 #: src/components/LocalMetadataImport.tsx:36
@@ -12082,7 +12087,7 @@ msgstr "Paramètres API de TMDB (s’ouvre dans un nouvel onglet)"
 msgid "to me"
 msgstr "à moi"
 
-#: src/app/pages/CanonicalScenes.tsx:520
+#: src/app/pages/CanonicalScenes.tsx:523
 msgid "Today"
 msgstr "Aujourd’hui"
 
@@ -12219,7 +12224,7 @@ msgstr "Essayez une autre recherche."
 msgid "Try again"
 msgstr "Réessayer"
 
-#: src/app/pages/CanonicalScenes.tsx:408
+#: src/app/pages/CanonicalScenes.tsx:411
 #: src/components/LoadErrorState.tsx:36
 msgid "Try Again"
 msgstr "Réessayer"
@@ -12256,7 +12261,7 @@ msgstr "Indisponible"
 msgid "Unbind"
 msgstr "Délier"
 
-#: src/app/pages/CanonicalScenes.tsx:534
+#: src/app/pages/CanonicalScenes.tsx:537
 msgid "Under 10 minutes"
 msgstr "Moins de 10 minutes"
 
@@ -12328,7 +12333,7 @@ msgid "Unknown tag"
 msgstr "Balise inconnue"
 
 #: src/app/pages/CanonicalEntities.tsx:613
-#: src/app/pages/CanonicalScenes.tsx:665
+#: src/app/pages/CanonicalScenes.tsx:668
 #: src/components/CanonicalSceneCard.tsx:321
 msgid "Unmatched"
 msgstr "Sans correspondance"
@@ -12746,7 +12751,7 @@ msgstr "Voir"
 msgid "View {0}, ID {id}"
 msgstr "Voir {0}, ID {id}"
 
-#: src/app/pages/CanonicalScenes.tsx:818
+#: src/app/pages/CanonicalScenes.tsx:821
 #: src/components/EntityMetadataRefresh.tsx:1137
 msgid "View Activity"
 msgstr "Voir l'activité"
@@ -13124,7 +13129,7 @@ msgid "YYYY, YYYY-MM or YYYY-MM-DD"
 msgstr "AAAA, AAAA-MM ou AAAA-MM-JJ"
 
 #: src/app/pages/CanonicalEntities.tsx:540
-#: src/app/pages/CanonicalScenes.tsx:508
+#: src/app/pages/CanonicalScenes.tsx:511
 msgid "Z → A"
 msgstr "Z → A"
 

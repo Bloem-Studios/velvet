@@ -8,6 +8,7 @@ import QuickSettingsDropdown from './QuickSettingsDropdown';
 import MobileTabBar from './MobileTabBar';
 import UnifiedSearch from './UnifiedSearch';
 import VideoTypeDropdown from './VideoTypeDropdown';
+import LibrarySwitcher, { LibraryUrlSync } from '../bloem/LibrarySwitcher';
 import { configService } from '../config/runtime';
 import { resolveBranding } from '../config/branding';
 import HelpLauncher from '../modules/help/HelpLauncher';
@@ -237,6 +238,12 @@ const LayoutShell: React.FC<{ children?: React.ReactNode }> = ({ children }) => 
                 <UnifiedSearch compact={isCompactSearch} onOpenChange={setSearchOpen} />
               </div>
 
+              {/* Bloem: the library switcher; the right actions below are desktop only. */}
+              <LibraryUrlSync />
+              <div className="flex-shrink-0 lg:hidden">
+                <LibrarySwitcher compact />
+              </div>
+
               {hasAdminAccess(user) && (
                 <React.Suspense fallback={null}>
                   <BackgroundTaskMonitor />
@@ -252,6 +259,8 @@ const LayoutShell: React.FC<{ children?: React.ReactNode }> = ({ children }) => 
                 <div data-help-tour="video-type">
                   <VideoTypeDropdown />
                 </div>
+
+                <LibrarySwitcher />
 
                 <div className="mx-1 h-6 w-px bg-noir-700" aria-hidden="true" />
 

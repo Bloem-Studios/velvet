@@ -19,7 +19,7 @@ describe('search query options', () => {
     const signal = new AbortController().signal;
 
     expect(options.queryKey).toEqual(
-      queryKeys.searchResults({ query: 'room', tab: 'performers', page: 3 })
+      queryKeys.searchResults({ libraryId: '', query: 'room', tab: 'performers', page: 3 })
     );
 
     await options.queryFn({ signal } as never);
@@ -40,7 +40,7 @@ describe('search query options', () => {
     const options = searchResultsQueryOptions({ query: 'room', tab: 'all', page: 7 });
 
     expect(options.queryKey).toEqual(
-      queryKeys.searchResults({ query: 'room', tab: 'all', page: 1 })
+      queryKeys.searchResults({ libraryId: '', query: 'room', tab: 'all', page: 1 })
     );
   });
 });
