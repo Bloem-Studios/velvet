@@ -305,7 +305,10 @@ const Favorites: React.FC = () => {
   const handleClearAll = async () => {
     if (
       window.confirm(
-        t`Are you sure you want to clear all saved items? This action cannot be undone.`
+        // Bloem: Clear All clears the whole account, other libraries' favorites included.
+        favorites.scenes.length > sortedFavorites.scenes.length
+          ? t`Are you sure you want to clear all saved items, including those in other libraries? This action cannot be undone.`
+          : t`Are you sure you want to clear all saved items? This action cannot be undone.`
       )
     ) {
       try {
@@ -362,7 +365,7 @@ const Favorites: React.FC = () => {
 
         {totalSavedItems > 0 && (
           <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <FavoritesStatCard icon={FilmIcon} label="Scenes" value={favorites.scenes.length} />
+            <FavoritesStatCard icon={FilmIcon} label="Scenes" value={sortedFavorites.scenes.length} />
             <FavoritesStatCard
               icon={UserIcon}
               label="Performers"
@@ -389,17 +392,13 @@ const Favorites: React.FC = () => {
                   key: 'all',
                   label: tabLabel('all'),
                   icon: BookmarkIcon,
-                  count:
-                    favorites.scenes.length +
-                    favorites.performers.length +
-                    favorites.studios.length +
-                    favorites.tags.length,
+                  count: totalSavedItems,
                 },
                 {
                   key: 'scenes',
                   label: tabLabel('scenes'),
                   icon: FilmIcon,
-                  count: favorites.scenes.length,
+                  count: sortedFavorites.scenes.length,
                 },
                 {
                   key: 'performers',
@@ -514,11 +513,11 @@ const Favorites: React.FC = () => {
             {activeTab === 'all' && (
               <div>
                 {/* Scenes */}
-                {favorites.scenes.length > 0 && (
+                {sortedFavorites.scenes.length > 0 && (
                   <div className="mb-8">
                     <h3 className="mb-4 font-display text-2xl text-pearl-50">{t`Scenes`}</h3>
                     <div className={getSceneGridClasses()}>
-                      {favorites.scenes.map((scene) => (
+                      {sortedFavorites.scenes.map((scene) => (
                         <SceneCard key={scene.id} scene={scene} />
                       ))}
                     </div>

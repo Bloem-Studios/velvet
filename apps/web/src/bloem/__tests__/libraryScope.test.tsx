@@ -200,4 +200,29 @@ describe('Continue watching and Favorites follow the library switcher', () => {
       ])
     );
   });
+  it('test_favorites_all_tab_and_counts_hide_other_library_scenes', async () => {
+    favoritesState.scenes = [
+      { id: 'scene-a', libraryId: libraryA, title: 'Favorite in A', addedAt: 2 },
+      { id: 'movie-b', libraryId: libraryB, title: 'Favorite in B', addedAt: 1 },
+    ];
+    render(
+      <QueryClientProvider client={client}>
+        <SessionAuthProvider>
+          <SettingsProvider>
+            <TanStackRouterTestProvider initialEntries={['/collection']}>
+              <Favorites />
+            </TanStackRouterTestProvider>
+          </SettingsProvider>
+        </SessionAuthProvider>
+      </QueryClientProvider>
+    );
+
+    await waitFor(() =>
+      expect(screen.getAllByTestId('scene-card').map((card) => card.textContent)).toEqual([
+        'Favorite in A',
+      ])
+    );
+    expect(screen.getByText(/^1 items saved$/)).toBeInTheDocument();
+    expect(screen.queryByText('Favorite in B')).not.toBeInTheDocument();
+  });
 });
