@@ -15,21 +15,15 @@ const releaseYear = (releaseDate: string | undefined): string =>
 interface MoviePosterCardProps {
   scene: CanonicalSceneListItem;
   imagePriority?: 'high' | 'low';
-  onOpen?: (movieId: string) => void;
 }
 
-const MoviePosterCard: React.FC<MoviePosterCardProps> = ({
-  scene,
-  imagePriority = 'low',
-  onOpen,
-}) => {
+const MoviePosterCard: React.FC<MoviePosterCardProps> = ({ scene, imagePriority = 'low' }) => {
   const year = releaseYear(scene.releaseDate);
   const runtime = formatRuntime(scene.durationMs);
   return (
     <Link
       to="/scene/$id"
       params={{ id: scene.id }}
-      onClick={() => onOpen?.(scene.id)}
       className="group block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400"
     >
       {scene.artworkUrl ? (
