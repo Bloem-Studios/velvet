@@ -10,6 +10,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log/slog"
 )
 
 // advisoryLockKey serializes fork migrations across replicas ("bloemmig").
@@ -104,8 +105,8 @@ var CurrentVersion = steps[len(steps)-1].version
 
 // Migrate brings the bloem_ tables up to CurrentVersion in one transaction,
 // under a transaction-scoped advisory lock so concurrent starts apply each
-// step once. It refuses a database whose fork schema is newer than this
-// server's.
+// step once. A database whose fork schema is newer than this server's (an
+// older image after a rollback) is left as it is, with a warning.
 func Migrate(ctx context.Context, db *sql.DB) (err error) {
 	if err := validateSteps(steps); err != nil {
 		return err
@@ -136,7 +137,11 @@ func Migrate(ctx context.Context, db *sql.DB) (err error) {
 		return fmt.Errorf("read bloem migration history: %w", err)
 	}
 	if applied > CurrentVersion {
-		return fmt.Errorf("bloem schema version %d is newer than server version %d", applied, CurrentVersion)
+		// Safe only because fork steps stay additive: never drop, rename or narrow in a step.
+		slog.Warn("bloem schema is newer than this server; applying nothing",
+			"schema_version", applied, "server_version", CurrentVersion)
+		_ = tx.Rollback() // nothing was written but the IF NOT EXISTS history table
+		return nil
 	}
 
 	for _, s := range steps {

@@ -5,7 +5,6 @@ package schema_test
 import (
 	"context"
 	"database/sql"
-	"strings"
 	"testing"
 
 	"github.com/Velvet-Project/velvet-server/internal/bloem/schema"
@@ -82,23 +81,38 @@ func TestMigrateIsIdempotent(t *testing.T) {
 	}
 }
 
-func TestMigrateRefusesNewerForkSchema(t *testing.T) {
+// An older image on a newer fork schema (a rollback) starts: fork steps are
+// additive, so the older code runs on the newer tables. Nothing is applied.
+func TestMigrateToleratesNewerForkSchema(t *testing.T) {
 	db := openRaw(t, storagetest.EmptyDSN(t))
 	ctx := context.Background()
 	if err := schema.Migrate(ctx, db); err != nil {
 		t.Fatalf("Migrate: %v", err)
 	}
+	future := schema.CurrentVersion + 1
 	if _, err := db.ExecContext(ctx,
 		`INSERT INTO bloem_schema_migrations (version, name, applied_at) VALUES ($1, 'future', now())`,
-		schema.CurrentVersion+1); err != nil {
+		future); err != nil {
 		t.Fatalf("insert future version: %v", err)
 	}
-	err := schema.Migrate(ctx, db)
-	if err == nil {
-		t.Fatal("Migrate accepted a newer fork schema")
+	read := func() (int64, int64, string) {
+		var maxVersion, count int64
+		var name string
+		if err := db.QueryRowContext(ctx, `SELECT MAX(version), COUNT(*),
+			(SELECT name FROM bloem_schema_migrations WHERE version = $1) FROM bloem_schema_migrations`,
+			future).Scan(&maxVersion, &count, &name); err != nil {
+			t.Fatalf("read bloem_schema_migrations: %v", err)
+		}
+		return maxVersion, count, name
 	}
-	if !strings.Contains(err.Error(), "bloem schema version") {
-		t.Fatalf("error %q does not mention bloem schema version", err)
+	beforeMax, beforeCount, _ := read()
+	if err := schema.Migrate(ctx, db); err != nil {
+		t.Fatalf("Migrate on a newer fork schema: %v, want nil", err)
+	}
+	afterMax, afterCount, name := read()
+	if afterMax != future || afterCount != beforeCount || beforeMax != afterMax || name != "future" {
+		t.Fatalf("history changed: max %d -> %d, rows %d -> %d, future row %q", beforeMax, afterMax,
+			beforeCount, afterCount, name)
 	}
 }
 
