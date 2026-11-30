@@ -49,7 +49,7 @@ const LibrarySwitcherMenu: React.FC<LibrarySwitcherProps> = ({ compact = false }
           replace: true,
         });
       }
-      switchCurrentLibrary(queryClient, id);
+      void switchCurrentLibrary(queryClient, id);
     },
     [addressLibrary, navigate, pathname, queryClient]
   );
@@ -149,7 +149,7 @@ const LibraryUrlSyncEffect: React.FC = () => {
 
   useEffect(() => {
     if (requested && libraries.some((library) => library.id === requested)) {
-      switchCurrentLibrary(queryClient, requested);
+      void switchCurrentLibrary(queryClient, requested);
     }
   }, [libraries, queryClient, requested]);
 

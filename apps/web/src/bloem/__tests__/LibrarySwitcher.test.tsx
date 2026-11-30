@@ -75,7 +75,8 @@ describe('LibrarySwitcher', () => {
 
     fireEvent.click(screen.getByRole('option', { name: 'VR' }));
 
-    expect(getCurrentLibraryId()).toBe('vr');
+    // The switch waits (briefly) for the new library's client policy.
+    await waitFor(() => expect(getCurrentLibraryId()).toBe('vr'));
     expect(localStorage.getItem('bloem.currentLibraryId')).toBe('vr');
     await screen.findByRole('button', { name: 'Library: VR' });
     expect(screen.queryByRole('listbox')).toBeNull();
