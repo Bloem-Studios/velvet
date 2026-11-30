@@ -370,6 +370,45 @@ func TestSessionContextCopiedToPlayRow(t *testing.T) {
 	}
 }
 
+// After a GPU→software fallback upstream's session names the new executor;
+// the hook forwards it on each event and the newest event's wins over the
+// plan-time context copy.
+func TestActivityExecutorOverridesContext(t *testing.T) {
+	store := newTestStore(t)
+	ctx := context.Background()
+	if err := store.RecordSessionStart(ctx, SessionStart{SessionID: "s1", AccountDigest: testAccount,
+		LibraryID: testLibrary, SceneID: testScene, Intent: "transcode", Executor: "qsv",
+		ExecutorDevice: "/dev/dri/renderD128", Width: 1920, Height: 1080}); err != nil {
+		t.Fatalf("RecordSessionStart: %v", err)
+	}
+	started := event("s1", "started", 0, t0)
+	started.Executor, started.ExecutorDevice = "qsv", "/dev/dri/renderD128"
+	record(t, store, started)
+	fallback := event("s1", "progress", 15_000, t0.Add(15*time.Second))
+	fallback.Executor = "software"
+	record(t, store, fallback)
+	row := onePlayRow(t, store)
+	if row.Executor != "software" || row.ExecutorDevice != "" {
+		t.Fatalf("executor/device = %q/%q, want software/\"\"", row.Executor, row.ExecutorDevice)
+	}
+	if row.Intent != "transcode" || row.Width != 1920 {
+		t.Fatalf("other delivery fields changed: %+v", row)
+	}
+
+	// An older event carrying another executor does not overwrite the newest.
+	late := event("s2", "started", 0, t0.Add(10*time.Second))
+	late.Executor, late.ExecutorDevice = "vaapi", "/dev/dri/renderD129"
+	record(t, store, late)
+	if row := onePlayRow(t, store); row.Executor != "software" || row.ExecutorDevice != "" {
+		t.Fatalf("older event overwrote executor: %q/%q", row.Executor, row.ExecutorDevice)
+	}
+	// A newer event with neither an executor nor a context keeps it.
+	record(t, store, event("s2", "progress", 30_000, t0.Add(30*time.Second)))
+	if row := onePlayRow(t, store); row.Executor != "software" || row.ExecutorDevice != "" {
+		t.Fatalf("event without executor changed it: %q/%q", row.Executor, row.ExecutorDevice)
+	}
+}
+
 func TestRecordSessionStartUpserts(t *testing.T) {
 	store := newTestStore(t)
 	ctx := context.Background()

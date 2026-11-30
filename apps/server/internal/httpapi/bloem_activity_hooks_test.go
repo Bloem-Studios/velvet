@@ -285,7 +285,7 @@ func TestBloemActivityHookForwardsReplaysUnchanged(t *testing.T) {
 	// which the play log recognises as already applied.
 	want := activity.ActivityEvent{SessionID: bloemSessionID, AccountDigest: httpapi.PrincipalIdentityDigest(bloemViewer),
 		LibraryID: "library-1", SceneID: "scene-1", Kind: "started", PositionMS: 1200, DurationMS: 600000,
-		Rate: 1.5, OccurredAt: occurred}
+		Rate: 1.5, OccurredAt: occurred, Executor: "vaapi", ExecutorDevice: "/dev/dri/renderD128"}
 	if len(fake.events) != 2 || fake.events[0] != want || fake.events[1] != want {
 		t.Fatalf("events = %#v, want two identical %#v", fake.events, want)
 	}
@@ -297,6 +297,34 @@ func TestBloemActivityHookForwardsReplaysUnchanged(t *testing.T) {
 	}
 	if len(fake.events) != 3 || fake.events[2].Kind != "progress" || fake.events[2].PositionMS != 16200 {
 		t.Fatalf("events after progress = %#v", fake.events)
+	}
+}
+
+// Each report forwards the executor the session row names at that moment,
+// so a GPU→software fallback reaches the play log.
+func TestBloemActivityHookForwardsCurrentExecutor(t *testing.T) {
+	fake := &bloemActivityFake{}
+	useBloemActivity(t, fake)
+	store := &bloemReplayingSessions{playbackSessionStoreStub: bloemSessionStore()}
+	routes := bloemHandler(t, bloemPlan(), store)
+
+	if response := bloemActivityRequest(routes, bloemStartedBody); response.Code != http.StatusOK {
+		t.Fatalf("started: %d %s", response.Code, response.Body.String())
+	}
+	store.session.Executor, store.session.ExecutorDevice = "software", ""
+	progress := `{"eventId":"22222222-2222-4222-8222-222222222222","sequence":2,"kind":"progress",` +
+		`"positionMs":16200,"durationMs":600000,"playbackRate":1,"reason":"tick"}`
+	if response := bloemActivityRequest(routes, progress); response.Code != http.StatusOK {
+		t.Fatalf("progress: %d %s", response.Code, response.Body.String())
+	}
+	if len(fake.events) != 2 {
+		t.Fatalf("events = %#v, want 2", fake.events)
+	}
+	if got := fake.events[0]; got.Executor != "vaapi" || got.ExecutorDevice != "/dev/dri/renderD128" {
+		t.Fatalf("started executor/device = %q/%q, want vaapi//dev/dri/renderD128", got.Executor, got.ExecutorDevice)
+	}
+	if got := fake.events[1]; got.Executor != "software" || got.ExecutorDevice != "" {
+		t.Fatalf("progress executor/device = %q/%q, want software/\"\"", got.Executor, got.ExecutorDevice)
 	}
 }
 

@@ -97,8 +97,11 @@ type Account struct {
 // ListLive returns the upstream playback sessions playing now, newest
 // report first, at most 200: status not revoked or failed, not expired,
 // last activity started or progress, reported within the last 90 s.
-// Delivery comes from the Bloem session context when the session has one,
-// else from the upstream session; IP and device only from the context.
+// Intent and rendition come from the Bloem session context when the session
+// has one, else from the upstream session. Executor and executor device
+// always come from the upstream session: upstream rewrites them after a
+// GPU→software fallback, while the context keeps the plan-time values. IP
+// and device label come only from the context.
 // Upstream stores times as RFC 3339 text, so the filter casts them.
 func (s *Store) ListLive(ctx context.Context) ([]LiveSession, error) {
 	now := s.now().UTC()
@@ -107,8 +110,7 @@ func (s *Store) ListLive(ctx context.Context) ([]LiveSession, error) {
 		session.library_id, COALESCE(library.name, ''), session.scene_id, COALESCE(scene.title, ''),
 		session.activity_kind,
 		CASE WHEN context.session_id IS NULL THEN session.intent ELSE context.intent END,
-		CASE WHEN context.session_id IS NULL THEN session.executor ELSE context.executor END,
-		CASE WHEN context.session_id IS NULL THEN session.executor_device ELSE context.executor_device END,
+		session.executor, session.executor_device,
 		COALESCE(context.client_ip, ''), COALESCE(context.device_label, ''),
 		session.activity_position_ms, session.activity_duration_ms,
 		CASE WHEN context.session_id IS NULL THEN session.rendition_width ELSE context.width END,

@@ -210,8 +210,10 @@ func TestListLiveShowsOnlyRecentActiveSessions(t *testing.T) {
 	got := items[0]
 	want := LiveSession{SessionID: active.ID, AccountDigest: owner, DisplayName: "Ada Lovelace",
 		Email: "ada@example.com", LibraryID: f.library.ID, LibraryName: "Films", SceneID: f.scenes[0].scene.ID,
-		SceneTitle: "The Long Night", Kind: "progress", Intent: "direct", Executor: "none", ExecutorDevice: "",
-		ClientIP: "203.0.113.9", DeviceLabel: DeviceLabel(firefoxLinux), PositionMS: 15_000, DurationMS: 60_000,
+		// Executor and device are upstream's, not the context's "none".
+		SceneTitle: "The Long Night", Kind: "progress", Intent: "direct", Executor: "vaapi",
+		ExecutorDevice: "/dev/dri/renderD128", ClientIP: "203.0.113.9", DeviceLabel: DeviceLabel(firefoxLinux),
+		PositionMS: 15_000, DurationMS: 60_000,
 		Width: 3840, Height: 2160, Bitrate: 40_000_000}
 	gotTimes := [2]time.Time{got.StartedAt, got.LastActivityAt}
 	got.StartedAt, got.LastActivityAt = time.Time{}, time.Time{}
@@ -253,6 +255,40 @@ func TestListLiveWithoutContextOrProfile(t *testing.T) {
 	}
 	if got.SceneTitle != "Pilot" || got.LibraryName != "Series" || got.DurationMS != 60_000 {
 		t.Fatalf("joined names = %+v", got)
+	}
+}
+
+// A stalled GPU encode falls back to software: upstream rewrites the
+// session's executor after the context was recorded at plan time. Now
+// Playing shows what serves the session now, not what was planned.
+func TestListLiveFollowsUpstreamExecutorChange(t *testing.T) {
+	ctx := context.Background()
+	f := newLiveFixture(t, "Films", "The Long Night")
+	owner := digest("a")
+	session := f.session(t, owner, 0, "started", "progress")
+	if err := f.store.RecordSessionStart(ctx, SessionStart{SessionID: session.ID, AccountDigest: owner,
+		LibraryID: f.library.ID, SceneID: f.scenes[0].scene.ID, ClientIP: "203.0.113.9",
+		UserAgent: firefoxLinux, Intent: "transcode", Executor: "vaapi", ExecutorDevice: "/dev/dri/renderD128",
+		Width: 1280, Height: 720, Bitrate: 6_000_000}); err != nil {
+		t.Fatalf("RecordSessionStart: %v", err)
+	}
+	if err := f.database.SetPlaybackSessionExecutor(ctx, session.ID, "software"); err != nil {
+		t.Fatalf("SetPlaybackSessionExecutor: %v", err)
+	}
+	items, err := f.store.ListLive(ctx)
+	if err != nil {
+		t.Fatalf("ListLive: %v", err)
+	}
+	if len(items) != 1 {
+		t.Fatalf("live = %v, want [%s]", liveIDs(items), session.ID)
+	}
+	got := items[0]
+	if got.Executor != "software" || got.ExecutorDevice != "" {
+		t.Fatalf("executor/device = %q/%q, want software/\"\" (upstream's after the fallback)",
+			got.Executor, got.ExecutorDevice)
+	}
+	if got.ClientIP != "203.0.113.9" || got.DeviceLabel != DeviceLabel(firefoxLinux) {
+		t.Fatalf("IP/device label = %q/%q, want the context's", got.ClientIP, got.DeviceLabel)
 	}
 }
 

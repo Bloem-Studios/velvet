@@ -110,7 +110,9 @@ func (handler *Handler) bloemSessionStarted(request *http.Request, principal Pri
 // bloemActivityRecorded forwards an activity report upstream accepted. A
 // replayed event (upstream answers it with the stored activity) is forwarded
 // too, with the original time, kind and position: the play log ignores an
-// event no newer than the last one it applied for the session.
+// event no newer than the last one it applied for the session. session is
+// read for this request, so its executor is the current one (upstream
+// rewrites it after a GPU→software fallback).
 func (handler *Handler) bloemActivityRecorded(request *http.Request, session storage.PlaybackSession,
 	recorded storage.PlaybackActivity) {
 	store := CurrentBloemActivity()
@@ -120,7 +122,8 @@ func (handler *Handler) bloemActivityRecorded(request *http.Request, session sto
 	bloemHook(request, "activity", session.ID, func(ctx context.Context) error {
 		return store.RecordActivity(ctx, activity.ActivityEvent{SessionID: session.ID,
 			AccountDigest: session.OwnerSubjectDigest, LibraryID: session.LibraryID, SceneID: session.SceneID,
-			Kind: recorded.Kind, PositionMS: recorded.PositionMS, DurationMS: recorded.DurationMS,
+			Kind: recorded.Kind, Executor: session.Executor, ExecutorDevice: session.ExecutorDevice,
+			PositionMS: recorded.PositionMS, DurationMS: recorded.DurationMS,
 			Rate: recorded.PlaybackRate, OccurredAt: *recorded.OccurredAt})
 	})
 }

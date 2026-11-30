@@ -235,6 +235,9 @@ func lookupContext(ctx context.Context, tx *sql.Tx, sessionID string) (sessionCo
 // accumulate. Delivery fields come from the session's context when it has
 // one; IP, User-Agent and device only when the context knows them, so a
 // context-less session (native app, untrusted peer) does not blank them.
+// The event's executor and executor device, when it names an executor,
+// override the context's: they are upstream's current values, which change
+// after a GPU→software fallback. All delivery fields follow the newest event.
 func applyToPlayRow(ctx context.Context, tx *sql.Tx, playID string, event ActivityEvent, occurred time.Time,
 	delta int64) error {
 	var row playState
@@ -277,17 +280,25 @@ func applyToPlayRow(ctx context.Context, tx *sql.Tx, playID string, event Activi
 		newest, event.PositionMS, endedAt); err != nil {
 		return fmt.Errorf("update bloem play row: %w", err)
 	}
-	if !hasContext || !newest { // an older session's late event must not overwrite the newer delivery
+	if !newest { // an older session's late event must not overwrite the newer delivery
 		return nil
 	}
-	if _, err := tx.ExecContext(ctx, `UPDATE bloem_play_log SET intent = $2, executor = $3,
-		executor_device = $4, width = $5, height = $6, bitrate = $7,
-		client_ip = COALESCE(NULLIF($8, ''), client_ip),
-		user_agent = COALESCE(NULLIF($9, ''), user_agent),
-		device_label = COALESCE(NULLIF($10, ''), device_label)
-		WHERE id = $1`, playID, sc.intent, sc.executor, sc.executorDevice, sc.width, sc.height, sc.bitrate,
-		sc.clientIP, sc.userAgent, sc.deviceLabel); err != nil {
-		return fmt.Errorf("copy bloem session context: %w", err)
+	if hasContext {
+		if _, err := tx.ExecContext(ctx, `UPDATE bloem_play_log SET intent = $2, executor = $3,
+			executor_device = $4, width = $5, height = $6, bitrate = $7,
+			client_ip = COALESCE(NULLIF($8, ''), client_ip),
+			user_agent = COALESCE(NULLIF($9, ''), user_agent),
+			device_label = COALESCE(NULLIF($10, ''), device_label)
+			WHERE id = $1`, playID, sc.intent, sc.executor, sc.executorDevice, sc.width, sc.height, sc.bitrate,
+			sc.clientIP, sc.userAgent, sc.deviceLabel); err != nil {
+			return fmt.Errorf("copy bloem session context: %w", err)
+		}
+	}
+	if event.Executor != "" { // the device goes with its executor: software has none
+		if _, err := tx.ExecContext(ctx, `UPDATE bloem_play_log SET executor = $2, executor_device = $3
+			WHERE id = $1`, playID, event.Executor, event.ExecutorDevice); err != nil {
+			return fmt.Errorf("update bloem play executor: %w", err)
+		}
 	}
 	return nil
 }

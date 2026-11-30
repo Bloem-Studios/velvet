@@ -30,9 +30,12 @@ type SessionStart struct {
 }
 
 // ActivityEvent is one accepted (non-replayed) player activity report for a
-// playback session. Kind is started, progress or stopped.
+// playback session. Kind is started, progress or stopped. Executor and
+// ExecutorDevice are what the upstream session names when the report
+// arrives (it changes after a GPU→software fallback); empty when unknown.
 type ActivityEvent struct {
 	SessionID, AccountDigest, LibraryID, SceneID, Kind string
+	Executor, ExecutorDevice                           string
 	PositionMS, DurationMS                             int64
 	Rate                                               float64
 	OccurredAt                                         time.Time
