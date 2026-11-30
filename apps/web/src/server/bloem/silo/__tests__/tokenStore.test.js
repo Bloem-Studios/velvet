@@ -371,13 +371,34 @@ describe('hardening', () => {
     ).toThrow();
   });
 
-  it('treats a failed strict read of the revocation marker as revoked', async () => {
+  it('never reads a failed strict read of the revocation marker as "not revoked"', async () => {
     const { store, tokens } = setup();
     const issued = await tokens.issueTokens(identity, AK_REFRESH);
-    store.getStrict = async () => {
-      throw new Error('Redis is not connected');
+    const get = store.getStrict.bind(store);
+    store.getStrict = async (key) => {
+      if (key.includes('family-revoked')) throw new Error('Redis is not connected');
+      return get(key);
     };
-    expect(await tokens.verifyAccessToken(issued.accessToken)).toBeNull();
+    await expect(tokens.verifyAccessToken(issued.accessToken)).rejects.toMatchObject({
+      code: 'read_failed',
+    });
+  });
+
+  it('a store outage is an error, not "no such token", and spends nothing', async () => {
+    const { store, tokens } = setup();
+    const issued = await tokens.issueTokens(identity, AK_REFRESH);
+    store.down = true;
+    for (const attempt of [
+      () => tokens.verifyAccessToken(issued.accessToken),
+      () => tokens.useRefreshToken(issued.refreshToken),
+      () => tokens.revokeAccessTokenFamily(issued.accessToken),
+    ]) {
+      await expect(attempt()).rejects.toMatchObject({ code: 'read_failed' });
+    }
+    store.down = false;
+    // Back up: the same tokens still work, and the refresh token was not burned.
+    expect(await tokens.verifyAccessToken(issued.accessToken)).toEqual(identity);
+    expect(await tokens.useRefreshToken(issued.refreshToken)).toMatchObject({ identity });
   });
 });
 

@@ -132,7 +132,8 @@ const safeLog = (logger, level, message, fields) => {
 const errorHandler = (logger) => (error, req, res, next) => {
   if (res.headersSent) return next(error);
   if (error instanceof CoreUnavailableError) {
-    safeLog(logger, 'warn', 'Silo façade: Velvet Core did not answer', {
+    // error, as upstream logs every 5xx: the gateway drops warn by default.
+    safeLog(logger, 'error', 'Silo façade: Velvet Core did not answer', {
       operation: error.operation,
       ...(error.status ? { status: error.status } : {}),
       ...(error.reason ? { reason: error.reason } : {}),
@@ -141,6 +142,9 @@ const errorHandler = (logger) => (error, req, res, next) => {
   }
   if (error instanceof SiloTokenStoreError) {
     if (error.code === 'family_revoked') return sendError(res, 401, 'session_expired');
+    safeLog(logger, 'error', 'Silo façade: the token store (Valkey) failed', {
+      reason: error.code,
+    });
     return sendError(res, 503, 'service_unavailable');
   }
   if (error?.type === 'entity.parse.failed' || error?.status === 400) {

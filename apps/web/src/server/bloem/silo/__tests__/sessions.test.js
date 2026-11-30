@@ -581,7 +581,7 @@ describe('Silo façade: admin sessions', () => {
     expect(terminate.json).toEqual({ error: 'service_unavailable' });
 
     // Failures are logged without the token, emails or addresses.
-    expect(ctx.logger.warn).toHaveBeenCalled();
+    expect(ctx.logger.error).toHaveBeenCalled();
     for (const value of SECRET_VALUES) expect(logged(ctx.logger)).not.toContain(value);
 
     // Without Core settings every Core-backed route is 503 too.

@@ -20,11 +20,14 @@ import { FLOW_TTL_SECONDS } from './tokenStore.js';
 //    cookie of the browser that started it (else a plain-text 400, no redirect), exchanges the code,
 //    reads UserInfo and requires the web's administrator role. It answers the app redirect
 //    org.siloserver.silo:/auth/callback with a single-use 60 s completion code bound to the app's
-//    challenge, or with error=access_denied|login_failed. Every app redirect carries state, server
-//    and iss (the public origin), as Silo's do.
+//    challenge, or with error=not_permitted|provider_unavailable|login_failed (Silo's reasons,
+//    which both apps word for the person). Every app redirect carries state, server and iss (the
+//    public origin), as Silo's do.
 // 3. The app redeems the code with its code_verifier for façade tokens; every refresh re-checks
 //    the person with Authentik (refresh grant, UserInfo, admin role) and a failure ends the family.
 //
+// Configuration and outage failures (Authentik, the store) log at error, which the gateway keeps by
+// default; one person's own outcome (a foreign browser, a refused re-check) at warn.
 // Tokens, codes, emails and addresses never reach a log.
 
 export const SERVER_NAME = 'Velvet';
@@ -282,7 +285,7 @@ export function registerAuthRoutes(
       return plainBadRequest(res, 'app_state must be 1 to 512 unreserved characters');
     }
     // From here a failure goes back to the app, which can tell the person.
-    const fail = () => res.redirect(302, appRedirect({ error: 'login_failed', state: appState }));
+    const fail = (reason) => res.redirect(302, appRedirect({ error: reason, state: appState }));
     let configuration;
     let flowId;
     let nonce;
@@ -292,6 +295,13 @@ export function registerAuthRoutes(
     const binder = randomToken();
     try {
       configuration = await discover();
+    } catch (error) {
+      logError('Silo sign-in could not start: Authentik discovery failed', {
+        reason: reasonOf(error),
+      });
+      return fail('provider_unavailable');
+    }
+    try {
       nonce = oidc.randomNonce();
       const authentikCodeVerifier = pkceVerifier();
       authentikChallenge = await pkceChallenge(authentikCodeVerifier);
@@ -303,8 +313,8 @@ export function registerAuthRoutes(
         authentikCodeVerifier,
       });
     } catch (error) {
-      warn('Silo sign-in could not start', { reason: reasonOf(error) });
-      return fail();
+      logError('Silo sign-in could not start', { reason: reasonOf(error) });
+      return fail('login_failed');
     }
     const authorizeUrl = oidc.buildAuthorizationUrl(configuration, {
       redirect_uri: callbackUri,
@@ -332,7 +342,7 @@ export function registerAuthRoutes(
       try {
         flow = await tokens.takeFlow(state);
       } catch (error) {
-        warn('Silo sign-in flow could not be read', { reason: reasonOf(error) });
+        logError('Silo sign-in flow could not be read', { reason: reasonOf(error) });
       }
     }
     // Without the flow there is no app state to answer the app with.
@@ -358,7 +368,8 @@ export function registerAuthRoutes(
     const fail = (reason) =>
       res.redirect(302, appRedirect({ error: reason, state: flow.appState }));
     if (req.query.error !== undefined) {
-      return fail(req.query.error === 'access_denied' ? 'access_denied' : 'login_failed');
+      // Authentik's access_denied: its policy refused the person (not in the Velvet group).
+      return fail(req.query.error === 'access_denied' ? 'not_permitted' : 'login_failed');
     }
 
     let configuration;
@@ -377,14 +388,14 @@ export function registerAuthRoutes(
         ...(flow.authentikCodeVerifier ? { pkceCodeVerifier: flow.authentikCodeVerifier } : {}),
       });
     } catch (error) {
-      warn('Silo sign-in: the Authentik code exchange failed', { reason: reasonOf(error) });
+      logError('Silo sign-in: the Authentik code exchange failed', { reason: reasonOf(error) });
       return fail('login_failed');
     }
     if (!isNonEmptyString(grant?.access_token)) return fail('login_failed');
     // A façade refresh token must be re-checkable with Authentik, so no Authentik refresh token
     // (offline_access refused) means no sign-in.
     if (!isNonEmptyString(grant.refresh_token)) {
-      warn('Silo sign-in: Authentik returned no refresh token (offline_access)');
+      logError('Silo sign-in: Authentik returned no refresh token (offline_access)');
       return fail('login_failed');
     }
     const subject = typeof grant.claims === 'function' ? grant.claims()?.sub : undefined;
@@ -392,13 +403,13 @@ export function registerAuthRoutes(
     try {
       userinfo = await oidc.fetchUserInfo(configuration, grant.access_token, subject);
     } catch (error) {
-      warn('Silo sign-in: Authentik UserInfo failed', { reason: reasonOf(error) });
+      logError('Silo sign-in: Authentik UserInfo failed', { reason: reasonOf(error) });
       return fail('login_failed');
     }
     if (!userinfo || userinfo.sub !== subject) return fail('login_failed');
     // The web's administrator check (requireAdmin → isVelvetAdministrator): the "admin" role in
     // UserInfo, which Authentik maps from the Velvet Admins group.
-    if (!hasVelvetAdministratorClaim(userinfo)) return fail('access_denied');
+    if (!hasVelvetAdministratorClaim(userinfo)) return fail('not_permitted');
 
     let code;
     try {
@@ -409,7 +420,9 @@ export function registerAuthRoutes(
         authentikAccessToken: grant.access_token,
       });
     } catch (error) {
-      warn('Silo sign-in: the completion code could not be stored', { reason: reasonOf(error) });
+      logError('Silo sign-in: the completion code could not be stored', {
+        reason: reasonOf(error),
+      });
       return fail('login_failed');
     }
     return res.redirect(302, appRedirect({ code, state: flow.appState }));

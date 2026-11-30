@@ -95,7 +95,7 @@ treat as "not supported here".
    (openid-client, PKCE, `offline_access` if the provider allows it) with a **separate redirect URI**
    `https://adult.wave-ninja.eu/api/bloem/silo/oauth/callback` (add it to Authentik provider 38's redirect URIs).
 3. Callback: exchange the code, read UserInfo; require the admin role (the same role mapping as the web sign-in:
-   "Velvet: roles" → `admin`, i.e. group Velvet Admins). Not admin → app redirect with `error=access_denied`. Admin → mint
+   "Velvet: roles" → `admin`, i.e. group Velvet Admins). Not admin → app redirect with `error=not_permitted` (Silo's reason; changed from `access_denied` at the final review, 2026-11-30, so both apps say "isn't allowed to sign in"). Admin → mint
    a single-use 60-second **completion code** bound to the PKCE challenge and 302 to
    `org.siloserver.silo:/auth/callback?code=…&state=<app_state>&server=<server_id>&iss=https://adult.wave-ninja.eu`.
 4. `POST /api/v2/auth/oauth/complete {code, code_verifier}` → verify S256(verifier) = challenge, single use, ≤60 s →

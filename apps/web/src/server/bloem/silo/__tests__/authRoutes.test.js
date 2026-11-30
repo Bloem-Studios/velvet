@@ -461,7 +461,11 @@ describe('Silo façade: native start', () => {
     const failing = await start();
     failing.oidc.discovery.mockRejectedValueOnce(new Error('unreachable'));
     const path = () => startQuery({ challenge: pkceS256(newVerifier()), appState: newAppState() });
-    expect(appRedirect(await failing.request('GET', path())).get('error')).toBe('login_failed');
+    // Silo's reason for an identity provider that cannot be reached; logged at error.
+    expect(appRedirect(await failing.request('GET', path())).get('error')).toBe(
+      'provider_unavailable'
+    );
+    expect(failing.logger.error).toHaveBeenCalled();
     const retried = await failing.request('GET', path());
     expect(new URL(retried.headers.location).origin).toBe('https://auth.example.test');
     expect(failing.oidc.discovery).toHaveBeenCalledTimes(2);
@@ -557,25 +561,26 @@ describe('Silo façade: Authentik callback', () => {
     );
   });
 
-  it('test_callback_non_admin_redirects_with_access_denied', async () => {
+  it('test_callback_non_admin_redirects_with_not_permitted', async () => {
     const ctx = await start();
     ctx.oidc.state.userinfo = { ...ADMIN, roles: ['viewer'] };
     const begun = await beginSignIn(ctx);
     const params = appRedirect(await callback(ctx, begun.state));
     expect(Object.fromEntries(params)).toEqual({
-      error: 'access_denied',
+      error: 'not_permitted',
       state: begun.appState,
       server: SERVER_ID,
       iss: PUBLIC_URL,
     });
     expect([...ctx.store.data.keys()].filter((key) => key.includes(':code:'))).toEqual([]);
 
-    // Authentik's own refusal (the person declined) reaches the app as access_denied too.
+    // Authentik's own refusal (its policy, or the person declined) reaches the app as not_permitted
+    // too: Silo's reason, which both apps word as "isn't allowed to sign in to this server".
     const declined = await beginSignIn(ctx);
     const declinedParams = appRedirect(
       await callback(ctx, declined.state, { error: 'access_denied' })
     );
-    expect(declinedParams.get('error')).toBe('access_denied');
+    expect(declinedParams.get('error')).toBe('not_permitted');
     expect(declinedParams.get('state')).toBe(declined.appState);
   });
 
@@ -899,6 +904,32 @@ describe('Silo façade: admin status', () => {
       headers: bearer(tokens.access_token),
     });
     expect(expired.status).toBe(401);
+  });
+
+  it('a Valkey outage is 503 (the app retries), not a sign-out, and is logged at error', async () => {
+    const ctx = await start();
+    const { tokens } = await signIn(ctx);
+    ctx.store.down = true;
+    const status = await ctx.request('GET', '/api/v2/admin/server/status', {
+      headers: bearer(tokens.access_token),
+    });
+    expect(status.status).toBe(503);
+    expect(status.json).toEqual({ error: 'service_unavailable' });
+    const refreshed = await ctx.request('POST', '/api/v2/auth/refresh', {
+      body: { refresh_token: tokens.refresh_token },
+    });
+    expect(refreshed.status).toBe(503);
+    expect(ctx.logger.error).toHaveBeenCalled();
+    ctx.store.down = false;
+    // Valkey back: the same access and refresh tokens still work.
+    const again = await ctx.request('GET', '/api/v2/admin/server/status', {
+      headers: bearer(tokens.access_token),
+    });
+    expect(again.status).toBe(200);
+    const rotated = await ctx.request('POST', '/api/v2/auth/refresh', {
+      body: { refresh_token: tokens.refresh_token },
+    });
+    expect(rotated.status).toBe(200);
   });
 });
 

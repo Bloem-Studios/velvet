@@ -552,7 +552,7 @@ describe('Silo façade: playback history', () => {
       expect(res.json, String(failure)).toEqual({ error: 'service_unavailable' });
       expect(res.text).not.toContain(SERVICE_TOKEN);
     }
-    expect(ctx.logger.warn).toHaveBeenCalled();
+    expect(ctx.logger.error).toHaveBeenCalled();
     for (const value of SECRET_VALUES) expect(logged(ctx.logger)).not.toContain(value);
   });
 

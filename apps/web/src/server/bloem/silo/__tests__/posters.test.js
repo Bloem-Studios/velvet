@@ -204,7 +204,7 @@ describe('Silo façade: signed posters', () => {
       expect.stringMatching(/\/cover$/),
     ]);
 
-    expect(ctx.logger.warn).toHaveBeenCalled();
+    expect(ctx.logger.error).toHaveBeenCalled();
     for (const value of SECRET_VALUES) expect(logged(ctx.logger)).not.toContain(value);
   });
 

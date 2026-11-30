@@ -38,6 +38,12 @@ export function fakeStore(clock) {
         return null;
       }
     },
+    // redis.js getStrict: throws while the store is down (`store.down = true`), else as get.
+    down: false,
+    async getStrict(key) {
+      if (this.down) throw new Error('Redis is not connected');
+      return this.get(key);
+    },
     async set(key, value, ttl = 3600) {
       put(key, JSON.stringify(value), ttl);
       return true;

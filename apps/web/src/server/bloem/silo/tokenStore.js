@@ -87,6 +87,20 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
     if (ok === false) throw new SiloTokenStoreError('write_failed');
   }
 
+  /**
+   * A record read. Strict where the store can (redis.js getStrict throws when Valkey is down), so
+   * an outage is SiloTokenStoreError (503, the app retries) instead of "no such token" (401, the
+   * app drops to sign-in). Never fails open: an error is never read as a live record.
+   */
+  async function read(key) {
+    if (typeof store.getStrict !== 'function') return store.get(key);
+    try {
+      return await store.getStrict(key);
+    } catch {
+      throw new SiloTokenStoreError('read_failed');
+    }
+  }
+
   /** True when this call claimed the key (SET NX EX). The value is JSON so `get` can read it. */
   async function claim(key, value, ttlSeconds) {
     try {
@@ -124,18 +138,12 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
   /** The live, unrevoked family record, or null. */
   async function readFamily(familyId) {
     if (!isNonEmptyString(familyId)) return null;
-    // The revocation marker is read strictly where the store can: a failed read must not pass for "not revoked".
-    let family, revoked;
-    try {
-      [family, revoked] = await Promise.all([
-        store.get(keys.family(familyId)),
-        typeof store.getStrict === 'function'
-          ? store.getStrict(keys.familyRevoked(familyId))
-          : store.get(keys.familyRevoked(familyId)),
-      ]);
-    } catch {
-      return null;
-    }
+    // Both reads are strict (read): a failed read of the revocation marker never passes for
+    // "not revoked"; it is SiloTokenStoreError.
+    const [family, revoked] = await Promise.all([
+      read(keys.family(familyId)),
+      read(keys.familyRevoked(familyId)),
+    ]);
     if (revoked || !family || family.revoked || !family.identity) return null;
     return family;
   }
@@ -176,7 +184,7 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
 
     async takeFlow(flowId) {
       if (!isNonEmptyString(flowId)) return null;
-      const record = await store.get(keys.flow(flowId));
+      const record = await read(keys.flow(flowId));
       if (!isLive(record)) return null;
       if (!(await claim(keys.flowTaken(flowId), 1, secondsLeft(record.expiresAt)))) return null;
       await drop(keys.flow(flowId));
@@ -225,7 +233,7 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
 
     async redeemCompletionCode(code, codeVerifier) {
       if (!isNonEmptyString(code)) return null;
-      const record = await store.get(keys.code(code));
+      const record = await read(keys.code(code));
       if (!isLive(record)) return null;
       // Claim before checking the verifier: a wrong guess burns the code.
       if (!(await claim(keys.codeUsed(code), 1, secondsLeft(record.expiresAt)))) return null;
@@ -285,7 +293,7 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
 
     async verifyAccessToken(accessToken) {
       if (!isNonEmptyString(accessToken)) return null;
-      const record = await store.get(keys.access(accessToken));
+      const record = await read(keys.access(accessToken));
       if (!isLive(record)) return null;
       const family = await readFamily(record.familyId);
       return family ? family.identity : null;
@@ -293,10 +301,10 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
 
     async useRefreshToken(refreshToken) {
       if (!isNonEmptyString(refreshToken)) return null;
-      const record = await store.get(keys.refresh(refreshToken));
+      const record = await read(keys.refresh(refreshToken));
       if (!record) {
         // Already used: the tombstone names the family, and a replay is a theft signal.
-        const tombstone = await store.get(keys.refreshUsed(refreshToken));
+        const tombstone = await read(keys.refreshUsed(refreshToken));
         if (tombstone?.familyId) await revokeFamily(tombstone.familyId);
         return null;
       }
@@ -327,7 +335,7 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
     /** Revokes the family of a live access token (logout). True when there was one to revoke. */
     async revokeAccessTokenFamily(accessToken) {
       if (!isNonEmptyString(accessToken)) return false;
-      const record = await store.get(keys.access(accessToken));
+      const record = await read(keys.access(accessToken));
       if (!isLive(record) || !(await readFamily(record.familyId))) return false;
       await revokeFamily(record.familyId);
       return true;

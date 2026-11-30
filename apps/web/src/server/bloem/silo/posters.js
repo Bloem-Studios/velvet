@@ -98,7 +98,7 @@ export function registerPosterRoute(router, { core, rateLimiter, posterKey, now,
       // leaving early is not worth a line; a cover over the limit is.
       if (limit.exceeded) {
         try {
-          logger?.warn?.('Silo façade: Velvet Core cover over the size limit', {
+          logger?.error?.('Silo façade: Velvet Core cover over the size limit', {
             operation: 'get cover',
             reason: 'too_large',
           });
