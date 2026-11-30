@@ -423,6 +423,27 @@ func TestUpsertProfileReplacesFields(t *testing.T) {
 	}
 }
 
+func TestUpsertProfileKeepsStoredValuesForEmptyFields(t *testing.T) {
+	store := newTestStore(t)
+	ctx := context.Background()
+	if err := store.UpsertProfile(ctx, Profile{AccountDigest: testAccount, DisplayName: "Jim",
+		Email: "jim@example.com", PreferredUsername: "jim"}); err != nil {
+		t.Fatalf("first UpsertProfile: %v", err)
+	}
+	if err := store.UpsertProfile(ctx, Profile{AccountDigest: testAccount, DisplayName: "Jim C",
+		Email: " ", PreferredUsername: ""}); err != nil {
+		t.Fatalf("second UpsertProfile: %v", err)
+	}
+	var name, email, username string
+	if err := store.db.QueryRowContext(ctx, `SELECT display_name, email, preferred_username
+		FROM bloem_account_profiles WHERE account_digest = $1`, testAccount).Scan(&name, &email, &username); err != nil {
+		t.Fatalf("read profile: %v", err)
+	}
+	if name != "Jim C" || email != "jim@example.com" || username != "jim" {
+		t.Fatalf("profile = %q %q %q, want the new name and the stored email and username", name, email, username)
+	}
+}
+
 func TestRecordActivityRejectsInvalidEvents(t *testing.T) {
 	store := newTestStore(t)
 	for name, e := range map[string]ActivityEvent{

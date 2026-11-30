@@ -293,8 +293,8 @@ func applyToPlayRow(ctx context.Context, tx *sql.Tx, playID string, event Activi
 }
 
 // UpsertProfile stores an account's display name, email and preferred
-// username, replacing any earlier values. Each is trimmed and capped at 200
-// characters.
+// username. Each is trimmed and capped at 200 characters; an empty value keeps
+// the stored one (a UserInfo re-check that omits a claim must not erase it).
 func (s *Store) UpsertProfile(ctx context.Context, profile Profile) error {
 	digest := strings.TrimSpace(profile.AccountDigest)
 	if digest == "" {
@@ -302,8 +302,10 @@ func (s *Store) UpsertProfile(ctx context.Context, profile Profile) error {
 	}
 	_, err := s.db.ExecContext(ctx, `INSERT INTO bloem_account_profiles (account_digest, display_name, email,
 		preferred_username, updated_at) VALUES ($1, $2, $3, $4, $5)
-		ON CONFLICT (account_digest) DO UPDATE SET display_name = EXCLUDED.display_name,
-			email = EXCLUDED.email, preferred_username = EXCLUDED.preferred_username,
+		ON CONFLICT (account_digest) DO UPDATE SET
+			display_name = COALESCE(NULLIF(EXCLUDED.display_name, ''), bloem_account_profiles.display_name),
+			email = COALESCE(NULLIF(EXCLUDED.email, ''), bloem_account_profiles.email),
+			preferred_username = COALESCE(NULLIF(EXCLUDED.preferred_username, ''), bloem_account_profiles.preferred_username),
 			updated_at = EXCLUDED.updated_at`,
 		digest, profileField(profile.DisplayName), profileField(profile.Email),
 		profileField(profile.PreferredUsername), s.now())
