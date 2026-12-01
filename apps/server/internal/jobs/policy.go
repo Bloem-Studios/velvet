@@ -172,6 +172,9 @@ func (service *Service) planRun(ctx context.Context, job storage.Job) runPlan {
 		if policy.permit && plan.admission != admitImmediately {
 			plan.work = plan.lane.permitWork()
 		}
+		if service.bloemProviderArtworkThroughDiskStall(ctx, job, plan) { // Bloem: provider artwork
+			plan.admission = admitThroughDiskStall
+		}
 	}
 	return plan
 }
