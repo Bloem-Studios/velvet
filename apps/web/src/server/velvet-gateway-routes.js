@@ -1074,6 +1074,10 @@ export const GATEWAY_ROUTES = Object.freeze(
     route('GET', '/api/v1/bloem/admin/activity/insights', { tier: 'admin', noStore: true }),
     route('GET', '/api/v1/bloem/admin/activity/accounts/{accountDigest}', { tier: 'admin', noStore: true }),
     route('PUT', '/api/v1/bloem/account-profile', { tier: 'native' }),
+    // Bloem: the library maintenance operations run by the server-side scripts against Core
+    // (purge missing files, combine a movie's copies); a browser never reaches them.
+    route('POST', '/api/v1/bloem/admin/libraries/{libraryId}/purge-missing', { tier: 'native' }),
+    route('POST', '/api/v1/bloem/admin/libraries/{libraryId}/combine-scenes', { tier: 'native' }),
   ].map((entry) => Object.freeze(normalizeRoute(entry)))
 );
 
