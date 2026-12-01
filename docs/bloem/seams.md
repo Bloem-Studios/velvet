@@ -226,3 +226,6 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/server/internal/jobs/policy.go` | `e9f6285` | `laneBloemProviderArtwork` lane constant and its `workerPool` case; the provider artwork hook also sets `plan.lane` to it. |
 | `apps/server/internal/jobs/service.go` | `e9f6285` | `bloemProviderArtworkWorkers` field and its initialisation in `New`; `startBloemProviderArtwork` (Bloem file `bloem_artwork_lane.go`) starts beside `startSceneOpenAssets`. |
 | `apps/server/internal/jobs/heavy_background.go` | `ada8c23` | `backgroundAssetLane` is false for `laneBloemProviderArtwork`: provider artwork is not background media. |
+| `apps/web/src/components/VidstackVideoPlayer.tsx` | `47b4ff9` | `DefaultVideoLayout` (with its slots) becomes the fallback of `bloem/player/BloemVideoLayout` (Silo-style controls), which takes the title, scrub thumbnails, VR/theater and version buttons, the A-B loop handlers and Play converted; Silo's single-letter keys (k, m, f, p, c) join the key map. |
+| `apps/web/src/components/__tests__/VidstackVideoPlayer.test.tsx` | `47b4ff9` | The key map expectation includes the single-letter keys. |
+| `apps/web/src/components/__tests__/VidstackVideoPlayer.controls.test.tsx` | `47b4ff9` | The skip buttons are "Forward 30 seconds" / "Back 10 seconds" (Silo's amounts). |
