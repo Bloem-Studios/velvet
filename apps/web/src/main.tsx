@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+import './bloem/cinema/cinema.css'; // Bloem: Silo's Midnight Cinema design system
 import { preloadAppShell } from './app/appShellPreload';
 import { installVitePreloadErrorRecovery } from './app/preloadErrorRecovery';
 import { configService } from './config/runtime';

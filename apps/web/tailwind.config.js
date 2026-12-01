@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+import { cinemaColors, cinemaFonts } from './src/bloem/cinema/tailwindCinema.js'; // Bloem: Silo's palette
+
 export default {
   content: [
     "./index.html",
@@ -20,6 +22,7 @@ export default {
         'display': ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'system-ui', 'sans-serif'],
         'body': ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Segoe UI', 'system-ui', 'sans-serif'],
         'mono': ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        ...cinemaFonts, // Bloem
       },
       // 4px-based spacing scale (design principles)
       spacing: {
@@ -72,6 +75,7 @@ export default {
           500: '#8a857b',  // Faint text; >= 4.5:1 on noir-800 and darker
           600: '#6e6a61',  // Icons, separators, borders, disabled; >= 3:1 on noir-800 and darker. Not for text.
         },
+        ...cinemaColors, // Bloem: Silo's Midnight Cinema (overrides noir and pearl)
       },
       // Animation timings (design principles: 150ms micro, 200-250ms larger)
       animation: {
