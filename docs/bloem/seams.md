@@ -214,3 +214,10 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/app/pages/CanonicalScenes.tsx` | `4200188` | The grid is a `WindowedSceneGrid` (off under the VR library's format filter); the card markup moved into `renderSceneCell`, and the ordinary grid with Load more and ContinuousScroll is its fallback. |
 | `apps/web/src/app/pages/CanonicalEntityDetail.tsx` | `4200188` | A performer's or studio's scenes are a `WindowedGrid` under the first page's snapshot; the ordinary grid with its sentinel is the fallback. |
 | `apps/server/internal/jobs/policy.go` | `a85e00b` | `planRun` asks `bloemProviderArtworkThroughDiskStall` (Bloem file `bloem_artwork_admission.go`): a background thumbnail of a provider image (recipe `provider-*`) is admitted through disk stall, like provider lookups. |
+| `apps/server/internal/jobs/policy.go` | `8bb1b4f` | The same hook also sets `plan.work` to `bloemProviderArtworkWork` (Metadata: no permit of the budget). |
+| `apps/server/internal/storage/catalog.go` | `343a350` | Scene search: `ListScenesPageParams.Search`, one `bloemSearchWordCondition` per word, the `relevance` sort (validated to need a search and no cursor) with `bloemRelevanceKeySource` and its own ORDER BY; the release-date key path also reads relevance keys (`keyColumn`). |
+| `apps/server/internal/httpapi/catalog.go` | `343a350` | No nextCursor for a relevance page (it pages by offset); `search` is read in `bloemSceneWindow`. |
+| `apps/server/api/openapi.yaml` | `343a350` | `search` parameter and the `relevance` sort on listCanonicalScenes. |
+| `apps/server/sdk/typescript/src/generated/types.gen.ts` | `343a350` | Regenerated (search, relevance). |
+| `apps/web/src/platform/velvet/generated/types.gen.ts` | `343a350` | Synced copy. |
+| `apps/web/src/components/Layout.tsx` | `343a350` | Mounts `bloem/scroll/ScrollToTopButton` inside the app scroll surface provider. |
