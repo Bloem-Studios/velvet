@@ -64,7 +64,8 @@ const CanonicalPerformerEdit = lazyRouteComponent(
 const CanonicalStudioEdit = lazyRouteComponent(() => import('../../app/pages/CanonicalStudioEdit'));
 const Images = lazyRouteComponent(() => import('../../app/pages/Images'));
 const Galleries = lazyRouteComponent(() => import('../../app/pages/Galleries'));
-const Search = lazyRouteComponent(() => import('../../app/pages/Search'));
+// Bloem: the Bloem search page, with upstream's catalog lookup at ?advanced=1.
+const Search = lazyRouteComponent(() => import('../../bloem/search/BloemSearchRoute'));
 const NewReleases = lazyRouteComponent(() => import('../../app/pages/NewReleases'));
 const Favorites = lazyRouteComponent(() => import('../../app/pages/Favorites'));
 const Playlists = lazyRouteComponent(() => import('../../app/pages/Playlists'));
