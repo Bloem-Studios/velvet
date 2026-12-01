@@ -229,3 +229,5 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/components/VidstackVideoPlayer.tsx` | `47b4ff9` | `DefaultVideoLayout` (with its slots) becomes the fallback of `bloem/player/BloemVideoLayout` (Silo-style controls), which takes the title, scrub thumbnails, VR/theater and version buttons, the A-B loop handlers and Play converted; Silo's single-letter keys (k, m, f, p, c) join the key map. |
 | `apps/web/src/components/__tests__/VidstackVideoPlayer.test.tsx` | `47b4ff9` | The key map expectation includes the single-letter keys. |
 | `apps/web/src/components/__tests__/VidstackVideoPlayer.controls.test.tsx` | `47b4ff9` | The skip buttons are "Forward 30 seconds" / "Back 10 seconds" (Silo's amounts). |
+| `apps/web/tailwind.config.js` | `32e0042` | Imports `bloem/cinema/tailwindCinema.js` and spreads its fonts (Outfit) and colours (Silo's Midnight Cinema: noir and pearl re-pointed, Silo's semantic names added). |
+| `apps/web/src/main.tsx` | `32e0042` | Imports `bloem/cinema/cinema.css` after `index.css`. |
