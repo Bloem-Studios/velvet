@@ -168,3 +168,13 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/platform/velvet/generated/index.ts` | `eaf19ee` | Synced copy. |
 | `apps/web/src/platform/velvet/generated/sdk.gen.ts` | `eaf19ee` | Synced copy. |
 | `apps/web/src/platform/velvet/generated/types.gen.ts` | `eaf19ee` | Synced copy. |
+| `apps/server/api/openapi.yaml` | `7632a83` | Purge: request `expectScenesToDelete`; result `lastScan`, `filesNotInCatalog`, `blockedBy`; schemas `BloemPurgeLastScan`/`BloemPurgeBlock`; the 409 refusal codes and 500 `purge_failed` in the description. |
+| `apps/server/internal/problemreports/api_error_codes.go` | `7632a83` | Regenerated: the purge's `purge_*` codes. |
+| `apps/server/api/fixtures/problem-report-schema.json` | `7632a83` | Regenerated fixture (codes above). |
+| `apps/web/src/platform/velvet/fixtures/problem-report-schema.json` | `7632a83` | Synced copy of the fixture. |
+| `apps/server/sdk/typescript/src/generated/index.ts` | `7632a83` | Regenerated (purge types). |
+| `apps/server/sdk/typescript/src/generated/sdk.gen.ts` | `7632a83` | Regenerated (purge types). |
+| `apps/server/sdk/typescript/src/generated/types.gen.ts` | `7632a83` | Regenerated (purge types). |
+| `apps/web/src/platform/velvet/generated/index.ts` | `7632a83` | Synced copy. |
+| `apps/web/src/platform/velvet/generated/sdk.gen.ts` | `7632a83` | Synced copy. |
+| `apps/web/src/platform/velvet/generated/types.gen.ts` | `7632a83` | Synced copy. |
