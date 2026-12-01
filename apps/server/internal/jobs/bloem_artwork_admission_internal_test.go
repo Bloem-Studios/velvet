@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/Velvet-Project/velvet-server/internal/processing"
 	"github.com/Velvet-Project/velvet-server/internal/storage"
 )
 
@@ -32,8 +33,15 @@ func TestBloemProviderArtworkRunsThroughDiskStall(t *testing.T) {
 		t.Run(id, func(t *testing.T) {
 			job := storage.Job{Type: storage.JobTypeGeneratedAsset,
 				RequestJSON: requestJSON(t, map[string]any{"assetId": id, "interactive": false})}
-			if plan := service.planRun(context.Background(), job); plan.admission != want {
+			plan := service.planRun(context.Background(), job)
+			if plan.admission != want {
 				t.Fatalf("admission = %d, want %d (lane %d)", plan.admission, want, plan.lane)
+			}
+			if want == admitThroughDiskStall && plan.work != processing.Metadata {
+				t.Fatalf("provider artwork work = %s, want metadata (no permit)", plan.work)
+			}
+			if want != admitThroughDiskStall && plan.work == processing.Metadata {
+				t.Fatalf("other asset took no permit")
 			}
 		})
 	}

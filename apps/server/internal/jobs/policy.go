@@ -173,7 +173,7 @@ func (service *Service) planRun(ctx context.Context, job storage.Job) runPlan {
 			plan.work = plan.lane.permitWork()
 		}
 		if service.bloemProviderArtworkThroughDiskStall(ctx, job, plan) { // Bloem: provider artwork
-			plan.admission = admitThroughDiskStall
+			plan.admission, plan.work = admitThroughDiskStall, bloemProviderArtworkWork
 		}
 	}
 	return plan

@@ -5,8 +5,12 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/Velvet-Project/velvet-server/internal/processing"
 	"github.com/Velvet-Project/velvet-server/internal/storage"
 )
+
+// bloemProviderArtworkWork is the processing kind provider artwork waits for: no permit of the budget.
+const bloemProviderArtworkWork = processing.Metadata
 
 // Bloem: provider artwork runs through disk stall.
 //
@@ -18,7 +22,12 @@ import (
 // on CT192 21,019 scene covers stayed pending behind the Scenes scan
 // (2026-12-01). These jobs now take the admission provider lookups have
 // (admitThroughDiskStall): they still wait for memory pressure, but run
-// through disk and CPU stall.
+// through disk and CPU stall. Nor do they take a Generation permit: the scan's
+// hashing holds most of the budget and the rest goes to previews and sprites,
+// so after the admission fix they still trickled at a few a minute. Like
+// provider lookups they take the Metadata kind, which holds no permit of the
+// budget (the background pause still applies); the generated-asset lane's
+// workers (VELVET_GENERATED_ASSET_WORKERS) bound how many run at once.
 
 // bloemProviderArtworkThroughDiskStall reports whether a background generated
 // asset job makes provider artwork, and so may run through disk stall.
