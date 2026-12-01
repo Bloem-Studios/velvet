@@ -414,7 +414,7 @@ func (handler *Handler) listCanonicalScenes(response http.ResponseWriter, reques
 		items = append(items, sceneListItem(scene))
 	}
 	var nextCursor *string
-	if page.HasMore && len(params.SceneIDs) == 0 {
+	if page.HasMore && len(params.SceneIDs) == 0 && params.Sort != storage.SceneSortRelevance { // Bloem: relevance pages by offset
 		last := page.Items[len(page.Items)-1]
 		sort := normalizedSceneSort(params.Sort)
 		value := map[string]string{"created_at": last.CreatedAt.Format(time.RFC3339Nano),

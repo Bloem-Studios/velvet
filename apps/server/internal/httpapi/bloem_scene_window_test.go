@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 
@@ -39,6 +40,7 @@ func TestBloemSceneWindowParameters(t *testing.T) {
 		"offset not a count": {"offset": {"ten"}},
 		"offset with cursor": {"offset": {"60"}, "cursor": {"abc"}},
 		"snapshot not time":  {"offset": {"0"}, "snapshot": {"yesterday"}},
+		"search too long":    {"search": {strings.Repeat("a", 501)}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var params storage.ListScenesPageParams
@@ -46,5 +48,23 @@ func TestBloemSceneWindowParameters(t *testing.T) {
 				t.Fatalf("accepted %v", values)
 			}
 		})
+	}
+}
+
+func TestBloemSceneSearchParameters(t *testing.T) {
+	now := time.Now()
+	params := storage.ListScenesPageParams{Sort: storage.SceneSortRelevance}
+	if _, _, ok := bloemSceneWindow(url.Values{"search": {" riley reid "}, "offset": {"0"}}, &params, now); !ok ||
+		params.Search != "riley reid" {
+		t.Fatalf("ok=%v search=%q", ok, params.Search)
+	}
+	for name, values := range map[string]url.Values{
+		"relevance without a search": {"offset": {"0"}},
+		"relevance with a cursor":    {"search": {"riley"}, "cursor": {"abc"}},
+	} {
+		params := storage.ListScenesPageParams{Sort: storage.SceneSortRelevance}
+		if _, _, ok := bloemSceneWindow(values, &params, now); ok {
+			t.Fatalf("%s accepted", name)
+		}
 	}
 }

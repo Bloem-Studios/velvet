@@ -32,6 +32,7 @@ import { APP_SCROLL_SURFACE_ID } from '../platform/router/appScrollRestoration';
 import { t } from '@lingui/core/macro';
 import { hasAdminAccess } from '../platform/admin/access';
 import { useRecordBackOrigins } from '../platform/router/backOrigin';
+import { ScrollToTopButton } from '../bloem/scroll/ScrollToTopButton'; // Bloem
 
 const BackgroundTaskMonitor = React.lazy(() => import('./BackgroundTaskMonitor'));
 
@@ -303,6 +304,7 @@ const LayoutShell: React.FC<{ children?: React.ReactNode }> = ({ children }) => 
                   page shorter than the screen does not scroll by them. */}
               <div aria-hidden="true" className="pb-safe-nav lg:hidden" />
             </div>
+            <ScrollToTopButton />
           </AppScrollSurfaceProvider>
         </main>
 

@@ -86,3 +86,70 @@ func TestBloemScenePageOffsetByReleaseDate(t *testing.T) {
 		t.Fatalf("release offset page = %#v %v, want [older]", page.Items, err)
 	}
 }
+
+// Bloem: a scene search matches every word in the title or a performer, studio
+// or tag name, and the relevance sort ranks the best matches first.
+func TestBloemSceneSearch(t *testing.T) {
+	ctx := context.Background()
+	fixture := newSeekVideoFixture(t)
+	titled := func(name string, seed byte, title string) string {
+		t.Helper()
+		id, _, _ := fixture.addVideo(t, name, seed, flatInspection())
+		if _, err := fixture.database.UpdateScene(ctx, id, storage.UpdateSceneParams{Title: title, Actor: "test"}); err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	inTitle := titled("a.mp4", 'a', "Riley Reid Squirts")
+	withPerformer := titled("b.mp4", 'b', "Pool Party")
+	withStudioAndTag := titled("c.mp4", 'c', "Late Night Riley")
+	unrelated := titled("d.mp4", 'd', "Something Else")
+	entity := func(kind storage.CatalogEntityKind, name, sceneID string) {
+		t.Helper()
+		created, err := fixture.database.CreateCatalogEntity(ctx, storage.CreateCatalogEntityParams{
+			LibraryID: fixture.library.ID, Kind: kind, Name: name})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := fixture.database.SetSceneCatalogEntities(ctx, sceneID, kind, []string{created.ID}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	entity(storage.CatalogEntityPerformer, "Riley Reid", withPerformer)
+	entity(storage.CatalogEntityStudio, "Brazzers", withStudioAndTag)
+	entity(storage.CatalogEntityTag, "Anal", withStudioAndTag)
+	_ = unrelated
+	search := func(query string) []string {
+		t.Helper()
+		page, err := fixture.database.ListScenesPage(ctx, storage.ListScenesPageParams{LibraryID: fixture.library.ID,
+			Limit: 10, Search: query, Sort: storage.SceneSortRelevance})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids := make([]string, len(page.Items))
+		for index, item := range page.Items {
+			ids[index] = item.ID
+		}
+		if int(page.Total) != len(ids) {
+			t.Fatalf("%q total %d, %d items", query, page.Total, len(ids))
+		}
+		return ids
+	}
+	// Exact performer name and the phrase in a title rank first (newest first), then the rest.
+	if got := search("riley reid"); len(got) != 2 || got[0] != withPerformer || got[1] != inTitle {
+		t.Fatalf("riley reid = %v, want [performer scene, title scene]", got)
+	}
+	if got := search("brazzers riley anal"); len(got) != 1 || got[0] != withStudioAndTag {
+		t.Fatalf("brazzers riley anal = %v, want the studio+tag scene", got)
+	}
+	if got := search("riley"); len(got) != 3 || got[2] != withPerformer {
+		t.Fatalf("riley = %v, want the two titles first, then the performer scene", got)
+	}
+	if got := search("nobody here"); len(got) != 0 {
+		t.Fatalf("nobody here = %v", got)
+	}
+	if _, err := fixture.database.ListScenesPage(ctx, storage.ListScenesPageParams{LibraryID: fixture.library.ID,
+		Limit: 10, Sort: storage.SceneSortRelevance}); !errors.Is(err, storage.ErrInvalidCanonicalGraph) {
+		t.Fatalf("relevance without a search: err = %v", err)
+	}
+}

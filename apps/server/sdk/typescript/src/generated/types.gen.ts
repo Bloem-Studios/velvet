@@ -12550,8 +12550,12 @@ export type ListCanonicalScenesData = {
         /**
          * release_date orders by the resolved release date (a manual override, else the best-ranked provider claim); scenes without one sort as the oldest.
          */
-        sort?: 'created_at' | 'updated_at' | 'title' | 'duration' | 'release_date';
+        sort?: 'created_at' | 'updated_at' | 'title' | 'duration' | 'release_date' | 'relevance';
         direction?: 'asc' | 'desc';
+        /**
+         * Bloem: keep the scenes where every word (two or more letters or digits, at most eight) is in the title or in the name of one of the scene's performers, studios or tags. sort=relevance ranks the whole search in the title, or a performer or studio of exactly that name, first; then every word in the title; then the rest; newest first within a rank. A relevance page takes no cursor (use offset) and returns no nextCursor.
+         */
+        search?: string;
         performerId?: Array<string>;
         studioId?: Array<string>;
         tagId?: Array<string>;
@@ -12569,7 +12573,7 @@ export type ListCanonicalScenesData = {
         excludeTagId?: Array<string>;
         createdAfter?: string;
         /**
-         * Bloem: a windowed page. Skips this many scenes of the ordering (a virtual grid's jump to any position) and returns no nextCursor. Cannot be combined with cursor or ids.
+         * Bloem: a windowed page. Skips this many scenes of the ordering (a virtual grid's jump to any position). Cannot be combined with cursor or ids. Its nextCursor continues from its last scene (without the snapshot), so a page at offset 0 also starts a cursor walk.
          */
         offset?: number;
         /**

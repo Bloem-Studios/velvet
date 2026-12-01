@@ -22,6 +22,17 @@ import (
 // either is not valid (a negative or too large offset, an offset with a
 // cursor, or a snapshot that is not an RFC 3339 time).
 func bloemSceneWindow(values url.Values, params *storage.ListScenesPageParams, now time.Time) (windowed bool, snapshot time.Time, ok bool) {
+	// Bloem scene search (storage/bloem_scene_search.go): every word in the title or a
+	// performer, studio or tag name; sort=relevance ranks it and pages by offset only.
+	if search := strings.TrimSpace(values.Get("search")); search != "" {
+		if len(search) > 500 || len(params.SceneIDs) > 0 {
+			return false, time.Time{}, false
+		}
+		params.Search = search
+	}
+	if params.Sort == storage.SceneSortRelevance && (params.Search == "" || strings.TrimSpace(values.Get("cursor")) != "") {
+		return false, time.Time{}, false
+	}
 	rawOffset, rawSnapshot := strings.TrimSpace(values.Get("offset")), strings.TrimSpace(values.Get("snapshot"))
 	if rawOffset == "" && rawSnapshot == "" {
 		return false, time.Time{}, true

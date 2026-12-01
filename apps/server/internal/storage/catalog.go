@@ -499,6 +499,9 @@ type ListScenesPageParams struct {
 	// snapshot time, so a window's pages and total stay put while a scan adds scenes.
 	Offset        int
 	CreatedBefore *time.Time
+	// Bloem: Search keeps the scenes matching every word of it in the title or a performer, studio or
+	// tag name (bloem_scene_search.go); sort "relevance" ranks them.
+	Search string
 
 	// FingerprintMissing keeps scenes with no current perceptual fingerprint, of
 	// any supported pHash recipe, on any rendition: the same fact the
@@ -892,12 +895,14 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 	if params.Sort == "" || params.Sort == "date" {
 		params.Sort = "created_at"
 	}
+	searchWords := bloemSearchWords(params.Search) // Bloem: scene search
 	if params.Direction == "" {
 		params.Direction = "desc"
 	}
 	if (params.Review != "" && params.Review != "unmatched" && params.Review != "ambiguous" && params.Review != "linking" && params.Review != "missing_artwork") || params.LibraryID == "" || params.Limit < 1 || params.Limit > 200 || len(params.Query) > 500 ||
 		(params.Sort != "created_at" && params.Sort != "updated_at" && params.Sort != "title" && params.Sort != "duration" &&
-			params.Sort != SceneSortReleaseDate) ||
+			params.Sort != SceneSortReleaseDate && params.Sort != SceneSortRelevance) ||
+		(params.Sort == SceneSortRelevance && (len(searchWords) == 0 || params.AfterValue != "")) || len(params.Search) > 500 ||
 		(params.Direction != "asc" && params.Direction != "desc") ||
 		(params.Video != "" && params.Video != "vr" && params.Video != "flat") ||
 		(strings.TrimSpace(params.AfterValue) == "") != (strings.TrimSpace(params.AfterID) == "") ||
@@ -927,6 +932,10 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 			idArguments[index] = id
 		}
 		appendCondition(` AND scene.id IN (`+placeholders+`)`, idArguments...)
+	}
+	for _, word := range searchWords {
+		condition, values := bloemSearchWordCondition(params.LibraryID, word)
+		appendCondition(condition, values...)
 	}
 	if params.Query != "" {
 		literalQuery := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(strings.ToLower(params.Query))
@@ -1059,7 +1068,7 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 	}
 	sortExpression := map[string]string{
 		"created_at": "scene.created_at", "updated_at": "scene.updated_at", "title": "LOWER(scene.title)",
-		"duration": "scene.duration_ms", SceneSortReleaseDate: "scene.release_date",
+		"duration": "scene.duration_ms", SceneSortReleaseDate: "scene.release_date", SceneSortRelevance: "scene.relevance",
 	}[params.Sort]
 	cursorCondition := ""
 	var cursorArguments []any
@@ -1081,6 +1090,10 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 	}
 	direction := strings.ToUpper(params.Direction)
 	orderBy := ` ORDER BY ` + sortExpression + ` ` + direction + `, scene.id ` + direction
+	if params.Sort == SceneSortRelevance {
+		// Best rank first, then newest.
+		orderBy = ` ORDER BY scene.relevance ASC, scene.created_at DESC, scene.id DESC`
+	}
 	// Choose the page keys first, then build summaries only for those scenes;
 	// the selected rows and their order are those of the full summary
 	// ordering. Created, updated and title keys come from base scenes in index
@@ -1104,6 +1117,11 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 			releaseKey + ` release_date
 			FROM scenes s WHERE s.library_id=?) scene WHERE 1=1`
 	}
+	keyColumn := "scene.release_date"
+	if params.Sort == SceneSortRelevance {
+		keySource, keyArguments = bloemRelevanceKeySource(params.LibraryID, params.Search, searchWords)
+		keyColumn = "CAST(scene.relevance AS TEXT)"
+	}
 	pageKeys := `SELECT scene.id FROM ` + keySource + `
 		AND NOT EXISTS (SELECT 1 FROM scene_identity_merges m WHERE m.source_scene_id=scene.id)` +
 		conditions + cursorCondition + orderBy + ` LIMIT ? OFFSET ?`
@@ -1111,11 +1129,11 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 	arguments := append(append(append([]any{}, countArguments...), cursorArguments...), params.Limit+1, params.Offset)
 	var releaseOrder []string
 	releaseKeys := map[string]string{}
-	if params.Sort == SceneSortReleaseDate {
+	if params.Sort == SceneSortReleaseDate || params.Sort == SceneSortRelevance {
 		// The release date is resolved from claims and overrides, not a scenes
 		// column, so the page keys are read with their sort key first and the
-		// summaries are put in that order.
-		keyQuery := `SELECT scene.id,scene.release_date FROM ` + keySource + `
+		// summaries are put in that order. (Bloem: so is the search relevance.)
+		keyQuery := `SELECT scene.id,` + keyColumn + ` FROM ` + keySource + `
 			AND NOT EXISTS (SELECT 1 FROM scene_identity_merges m WHERE m.source_scene_id=scene.id)` +
 			conditions + cursorCondition + orderBy + ` LIMIT ? OFFSET ?`
 		keyRows, keyErr := database.sql.QueryContext(ctx, database.bind(keyQuery),
