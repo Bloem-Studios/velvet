@@ -8680,6 +8680,55 @@ paths:
         '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/bloem/admin/libraries/{libraryId}/combine-scenes:
+    parameters:
+      - $ref: '#/components/parameters/APIVersionHeader'
+      - name: libraryId
+        in: path
+        required: true
+        schema: { type: string, minLength: 1 }
+    post:
+      operationId: combineBloemLibraryScenes
+      tags: [Bloem]
+      summary: Combine two copies of one TMDB movie into one movie (Bloem)
+      description: >
+        For administrators only. Combines the scene `sourceSceneId` into `canonicalSceneId`, both of this library,
+        with upstream's scene combine: the source's editions (its files, as further versions), claims and history
+        move to the canonical scene, and the source stays only as a redirect, left out of catalog lists. The
+        canonical scene must hold exactly one TMDB id and the source none or the same one; the combine is recorded
+        under that id. Nothing on disk changes. `dryRun` is required: true does the combine and rolls it back.
+        404 `library_not_found` or `combine_scene_not_found` (a scene not in this library); 400
+        `combine_same_scene`; 409 `combine_canonical_without_tmdb`, `combine_tmdb_differs`,
+        `combine_already_combined`, `combine_too_many_editions` (more than 50 editions after). Audited. Answers
+        Cache-Control: no-store. 503 service_unavailable when library maintenance is not configured.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BloemCombineScenesRequest' } } }
+      responses:
+        '200':
+          description: What was combined, or would be on a dry run.
+          content: { application/json: { schema: { $ref: '#/components/schemas/BloemCombineScenesResult' } } }
+        '400':
+          description: Invalid body (`invalid_request`) or the same scene twice (`combine_same_scene`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '401': { $ref: '#/components/responses/AuthenticationRequired' }
+        '403': { $ref: '#/components/responses/CommandForbidden' }
+        '404':
+          description: No library has this id (`library_not_found`), or a scene is not in it (`combine_scene_not_found`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '409':
+          description: Refused by the combine rules (its code).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/APIError' }
+        '426': { $ref: '#/components/responses/UnsupportedAPIVersion' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 components:
   headers:
     VelvetClearGenerations:
@@ -17056,6 +17105,25 @@ components:
       properties:
         code: { type: string }
         message: { type: string }
+    BloemCombineScenesRequest:
+      type: object
+      additionalProperties: false
+      required: [sourceSceneId, canonicalSceneId, dryRun]
+      properties:
+        sourceSceneId: { type: string, format: uuid, description: The copy that is combined away. }
+        canonicalSceneId: { type: string, format: uuid, description: The movie that stays; holds the TMDB id. }
+        dryRun: { type: boolean, description: True checks and rolls back; false combines. }
+    BloemCombineScenesResult:
+      type: object
+      required: [libraryId, dryRun, sourceSceneId, canonicalSceneId, tmdbId, editionsBefore, editionsAfter]
+      properties:
+        libraryId: { type: string }
+        dryRun: { type: boolean }
+        sourceSceneId: { type: string }
+        canonicalSceneId: { type: string }
+        tmdbId: { type: string, description: The TMDB id the combine is recorded under. }
+        editionsBefore: { type: integer, description: The canonical scene's editions before. }
+        editionsAfter: { type: integer, description: Its editions after (or after the dry run's rolled-back combine). }
     BloemActivityInsights:
       type: object
       description: >

@@ -5633,6 +5633,40 @@ export type BloemPurgeBlock = {
     message: string;
 };
 
+export type BloemCombineScenesRequest = {
+    /**
+     * The copy that is combined away.
+     */
+    sourceSceneId: string;
+    /**
+     * The movie that stays; holds the TMDB id.
+     */
+    canonicalSceneId: string;
+    /**
+     * True checks and rolls back; false combines.
+     */
+    dryRun: boolean;
+};
+
+export type BloemCombineScenesResult = {
+    libraryId: string;
+    dryRun: boolean;
+    sourceSceneId: string;
+    canonicalSceneId: string;
+    /**
+     * The TMDB id the combine is recorded under.
+     */
+    tmdbId: string;
+    /**
+     * The canonical scene's editions before.
+     */
+    editionsBefore: number;
+    /**
+     * Its editions after (or after the dry run's rolled-back combine).
+     */
+    editionsAfter: number;
+};
+
 /**
  * Aggregates over the viewings that overlap the range. Every number is 0 and every list empty when there are none; days and hours are still filled.
  *
@@ -25436,3 +25470,64 @@ export type PurgeBloemLibraryMissingFilesResponses = {
 };
 
 export type PurgeBloemLibraryMissingFilesResponse = PurgeBloemLibraryMissingFilesResponses[keyof PurgeBloemLibraryMissingFilesResponses];
+
+export type CombineBloemLibraryScenesData = {
+    body: BloemCombineScenesRequest;
+    headers?: {
+        /**
+         * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+         */
+        'Velvet-API-Version'?: 'v1';
+    };
+    path: {
+        libraryId: string;
+    };
+    query?: never;
+    url: '/api/v1/bloem/admin/libraries/{libraryId}/combine-scenes';
+};
+
+export type CombineBloemLibraryScenesErrors = {
+    /**
+     * Invalid body (`invalid_request`) or the same scene twice (`combine_same_scene`).
+     */
+    400: ApiError;
+    /**
+     * A valid OIDC access token or Velvet device token is required.
+     */
+    401: ApiError;
+    /**
+     * The authenticated identity lacks the required user/admin role or device command scope.
+     */
+    403: ApiError;
+    /**
+     * No library has this id (`library_not_found`), or a scene is not in it (`combine_scene_not_found`).
+     */
+    404: ApiError;
+    /**
+     * Refused by the combine rules (its code).
+     */
+    409: ApiError;
+    /**
+     * The requested API version is not supported.
+     */
+    426: ApiError;
+    /**
+     * The operation failed without exposing internal details.
+     */
+    500: ApiError;
+    /**
+     * The backing service is unavailable.
+     */
+    503: ApiError;
+};
+
+export type CombineBloemLibraryScenesError = CombineBloemLibraryScenesErrors[keyof CombineBloemLibraryScenesErrors];
+
+export type CombineBloemLibraryScenesResponses = {
+    /**
+     * What was combined, or would be on a dry run.
+     */
+    200: BloemCombineScenesResult;
+};
+
+export type CombineBloemLibraryScenesResponse = CombineBloemLibraryScenesResponses[keyof CombineBloemLibraryScenesResponses];

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -25,6 +26,16 @@ type bloemMaintenanceFake struct {
 	purgeErr   error
 	removed    int
 	purgeCalls []int // limits
+
+	combineResult storage.BloemCombineResult
+	combineErr    error
+	combineCalls  []string // "source>canonical dryRun"
+}
+
+func (fake *bloemMaintenanceFake) BloemCombineScenes(_ context.Context, _ string, source, canonical string,
+	dryRun bool) (storage.BloemCombineResult, error) {
+	fake.combineCalls = append(fake.combineCalls, fmt.Sprintf("%s>%s %t", source, canonical, dryRun))
+	return fake.combineResult, fake.combineErr
 }
 
 func (fake *bloemMaintenanceFake) BloemPurgeCheck(context.Context, string) (storage.BloemPurgeCheck, error) {

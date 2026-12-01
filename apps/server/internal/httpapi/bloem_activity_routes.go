@@ -40,6 +40,8 @@ func (handler *Handler) bloemRoutes() []route {
 		{put, "/api/v1/bloem/account-profile", handler.bloemPutAccountProfile, readCatalog, versioned},
 		{post, "/api/v1/bloem/admin/libraries/{libraryId}/purge-missing", handler.bloemPurgeMissing, administer,
 			versioned},
+		{post, "/api/v1/bloem/admin/libraries/{libraryId}/combine-scenes", handler.bloemCombineScenes, administer,
+			versioned},
 	}
 }
 

@@ -102,6 +102,9 @@ import type {
   ClearViewingHistoryData,
   ClearViewingHistoryErrors,
   ClearViewingHistoryResponses,
+  CombineBloemLibraryScenesData,
+  CombineBloemLibraryScenesErrors,
+  CombineBloemLibraryScenesResponses,
   ConfirmPluginSetupData,
   ConfirmPluginSetupErrors,
   ConfirmPluginSetupResponses,
@@ -7547,6 +7550,33 @@ export const purgeBloemLibraryMissingFiles = <ThrowOnError extends boolean = fal
   >({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/bloem/admin/libraries/{libraryId}/purge-missing',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Combine two copies of one TMDB movie into one movie (Bloem)
+ *
+ * For administrators only. Combines the scene `sourceSceneId` into `canonicalSceneId`, both of this library, with upstream's scene combine: the source's editions (its files, as further versions), claims and history move to the canonical scene, and the source stays only as a redirect, left out of catalog lists. The canonical scene must hold exactly one TMDB id and the source none or the same one; the combine is recorded under that id. Nothing on disk changes. `dryRun` is required: true does the combine and rolls it back. 404 `library_not_found` or `combine_scene_not_found` (a scene not in this library); 400 `combine_same_scene`; 409 `combine_canonical_without_tmdb`, `combine_tmdb_differs`, `combine_already_combined`, `combine_too_many_editions` (more than 50 editions after). Audited. Answers Cache-Control: no-store. 503 service_unavailable when library maintenance is not configured.
+ *
+ */
+export const combineBloemLibraryScenes = <ThrowOnError extends boolean = false>(
+  options: Options<CombineBloemLibraryScenesData, ThrowOnError>
+): RequestResult<
+  CombineBloemLibraryScenesResponses,
+  CombineBloemLibraryScenesErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).post<
+    CombineBloemLibraryScenesResponses,
+    CombineBloemLibraryScenesErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/bloem/admin/libraries/{libraryId}/combine-scenes',
     ...options,
     headers: {
       'Content-Type': 'application/json',

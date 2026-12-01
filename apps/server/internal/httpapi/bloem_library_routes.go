@@ -9,6 +9,9 @@ package httpapi
 // A dry run answers the counts, the latest scan and every reason an apply would be refused now
 // (storage.BloemPurgeCheck). An apply is refused (409, the first reason's code) while any reason stands, and
 // unless expectScenesToDelete equals the scenes the dry run counts at that moment.
+//
+// POST /api/v1/bloem/admin/libraries/{libraryId}/combine-scenes combines two movies that are copies of one TMDB film
+// into one movie with both as versions (storage.BloemCombineScenes); dryRun is required.
 
 import (
 	"context"
@@ -54,6 +57,7 @@ type BloemLibraryMaintenance interface {
 	BloemPreviewMissingFiles(context.Context, string) (storage.BloemMissingFiles, error)
 	BloemLibrarySceneCount(context.Context, string) (int, error)
 	BloemPurgeMissingFiles(context.Context, string, int) (int, error)
+	BloemCombineScenes(context.Context, string, string, string, bool) (storage.BloemCombineResult, error)
 }
 
 type bloemMaintenanceHolder struct{ maintenance BloemLibraryMaintenance }
@@ -229,4 +233,87 @@ func bloemPurgeError(response http.ResponseWriter, request *http.Request, operat
 	}
 	writeAPIError(response, request, http.StatusInternalServerError, "internal_error",
 		"Library maintenance could not read or write the catalog.")
+}
+
+type bloemCombineRefusal struct {
+	status int
+	code   string
+}
+
+// bloemCombineCodes are the API error codes and statuses of storage's combine refusals; written out here so the
+// problem-report code list (TestAPIErrorCodesAreTheServersOwn) holds them.
+var bloemCombineCodes = map[string]bloemCombineRefusal{
+	storage.BloemCombineSceneNotFound:   {http.StatusNotFound, "combine_scene_not_found"},
+	storage.BloemCombineSameScene:       {http.StatusBadRequest, "combine_same_scene"},
+	storage.BloemCombineCanonicalNoTMDB: {http.StatusConflict, "combine_canonical_without_tmdb"},
+	storage.BloemCombineTMDBDiffers:     {http.StatusConflict, "combine_tmdb_differs"},
+	storage.BloemCombineAlreadyCombined: {http.StatusConflict, "combine_already_combined"},
+	storage.BloemCombineTooManyEditions: {http.StatusConflict, "combine_too_many_editions"},
+}
+
+type bloemCombineRequestJSON struct {
+	SourceSceneID    string `json:"sourceSceneId"`
+	CanonicalSceneID string `json:"canonicalSceneId"`
+	DryRun           *bool  `json:"dryRun"`
+}
+
+type bloemCombineResponseJSON struct {
+	LibraryID        string `json:"libraryId"`
+	DryRun           bool   `json:"dryRun"`
+	SourceSceneID    string `json:"sourceSceneId"`
+	CanonicalSceneID string `json:"canonicalSceneId"`
+	TMDBID           string `json:"tmdbId"`
+	EditionsBefore   int    `json:"editionsBefore"`
+	EditionsAfter    int    `json:"editionsAfter"`
+}
+
+func (handler *Handler) bloemCombineScenes(response http.ResponseWriter, request *http.Request) {
+	response.Header().Set("Cache-Control", "no-store")
+	if _, ok := handler.requireAuthorization(response, request, CommandAdmin); !ok {
+		return
+	}
+	store := currentBloemLibraryMaintenance()
+	if store == nil {
+		writeAPIError(response, request, http.StatusServiceUnavailable, "service_unavailable",
+			"Library maintenance is not available on this server.")
+		return
+	}
+	var body bloemCombineRequestJSON
+	if err := decodeJSONBody(response, request, &body); err != nil || body.DryRun == nil ||
+		!validUUIDText(body.SourceSceneID) || !validUUIDText(body.CanonicalSceneID) {
+		writeAPIError(response, request, http.StatusBadRequest, "invalid_request",
+			"The body must be one object with sourceSceneId and canonicalSceneId (scene ids) and dryRun (boolean).")
+		return
+	}
+	libraryID := request.PathValue("libraryId")
+	result, err := store.BloemCombineScenes(request.Context(), libraryID, body.SourceSceneID, body.CanonicalSceneID,
+		*body.DryRun)
+	var refused *storage.BloemCombineError
+	switch {
+	case errors.Is(err, storage.ErrBloemLibraryNotFound):
+		writeAPIError(response, request, http.StatusNotFound, "library_not_found", "The library was not found.")
+		return
+	case errors.As(err, &refused):
+		answer, ok := bloemCombineCodes[refused.Code]
+		if !ok {
+			answer = bloemCombineRefusal{http.StatusConflict, "combine_refused"}
+		}
+		writeAPIError(response, request, answer.status, answer.code, refused.Message)
+		return
+	case err != nil:
+		if !errors.Is(err, context.Canceled) {
+			slog.Error("bloem scene combine failed", "library", libraryID, "source", body.SourceSceneID,
+				"canonical", body.CanonicalSceneID, "error", err)
+		}
+		writeAPIError(response, request, http.StatusInternalServerError, "internal_error",
+			"The scenes could not be combined.")
+		return
+	}
+	if !*body.DryRun {
+		slog.Info("bloem scenes combined", "library", libraryID, "source", result.SourceSceneID,
+			"canonical", result.CanonicalSceneID, "tmdb", result.TMDBID, "editions", result.EditionsAfter)
+	}
+	writeJSON(response, http.StatusOK, bloemCombineResponseJSON{LibraryID: libraryID, DryRun: *body.DryRun,
+		SourceSceneID: result.SourceSceneID, CanonicalSceneID: result.CanonicalSceneID, TMDBID: result.TMDBID,
+		EditionsBefore: result.EditionsBefore, EditionsAfter: result.EditionsAfter})
 }
