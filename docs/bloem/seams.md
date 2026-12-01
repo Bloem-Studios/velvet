@@ -221,3 +221,5 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/server/sdk/typescript/src/generated/types.gen.ts` | `343a350` | Regenerated (search, relevance). |
 | `apps/web/src/platform/velvet/generated/types.gen.ts` | `343a350` | Synced copy. |
 | `apps/web/src/components/Layout.tsx` | `343a350` | Mounts `bloem/scroll/ScrollToTopButton` inside the app scroll surface provider. |
+| `apps/server/internal/storage/jobs.go` | `6a2568d` | The background lane's bound-portrait subset (every pending portrait, jobs fetched 500 at a time) is `bloemProviderArtworkFirst` (Bloem file `bloem_artwork_queue.go`): provider scene covers, then bound portraits, oldest first with LIMIT; the thumbnails after them are appended with `bloemAppendNewJobs`. |
+| `apps/web/src/platform/router/appRouter.tsx` | `b49a22c` | `/search` loads `bloem/search/BloemSearchRoute` (the Bloem search page; upstream's Search at `?advanced=1`). |
