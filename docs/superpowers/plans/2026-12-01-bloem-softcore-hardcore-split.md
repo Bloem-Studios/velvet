@@ -46,3 +46,14 @@ switch after the Bloem Admin app work; leftovers removed for real). 2026-12-01: 
 
 Rollback: steps 4–5 are renames and a locator change (undo by PATCH). Step 6 deletes catalog rows: covered by the
 nightly/pre-deploy `pg_dump`; take a fresh `backup.sh` right before applying the purge.
+
+## Outcome (2026-12-01 09:30–09:40 UTC)
+
+Done on CT192 with image bc68147b8ac0. Softcore rescan `ba68fae2` completed (3,982 files, 9.3 TB, 0 failed). The
+first dry run was blocked by `purge_scan_predates_source` from two system-managed performer-gallery sources, which
+Velvet writes itself; a quick rescan (`b706cfd6`, all unchanged) cleared it, and `5924415` stops such sources from
+blocking. The dry run's 1,078 matched an independent SQL count; after `backup.sh`
+(`velvet-20261201T093427Z.dump`), the apply removed 8,751 locations: Softcore 2,544 → 1,466 scenes (1,465 with a file
+plus 1 unmanaged). Hardcore: its old test row (1 location, 0 scenes) was purged after rescan `23eeb38a`; 75 movies.
+Sidecar import had nothing to do; the TMDB matcher queued 23 + 75. A movie from each library played. Rollback of the
+purge: restore that dump (it predates both purges).

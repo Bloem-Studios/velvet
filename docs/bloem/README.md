@@ -182,6 +182,24 @@ Velvet as a server. Upstream surface it depends on:
   token response) on their origin/main when the apps change.
 - **Env**: `BLOEM_SILO_TOKEN_KEY`, `BLOEM_SILO_POSTER_KEY`, `BLOEM_SILO_SERVER_ID`; any missing → off (`/api/v2/*` 404).
 
+## What the missing-file purge relies on in upstream code (check on every upstream merge)
+
+`POST /api/v1/bloem/admin/libraries/{libraryId}/purge-missing` (`storage/bloem_purge.go`,
+`httpapi/bloem_library_routes.go`; used 2026-12-01 for the Softcore/Hardcore split, plan
+`docs/superpowers/plans/2026-12-01-bloem-softcore-hardcore-split.md`):
+
+- `storage.RemoveFileCatalogMetadata` stays metadata-only: it excludes the location, deletes the rendition and the
+  scene once nothing is left, and never touches bytes.
+- A scan marks unseen files `available = false` only after a full walk. The exception is upstream's resume of a scan
+  cancelled while verifying (`PrepareCancelledScanResume`), whose ids linger on `scan_inventory_entries` /
+  `scan_presence_batches`; the `purge_resumable_scan` guard reads those tables.
+- `library_sources.updated_at` moves on every change to a source (re-point, rename); `system_managed` marks the
+  sources Velvet writes itself (performer galleries, artwork), which may move at any time (`5924415`).
+- `file_locations.path_hash` = `hashLocator(relative path)`, `sourceroot.Resolve` gives a source's root, and the
+  scanner's media filter keeps the video extensions (`TestBloemVideoExtensionsAreScannerMedia`).
+- A dry run and an apply count with the same SQL; an apply must name the dry run's `scenesToDelete`. Purged rows come
+  back only from a `pg_dump` (take `backup.sh` right before applying).
+
 ## Upstream merges taken
 
 - **`v0.1.0-beta.2`, 2026-11-30** (`c2c6d59`, pins `998be7b`, deployed as `998be7ba04d6`): 42 upstream commits
