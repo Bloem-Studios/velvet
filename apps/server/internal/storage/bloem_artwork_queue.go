@@ -55,3 +55,29 @@ func bloemAppendNewJobs(first, more []Job) []Job {
 	}
 	return result
 }
+
+// ListBloemProviderArtworkJobs lists up to limit queued background jobs of provider artwork for the
+// jobs service's provider artwork lane: provider scene covers, then provider portraits bound to a
+// performer, then any other provider thumbnail (studio logos and marks, unbound portraits), each
+// oldest first. A job whose claim was deferred is not listed until its backoff passes.
+func (database *Database) ListBloemProviderArtworkJobs(ctx context.Context, limit int) ([]Job, error) {
+	if limit < 1 || limit > 500 {
+		return nil, ErrInvalidJob
+	}
+	predicate := `assets.asset_type = ? AND jobs.request_json NOT LIKE ?`
+	arguments := []any{JobTypeGeneratedAsset, JobQueued, generatedAssetThumbnailType, likeFragment(interactiveRequestFragment)}
+	first, err := database.bloemProviderArtworkFirst(ctx, predicate, arguments, limit)
+	if err != nil || len(first) == limit {
+		return first, err
+	}
+	rest, err := database.listRunnableGeneratedAssetJobs(ctx, predicate+` AND assets.parameters_json LIKE ?`,
+		append(append([]any{}, arguments...), `%"recipeVersion":"provider-%`), limit)
+	if err != nil {
+		return nil, err
+	}
+	result := bloemAppendNewJobs(first, rest)
+	if len(result) > limit {
+		result = result[:limit]
+	}
+	return result, nil
+}

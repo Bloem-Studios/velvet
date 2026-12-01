@@ -37,6 +37,9 @@ func TestBloemProviderArtworkRunsThroughDiskStall(t *testing.T) {
 			if plan.admission != want {
 				t.Fatalf("admission = %d, want %d (lane %d)", plan.admission, want, plan.lane)
 			}
+			if (want == admitThroughDiskStall) != (plan.lane == laneBloemProviderArtwork) {
+				t.Fatalf("lane = %d, want the provider artwork lane only for provider artwork", plan.lane)
+			}
 			if want == admitThroughDiskStall && plan.work != processing.Metadata {
 				t.Fatalf("provider artwork work = %s, want metadata (no permit)", plan.work)
 			}

@@ -444,6 +444,8 @@ type Service struct {
 	sceneOpenAssets       sceneOpenAssets
 	sceneOpenAssetWorkers chan struct{}
 	viewedPreviewWorkers  chan struct{}
+	// Bloem: provider artwork's own lane (bloem_artwork_lane.go).
+	bloemProviderArtworkWorkers chan struct{}
 	// Only one best-effort card request may contend for job admission at a time.
 	viewedPreviewRequesting sync.Mutex
 	// promotions wakes a background lookup's waiting worker when a scene
@@ -590,18 +592,19 @@ func New(repository Repository) (*Service, error) {
 	service := &Service{repository: repository, workerID: workerID, active: make(map[string]context.CancelFunc),
 		terminalFailures: make(map[string]terminalFailure), workers: make(chan struct{}, defaultWorkers),
 		metadataWorkers: make(chan struct{}, defaultMetadataWorkers), interactiveMetadataWorkers: make(chan struct{}, 2),
-		peopleMetadataWorkers:      make(chan struct{}, defaultPeopleMetadataWorkers),
-		generatedAssetWorkers:      make(chan struct{}, backgroundAssetWorkers),
-		stereoPreviews:             DefaultStereoPreviewSettings(),
-		fingerprintWorkers:         make(chan struct{}, fingerprintAssetWorkers),
-		softwareFingerprintWorkers: make(chan struct{}, softwareFingerprintAssetWorkers),
-		spriteWorkers:              make(chan struct{}, spriteAssetWorkers),
-		stereoPreviewWorkers:       make(chan struct{}, defaultStereoPreviewWorkers),
-		seekVideoWorkers:           make(chan struct{}, DefaultSeekVideoWorkers),
-		interactiveAssetWorkers:    make(chan struct{}, interactiveAssetWorkers),
-		sceneOpenAssetWorkers:      make(chan struct{}, sceneOpenAssetWorkers),
-		viewedPreviewWorkers:       make(chan struct{}, 1),
-		fingerprintBatch:           fingerprintBackfillBatch, safetyNetInterval: recoveryInterval,
+		peopleMetadataWorkers:       make(chan struct{}, defaultPeopleMetadataWorkers),
+		generatedAssetWorkers:       make(chan struct{}, backgroundAssetWorkers),
+		stereoPreviews:              DefaultStereoPreviewSettings(),
+		fingerprintWorkers:          make(chan struct{}, fingerprintAssetWorkers),
+		softwareFingerprintWorkers:  make(chan struct{}, softwareFingerprintAssetWorkers),
+		spriteWorkers:               make(chan struct{}, spriteAssetWorkers),
+		stereoPreviewWorkers:        make(chan struct{}, defaultStereoPreviewWorkers),
+		seekVideoWorkers:            make(chan struct{}, DefaultSeekVideoWorkers),
+		interactiveAssetWorkers:     make(chan struct{}, interactiveAssetWorkers),
+		sceneOpenAssetWorkers:       make(chan struct{}, sceneOpenAssetWorkers),
+		viewedPreviewWorkers:        make(chan struct{}, 1),
+		bloemProviderArtworkWorkers: make(chan struct{}, bloemProviderArtworkWorkerCount),
+		fingerprintBatch:            fingerprintBackfillBatch, safetyNetInterval: recoveryInterval,
 		sourceWaitSweepInterval: sourceWaitSweepInterval, sourceWaitSweepBatch: sourceWaitSweepBatch,
 		fingerprintWake: make(chan struct{}, 1), laneRefill: make(chan struct{}, 1),
 		phashBackfillWorkers:        make(chan struct{}, DefaultPHashBackfillIdleWorkers),
@@ -633,6 +636,7 @@ func (service *Service) Recover(ctx context.Context) error {
 		service.startNominalFrameRateBackfill(recoveryContext)
 		service.startNominalFrameRateOpen(recoveryContext)
 		service.startSceneOpenAssets(recoveryContext)
+		service.startBloemProviderArtwork(recoveryContext) // Bloem
 	}
 	return nil
 }

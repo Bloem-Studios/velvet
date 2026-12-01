@@ -36,6 +36,8 @@ const (
 	laneSceneOpenAsset
 	// laneViewedPreview runs card replacements independently of playback.
 	laneViewedPreview
+	// laneBloemProviderArtwork renders provider artwork (Bloem: bloem_artwork_lane.go).
+	laneBloemProviderArtwork
 )
 
 // interactive lanes serve a person waiting on the result, so their work never
@@ -173,7 +175,7 @@ func (service *Service) planRun(ctx context.Context, job storage.Job) runPlan {
 			plan.work = plan.lane.permitWork()
 		}
 		if service.bloemProviderArtworkThroughDiskStall(ctx, job, plan) { // Bloem: provider artwork
-			plan.admission, plan.work = admitThroughDiskStall, bloemProviderArtworkWork
+			plan.lane, plan.admission, plan.work = laneBloemProviderArtwork, admitThroughDiskStall, bloemProviderArtworkWork
 		}
 	}
 	return plan
@@ -205,6 +207,8 @@ func (service *Service) workerPool(lane workerLane) chan struct{} {
 		return service.sceneOpenAssetWorkers
 	case laneViewedPreview:
 		return service.viewedPreviewWorkers
+	case laneBloemProviderArtwork:
+		return service.bloemProviderArtworkWorkers
 	default:
 		return service.workers
 	}

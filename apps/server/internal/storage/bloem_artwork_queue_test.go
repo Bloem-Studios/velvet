@@ -56,6 +56,19 @@ func TestBloemBackgroundLaneOffersProviderArtworkFirst(t *testing.T) {
 		t.Fatalf("order cover=%d portrait=%d older=%d, want cover, portrait, then the older thumbnail",
 			position[cover.ID], position[portrait.ID], position[older.ID])
 	}
+	logoAsset, logo := thumbnail("logo", "provider-studio-logo-v2")
+	_ = logoAsset
+	lane, err := fixture.database.ListBloemProviderArtworkJobs(ctx, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids := make([]string, len(lane))
+	for index, job := range lane {
+		ids[index] = job.ID
+	}
+	if len(ids) != 3 || ids[0] != cover.ID || ids[1] != portrait.ID || ids[2] != logo.ID {
+		t.Fatalf("provider artwork lane = %v, want cover, portrait, logo (and not the older non-provider thumbnail)", ids)
+	}
 	first, err := fixture.database.ListRunnableGeneratedAssetJobs(ctx, storage.GeneratedAssetJobLaneBackground, 1)
 	if err != nil || len(first) != 1 || first[0].ID != cover.ID {
 		t.Fatalf("first = %#v %v, want the provider cover", first, err)
