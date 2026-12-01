@@ -92,6 +92,8 @@ header, `expectedAccount`).
 - **Caches** (in memory): libraries and visual settings 60 s, personal state (favorites, studio favorites, history,
   continue) 30 s and dropped on the façade's own writes, a series' scenes 2 min.
 - **Series**: one Core scene query per studio of the tree (the filter is exact), at most 5000 scenes per series.
+- **File ids**: versions in item and watch detail take their file id from `fileIndex.js` (`fileIdFor`), which records
+  the rendition's scene and library for playback start.
 - **Not applied / not mapped**: the content category on continue, favorites and history (Core lists them unfiltered;
   blocked entities are dropped by the façade); Velvet's VR filter; Silo filter groups (accepted, ignored); watchlist
   (no-op, empty); markers (content markers are not intro/credits: `marker_segments: []`); subtitles (`[]`);

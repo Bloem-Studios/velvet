@@ -35,6 +35,7 @@ import {
   watchFileVersion,
 } from './catalogCards.js';
 import { createCatalogData, isUuid, mapLimit, releaseYear } from './catalogData.js';
+import { createFileIndex } from './fileIndex.js';
 
 // Bloem: the Silo client apps' browsing (step 2 of docs/superpowers/specs/2026-12-01-bloem-silo-client-api-design.md):
 // home sections, catalog browse/search/query, item, series, season, episode and person detail, watch detail,
@@ -147,6 +148,14 @@ export function registerCatalogRoutes(router, deps) {
     now = Date.now,
   } = deps;
   const data = deps.catalogData ?? createCatalogData({ ids, libraries: roles, store, now });
+  // File ids come from the file index, which remembers each rendition's scene and library for playback start.
+  const files = deps.fileIndex ?? createFileIndex({ store, ids });
+  const fileIdsOf = (renditions, sceneId, libraryId) =>
+    Promise.all(
+      renditions.map((rendition) =>
+        files.fileIdFor({ renditionId: lower(rendition.id), sceneId, libraryId })
+      )
+    );
   const artwork = createArtwork(createImageUrl({ posterKey, now }));
   const parseJson = express.json({ limit: '64kb' });
   const jsonBody = (req, res, next) =>
@@ -706,7 +715,7 @@ export function registerCatalogRoutes(router, deps) {
       resumeOf(ctx, library.id, parsed.sceneId),
       ctx.personal(),
       castOf(item),
-      Promise.all(renditions.map((rendition) => ids.toDecimal('file', lower(rendition.id)))),
+      fileIdsOf(renditions, lower(detail.id || parsed.sceneId), library.id),
       series ? episodeNumberOf(ctx, library, series, item) : undefined,
     ]);
     const year = releaseYear(item.releaseDate || detail.releaseDate);
@@ -920,7 +929,7 @@ export function registerCatalogRoutes(router, deps) {
     const [resume, personal, fileIds, series] = await Promise.all([
       resumeOf(ctx, library.id, parsed.sceneId),
       ctx.personal(),
-      Promise.all(renditions.map((rendition) => ids.toDecimal('file', lower(rendition.id)))),
+      fileIdsOf(renditions, lower(detail.id || parsed.sceneId), library.id),
       parsed.type === 'episode' ? seriesForScene(ctx, library, item) : null,
     ]);
     const year = releaseYear(item.releaseDate || detail.releaseDate);

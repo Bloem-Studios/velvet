@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { createFileIndex } from '../fileIndex.js';
 import { contentIds } from '../ids.js';
 import {
   INSTANT,
@@ -643,8 +644,14 @@ describe('Silo client catalog: detail', () => {
       hdr: false,
     });
     expect(item.versions[1]).toMatchObject({ resolution: '2160p', hdr: true, duration: 5400 });
-    // File ids are the shared decimal map (playback reads them back).
-    expect(await ctx.ids.fromDecimal('file', item.versions[0].file_id)).toBe(RENDITION.movieA1);
+    // File ids come from the file index, so playback start finds the rendition's scene and library.
+    const files = createFileIndex({ store: ctx.store, ids: ctx.ids });
+    expect(await files.resolve(item.versions[0].file_id)).toEqual({
+      fileId: item.versions[0].file_id,
+      renditionId: RENDITION.movieA1,
+      sceneId: SCENE.movieA,
+      libraryId: LIB.movies,
+    });
 
     // The person id round-trips to the person read.
     const person = await ctx.as('GET', `/api/v2/catalog/people/${item.cast[0].person_id}`);
@@ -823,9 +830,12 @@ describe('Silo client catalog: detail', () => {
     expect(res.json.versions[0]).toMatchObject({ duration_seconds: 1800, marker_segments: [] });
     expectShape(expect, res.json.user_data, ROLLUP);
     expect(res.json.user_data.position_seconds).toBe(90.25);
-    expect(await ctx.ids.fromDecimal('file', res.json.versions[0].file_id)).toBe(
-      RENDITION.big2024a
-    );
+    const files = createFileIndex({ store: ctx.store, ids: ctx.ids });
+    expect(await files.resolve(res.json.versions[0].file_id)).toMatchObject({
+      renditionId: RENDITION.big2024a,
+      sceneId: SCENE.big2024a,
+      libraryId: LIB.scenes,
+    });
   });
 });
 
@@ -1019,5 +1029,21 @@ describe('Silo client catalog: favorites, watchlist, watched', () => {
       seasons.json.items.find((season) => season.season_number === 2023).user_data
     ).toMatchObject({ played: true, watched_count: 1 });
     expectProblem(await ctx.as('POST', '/api/v2/watched/nope'), 404, 'not_found');
+  });
+});
+
+describe('Silo client catalog: mounted in the façade', () => {
+  it('test_facade_mounts_catalog_and_image_routes', async () => {
+    const { startFacade, closeServers } = await import('./helpers/facade.js');
+    try {
+      const ctx = await startFacade();
+      const res = await ctx.request('GET', '/api/v2/home/sections');
+      expect(res.status).toBe(401);
+      expect(res.headers['content-type']).toMatch(/^application\/problem\+json/);
+      const image = await ctx.request('GET', '/api/bloem/silo/image/not.valid');
+      expect(image.status).toBe(404);
+    } finally {
+      await closeServers();
+    }
   });
 });
