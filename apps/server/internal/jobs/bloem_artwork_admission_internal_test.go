@@ -54,3 +54,12 @@ func TestBloemProviderArtworkRunsThroughDiskStall(t *testing.T) {
 		t.Fatalf("interactive provider artwork admission = %d, want immediate", plan.admission)
 	}
 }
+
+func TestBloemProviderArtworkIsNotBackgroundMedia(t *testing.T) {
+	if backgroundAssetLane(laneBloemProviderArtwork) {
+		t.Fatal("provider artwork lane counted as background media")
+	}
+	if !backgroundAssetLane(laneGeneratedAsset) {
+		t.Fatal("the background lane stopped counting as background media")
+	}
+}

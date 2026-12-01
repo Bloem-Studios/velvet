@@ -18,7 +18,9 @@ import (
 // runs in laneBloemProviderArtwork, with its own workers, launched by a loop that offers its oldest
 // queued jobs (scene covers first; ListBloemProviderArtworkJobs) every second. planRun puts these
 // jobs in the lane wherever they were launched from, with the provider-lookup admission and no
-// permit (bloem_artwork_admission.go).
+// permit (bloem_artwork_admission.go). Nor is it background media (backgroundAssetLane): under the
+// background CPU budget the launched thumbnails waited behind previews and sprites (16 of them parked in
+// BackgroundBudget.wait in a goroutine dump, 2026-12-01).
 
 const (
 	bloemProviderArtworkWorkerCount = 8

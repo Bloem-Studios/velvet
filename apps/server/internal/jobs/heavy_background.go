@@ -21,7 +21,10 @@ type heavyBackgroundQueue interface {
 }
 
 func backgroundAssetLane(lane workerLane) bool {
-	return !lane.interactive() && lane != laneSceneOpenAsset && lane != laneViewedPreview
+	// Bloem: provider artwork reads one small stored image, not library media, so it is not background
+	// media: no preview policy, heavy hold or background CPU budget (bloem_artwork_lane.go).
+	return !lane.interactive() && lane != laneSceneOpenAsset && lane != laneViewedPreview &&
+		lane != laneBloemProviderArtwork
 }
 
 func isBackgroundAssetJob(job storage.Job, lane workerLane) bool {
