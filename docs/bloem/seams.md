@@ -225,3 +225,4 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/platform/router/appRouter.tsx` | `b49a22c` | `/search` loads `bloem/search/BloemSearchRoute` (the Bloem search page; upstream's Search at `?advanced=1`). |
 | `apps/server/internal/jobs/policy.go` | `e9f6285` | `laneBloemProviderArtwork` lane constant and its `workerPool` case; the provider artwork hook also sets `plan.lane` to it. |
 | `apps/server/internal/jobs/service.go` | `e9f6285` | `bloemProviderArtworkWorkers` field and its initialisation in `New`; `startBloemProviderArtwork` (Bloem file `bloem_artwork_lane.go`) starts beside `startSceneOpenAssets`. |
+| `apps/server/internal/jobs/heavy_background.go` | `ada8c23` | `backgroundAssetLane` is false for `laneBloemProviderArtwork`: provider artwork is not background media. |
