@@ -57,3 +57,7 @@ blocking. The dry run's 1,078 matched an independent SQL count; after `backup.sh
 plus 1 unmanaged). Hardcore: its old test row (1 location, 0 scenes) was purged after rescan `23eeb38a`; 75 movies.
 Sidecar import had nothing to do; the TMDB matcher queued 23 + 75. A movie from each library played. Rollback of the
 purge: restore that dump (it predates both purges).
+
+Correction (11:10 UTC): the "1 unmanaged" scene above is the redirect left by an earlier StashDB combine, so Softcore
+listed 1,465 movies after the purge. Then 17 films whose folder holds two versions were combined into one movie
+each (`0ae9e4e`, combine-scenes; matcher combines before matching): Softcore lists 1,448.
