@@ -157,3 +157,14 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/server/server.js` | `ea181e0` | Imports `server/bloem/silo/router.js` and mounts `createSiloFacadeRouter(...)` in one block right after `apiRateLimiter` is created, before the native API proxy, the session middleware and the browser gateway, so `/api/v2/*`, `/api/bloem/silo/*` and app clients' `GET /api/v1/health` reach the Silo admin façade for the Bloem Admin apps. Velvet's own `/api/v1/health` (behind the browser gateway) is kept for any request carrying `Velvet-API-Version`, `Velvet-Device-Class` or the web session cookie. Off (404 on `/api/v2/*`) without `BLOEM_SILO_TOKEN_KEY`, `BLOEM_SILO_POSTER_KEY`, `BLOEM_SILO_SERVER_ID`, OIDC or `PUBLIC_URL`. |
 | `apps/web/src/server/server.js` | `f159ea5` | The Silo façade mount block also passes `scope: OIDC_SCOPE` (the web sign-in's configured OIDC scopes), so the façade asks Authentik for the same scopes as the web, plus `offline_access`, and sees the same admin role claim. |
 | `apps/web/src/server/server.js` | `1021d42` | The Silo façade mount block also passes `core`, a `bloem/silo/core.js` client built from `VELVET_SERVER_URL` and `VELVET_SERVER_GATEWAY_TOKEN` (the gateway's service token, which needs `server:admin`), so the admin sessions read and stop Velvet's play log; one import line for it. The token stays on the server. |
+| `apps/server/api/openapi.yaml` | `eaf19ee` | `POST /api/v1/bloem/admin/libraries/{libraryId}/purge-missing` and schemas `BloemPurgeMissingRequest`/`BloemPurgeMissingResult` (Softcore/Hardcore split: remove a moved source's missing files from the catalog). |
+| `apps/server/internal/problemreports/api_error_codes.go` | `eaf19ee` | Regenerated: the purge's `scan_active` code. |
+| `apps/server/internal/problemreports/api_routes.go` | `eaf19ee` | Regenerated: the purge route. |
+| `apps/server/api/fixtures/problem-report-schema.json` | `eaf19ee` | Regenerated fixture (codes and routes above). |
+| `apps/web/src/platform/velvet/fixtures/problem-report-schema.json` | `eaf19ee` | Synced copy of the fixture. |
+| `apps/server/sdk/typescript/src/generated/index.ts` | `eaf19ee` | Regenerated (purge operation). |
+| `apps/server/sdk/typescript/src/generated/sdk.gen.ts` | `eaf19ee` | Regenerated (purge operation). |
+| `apps/server/sdk/typescript/src/generated/types.gen.ts` | `eaf19ee` | Regenerated (purge types). |
+| `apps/web/src/platform/velvet/generated/index.ts` | `eaf19ee` | Synced copy. |
+| `apps/web/src/platform/velvet/generated/sdk.gen.ts` | `eaf19ee` | Synced copy. |
+| `apps/web/src/platform/velvet/generated/types.gen.ts` | `eaf19ee` | Synced copy. |
