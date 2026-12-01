@@ -267,11 +267,18 @@ export async function querySegments(ctx, libraries, { q, type, sort }) {
   const filter = data.sceneFilterQuery(settings);
   const order = sceneOrder(sort, Boolean(search));
   const segments = [];
+  // A search across libraries lists the studios whose name matches first, then the scene libraries' matching
+  // scenes (matched through performer, studio and tag names too, where a person search belongs), then the movie
+  // libraries' (2026-12-01: "riley reid" put weak Softcore matches above her Scenes episodes). A fixed order, so
+  // paging stays stable.
+  const studioSegments = [];
+  const sceneSegments = [];
+  const movieSegments = [];
   let effective = order.effective;
   for (const library of libraries) {
     if (library.role === 'movies') {
       if (type && type !== 'movie') continue;
-      segments.push(
+      (search ? movieSegments : segments).push(
         scenesSegment(
           data,
           user,
@@ -286,7 +293,7 @@ export async function querySegments(ctx, libraries, { q, type, sort }) {
     if (type !== 'episode') {
       const ordered = sortStudios([], sort);
       if (!search) effective = ordered.effective;
-      segments.push(
+      (search ? studioSegments : segments).push(
         listSegment(
           async () => {
             const tree = await data.studioTree(user, library.id);
@@ -306,13 +313,14 @@ export async function querySegments(ctx, libraries, { q, type, sort }) {
       );
     }
     if (search && type !== 'series') {
-      segments.push(
+      sceneSegments.push(
         scenesSegment(data, user, library, { ...filter, ...order.query, search }, (items) =>
           ctx.sceneCards(library, items)
         )
       );
     }
   }
+  segments.push(...studioSegments, ...sceneSegments, ...movieSegments);
   return { segments, effective };
 }
 
