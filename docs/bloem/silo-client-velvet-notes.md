@@ -76,3 +76,24 @@ header, `expectedAccount`).
   protocol`).
 - Content category and blocked entities are web settings (`GET /api/v1/user-settings/visual`), applied by the client
   as `category=` / `exclude*Id=`; Core does not apply them.
+
+## Catalog as built (step 2: `catalog.js`, `catalogData.js`, `catalogBrowse.js`, `catalogCards.js`)
+- **Routes**: `GET /api/v2/home/sections`, `…/home/sections/{id}/items`, `…/library/{id}/sections[/{sid}/items]`,
+  `PUT|DELETE …/home/dismissals/{kind}/{id}`, `GET /api/v2/catalog`, `POST …/catalog/query`, `GET …/catalog/filters`,
+  `…/catalog/items/{id}`, `…/catalog/series/{id}/seasons[/{n}[/episodes]]`, `…/catalog/people/{id}`, `…/watch/{id}`,
+  `GET|PUT|DELETE …/favorites/{id}`, `GET …/favorites`, the watchlist equivalents, `POST|DELETE …/watched/{id}`;
+  card artwork `GET /api/bloem/silo/image/<payload>.<sig>` (posters.js, service token, scene cover/backdrop with cover
+  fallback, performer portrait, studio logo/mark; same key, lifetime and 10-minute rounding as posters).
+- **Core reads as the user**: libraries, `user-settings/visual` (content category + blocked entities → `category=`,
+  `exclude*Id=` capped at Core's 200/50), scene lists (`offset`+`snapshot` windows, `search`+`sort=relevance`,
+  `studioId`/`performerId`), `scenes/summaries` (cards by id across libraries), `scenes/{id}`, `entities/{id}`,
+  entity-directory `kind=studio` (whole tree, cached 10 min per library; subsidiaries roll up to their top studio),
+  favorites, `favorites/studios`, history, continue, resume, `user-data` (clear generations; 409 → reread, retry once).
+- **Caches** (in memory): libraries and visual settings 60 s, personal state (favorites, studio favorites, history,
+  continue) 30 s and dropped on the façade's own writes, a series' scenes 2 min.
+- **Series**: one Core scene query per studio of the tree (the filter is exact), at most 5000 scenes per series.
+- **Not applied / not mapped**: the content category on continue, favorites and history (Core lists them unfiltered;
+  blocked entities are dropped by the façade); Velvet's VR filter; Silo filter groups (accepted, ignored); watchlist
+  (no-op, empty); markers (content markers are not intro/credits: `marker_segments: []`); subtitles (`[]`);
+  unwatching cannot remove a history entry, so the façade stores per account the time a scene was marked unwatched
+  (Valkey `bloem:silo:unwatched:<hash>`) and ignores older viewings.

@@ -11,7 +11,7 @@ import {
   sendError,
 } from './authRoutes.js';
 import { registerHistoryRoutes } from './history.js';
-import { createPosterUrl, registerPosterRoute } from './posters.js';
+import { createPosterUrl, registerImageRoute, registerPosterRoute } from './posters.js';
 import { registerSessionRoutes } from './sessions.js';
 import { SiloTokenStoreError, createSiloTokenStore } from './tokenStore.js';
 import { registerCatalogRoutes } from './catalog.js';
@@ -323,6 +323,14 @@ export function createSiloFacadeRouter({
   });
   registerHistoryRoutes(router, { core, requireSiloAdmin, rateLimiter, now: clock });
   registerPosterRoute(router, {
+    core,
+    rateLimiter,
+    posterKey: env.BLOEM_SILO_POSTER_KEY,
+    now: clock,
+    logger,
+  });
+  // Silo client apps' card artwork (catalog.js), read with the service token like the posters.
+  registerImageRoute(router, {
     core,
     rateLimiter,
     posterKey: env.BLOEM_SILO_POSTER_KEY,

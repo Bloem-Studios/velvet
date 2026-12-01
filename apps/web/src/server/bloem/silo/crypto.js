@@ -102,3 +102,56 @@ export function verifyPoster(token, keyB64, nowSeconds) {
   if (!(Number(nowSeconds) < Number(expRaw))) return null;
   return { sceneId, libraryId };
 }
+
+// Bloem: signed artwork references for the Silo client apps' cards (posters.js createImageUrl): a scene's cover or
+// backdrop, a performer's portrait, a studio's logo or mark. Same key and HMAC as the poster links, but five fields
+// with a fixed kind marker, so a poster token is never an image token or the reverse.
+const IMAGE_TARGETS = Object.freeze({
+  scene: Object.freeze(['cover', 'backdrop']),
+  performer: Object.freeze(['portrait']),
+  studio: Object.freeze(['logo', 'mark']),
+});
+const IMAGE_MARK = 'i1';
+
+/**
+ * Signs an artwork reference: `<payload>.<sig>`, payload = base64url(`i1|kind|targetId|libraryId|role|exp`).
+ * `kind`/`role`: scene cover|backdrop, performer portrait, studio logo|mark. `exp` in Unix seconds.
+ */
+export function signImage({ kind, targetId, libraryId, role, exp } = {}, keyB64) {
+  if (
+    !Object.hasOwn(IMAGE_TARGETS, kind) ||
+    !IMAGE_TARGETS[kind].includes(role) ||
+    !isPosterId(targetId) ||
+    !isPosterId(libraryId) ||
+    !Number.isSafeInteger(exp) ||
+    exp < 0
+  ) {
+    throw new TypeError(
+      'signImage needs a known kind and role, targetId, libraryId (no "|") and an integer exp'
+    );
+  }
+  const key = decodeKey(keyB64, 'poster key');
+  const payload = Buffer.from(
+    `${IMAGE_MARK}|${kind}|${targetId}|${libraryId}|${role}|${exp}`,
+    'utf8'
+  ).toString('base64url');
+  return `${payload}.${hmac(key, payload)}`;
+}
+
+/** `{kind, targetId, libraryId, role}` for a genuine, unexpired image token; null otherwise. */
+export function verifyImage(token, keyB64, nowSeconds) {
+  const key = decodeKey(keyB64, 'poster key');
+  if (typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  const [payload, sig] = parts;
+  if (!safeEqual(sig, hmac(key, payload))) return null;
+
+  const fields = Buffer.from(payload, 'base64url').toString('utf8').split('|');
+  if (fields.length !== 6 || fields[0] !== IMAGE_MARK) return null;
+  const [, kind, targetId, libraryId, role, expRaw] = fields;
+  if (!Object.hasOwn(IMAGE_TARGETS, kind) || !IMAGE_TARGETS[kind].includes(role)) return null;
+  if (!targetId || !libraryId || !/^\d{1,15}$/.test(expRaw)) return null;
+  if (!(Number(nowSeconds) < Number(expRaw))) return null;
+  return { kind, targetId, libraryId, role };
+}

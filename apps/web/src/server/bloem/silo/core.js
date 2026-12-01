@@ -23,6 +23,9 @@ export const COVER_TYPES = Object.freeze([
   'image/avif',
   'image/gif',
 ]);
+// Bloem: the artwork getArtwork reads (Core ArtworkTargetKind / ArtworkRole), for the Silo client cards.
+const ARTWORK_KINDS = new Set(['scene', 'performer', 'studio']);
+const ARTWORK_ROLES = new Set(['cover', 'backdrop', 'portrait', 'logo', 'mark']);
 /** The largest cover the façade passes on, in bytes. */
 export const COVER_MAX_BYTES = 10 * 1024 * 1024;
 
@@ -44,7 +47,7 @@ const isNonEmptyString = (value) => typeof value === 'string' && value.trim() !=
 const discard = (response) => response.body?.cancel().catch(() => {});
 
 /**
- * `createCoreClient({ baseUrl, serviceToken, fetchImpl })`: listLive, listHistory, getCover and
+ * `createCoreClient({ baseUrl, serviceToken, fetchImpl })`: listLive, listHistory, getCover, getArtwork and
  * stopSession. Without a base URL or token every call rejects with CoreUnavailableError.
  */
 export function createCoreClient({
@@ -111,7 +114,7 @@ export function createCoreClient({
     }
   }
 
-  return {
+  const client = {
     /** Now Playing: Core's LiveSession rows (camelCase), at most 200. */
     async listLive() {
       const body = await readJson('list live', await call('list live', 'GET', LIVE_PATH));
@@ -147,11 +150,32 @@ export function createCoreClient({
      * COVER_MAX_BYTES, is CoreUnavailableError.
      */
     async getCover({ libraryId, sceneId } = {}) {
-      if (!isNonEmptyString(libraryId) || !isNonEmptyString(sceneId)) return null;
-      const operation = 'get cover';
+      return client.getArtwork({
+        libraryId,
+        targetKind: 'scene',
+        targetId: sceneId,
+        role: 'cover',
+      });
+    },
+
+    /**
+     * Bloem: any catalog artwork the Silo client cards show (a scene's cover or backdrop, a
+     * performer's portrait, a studio's logo or mark), exactly as getCover: `{body, contentType,
+     * contentLength}` or null when there is none.
+     */
+    async getArtwork({ libraryId, targetKind, targetId, role } = {}) {
+      if (
+        !isNonEmptyString(libraryId) ||
+        !isNonEmptyString(targetId) ||
+        !ARTWORK_KINDS.has(targetKind) ||
+        !ARTWORK_ROLES.has(role)
+      ) {
+        return null;
+      }
+      const operation = role === 'cover' && targetKind === 'scene' ? 'get cover' : 'get artwork';
       const metadataPath =
-        `/api/v1/libraries/${encodeURIComponent(libraryId)}/artwork/scene/` +
-        `${encodeURIComponent(sceneId)}/cover`;
+        `/api/v1/libraries/${encodeURIComponent(libraryId)}/artwork/${targetKind}/` +
+        `${encodeURIComponent(targetId)}/${role}`;
       const metadata = await call(operation, 'GET', metadataPath);
       if (metadata.status === 404) {
         await discard(metadata);
@@ -213,4 +237,5 @@ export function createCoreClient({
       throw new CoreUnavailableError('stop session', { status: response.status });
     },
   };
+  return client;
 }
