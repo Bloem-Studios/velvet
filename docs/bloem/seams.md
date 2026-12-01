@@ -231,3 +231,4 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/components/__tests__/VidstackVideoPlayer.controls.test.tsx` | `47b4ff9` | The skip buttons are "Forward 30 seconds" / "Back 10 seconds" (Silo's amounts). |
 | `apps/web/tailwind.config.js` | `32e0042` | Imports `bloem/cinema/tailwindCinema.js` and spreads its fonts (Outfit) and colours (Silo's Midnight Cinema: noir and pearl re-pointed, Silo's semantic names added). |
 | `apps/web/src/main.tsx` | `32e0042` | Imports `bloem/cinema/cinema.css` after `index.css`. |
+| `apps/web/src/server/server.js` | `71dd5df` | The Silo façade also gets `userCore` (Core as the signed-in Silo app user: protocol service token + app password), the existing `deviceTokenStore` (app-password check) and `siloLibraryRoles(process.env)`. |
