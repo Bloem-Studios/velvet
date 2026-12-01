@@ -44,7 +44,7 @@ const posterFor = (ctx, ids = { sceneId: SCENE, libraryId: LIBRARY }) =>
 
 function expectBare404(res, label) {
   expect(res.status, label).toBe(404);
-  expect(res.json, label).toEqual({ error: 'not_found' });
+  expect(res.json, label).toMatchObject({ error: 'not_found' });
   expect(res.headers['cache-control'], label).toBe('no-store');
 }
 
@@ -155,7 +155,7 @@ describe('Silo façade: signed posters', () => {
     for (const path of [POSTER, `${POSTER}a/b`, '/api/bloem/silo/poster']) {
       const res = await ctx.request('GET', path);
       expect(res.status, path).toBe(404);
-      expect(res.json, path).toEqual({ error: 'not_found' });
+      expect(res.json, path).toMatchObject({ error: 'not_found' });
     }
   });
 

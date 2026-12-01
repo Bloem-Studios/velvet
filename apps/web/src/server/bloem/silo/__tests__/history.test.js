@@ -540,7 +540,7 @@ describe('Silo façade: playback history', () => {
     // One finalized entry by id is not served.
     const detail = await ctx.as('GET', `${LIST}/vw-ended-1`);
     expect(detail.status).toBe(404);
-    expect(detail.json).toEqual({ error: 'not_found' });
+    expect(detail.json).toMatchObject({ error: 'not_found' });
   });
 
   it('answers 503 when Core fails, without leaking the token', async () => {

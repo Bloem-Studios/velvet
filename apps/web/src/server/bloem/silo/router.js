@@ -14,6 +14,12 @@ import { registerHistoryRoutes } from './history.js';
 import { createPosterUrl, registerPosterRoute } from './posters.js';
 import { registerSessionRoutes } from './sessions.js';
 import { SiloTokenStoreError, createSiloTokenStore } from './tokenStore.js';
+import { registerCatalogRoutes } from './catalog.js';
+import { registerClientAuthRoutes } from './clientAuth.js';
+import { createIdMap } from './ids.js';
+import { registerPlaybackRoutes } from './playback.js';
+import { problemBody } from './problem.js';
+import { CoreRequestError, createUserCoreClient } from './userCore.js';
 
 // Bloem: the Silo admin façade, so the Bloem Admin apps can add Velvet as a server. One router,
 // mounted by server.js ahead of Velvet's API routing, for exactly:
@@ -66,7 +72,11 @@ export function createCachedDiscovery(oidc, { now = Date.now, ttlMs = DISCOVERY_
     return entry.promise;
   };
 }
-const notFound = (req, res) => sendError(res, 404, 'not_found');
+// Silo's apps read a problem document (problem.js); the Bloem Admin apps read `error`, which it also carries.
+const notFound = (req, res) => {
+  res.status(404).type('application/problem+json');
+  res.send(JSON.stringify({ ...problemBody(404, 'not_found'), error: 'not_found' }));
+};
 
 /** Velvet's version from a package.json, or 'unknown'. */
 export function readPackageVersion(packageJsonPath) {
@@ -140,6 +150,13 @@ const errorHandler = (logger) => (error, req, res, next) => {
     });
     return sendError(res, 503, 'service_unavailable');
   }
+  if (error instanceof CoreRequestError) {
+    // A Core refusal on a client route: Silo's problem shape with Core's status class.
+    const status = error.status === 404 ? 404 : error.status === 403 ? 403 : error.status === 401 ? 401 : 400;
+    res.status(status).type('application/problem+json');
+    const code = status === 404 ? 'not_found' : status === 403 ? 'forbidden' : status === 401 ? 'unauthenticated' : 'invalid_request';
+    return res.send(JSON.stringify({ ...problemBody(status, code), error: code }));
+  }
   if (error instanceof SiloTokenStoreError) {
     if (error.code === 'family_revoked') return sendError(res, 401, 'session_expired');
     safeLog(logger, 'error', 'Silo façade: the token store (Valkey) failed', {
@@ -176,6 +193,11 @@ export function createSiloFacadeRouter({
   sessionCookieName,
   scope,
   core = createCoreClient(),
+  // Bloem Silo client apps (docs/superpowers/specs/2026-12-01-bloem-silo-client-api-design.md): Core calls as the
+  // signed-in user (userCore.js), the app-password check (core-device-credentials.js) and the library roles.
+  userCore = createUserCoreClient(),
+  deviceCredentials,
+  libraries = { movieLibraryIds: [], vrLibraryIds: [] },
   now,
 }) {
   const router = Router();
@@ -265,6 +287,28 @@ export function createSiloFacadeRouter({
     now: clock,
     logger,
   });
+
+  const ids = createIdMap({ store });
+  const clientDeps = {
+    tokens,
+    store,
+    userCore,
+    deviceCredentials,
+    ids,
+    libraries,
+    rateLimiter,
+    logger,
+    publicUrl,
+    serverId,
+    version,
+    posterKey: env.BLOEM_SILO_POSTER_KEY,
+    tokenKey: env.BLOEM_SILO_TOKEN_KEY,
+    sessionCookieName,
+    now: clock,
+  };
+  const requireSiloUser = registerClientAuthRoutes(router, clientDeps);
+  registerCatalogRoutes(router, { ...clientDeps, requireSiloUser });
+  registerPlaybackRoutes(router, { ...clientDeps, requireSiloUser });
 
   router.use(['/api/v2', '/api/bloem/silo'], rateLimiter, notFound);
   router.use(errorHandler(logger));

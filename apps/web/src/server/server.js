@@ -84,6 +84,8 @@ import { createBloemConfigRouter } from './bloem/config.js';
 import { pushAccountProfile } from './bloem/accountProfile.js';
 import { createCoreClient as createSiloCoreClient } from './bloem/silo/core.js';
 import { createSiloFacadeRouter, readPackageVersion } from './bloem/silo/router.js';
+import { createUserCoreClient as createSiloUserCoreClient } from './bloem/silo/userCore.js';
+import { siloLibraryRoles } from './bloem/silo/libraryRoles.js';
 import { CUSTOM_LOGO_ROUTE, createCustomLogoRoute, loadCustomLogo } from './custom-logo.js';
 import { createVelvetServerGateway, isVelvetAdministrator } from './velvet-server-gateway.js';
 import { createBrowserGatewayRoutes } from './velvet-gateway-routes.js';
@@ -398,6 +400,13 @@ app.use(
       baseUrl: VELVET_SERVER_URL,
       serviceToken: VELVET_SERVER_GATEWAY_TOKEN,
     }),
+    // Silo client apps: Core calls as the signed-in user (protocol service token + their app password).
+    userCore: createSiloUserCoreClient({
+      baseUrl: VELVET_SERVER_URL,
+      protocolServiceToken: VELVET_PROTOCOL_SERVICE_TOKEN,
+    }),
+    deviceCredentials: deviceTokenStore,
+    libraries: siloLibraryRoles(process.env),
   })
 );
 

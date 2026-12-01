@@ -326,7 +326,7 @@ describe('Silo façade: discovery', () => {
     const ctx = await start();
     const res = await ctx.request('GET', '/api/v2/admin/insights');
     expect(res.status).toBe(404);
-    expect(res.json).toEqual({ error: 'not_found' });
+    expect(res.json).toMatchObject({ error: 'not_found' });
   });
 });
 
@@ -969,7 +969,7 @@ describe('Silo façade: identity and feature switch', () => {
       ]) {
         const res = await ctx.request('GET', path);
         expect(res.status, path).toBe(404);
-        expect(res.json, path).toEqual({ error: 'not_found' });
+        expect(res.json, path).toMatchObject({ error: 'not_found' });
       }
       expect((await ctx.request('POST', '/api/v2/auth/oauth/complete', { body: {} })).status).toBe(
         404

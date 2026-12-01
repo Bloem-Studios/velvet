@@ -542,7 +542,7 @@ describe('Silo façade: admin sessions', () => {
     ]) {
       const res = await ctx.as(method, path);
       expect(res.status, `${method} ${path}`).toBe(404);
-      expect(res.json, `${method} ${path}`).toEqual({ error: 'not_found' });
+      expect(res.json, `${method} ${path}`).toMatchObject({ error: 'not_found' });
     }
     expect(ctx.core.state.calls).toEqual([]);
   });
