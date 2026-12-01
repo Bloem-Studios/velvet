@@ -189,3 +189,18 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/platform/velvet/generated/index.ts` | `0ae9e4e` | Synced copy. |
 | `apps/web/src/platform/velvet/generated/sdk.gen.ts` | `0ae9e4e` | Synced copy. |
 | `apps/web/src/platform/velvet/generated/types.gen.ts` | `0ae9e4e` | Synced copy. |
+| `apps/web/src/app/pages/CanonicalScenes.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line after the Load more button (the auto load starts the same `browse_page` journey as the button). |
+| `apps/web/src/app/pages/Search.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line after the Load more button. |
+| `apps/web/src/app/pages/Galleries.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line after the Load more button. |
+| `apps/web/src/app/pages/Images.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line after the Load more button. |
+| `apps/web/src/app/pages/CanonicalEntityDetail.tsx` | `fa78f04` | Continuous scroll for a performer's or studio's galleries: import and one `<ContinuousScroll>` line after Load more galleries. |
+| `apps/web/src/app/pages/CanonicalEntities.tsx` | `fa78f04` | The existing infinite scroll observes the app scroll surface with `CONTINUOUS_SCROLL_MARGIN` (the `scrollSurface` line moved above the hook), so a page loads before the end is on screen. |
+| `apps/web/src/app/pages/Homepage.tsx` | `fa78f04` | The feed's existing infinite scroll observes the app scroll surface with `CONTINUOUS_SCROLL_MARGIN`. |
+| `apps/web/src/app/pages/Favorites.tsx` | `fa78f04` | Numbered pages become a growing list: the tab shows pages 1..N (`slice(0, …)`), a `favoritesPager` replaces `goToPage` (no scroll to top), Load more + `<ContinuousScroll>` replace the Previous/Page X of Y/Next controls, and the header says "Showing N of M". Unused chevron, scroll-surface and reduced-motion imports dropped. |
+| `apps/web/src/app/pages/__tests__/Favorites.test.tsx` | `fa78f04` | Tests follow the growing list: "Showing N of M" instead of "Page 1 of 1"; paging appends and keeps the scroll position. |
+| `apps/web/src/app/pages/admin/ReviewInboxAdmin.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line. |
+| `apps/web/src/app/pages/admin/JobOperationsAdmin.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line. |
+| `apps/web/src/app/pages/admin/GpuQuarantineAdmin.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line. |
+| `apps/web/src/app/pages/admin/ProblemReportsAdmin.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line. |
+| `apps/web/src/app/pages/admin/DedupeReviewAdmin.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line. |
+| `apps/web/src/app/pages/admin/PerformerReviewQueue.tsx` | `fa78f04` | Continuous scroll for the queue's side list: import and one `<ContinuousScroll>` line after Show more. |
