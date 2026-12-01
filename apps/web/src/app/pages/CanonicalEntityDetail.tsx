@@ -29,7 +29,10 @@ import {
   forceStudioFingerprints,
   forceStudioMetadataRefresh,
 } from '../../platform/admin/metadataApi';
-import { listEntitySceneViews } from '../../platform/velvet/catalogViewModels';
+import {
+  entitySceneListOptions,
+  listEntitySceneViews,
+} from '../../platform/velvet/catalogViewModels';
 import { listCatalogGalleries } from '../../platform/velvet/imageGallerySdk';
 import CanonicalSceneCard from '../../components/CanonicalSceneCard';
 import { sceneGridClassName } from '../../components/sceneGridLayout';
@@ -53,6 +56,10 @@ import { canonicalVideoFilter } from '../../utils/canonicalVideoFilter';
 import { librariesQueryOptions, resolveLibraryId } from '../../platform/velvet/librarySelection';
 import { useSceneNoun } from '../../bloem/movieNoun';
 import { ContinuousScroll } from '../../bloem/scroll/ContinuousScroll';
+import { WindowedGrid } from '../../bloem/grid/WindowedGrid';
+import { ScenePlaceholderCard } from '../../bloem/grid/sceneWindow';
+import { sceneWindowPage } from '../../bloem/grid/sceneWindowPages';
+import type { CanonicalSceneListItem } from '../../platform/velvet/canonicalScenesSdk';
 
 interface CanonicalEntityDetailProps {
   kind: Extract<CatalogEntityKind, 'performer' | 'studio'>;
@@ -433,6 +440,7 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
   );
   const scenes = scenesQuery.data?.pages.flatMap((page) => page.scenes) ?? [];
   const sceneTotal = scenesQuery.data?.pages[0]?.total ?? graph.sceneCount;
+  const sceneSnapshot = scenesQuery.data?.pages[0]?.snapshot; // Bloem: windowed grid
   const saved =
     kind === 'performer'
       ? favorites.isPerformerFavorited(graph.entity.id)
@@ -1168,9 +1176,30 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
           </div>
         ) : scenes.length > 0 ? (
           <>
-            <ul className={`mt-5 ${sceneGridClassName}`}>
-              {scenes.map((scene) => (
-                <li key={scene.id} className="min-w-0">
+            {/* Bloem: a windowed grid (Silo's filmography); the ordinary grid is the fallback. */}
+            <div className="mt-5">
+              <WindowedGrid<CanonicalSceneListItem>
+                enabled={Boolean(sceneSnapshot) && Boolean(sceneEntityID)}
+                total={sceneTotal}
+                pageSize={40}
+                firstPage={scenesQuery.data?.pages[0]?.scenes ?? []}
+                pageQueryKey={[
+                  ...queryKeys.entityScenes(libraryId, kind, sceneEntityID, video ?? 'all'),
+                  sceneSnapshot,
+                ]}
+                fetchPage={(offset, signal) =>
+                  sceneWindowPage(
+                    libraryId,
+                    undefined,
+                    entitySceneListOptions(kind, sceneEntityID ?? '', 40, video),
+                    sceneSnapshot ?? '',
+                    offset,
+                    signal
+                  )
+                }
+                className={sceneGridClassName}
+                getKey={(scene) => scene.id}
+                renderItem={(scene) => (
                   <CanonicalSceneCard
                     scene={scene}
                     imagesAllowed={clientPolicy.imagesAllowed}
@@ -1185,16 +1214,43 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
                       )
                     }
                   />
-                </li>
-              ))}
-            </ul>
-            {scenesQuery.hasNextPage && (
-              <div ref={sentinelRef} className="mt-8 flex h-12 items-center justify-center">
-                {(scenesQuery.isFetchingNextPage || isAutoLoading) && (
-                  <p role="status" className="text-sm text-pearl-500">{t`Loading…`}</p>
                 )}
-              </div>
-            )}
+                renderPlaceholder={() => <ScenePlaceholderCard />}
+                estimateRowHeight={300}
+                label={sceneNoun.Other}
+                fallback={
+                  <>
+                    <ul className={sceneGridClassName}>
+                      {scenes.map((scene) => (
+                        <li key={scene.id} className="min-w-0">
+                          <CanonicalSceneCard
+                            scene={scene}
+                            imagesAllowed={clientPolicy.imagesAllowed}
+                            showUnorganizedStatus={isAdmin && scene.organized === false}
+                            onOpen={() =>
+                              saveCanonicalContinuation(
+                                scenes.map((item) => ({
+                                  canonicalSceneId: item.id,
+                                  availability: 'available',
+                                })),
+                                scene.id
+                              )
+                            }
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                    {scenesQuery.hasNextPage && (
+                      <div ref={sentinelRef} className="mt-8 flex h-12 items-center justify-center">
+                        {(scenesQuery.isFetchingNextPage || isAutoLoading) && (
+                          <p role="status" className="text-sm text-pearl-500">{t`Loading…`}</p>
+                        )}
+                      </div>
+                    )}
+                  </>
+                }
+              />
+            </div>
           </>
         ) : (
           <p className="mt-4 text-sm text-pearl-500">

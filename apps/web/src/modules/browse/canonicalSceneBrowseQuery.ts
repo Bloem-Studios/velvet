@@ -12,6 +12,7 @@ import { canonicalVideoFilter } from '../../utils/canonicalVideoFilter';
 import { contentCategoryParameter } from '../../utils/contentCategory';
 import { getReleasePeriodDate } from './sceneBrowseQuery';
 import { parseScenesRouteSearch, type ScenesRouteSearch } from './sceneBrowseRouteState';
+import { firstWindowPage } from '../../bloem/grid/sceneWindowPages';
 
 // The Scenes page and its route loader build the canonical scene list read here, so a
 // preload fills exactly the cache entry the page then renders from.
@@ -145,8 +146,15 @@ export const canonicalScenesQueryOptions = (
 ) =>
   infiniteQueryOptions({
     queryKey: queryKeys.canonicalScenes(libraryId, query, sceneOptions),
+    // Bloem: the first page is a windowed page, whose snapshot the windowed grid reads the rest under.
     queryFn: ({ signal, pageParam }) =>
-      listCanonicalScenes(libraryId, pageParam, query, signal, sceneOptions),
+      listCanonicalScenes(
+        libraryId,
+        pageParam,
+        query,
+        signal,
+        pageParam ? sceneOptions : firstWindowPage(sceneOptions)
+      ),
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.nextCursor,
     enabled: Boolean(libraryId && !hasLegacyEntityFilter),

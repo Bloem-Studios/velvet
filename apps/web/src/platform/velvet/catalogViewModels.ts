@@ -17,6 +17,7 @@ import {
   type CatalogEntitySummary,
 } from '../admin/catalogEntitiesApi';
 import { getDefaultLibraryId } from './librarySelection';
+import { firstWindowPage } from '../../bloem/grid/sceneWindowPages';
 
 export interface CatalogEntityView {
   id: string;
@@ -136,16 +137,42 @@ export const listEntitySceneViews = async (
   signal?: AbortSignal,
   limit = 40,
   video?: 'vr' | 'flat'
-): Promise<{ total: number; nextCursor: string | null; scenes: CanonicalSceneListItem[] }> => {
-  const page = await listCanonicalScenes(libraryId, cursor, undefined, signal, {
-    limit,
-    sort: 'created_at',
-    direction: 'desc',
-    ...(video ? { video } : {}),
-    ...(kind === 'performer' ? { performerId: [entityId] } : { studioId: [entityId] }),
-  });
-  return { total: page.total, nextCursor: page.nextCursor, scenes: page.items };
+): Promise<{
+  total: number;
+  nextCursor: string | null;
+  scenes: CanonicalSceneListItem[];
+  snapshot?: string;
+}> => {
+  const options = entitySceneListOptions(kind, entityId, limit, video);
+  // Bloem: the first page is a windowed page (offset 0), whose snapshot the windowed grid reads the rest under.
+  const page = await listCanonicalScenes(
+    libraryId,
+    cursor,
+    undefined,
+    signal,
+    cursor ? options : firstWindowPage(options)
+  );
+  return {
+    total: page.total,
+    nextCursor: page.nextCursor,
+    scenes: page.items,
+    snapshot: page.snapshot,
+  };
 };
+
+/** A performer's or studio's scene list options (Bloem: shared with the windowed grid's later pages). */
+export const entitySceneListOptions = (
+  kind: Extract<CatalogEntityKind, 'performer' | 'studio'>,
+  entityId: string,
+  limit = 40,
+  video?: 'vr' | 'flat'
+): CanonicalSceneListOptions => ({
+  limit,
+  sort: 'created_at',
+  direction: 'desc',
+  ...(video ? { video } : {}),
+  ...(kind === 'performer' ? { performerId: [entityId] } : { studioId: [entityId] }),
+});
 
 export type EntityViewSort = 'name' | 'created_at' | 'scene_count';
 

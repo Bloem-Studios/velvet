@@ -399,6 +399,11 @@ func (handler *Handler) listCanonicalScenes(response http.ResponseWriter, reques
 	} else if !handler.parseSceneBrowseFilters(response, request, values, &params) {
 		return
 	}
+	windowed, snapshot, windowOK := bloemSceneWindow(values, &params, time.Now()) // Bloem: windowed pages
+	if !windowOK {
+		writeAPIError(response, request, http.StatusBadRequest, "invalid_request", "The pagination parameters are not valid.")
+		return
+	}
 	page, err := handler.canonicalScenes.ListScenesPage(request.Context(), params)
 	if err != nil {
 		writeAPIError(response, request, http.StatusInternalServerError, "internal_error", "Scenes could not be listed.")
@@ -424,6 +429,9 @@ func (handler *Handler) listCanonicalScenes(response http.ResponseWriter, reques
 		targets[index] = discoveryNavigationTarget(storage.DiscoveryScene, scene.ID)
 	}
 	body := map[string]any{"items": items, "targets": targets, "total": page.Total, "nextCursor": nextCursor}
+	if windowed {
+		body["snapshot"] = snapshot.Format(time.RFC3339Nano)
+	}
 	if page.ContentCategoriesPending {
 		// The library's content categories are still being sorted: this page under a
 		// category or VR choice can lack scenes not yet sorted into it.

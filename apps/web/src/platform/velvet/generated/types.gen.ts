@@ -1742,6 +1742,10 @@ export type CanonicalSceneList = {
   contentCategoriesPending?: boolean;
   targets: Array<CatalogDiscoveryTarget>;
   nextCursor: string | null;
+  /**
+   * Bloem. Present on a windowed page (offset or snapshot given) with the snapshot it used.
+   */
+  snapshot?: string;
 };
 
 export type DiscoveryKind =
@@ -12950,6 +12954,14 @@ export type ListCanonicalScenesData = {
     excludeStudioId?: Array<string>;
     excludeTagId?: Array<string>;
     createdAfter?: string;
+    /**
+     * Bloem: a windowed page. Skips this many scenes of the ordering (a virtual grid's jump to any position) and returns no nextCursor. Cannot be combined with cursor or ids.
+     */
+    offset?: number;
+    /**
+     * Bloem: keep the scenes created at or before this time, so a windowed list's pages and total do not shift while scenes are added. A windowed page without one uses the server's time and returns it as snapshot. Cannot be combined with cursor or ids.
+     */
+    snapshot?: string;
     durationMinMs?: number;
     durationMaxMs?: number;
     interactive?: boolean;

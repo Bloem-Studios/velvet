@@ -2635,6 +2635,20 @@ paths:
         - name: createdAfter
           in: query
           schema: { type: string, format: date-time }
+        - name: offset
+          in: query
+          description: >-
+            Bloem: a windowed page. Skips this many scenes of the ordering (a virtual grid's jump to any
+            position). Cannot be combined with cursor or ids. Its nextCursor continues from its last scene
+            (without the snapshot), so a page at offset 0 also starts a cursor walk.
+          schema: { type: integer, minimum: 0, maximum: 10000000 }
+        - name: snapshot
+          in: query
+          description: >-
+            Bloem: keep the scenes created at or before this time, so a windowed list's pages and total do
+            not shift while scenes are added. A windowed page without one uses the server's time and returns
+            it as snapshot. Cannot be combined with cursor or ids.
+          schema: { type: string, format: date-time }
         - name: durationMinMs
           in: query
           schema: { type: integer, format: int64, minimum: 0 }
@@ -11784,6 +11798,10 @@ components:
           oneOf:
             - type: string
             - type: 'null'
+        snapshot:
+          type: string
+          format: date-time
+          description: Bloem. Present on a windowed page (offset or snapshot given) with the snapshot it used.
     DiscoveryKind:
       type: string
       enum: [scene, image, gallery, performer, studio, tag, group, marker, file, folder]

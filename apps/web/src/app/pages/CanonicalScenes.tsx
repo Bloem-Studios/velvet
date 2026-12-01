@@ -43,6 +43,8 @@ import {
 } from '../../platform/velvet/librarySelection';
 import { useVrSceneFilter, useVrSceneTitle } from '../../bloem/vr/vrSceneFilter';
 import { ContinuousScroll } from '../../bloem/scroll/ContinuousScroll';
+import { WindowedSceneGrid } from '../../bloem/grid/sceneWindow';
+import type { CanonicalSceneListItem } from '../../platform/velvet/canonicalScenesSdk';
 
 // Search params owned by the filter form; everything else in the URL is kept on submit.
 const FORM_SEARCH_KEYS = [
@@ -417,6 +419,37 @@ const CanonicalScenes: React.FC = () => {
       />
     );
   }
+
+  // Bloem: one card's markup, for the windowed grid and the ordinary one alike.
+  const renderSceneCell = (scene: CanonicalSceneListItem, index: number) => (
+    <>
+      {isAdmin && (
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs text-pearl-300">
+          <input
+            type="checkbox"
+            aria-label={t`Select ${scene.title}`}
+            checked={selectedIds.has(scene.id)}
+            disabled={bulkMutation.isPending}
+            onChange={(event) => {
+              const next = new Set(selectedIds);
+              if (event.target.checked) next.add(scene.id);
+              else next.delete(scene.id);
+              setSelection({ scope: selectionScope, ids: [...next] });
+            }}
+            className="h-4 w-4 accent-crimson-600"
+          />
+          {t`Select`}
+        </label>
+      )}
+      <CanonicalSceneCard
+        scene={scene}
+        imagesAllowed={clientPolicy.imagesAllowed}
+        showUnorganizedStatus={isAdmin && scene.organized === false}
+        imagePriority={index < columnCount ? 'high' : 'low'}
+        onOpen={openScene}
+      />
+    </>
+  );
 
   return (
     <div className="mx-auto min-h-full max-w-7xl px-4 py-8 pb-32 sm:px-6 lg:px-8">
@@ -848,53 +881,51 @@ const CanonicalScenes: React.FC = () => {
           )}
         </div>
       )}
-      <ul className={`mt-5 ${sceneGridClassName}`}>
-        {scenes.map((scene, index) => (
-          <li key={scene.id}>
-            {isAdmin && (
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs text-pearl-300">
-                <input
-                  type="checkbox"
-                  aria-label={t`Select ${scene.title}`}
-                  checked={selectedIds.has(scene.id)}
-                  disabled={bulkMutation.isPending}
-                  onChange={(event) => {
-                    const next = new Set(selectedIds);
-                    if (event.target.checked) next.add(scene.id);
-                    else next.delete(scene.id);
-                    setSelection({ scope: selectionScope, ids: [...next] });
-                  }}
-                  className="h-4 w-4 accent-crimson-600"
-                />
-                {t`Select`}
-              </label>
-            )}
-            <CanonicalSceneCard
-              scene={scene}
-              imagesAllowed={clientPolicy.imagesAllowed}
-              showUnorganizedStatus={isAdmin && scene.organized === false}
-              imagePriority={index < columnCount ? 'high' : 'low'}
-              onOpen={openScene}
-            />
-          </li>
-        ))}
-      </ul>
-      {scenesQuery.hasNextPage && (
-        <div className="mt-6 flex justify-center">
-          <button
-            type="button"
-            onClick={() => {
-              startJourney('browse_page');
-              void scenesQuery.fetchNextPage();
-            }}
-            disabled={scenesQuery.isFetchingNextPage}
-            className="min-h-[44px] rounded-md border border-noir-600 px-5 text-sm text-pearl-200 hover:bg-noir-800 disabled:opacity-50"
-          >
-            {scenesQuery.isFetchingNextPage ? t`Loading…` : t`Load more`}
-          </button>
-        </div>
-      )}
-      <ContinuousScroll pager={scenesQuery} onAutoLoad={() => startJourney('browse_page')} />
+      {/* Bloem: a windowed grid (Silo's): the whole list is laid out from its total, only the rows on
+          screen are in the DOM, and the pages under them load by offset. The VR library's format filter
+          works on loaded scenes, so it keeps the ordinary grid. */}
+      <div className="mt-5">
+        <WindowedSceneGrid
+          enabled={!keepVrScene}
+          libraryId={libraryId}
+          query={request.query}
+          options={request.sceneOptions}
+          queryKey={canonicalScenesQueryOptions(libraryId, request).queryKey}
+          firstPage={scenesQuery.data?.pages[0]}
+          className={sceneGridClassName}
+          renderScene={renderSceneCell}
+          estimateRowHeight={isAdmin ? 340 : 300}
+          label={t`Scenes`}
+          fallback={
+            <>
+              <ul className={sceneGridClassName}>
+                {scenes.map((scene, index) => (
+                  <li key={scene.id}>{renderSceneCell(scene, index)}</li>
+                ))}
+              </ul>
+              {scenesQuery.hasNextPage && (
+                <div className="mt-6 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      startJourney('browse_page');
+                      void scenesQuery.fetchNextPage();
+                    }}
+                    disabled={scenesQuery.isFetchingNextPage}
+                    className="min-h-[44px] rounded-md border border-noir-600 px-5 text-sm text-pearl-200 hover:bg-noir-800 disabled:opacity-50"
+                  >
+                    {scenesQuery.isFetchingNextPage ? t`Loading…` : t`Load more`}
+                  </button>
+                </div>
+              )}
+              <ContinuousScroll
+                pager={scenesQuery}
+                onAutoLoad={() => startJourney('browse_page')}
+              />
+            </>
+          }
+        />
+      </div>
     </div>
   );
 };

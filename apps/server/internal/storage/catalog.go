@@ -494,6 +494,11 @@ type ListScenesPageParams struct {
 	AfterValue          string
 	AfterID             string
 	Limit               int
+	// Bloem: Offset skips that many scenes of the ordering (a windowed grid's jump to any position);
+	// it cannot be combined with a cursor. CreatedBefore keeps the scenes created at or before a
+	// snapshot time, so a window's pages and total stay put while a scan adds scenes.
+	Offset        int
+	CreatedBefore *time.Time
 
 	// FingerprintMissing keeps scenes with no current perceptual fingerprint, of
 	// any supported pHash recipe, on any rendition: the same fact the
@@ -504,6 +509,9 @@ type ListScenesPageParams struct {
 	// every scene.
 	Category contentcategory.Category
 }
+
+// MaxScenePageOffset bounds a windowed scene page's offset (Bloem).
+const MaxScenePageOffset = 10_000_000
 
 type ScenePage struct {
 	Items   []Scene
@@ -896,7 +904,8 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 		len(params.PerformerIDs) > 50 || len(params.StudioIDs) > 50 || len(params.TagIDs) > 50 || len(params.AnyTagIDs) > 50 ||
 		len(params.ExcludeSceneIDs) > 200 || len(params.ExcludePerformerIDs) > 50 ||
 		len(params.ExcludeStudioIDs) > 50 || len(params.ExcludeTagIDs) > 50 ||
-		len(params.SceneIDs) > 50 {
+		len(params.SceneIDs) > 50 ||
+		params.Offset < 0 || params.Offset > MaxScenePageOffset || (params.Offset > 0 && params.AfterValue != "") {
 		return ScenePage{}, fmt.Errorf("%w: scene page parameters are not valid", ErrInvalidCanonicalGraph)
 	}
 	countQuery := `SELECT COUNT(*) FROM scenes scene WHERE scene.library_id=?
@@ -973,6 +982,9 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 	}
 	if params.CreatedAfter != nil {
 		appendCondition(` AND scene.created_at>=?`, formatTime(params.CreatedAfter.UTC()))
+	}
+	if params.CreatedBefore != nil {
+		appendCondition(` AND scene.created_at<=?`, formatTime(params.CreatedBefore.UTC()))
 	}
 	if params.DurationMinMS != nil {
 		condition := ` AND (SELECT COALESCE(MAX(r.duration_ms),0) FROM editions e JOIN presentations p ON p.edition_id=e.id
@@ -1094,9 +1106,9 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 	}
 	pageKeys := `SELECT scene.id FROM ` + keySource + `
 		AND NOT EXISTS (SELECT 1 FROM scene_identity_merges m WHERE m.source_scene_id=scene.id)` +
-		conditions + cursorCondition + orderBy + ` LIMIT ?`
+		conditions + cursorCondition + orderBy + ` LIMIT ? OFFSET ?`
 	query := `SELECT ` + sceneSummaryColumns + ` FROM ` + sceneSummarySource(`WHERE s.id IN (`+pageKeys+`)`) + orderBy
-	arguments := append(append(append([]any{}, countArguments...), cursorArguments...), params.Limit+1)
+	arguments := append(append(append([]any{}, countArguments...), cursorArguments...), params.Limit+1, params.Offset)
 	var releaseOrder []string
 	releaseKeys := map[string]string{}
 	if params.Sort == SceneSortReleaseDate {
@@ -1105,7 +1117,7 @@ func (database *Database) listScenesPage(ctx context.Context, params ListScenesP
 		// summaries are put in that order.
 		keyQuery := `SELECT scene.id,scene.release_date FROM ` + keySource + `
 			AND NOT EXISTS (SELECT 1 FROM scene_identity_merges m WHERE m.source_scene_id=scene.id)` +
-			conditions + cursorCondition + orderBy + ` LIMIT ?`
+			conditions + cursorCondition + orderBy + ` LIMIT ? OFFSET ?`
 		keyRows, keyErr := database.sql.QueryContext(ctx, database.bind(keyQuery),
 			append(append([]any{}, keyArguments...), arguments...)...)
 		if keyErr != nil {

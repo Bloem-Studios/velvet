@@ -18,6 +18,9 @@ import {
 import MoviePosterCard from './MoviePosterCard';
 import { movieViewerFilters, type MovieViewerFilters } from './movieViewerFilters';
 import { ContinuousScroll } from '../scroll/ContinuousScroll';
+import { WindowedGrid } from '../grid/WindowedGrid';
+import { ScenePlaceholderCard } from '../grid/sceneWindow';
+import type { CanonicalSceneListItem } from '../../platform/velvet/canonicalScenesSdk';
 
 // Bloem: the Movies page, a poster grid over the library's scene list (a movie is a scene in a
 // movie library). Search, sort and paging, plus the viewer's own content filters as upstream's
@@ -43,6 +46,34 @@ const moviesQueryKey = (
   filters: MovieViewerFilters
 ) => ['bloem', 'movies', libraryId, query, sort, filters] as const;
 
+// One page of the movie list: by cursor (the ordinary grid's next pages) or as a windowed page (offset and
+// snapshot; the first page is the windowed page at offset 0, which returns the snapshot).
+const fetchMovies = (
+  libraryId: string,
+  query: string,
+  sort: MovieSort,
+  filters: MovieViewerFilters,
+  page: { cursor?: string | null; offset?: number; snapshot?: string },
+  signal?: AbortSignal
+) =>
+  callVelvetSdk(() =>
+    listCanonicalScenes({
+      path: { libraryId },
+      query: {
+        ...filters,
+        limit: PAGE_SIZE,
+        sort,
+        // Titles A to Z; the rest newest or longest first.
+        direction: sort === 'title' ? 'asc' : 'desc',
+        ...(query ? { q: query } : {}),
+        ...(page.cursor ? { cursor: page.cursor } : { offset: page.offset ?? 0 }),
+        ...(page.snapshot ? { snapshot: page.snapshot } : {}),
+      },
+      signal: compatibleVelvetSignal(signal),
+      throwOnError: true,
+    })
+  );
+
 const moviesQueryOptions = (
   libraryId: string,
   query: string,
@@ -52,22 +83,7 @@ const moviesQueryOptions = (
   infiniteQueryOptions({
     queryKey: moviesQueryKey(libraryId, query, sort, filters),
     queryFn: ({ signal, pageParam }) =>
-      callVelvetSdk(() =>
-        listCanonicalScenes({
-          path: { libraryId },
-          query: {
-            ...filters,
-            limit: PAGE_SIZE,
-            sort,
-            // Titles A to Z; the rest newest or longest first.
-            direction: sort === 'title' ? 'asc' : 'desc',
-            ...(query ? { q: query } : {}),
-            ...(pageParam ? { cursor: pageParam } : {}),
-          },
-          signal: compatibleVelvetSignal(signal),
-          throwOnError: true,
-        })
-      ),
+      fetchMovies(libraryId, query, sort, filters, { cursor: pageParam }, signal),
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.nextCursor,
     enabled: Boolean(libraryId),
@@ -99,6 +115,7 @@ const MoviesPage: React.FC = () => {
   const moviesQuery = useInfiniteQuery(moviesQueryOptions(libraryId, query, sort, filters));
   const movies = moviesQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const total = moviesQuery.data?.pages[0]?.total ?? 0;
+  const snapshot = moviesQuery.data?.pages[0]?.snapshot;
 
   const navigateTo = (next: { q?: string; sort?: MovieSort }) => {
     // Keep the rest of the address (`library`); a new search or sort starts at the first page.
@@ -211,28 +228,56 @@ const MoviesPage: React.FC = () => {
           <p className="mt-3 text-sm text-pearl-400">{t`No movies match this view.`}</p>
         </div>
       )}
+      {/* A windowed grid (Silo's): the whole list is laid out from its total and only the rows on screen
+          are in the DOM; the ordinary grid with Load more is the fallback. */}
       {movies.length > 0 && (
-        <ul className={`mt-5 ${gridClassName}`}>
-          {movies.map((movie, index) => (
-            <li key={movie.id}>
+        <div className="mt-5">
+          <WindowedGrid<CanonicalSceneListItem>
+            enabled={Boolean(snapshot)}
+            total={total}
+            pageSize={PAGE_SIZE}
+            firstPage={moviesQuery.data?.pages[0]?.items ?? []}
+            pageQueryKey={[...moviesQueryKey(libraryId, query, sort, filters), snapshot]}
+            fetchPage={(offset, signal) =>
+              fetchMovies(libraryId, query, sort, filters, { offset, snapshot }, signal).then(
+                (page) => page.items
+              )
+            }
+            className={gridClassName}
+            getKey={(movie) => movie.id}
+            renderItem={(movie, index) => (
               <MoviePosterCard scene={movie} imagePriority={index < 6 ? 'high' : 'low'} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {moviesQuery.hasNextPage && (
-        <div className="mt-6 flex justify-center">
-          <button
-            type="button"
-            onClick={() => void moviesQuery.fetchNextPage()}
-            disabled={moviesQuery.isFetchingNextPage}
-            className="min-h-[44px] rounded-md border border-noir-600 px-5 text-sm text-pearl-200 hover:bg-noir-800 disabled:opacity-50"
-          >
-            {moviesQuery.isFetchingNextPage ? t`Loading…` : t`Load more`}
-          </button>
+            )}
+            renderPlaceholder={() => <ScenePlaceholderCard aspect="aspect-[2/3]" />}
+            estimateRowHeight={360}
+            label={t`Movies`}
+            fallback={
+              <>
+                <ul className={gridClassName}>
+                  {movies.map((movie, index) => (
+                    <li key={movie.id}>
+                      <MoviePosterCard scene={movie} imagePriority={index < 6 ? 'high' : 'low'} />
+                    </li>
+                  ))}
+                </ul>
+                {moviesQuery.hasNextPage && (
+                  <div className="mt-6 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => void moviesQuery.fetchNextPage()}
+                      disabled={moviesQuery.isFetchingNextPage}
+                      className="min-h-[44px] rounded-md border border-noir-600 px-5 text-sm text-pearl-200 hover:bg-noir-800 disabled:opacity-50"
+                    >
+                      {moviesQuery.isFetchingNextPage ? t`Loading…` : t`Load more`}
+                    </button>
+                  </div>
+                )}
+                <ContinuousScroll pager={moviesQuery} />
+              </>
+            }
+          />
         </div>
       )}
-      <ContinuousScroll pager={moviesQuery} />
     </div>
   );
 };
