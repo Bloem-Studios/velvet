@@ -15,6 +15,12 @@ import {
 // claim keys, never a get-then-del. A family (one per sign-in) holds the identity and the sealed
 // Authentik refresh token; access and refresh records only point at it, so revoking the family
 // ends every token in it.
+//
+// Silo client apps (clientAuth.js) get a second kind of family: `{kind: 'client', account,
+// credentialSealed, createdAt}`, the Velvet app password (device credential) sealed with the token
+// key. Their tokens carry CLIENT_TOKEN_PREFIX, so the routes tell the kinds apart without a lookup,
+// and the admin functions (verifyAccessToken, useRefreshToken) never accept a client family (it has
+// no `identity`), nor the client functions an admin family.
 
 export const ACCESS_TOKEN_TTL_SECONDS = 3600;
 export const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 3600;
@@ -26,6 +32,10 @@ const FAMILY_TTL_SECONDS = REFRESH_TOKEN_TTL_SECONDS + 3600;
 
 const PREFIX = 'bloem:silo:';
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+// Client app tokens: the prefix and 32 random bytes in base64url.
+export const CLIENT_TOKEN_PREFIX = 'vsc_';
+export const CLIENT_TOKEN_PATTERN = /^vsc_[A-Za-z0-9_-]{43}$/;
+const ACCOUNT_DIGEST = /^[0-9a-f]{64}$/;
 // RFC 7636 section 4.1.
 const VERIFIER_PATTERN = /^[A-Za-z0-9._~-]{43,128}$/;
 
@@ -52,6 +62,30 @@ const pickIdentity = (identity) => {
     email: identity.email ?? null,
     username: identity.username ?? null,
   };
+};
+
+const pickAccount = (account) => {
+  if (
+    !account ||
+    typeof account.accountDigest !== 'string' ||
+    !ACCOUNT_DIGEST.test(account.accountDigest)
+  ) {
+    throw new TypeError('account needs a Velvet account digest');
+  }
+  const optional = (value) => (isNonEmptyString(value) ? value : null);
+  return {
+    accountDigest: account.accountDigest,
+    username: optional(account.username),
+    displayName: optional(account.displayName),
+    email: optional(account.email),
+  };
+};
+
+const pickCredential = (credential) => {
+  if (!credential || !isNonEmptyString(credential.username) || !isNonEmptyString(credential.code)) {
+    throw new TypeError('credential needs username and code');
+  }
+  return { username: credential.username, code: credential.code };
 };
 
 export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }) {
@@ -147,6 +181,30 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
     if (revoked || !family || family.revoked || !family.identity) return null;
     return family;
   }
+
+  /** The live, unrevoked client family record, or null. */
+  async function readClientFamily(familyId) {
+    if (!isNonEmptyString(familyId)) return null;
+    const [family, revoked] = await Promise.all([
+      read(keys.family(familyId)),
+      read(keys.familyRevoked(familyId)),
+    ]);
+    if (revoked || !family || family.revoked || family.kind !== 'client' || !family.account) {
+      return null;
+    }
+    return family;
+  }
+
+  /** The sealed app password, or null when it no longer opens. */
+  const openCredential = (sealed) => {
+    const opened = typeof sealed === 'string' ? tryOpen(sealed) : null;
+    if (!opened) return null;
+    try {
+      return pickCredential(JSON.parse(opened));
+    } catch {
+      return null;
+    }
+  };
 
   return {
     // `nonce` is the OIDC nonce of the flow's Authentik request (not a secret: it comes back in
@@ -339,6 +397,111 @@ export function createSiloTokenStore({ store, tokenKey, now = () => Date.now() }
       if (!isNonEmptyString(accessToken)) return false;
       const record = await read(keys.access(accessToken));
       if (!isLive(record) || !(await readFamily(record.familyId))) return false;
+      await revokeFamily(record.familyId);
+      return true;
+    },
+
+    /**
+     * A Silo client app's sign-in: a new client family (or, with `familyId`, a rotation inside a
+     * live one) holding the account and the sealed app password, and a fresh token pair.
+     */
+    async issueClientTokens(account, credential, familyId) {
+      const picked = pickAccount(account);
+      const sealed = sealSecret(JSON.stringify(pickCredential(credential)), tokenKey);
+      let family = familyId;
+      let createdAt = nowMs();
+      if (family === undefined || family === null) {
+        family = randomToken();
+      } else if (typeof family !== 'string' || !TOKEN_PATTERN.test(family)) {
+        throw new TypeError('issueClientTokens got a malformed familyId');
+      } else {
+        const existing = await readClientFamily(family);
+        if (!existing) throw new SiloTokenStoreError('family_revoked');
+        createdAt = Number(existing.createdAt) || createdAt;
+      }
+      const accessToken = `${CLIENT_TOKEN_PREFIX}${randomToken()}`;
+      const refreshToken = `${CLIENT_TOKEN_PREFIX}${randomToken()}`;
+      const issuedAt = nowMs();
+      await put(
+        keys.family(family),
+        { kind: 'client', account: picked, credentialSealed: sealed, createdAt, revoked: false },
+        FAMILY_TTL_SECONDS
+      );
+      await put(
+        keys.refresh(refreshToken),
+        { familyId: family, expiresAt: issuedAt + REFRESH_TOKEN_TTL_SECONDS * 1000 },
+        REFRESH_TOKEN_TTL_SECONDS
+      );
+      await put(
+        keys.access(accessToken),
+        { familyId: family, expiresAt: issuedAt + ACCESS_TOKEN_TTL_SECONDS * 1000 },
+        ACCESS_TOKEN_TTL_SECONDS
+      );
+      return { accessToken, refreshToken, expiresIn: ACCESS_TOKEN_TTL_SECONDS, familyId: family };
+    },
+
+    /** `{account, credential, familyId, createdAt}` for a live client access token, else null. */
+    async verifyClientAccessToken(accessToken) {
+      if (typeof accessToken !== 'string' || !CLIENT_TOKEN_PATTERN.test(accessToken)) return null;
+      const record = await read(keys.access(accessToken));
+      if (!isLive(record)) return null;
+      const family = await readClientFamily(record.familyId);
+      if (!family) return null;
+      const credential = openCredential(family.credentialSealed);
+      if (!credential) return null;
+      return {
+        account: family.account,
+        credential,
+        familyId: record.familyId,
+        createdAt: Number(family.createdAt) || 0,
+      };
+    },
+
+    /**
+     * Spends a client refresh token: `{account, credential, familyId}`, or null. A token used
+     * before revokes its family (a replay is a theft signal), as for admin tokens. `check(found)`,
+     * when given, runs after the family is read and before the token is spent: it may throw (the
+     * token stays usable for a retry) or return false (the family is revoked).
+     */
+    async useClientRefreshToken(refreshToken, check) {
+      if (typeof refreshToken !== 'string' || !CLIENT_TOKEN_PATTERN.test(refreshToken)) return null;
+      const record = await read(keys.refresh(refreshToken));
+      if (!record) {
+        const tombstone = await read(keys.refreshUsed(refreshToken));
+        if (tombstone?.familyId) await revokeFamily(tombstone.familyId);
+        return null;
+      }
+      if (!isLive(record)) return null;
+      const family = await readClientFamily(record.familyId);
+      if (!family) return null;
+      const credential = openCredential(family.credentialSealed);
+      if (!credential) {
+        await revokeFamily(record.familyId);
+        return null;
+      }
+      const found = { account: family.account, credential, familyId: record.familyId };
+      if (typeof check === 'function' && !(await check(found))) {
+        await revokeFamily(record.familyId);
+        return null;
+      }
+      const claimed = await claim(
+        keys.refreshUsed(refreshToken),
+        { familyId: record.familyId },
+        secondsLeft(record.expiresAt)
+      );
+      if (!claimed) {
+        await revokeFamily(record.familyId);
+        return null;
+      }
+      await drop(keys.refresh(refreshToken));
+      return found;
+    },
+
+    /** Revokes the family of a live client access token (logout). True when there was one. */
+    async revokeClientAccessTokenFamily(accessToken) {
+      if (typeof accessToken !== 'string' || !CLIENT_TOKEN_PATTERN.test(accessToken)) return false;
+      const record = await read(keys.access(accessToken));
+      if (!isLive(record) || !(await readClientFamily(record.familyId))) return false;
       await revokeFamily(record.familyId);
       return true;
     },

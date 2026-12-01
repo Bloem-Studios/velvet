@@ -15,6 +15,7 @@ import { createPosterUrl, registerPosterRoute } from './posters.js';
 import { registerSessionRoutes } from './sessions.js';
 import { SiloTokenStoreError, createSiloTokenStore } from './tokenStore.js';
 import { registerCatalogRoutes } from './catalog.js';
+import { createActivatePages } from './activate.js';
 import { registerClientAuthRoutes } from './clientAuth.js';
 import { createIdMap } from './ids.js';
 import { registerPlaybackRoutes } from './playback.js';
@@ -31,6 +32,9 @@ import { CoreRequestError, createUserCoreClient } from './userCore.js';
 //   (sessions.js, history.js, core.js).
 // - /api/bloem/silo/*: the façade's Authentik callback and the signed, unauthenticated poster
 //   links on session cards (posters.js).
+// - GET /health (Silo Android's reachability check; Velvet serves nothing there) and the Silo
+//   client apps' sign-in (clientAuth.js). `router.activatePages` is the device-code approval page
+//   (/activate, activate.js), which server.js mounts after the browser session middleware.
 // Without BLOEM_SILO_TOKEN_KEY, BLOEM_SILO_POSTER_KEY (both 32 bytes, base64) and
 // BLOEM_SILO_SERVER_ID (a UUID), or without OIDC and PUBLIC_URL, the façade is off: /api/v2/* and
 // /api/bloem/silo/* answer 404 and /api/v1/health stays Velvet's.
@@ -198,6 +202,8 @@ export function createSiloFacadeRouter({
   userCore = createUserCoreClient(),
   deviceCredentials,
   libraries = { movieLibraryIds: [], vrLibraryIds: [] },
+  // The browser session's OIDC access-token renewal (server.js), for the /activate page's Core call.
+  refreshSessionAccessToken,
   now,
 }) {
   const router = Router();
@@ -225,6 +231,7 @@ export function createSiloFacadeRouter({
       // Logging never changes an answer.
     }
     router.use(['/api/v2', '/api/bloem/silo'], rateLimiter, notFound);
+    router.activatePages = passThrough;
     return router;
   }
 
@@ -247,47 +254,7 @@ export function createSiloFacadeRouter({
     res.json({ server_id: serverId, server_name: SERVER_NAME });
   });
 
-  registerAuthRoutes(router, {
-    tokens,
-    oidc,
-    discover: createCachedDiscovery(oidc),
-    logger,
-    rateLimiter,
-    publicUrl,
-    serverId,
-    coreBaseUrl,
-    fetchImpl,
-    scope,
-  });
-
-  // getAdminServerStatus: the apps' administrator probe. Velvet has no restart state.
-  router.get('/api/v2/admin/server/status', rateLimiter, requireSiloAdmin, (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    res.json({
-      started_at: startedAtText,
-      restart_required: false,
-      restart_requested: false,
-      version,
-    });
-  });
-
   const clock = now ?? Date.now;
-  registerSessionRoutes(router, {
-    core,
-    requireSiloAdmin,
-    rateLimiter,
-    posterUrl: createPosterUrl({ posterKey: env.BLOEM_SILO_POSTER_KEY, now: clock }),
-    now: clock,
-  });
-  registerHistoryRoutes(router, { core, requireSiloAdmin, rateLimiter, now: clock });
-  registerPosterRoute(router, {
-    core,
-    rateLimiter,
-    posterKey: env.BLOEM_SILO_POSTER_KEY,
-    now: clock,
-    logger,
-  });
-
   const ids = createIdMap({ store });
   const clientDeps = {
     tokens,
@@ -306,7 +273,63 @@ export function createSiloFacadeRouter({
     sessionCookieName,
     now: clock,
   };
+  // Before the admin sign-in: the client routes answer /api/v2/auth/refresh and /logout for client
+  // tokens and pass every other token on to authRoutes.js.
   const requireSiloUser = registerClientAuthRoutes(router, clientDeps);
+  // The device-code approval page, which needs the browser session: server.js mounts it later.
+  router.activatePages = createActivatePages({
+    store,
+    tokenKey: env.BLOEM_SILO_TOKEN_KEY,
+    coreBaseUrl,
+    ...(fetchImpl ? { fetchImpl } : {}),
+    rateLimiter,
+    logger,
+    now: clock,
+    refreshSessionAccessToken,
+    deviceCredentials,
+  });
+
+  registerAuthRoutes(router, {
+    tokens,
+    oidc,
+    discover: createCachedDiscovery(oidc),
+    logger,
+    rateLimiter,
+    publicUrl,
+    serverId,
+    coreBaseUrl,
+    fetchImpl,
+    scope,
+    passwordLogin: deviceCredentials?.isAvailable?.() === true,
+  });
+
+  // getAdminServerStatus: the apps' administrator probe. Velvet has no restart state.
+  router.get('/api/v2/admin/server/status', rateLimiter, requireSiloAdmin, (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      started_at: startedAtText,
+      restart_required: false,
+      restart_requested: false,
+      version,
+    });
+  });
+
+  registerSessionRoutes(router, {
+    core,
+    requireSiloAdmin,
+    rateLimiter,
+    posterUrl: createPosterUrl({ posterKey: env.BLOEM_SILO_POSTER_KEY, now: clock }),
+    now: clock,
+  });
+  registerHistoryRoutes(router, { core, requireSiloAdmin, rateLimiter, now: clock });
+  registerPosterRoute(router, {
+    core,
+    rateLimiter,
+    posterKey: env.BLOEM_SILO_POSTER_KEY,
+    now: clock,
+    logger,
+  });
+
   registerCatalogRoutes(router, { ...clientDeps, requireSiloUser });
   registerPlaybackRoutes(router, { ...clientDeps, requireSiloUser });
 

@@ -67,8 +67,8 @@ const MAX_CODE_LENGTH = 128;
 const MAX_VERIFIER_LENGTH = 128;
 const MAX_REFRESH_TOKEN_LENGTH = 4096;
 
+// `password_login` is set per router: true when Velvet app passwords can be checked (clientAuth.js).
 const PROVIDERS = Object.freeze({
-  password_login: false,
   items: [
     {
       id: '1',
@@ -199,6 +199,7 @@ export function registerAuthRoutes(
     coreBaseUrl,
     fetchImpl,
     scope,
+    passwordLogin = false,
   }
 ) {
   const publicBase = publicUrl.replace(/\/+$/, '');
@@ -260,7 +261,7 @@ export function registerAuthRoutes(
 
   router.get('/api/v2/auth/providers', rateLimiter, (req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.json(PROVIDERS);
+    res.json({ password_login: passwordLogin === true, ...PROVIDERS });
   });
 
   router.get(NATIVE_START_PATH, rateLimiter, async (req, res) => {
