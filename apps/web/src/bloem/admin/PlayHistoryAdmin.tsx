@@ -23,6 +23,7 @@ import {
 } from './activityFormat';
 import PersonPanel from './PersonPanel';
 import { openPersonPanel } from './personPanelStore';
+import { ContinuousScroll } from '../scroll/ContinuousScroll';
 
 const TITLE_DEBOUNCE_MS = 300;
 const COLUMN_COUNT = 10;
@@ -352,6 +353,7 @@ const PlayHistoryAdmin: React.FC = () => {
                 {history.isFetchingNextPage ? t`Loading…` : t`Load more`}
               </button>
             )}
+            <ContinuousScroll pager={history} />
           </>
         )}
       </div>

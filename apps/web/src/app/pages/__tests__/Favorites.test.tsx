@@ -329,8 +329,8 @@ describe('Favorites history tab', () => {
       expect(cards.at(-1)).toHaveTextContent('Current scene visible-0');
     }
     expect(historyTab).toHaveAccessibleName(`History ${visibleCount}`);
-    expect(screen.getByText(/Page 1 of 1/)).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Next →' })).not.toBeInTheDocument();
+    expect(screen.getByText(`Showing ${visibleCount} of ${visibleCount}`)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     expect(screen.queryByText('Unavailable')).not.toBeInTheDocument();
     expect(container.querySelector('time')).toBeNull();
   });
@@ -435,7 +435,8 @@ describe('Favorites performer grid sizing', () => {
     }
   });
 
-  it('scrolls the app scroll surface back to the top when paging', async () => {
+  // Bloem: continuous scroll appends the next page below the first and keeps the scroll position.
+  it('appends the next page without scrolling back to the top', async () => {
     favorites(Array.from({ length: 30 }, (_, index) => performer(index)));
     settings('large');
     const scrollSurface = document.createElement('main');
@@ -451,8 +452,11 @@ describe('Favorites performer grid sizing', () => {
       </QueryClientProvider>
     );
     fireEvent.click(await screen.findByRole('link', { name: /Performers/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Showing 16 of 30')).toBeVisible();
+    fireEvent.click(await screen.findByRole('button', { name: 'Load more' }));
 
-    expect(scrollSurface.scrollTop).toBe(0);
+    expect(await screen.findByText('Showing 30 of 30')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(scrollSurface.scrollTop).toBe(900);
   });
 });

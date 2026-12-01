@@ -52,6 +52,7 @@ import { useSettings } from '../context/SettingsProvider';
 import { canonicalVideoFilter } from '../../utils/canonicalVideoFilter';
 import { librariesQueryOptions, resolveLibraryId } from '../../platform/velvet/librarySelection';
 import { useSceneNoun } from '../../bloem/movieNoun';
+import { ContinuousScroll } from '../../bloem/scroll/ContinuousScroll';
 
 interface CanonicalEntityDetailProps {
   kind: Extract<CatalogEntityKind, 'performer' | 'studio'>;
@@ -1109,6 +1110,7 @@ const CanonicalEntityDetail: React.FC<CanonicalEntityDetailProps> = ({ kind }) =
               {galleriesQuery.isFetchingNextPage ? t`Loading…` : t`Load more galleries`}
             </button>
           )}
+          <ContinuousScroll pager={galleriesQuery} />
           {galleriesQuery.isFetchNextPageError && (
             <p
               role="alert"

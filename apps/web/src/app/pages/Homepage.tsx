@@ -29,6 +29,8 @@ import {
 } from '../../utils/homepageViewState';
 import { useAppReadyWhen } from '../../platform/performance/useJourney';
 import { t } from '@lingui/core/macro';
+import { useAppScrollSurface } from '../context/AppScrollSurfaceContext';
+import { CONTINUOUS_SCROLL_MARGIN } from '../../bloem/scroll/ContinuousScroll';
 
 const FEED_PAGE_SIZE = HOMEPAGE_FEED_PAGE_SIZE;
 const HomepageContinueWatchingSection = React.lazy(
@@ -175,7 +177,11 @@ const Homepage: React.FC = () => {
   }, [hasMoreClientFeed, feedState]);
 
   // Page-next intent waits for the active result; it never extends an obsolete feed.
+  // Bloem: observe against the app's scroll surface so the next part of the feed loads early.
+  const scrollSurface = useAppScrollSurface();
   const { sentinelRef } = useInfiniteScroll({
+    root: scrollSurface,
+    rootMargin: CONTINUOUS_SCROLL_MARGIN,
     loading: false,
     hasMore: hasMoreFeed && !feedState.isLoading,
     onLoadMore: handleLoadMore,

@@ -17,6 +17,7 @@ import {
 } from '../../platform/velvet/librarySelection';
 import MoviePosterCard from './MoviePosterCard';
 import { movieViewerFilters, type MovieViewerFilters } from './movieViewerFilters';
+import { ContinuousScroll } from '../scroll/ContinuousScroll';
 
 // Bloem: the Movies page, a poster grid over the library's scene list (a movie is a scene in a
 // movie library). Search, sort and paging, plus the viewer's own content filters as upstream's
@@ -231,6 +232,7 @@ const MoviesPage: React.FC = () => {
           </button>
         </div>
       )}
+      <ContinuousScroll pager={moviesQuery} />
     </div>
   );
 };

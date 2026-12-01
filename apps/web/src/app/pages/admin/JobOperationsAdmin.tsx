@@ -25,6 +25,7 @@ import {
   useOperationalJobEventFeed,
 } from '../../../platform/admin/jobsQueries';
 import { librariesQueryOptions } from '../../../platform/velvet/librarySelection';
+import { ContinuousScroll } from '../../../bloem/scroll/ContinuousScroll';
 
 // Labels are built at render time so they follow the active locale.
 const statusLabels = (): Record<OperationalJobStatus, string> => ({
@@ -332,6 +333,7 @@ const JobOperationsAdmin: React.FC = () => {
                   {jobs.isFetchingNextPage ? t`Loading…` : t`Load more`}
                 </button>
               )}
+              <ContinuousScroll pager={jobs} />
             </>
           ) : (
             <p className="p-4 text-sm leading-6 text-pearl-500">

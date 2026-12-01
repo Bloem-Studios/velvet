@@ -27,6 +27,7 @@ import {
   parseCatalogSearchRouteSearch,
   useCatalogBrowseRoute,
 } from '../../modules/browse/catalogBrowseRouteState';
+import { ContinuousScroll } from '../../bloem/scroll/ContinuousScroll';
 
 const publicKinds: DiscoveryKind[] = [
   'scene',
@@ -466,6 +467,7 @@ const Search: React.FC = () => {
           </button>
         </div>
       )}
+      <ContinuousScroll pager={results} />
     </main>
   );
 };

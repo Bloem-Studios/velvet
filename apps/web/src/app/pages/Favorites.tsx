@@ -1,9 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { clearCurrentAccountFavorites } from '../../utils/favorites';
-import { useReducedMotion } from '../../platform/velvet/webMotionPolicy';
 import { useSettings } from '../context/SettingsProvider';
 import { useSessionAuth } from '../context/SessionAuthProvider';
-import { useAppScrollSurface } from '../context/AppScrollSurfaceContext';
 import { useSessionHistory } from '../../hooks/useSessionHistory';
 import { useFavorites } from '../../hooks/useFavorites';
 import { onlyInLibrary, useCurrentLibraryScope } from '../../bloem/libraryScope';
@@ -19,8 +17,6 @@ import {
   UserIcon,
   BuildingOfficeIcon,
   TagIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
 } from '@heroicons/react/24/outline';
 import { Link, useLocation } from '@tanstack/react-router';
 
@@ -38,6 +34,7 @@ import {
   filterScenesByExcludedEntities,
 } from '../../platform/settings/entityExclusions';
 import { filterContent, filterVRContent } from '../../utils/contentCategory';
+import { ContinuousScroll } from '../../bloem/scroll/ContinuousScroll';
 
 // Load each tab's rows when the viewer opens it.
 const ClipsSection = React.lazy(() => import('../../components/ClipsSection'));
@@ -161,8 +158,6 @@ const Favorites: React.FC = () => {
   // Bloem: favorite scenes of the current library only (Favorites are account-wide in Core).
   const libraryScope = useCurrentLibraryScope({ enabled: favorites.scenes.length > 0 });
   const sceneNoun = useSceneNoun(); // Bloem: "Movies" in a movie library
-  const scrollSurface = useAppScrollSurface();
-  const reducedMotion = useReducedMotion();
   const { summaries, loading: historyLoading } = useHistorySceneSummaries(history);
   const historyItems = useMemo(() => {
     if (historyLoading) return [];
@@ -298,10 +293,11 @@ const Favorites: React.FC = () => {
     activeTab === 'history' ? Math.min(requestedPage, Math.max(1, totalPages)) : requestedPage;
 
   // Pagination navigation
-  const goToPage = (page: number) => {
-    setPagination({ tab: activeTab, page });
-    // The app shell scrolls inside its main element, not the window.
-    (scrollSurface ?? window).scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  // Bloem: the next page is appended as the list's end nears (no scroll back to the top).
+  const favoritesPager = {
+    hasNextPage: currentPage < totalPages,
+    isFetchingNextPage: false,
+    fetchNextPage: async () => setPagination({ tab: activeTab, page: currentPage + 1 }),
   };
 
   const handleClearAll = async () => {
@@ -510,7 +506,7 @@ const Favorites: React.FC = () => {
               <div className="mb-6 flex items-center justify-between text-sm text-pearl-400">
                 <span className="text-pearl-400">{t`Viewing: ${activeTab === 'scenes' ? sceneNoun.Other : tabLabel(activeTab)}`}</span>
                 <span className="text-xs text-pearl-500">
-                  {t`Page`} {currentPage} {t`of`} {Math.max(1, totalPages)}
+                  {t`Showing ${Math.min(tabItems?.length ?? 0, currentPage * itemsPerPage)} of ${tabItems?.length ?? 0}`}
                 </span>
               </div>
             )}
@@ -641,10 +637,7 @@ const Favorites: React.FC = () => {
             {/* Individual Tabs with Pagination */}
             {activeTab !== 'all' &&
               (() => {
-                const currentItems = tabItems?.slice(
-                  (currentPage - 1) * itemsPerPage,
-                  currentPage * itemsPerPage
-                );
+                const currentItems = tabItems?.slice(0, currentPage * itemsPerPage);
 
                 if (!currentItems || currentItems.length === 0) {
                   const empty =
@@ -775,44 +768,19 @@ const Favorites: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Pagination Controls */}
-                    {totalPages > 1 && (
+                    {/* Bloem: continuous scroll instead of numbered pages; the list grows a page at a time. */}
+                    {favoritesPager.hasNextPage && (
                       <div className="mt-8 flex justify-center">
-                        <div className="flex items-center gap-2 rounded-lg border border-noir-700 bg-noir-850 p-1.5">
-                          <button
-                            onClick={() => goToPage(currentPage - 1)}
-                            disabled={currentPage === 1}
-                            className="flex min-h-[36px] items-center gap-2 rounded-md bg-noir-800 px-3 py-2 text-sm font-medium text-pearl-100 transition-colors duration-150 hover:bg-noir-700 disabled:cursor-not-allowed disabled:bg-noir-800/50 disabled:text-pearl-600"
-                          >
-                            <ChevronLeftIcon
-                              className="h-4 w-4 rtl:-scale-x-100"
-                              aria-hidden="true"
-                            />
-                            {t`Previous`}
-                          </button>
-
-                          <div className="px-3 py-1.5 text-sm text-pearl-100">
-                            <span className="font-medium">
-                              {t`Page`} {currentPage}
-                            </span>
-                            <span className="mx-1 text-pearl-500">{t`of`}</span>
-                            <span className="font-medium">{totalPages}</span>
-                          </div>
-
-                          <button
-                            onClick={() => goToPage(currentPage + 1)}
-                            disabled={currentPage >= totalPages}
-                            className="flex min-h-[36px] items-center gap-2 rounded-md bg-noir-800 px-3 py-2 text-sm font-medium text-pearl-100 transition-colors duration-150 hover:bg-noir-700 disabled:cursor-not-allowed disabled:bg-noir-800/50 disabled:text-pearl-600"
-                          >
-                            {t`Next`}
-                            <ChevronRightIcon
-                              className="h-4 w-4 rtl:-scale-x-100"
-                              aria-hidden="true"
-                            />
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void favoritesPager.fetchNextPage()}
+                          className="min-h-[44px] rounded-md border border-noir-600 px-5 text-sm text-pearl-200 hover:bg-noir-800"
+                        >
+                          {t`Load more`}
+                        </button>
                       </div>
                     )}
+                    <ContinuousScroll pager={favoritesPager} />
                   </div>
                 );
               })()}

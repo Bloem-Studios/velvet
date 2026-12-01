@@ -27,6 +27,7 @@ import {
   type ProblemReportSnapshotSection,
 } from '../../../platform/admin/problemReportsApi';
 import AdminErrorNotice from './AdminErrorNotice';
+import { ContinuousScroll } from '../../../bloem/scroll/ContinuousScroll';
 
 const SECTIONS: ProblemReportSnapshotSection[] = ['server', 'jobs', 'serverErrors', 'sessions'];
 
@@ -722,6 +723,7 @@ const ProblemReportsAdmin: React.FC = () => {
                 {pages.isFetchingNextPage ? t`Loading…` : t`Load more`}
               </button>
             ) : null}
+            <ContinuousScroll pager={pages} />
             {selected ? (
               <ReportDetail
                 key={`${account.epoch}:${account.subject}:${selected}`}

@@ -26,6 +26,7 @@ import {
   catalogImagesSource,
   useCatalogCollection,
 } from '../../modules/browse/catalogCollection';
+import { ContinuousScroll } from '../../bloem/scroll/ContinuousScroll';
 
 const Images: React.FC = () => {
   const route = useCatalogBrowseRoute(parseImagesRouteSearch);
@@ -401,6 +402,7 @@ const Images: React.FC = () => {
           </button>
         </div>
       )}
+      <ContinuousScroll pager={imagesQuery} />
     </div>
   );
 };

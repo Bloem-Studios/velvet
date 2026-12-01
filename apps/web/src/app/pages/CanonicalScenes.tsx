@@ -42,6 +42,7 @@ import {
   useResolvedLibraryId,
 } from '../../platform/velvet/librarySelection';
 import { useVrSceneFilter, useVrSceneTitle } from '../../bloem/vr/vrSceneFilter';
+import { ContinuousScroll } from '../../bloem/scroll/ContinuousScroll';
 
 // Search params owned by the filter form; everything else in the URL is kept on submit.
 const FORM_SEARCH_KEYS = [
@@ -893,6 +894,7 @@ const CanonicalScenes: React.FC = () => {
           </button>
         </div>
       )}
+      <ContinuousScroll pager={scenesQuery} onAutoLoad={() => startJourney('browse_page')} />
     </div>
   );
 };

@@ -19,6 +19,7 @@ import {
   reviewDedupeCandidateMutation,
 } from '../../../platform/admin/dedupeQueries';
 import { librariesQueryOptions } from '../../../platform/velvet/librarySelection';
+import { ContinuousScroll } from '../../../bloem/scroll/ContinuousScroll';
 
 const LABELS: Record<DedupeRelationship, string> = {
   exact_bytes: 'Exact bytes',
@@ -199,6 +200,7 @@ const DedupeReviewAdmin: React.FC = () => {
                   {candidates.isFetchingNextPage ? 'Loading…' : 'Load more'}
                 </button>
               )}
+              <ContinuousScroll pager={candidates} />
             </>
           ) : (
             <p className="p-4 text-sm text-pearl-500">No candidates in this review state.</p>

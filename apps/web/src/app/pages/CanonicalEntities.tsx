@@ -45,6 +45,7 @@ import {
   parseEntityDirectoryRouteSearch,
   useCatalogBrowseRoute,
 } from '../../modules/browse/catalogBrowseRouteState';
+import { CONTINUOUS_SCROLL_MARGIN } from '../../bloem/scroll/ContinuousScroll';
 
 /** Where a letter's header counts as reached: just under the sticky page header. */
 const LETTER_LINE_PX = 160;
@@ -361,7 +362,12 @@ const CanonicalEntities: React.FC<CanonicalEntitiesProps> = ({ kind, featured = 
   const loadMore = useCallback(async () => {
     await pagesQuery.fetchNextPage();
   }, [pagesQuery]);
+  // Bloem: observe against the app's scroll surface with continuous scroll's margin, so the next page
+  // loads before the end of the list is on screen.
+  const scrollSurface = useAppScrollSurface();
   const { sentinelRef, isAutoLoading } = useInfiniteScroll({
+    root: scrollSurface,
+    rootMargin: CONTINUOUS_SCROLL_MARGIN,
     loading: pagesQuery.isFetchingNextPage,
     // No more pages are asked for while a page failed or the walk restarts, so a dead cursor is
     // not requested again and again.
@@ -371,7 +377,6 @@ const CanonicalEntities: React.FC<CanonicalEntitiesProps> = ({ kind, featured = 
   });
   // The current letter follows the scroll: the last letter header above the line under the
   // page header, else the first loaded entry's.
-  const scrollSurface = useAppScrollSurface();
   const [scrolledLetter, setScrolledLetter] = useState('');
   useEffect(() => {
     const surface: HTMLElement | Window = scrollSurface ?? window;

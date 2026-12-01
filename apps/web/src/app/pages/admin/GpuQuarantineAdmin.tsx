@@ -17,6 +17,7 @@ import {
   quarantineSourceLabel,
 } from '../../../platform/admin/hardwareStallCopy';
 import type { GpuQuarantineDecision, GpuQuarantineEntry } from '../../../platform/velvet/generated';
+import { ContinuousScroll } from '../../../bloem/scroll/ContinuousScroll';
 
 const headClass = 'px-3 py-2 text-start font-medium text-pearl-400';
 const cellClass = 'px-3 py-2 align-top text-pearl-200';
@@ -361,6 +362,7 @@ const GpuQuarantineAdmin: React.FC = () => {
                 {t`Load more`}
               </button>
             ) : null}
+            <ContinuousScroll pager={list} />
           </div>
         </>
       ) : null}

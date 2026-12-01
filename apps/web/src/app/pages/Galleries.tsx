@@ -30,6 +30,7 @@ import {
   catalogGalleryQuery,
   useCatalogCollection,
 } from '../../modules/browse/catalogCollection';
+import { ContinuousScroll } from '../../bloem/scroll/ContinuousScroll';
 
 const Galleries: React.FC = () => {
   const route = useCatalogBrowseRoute(parseGalleriesRouteSearch);
@@ -502,6 +503,7 @@ const Galleries: React.FC = () => {
             </button>
           </div>
         )}
+        <ContinuousScroll pager={galleriesQuery} />
       </div>
       {selectedGalleryId && (
         <section className="mt-2" aria-labelledby="gallery-detail-title">

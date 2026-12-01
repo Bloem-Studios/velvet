@@ -12,6 +12,7 @@ import { queryKeys } from '../../../platform/query/keys';
 import ReviewItem from './performerReview/ReviewItem';
 import { reasonLabel, reviewReasons as reasons } from './performerReview/reviewLabels';
 import { isShortcutSuppressed, prefersReducedMotion } from './performerReview/reviewKeys';
+import { ContinuousScroll } from '../../../bloem/scroll/ContinuousScroll';
 
 const control =
   'min-h-[44px] rounded-md border border-noir-600 bg-noir-900 px-3 text-sm text-pearl-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-400 disabled:opacity-50';
@@ -409,6 +410,7 @@ const PerformerReviewQueue: React.FC<{ libraryId: string }> = ({ libraryId }) =>
                 {proposals.isFetchingNextPage ? t`Loading…` : t`Show more`}
               </button>
             ) : null}
+            <ContinuousScroll pager={proposals} />
           </nav>
         </div>
       ) : null}
