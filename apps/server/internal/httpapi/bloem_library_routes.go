@@ -5,12 +5,19 @@ package httpapi
 // files that a scan marked missing (after its source moved, e.g. the Softcore/Hardcore split, plan
 // docs/superpowers/plans/2026-12-01-bloem-softcore-hardcore-split.md), with upstream's metadata-only
 // removal per file: never the files themselves. Joins the route table through bloemRoutes.
+//
+// A dry run answers the counts, the latest scan and every reason an apply would be refused now
+// (storage.BloemPurgeCheck). An apply is refused (409, the first reason's code) while any reason stands, and
+// unless expectScenesToDelete equals the scenes the dry run counts at that moment.
 
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"sync/atomic"
+	"time"
 
 	"github.com/Velvet-Project/velvet-server/internal/storage"
 )
@@ -20,9 +27,30 @@ const (
 	bloemPurgeMaxLimit     = 100000
 )
 
+// bloemPurgeBlockCodes are the API error codes of storage's purge blocks (409 on an apply, blockedBy in a dry
+// run); written out here so the problem-report code list (TestAPIErrorCodesAreTheServersOwn) holds them.
+var bloemPurgeBlockCodes = map[string]string{
+	storage.BloemPurgeScanActive:        "scan_active",
+	storage.BloemPurgePathScanActive:    "purge_path_scan_active",
+	storage.BloemPurgeNoCompletedScan:   "purge_scan_not_completed",
+	storage.BloemPurgeScanFailedFiles:   "purge_scan_failed_files",
+	storage.BloemPurgeScanBeforeSource:  "purge_scan_predates_source",
+	storage.BloemPurgeResumableScan:     "purge_resumable_scan",
+	storage.BloemPurgeFilesNotInCatalog: "purge_files_not_in_catalog",
+	storage.BloemPurgeSourceUnreadable:  "purge_source_unreadable",
+}
+
+// bloemPurgeBlockCode is the API error code of a purge block; an unknown one is "purge_blocked".
+func bloemPurgeBlockCode(code string) string {
+	if apiCode, ok := bloemPurgeBlockCodes[code]; ok {
+		return apiCode
+	}
+	return "purge_blocked"
+}
+
 // BloemLibraryMaintenance is what the purge needs from storage (*storage.Database).
 type BloemLibraryMaintenance interface {
-	BloemLibraryScanActive(context.Context, string) (bool, error)
+	BloemPurgeCheck(context.Context, string) (storage.BloemPurgeCheck, error)
 	BloemPreviewMissingFiles(context.Context, string) (storage.BloemMissingFiles, error)
 	BloemLibrarySceneCount(context.Context, string) (int, error)
 	BloemPurgeMissingFiles(context.Context, string, int) (int, error)
@@ -49,18 +77,38 @@ func currentBloemLibraryMaintenance() BloemLibraryMaintenance {
 }
 
 type bloemPurgeRequestJSON struct {
-	DryRun *bool `json:"dryRun"`
-	Limit  *int  `json:"limit"`
+	DryRun               *bool `json:"dryRun"`
+	Limit                *int  `json:"limit"`
+	ExpectScenesToDelete *int  `json:"expectScenesToDelete"`
+}
+
+type bloemPurgeLastScanJSON struct {
+	ID            string     `json:"id"`
+	Status        string     `json:"status"`
+	Phase         string     `json:"phase"`
+	ObservedFiles int64      `json:"observedFiles"`
+	MissingFiles  int64      `json:"missingFiles"`
+	FailedFiles   int64      `json:"failedFiles"`
+	CreatedAt     time.Time  `json:"createdAt"`
+	CompletedAt   *time.Time `json:"completedAt"`
+}
+
+type bloemPurgeBlockJSON struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
 }
 
 type bloemPurgeResponseJSON struct {
-	LibraryID        string `json:"libraryId"`
-	DryRun           bool   `json:"dryRun"`
-	MissingLocations int    `json:"missingLocations"`
-	ScenesToDelete   int    `json:"scenesToDelete"`
-	RemovedLocations int    `json:"removedLocations"`
-	ScenesBefore     int    `json:"scenesBefore"`
-	ScenesAfter      int    `json:"scenesAfter"`
+	LibraryID         string                  `json:"libraryId"`
+	DryRun            bool                    `json:"dryRun"`
+	MissingLocations  int                     `json:"missingLocations"`
+	ScenesToDelete    int                     `json:"scenesToDelete"`
+	RemovedLocations  int                     `json:"removedLocations"`
+	ScenesBefore      int                     `json:"scenesBefore"`
+	ScenesAfter       int                     `json:"scenesAfter"`
+	LastScan          *bloemPurgeLastScanJSON `json:"lastScan"`
+	FilesNotInCatalog int                     `json:"filesNotInCatalog"`
+	BlockedBy         []bloemPurgeBlockJSON   `json:"blockedBy"`
 }
 
 func (handler *Handler) bloemPurgeMissing(response http.ResponseWriter, request *http.Request) {
@@ -74,11 +122,12 @@ func (handler *Handler) bloemPurgeMissing(response http.ResponseWriter, request 
 			"Library maintenance is not available on this server.")
 		return
 	}
-	// dryRun is required, so a bare POST never deletes anything.
+	// dryRun is required, so a bare POST never deletes anything; an apply names the scenes it expects to delete.
 	var body bloemPurgeRequestJSON
 	if err := decodeJSONBody(response, request, &body); err != nil || body.DryRun == nil {
 		writeAPIError(response, request, http.StatusBadRequest, "invalid_request",
-			"The body must be one object with dryRun (boolean) and an optional limit (1-100000).")
+			"The body must be one object with dryRun (boolean), an optional limit (1-100000) and, when dryRun is "+
+				"false, expectScenesToDelete.")
 		return
 	}
 	limit := bloemPurgeDefaultLimit
@@ -89,47 +138,95 @@ func (handler *Handler) bloemPurgeMissing(response http.ResponseWriter, request 
 		}
 		limit = *body.Limit
 	}
+	if !*body.DryRun && (body.ExpectScenesToDelete == nil || *body.ExpectScenesToDelete < 0) {
+		writeAPIError(response, request, http.StatusBadRequest, "invalid_request",
+			"expectScenesToDelete (the dry run's scenesToDelete) is required when dryRun is false.")
+		return
+	}
 	libraryID := request.PathValue("libraryId")
 	ctx := request.Context()
-	active, err := store.BloemLibraryScanActive(ctx, libraryID)
+	check, err := store.BloemPurgeCheck(ctx, libraryID)
 	if errors.Is(err, storage.ErrBloemLibraryNotFound) {
 		writeAPIError(response, request, http.StatusNotFound, "library_not_found", "The library was not found.")
 		return
 	}
 	if err != nil {
-		bloemInternalError(response, request, "purge: scan state", err)
-		return
-	}
-	if active {
-		writeAPIError(response, request, http.StatusConflict, "scan_active",
-			"The library has a queued or running scan; purge once it has finished.")
+		bloemPurgeError(response, request, "check", err)
 		return
 	}
 	preview, err := store.BloemPreviewMissingFiles(ctx, libraryID)
 	if err != nil {
-		bloemInternalError(response, request, "purge: preview", err)
+		bloemPurgeError(response, request, "preview", err)
 		return
 	}
 	before, err := store.BloemLibrarySceneCount(ctx, libraryID)
 	if err != nil {
-		bloemInternalError(response, request, "purge: scene count", err)
+		bloemPurgeError(response, request, "scene count", err)
 		return
 	}
 	result := bloemPurgeResponseJSON{LibraryID: libraryID, DryRun: *body.DryRun,
-		MissingLocations: preview.Locations, ScenesToDelete: preview.Scenes, ScenesBefore: before, ScenesAfter: before}
-	if !*body.DryRun {
-		removed, purgeErr := store.BloemPurgeMissingFiles(ctx, libraryID, limit)
-		result.RemovedLocations = removed
-		after, countErr := store.BloemLibrarySceneCount(context.WithoutCancel(ctx), libraryID)
-		if purgeErr != nil {
-			bloemInternalError(response, request, "purge: remove", purgeErr)
-			return
-		}
-		if countErr != nil {
-			bloemInternalError(response, request, "purge: scene count after", countErr)
-			return
-		}
-		result.ScenesAfter = after
+		MissingLocations: preview.Locations, ScenesToDelete: preview.Scenes, ScenesBefore: before, ScenesAfter: before,
+		FilesNotInCatalog: check.FilesNotInCatalog, BlockedBy: []bloemPurgeBlockJSON{}}
+	if scan := check.LastScan; scan != nil {
+		result.LastScan = &bloemPurgeLastScanJSON{ID: scan.ID, Status: scan.Status, Phase: scan.Phase,
+			ObservedFiles: scan.ObservedFiles, MissingFiles: scan.MissingFiles, FailedFiles: scan.FailedFiles,
+			CreatedAt: scan.CreatedAt, CompletedAt: scan.CompletedAt}
 	}
+	for _, block := range check.Blocks {
+		result.BlockedBy = append(result.BlockedBy, bloemPurgeBlockJSON{Code: bloemPurgeBlockCode(block.Code),
+			Message: block.Message})
+	}
+	if *body.DryRun {
+		writeJSON(response, http.StatusOK, result)
+		return
+	}
+	if len(check.Blocks) > 0 {
+		message := check.Blocks[0].Message
+		if len(check.Blocks) > 1 {
+			message += fmt.Sprintf(" (%d more reason(s); see a dry run.)", len(check.Blocks)-1)
+		}
+		writeAPIError(response, request, http.StatusConflict, bloemPurgeBlockCode(check.Blocks[0].Code), message)
+		return
+	}
+	if *body.ExpectScenesToDelete != preview.Scenes {
+		writeAPIError(response, request, http.StatusConflict, "purge_expectation_mismatch",
+			fmt.Sprintf("The purge would delete %d scene(s), not %d; run the dry run again.", preview.Scenes,
+				*body.ExpectScenesToDelete))
+		return
+	}
+	removed, purgeErr := store.BloemPurgeMissingFiles(ctx, libraryID, limit)
+	result.RemovedLocations = removed
+	after, countErr := store.BloemLibrarySceneCount(context.WithoutCancel(ctx), libraryID)
+	if countErr != nil {
+		after = -1
+	}
+	logArgs := []any{"library", libraryID, "removed_locations", removed, "missing_locations", preview.Locations,
+		"scenes_expected", preview.Scenes, "scenes_before", before, "scenes_after", after}
+	if purgeErr != nil {
+		slog.Warn("bloem purge of missing files stopped", append(logArgs, "error", purgeErr)...)
+		message := fmt.Sprintf("The purge stopped after removing %d of %d missing file(s); run the dry run again "+
+			"before retrying.", removed, min(limit, preview.Locations))
+		if errors.Is(purgeErr, storage.ErrBloemPurgeScanStarted) {
+			writeAPIError(response, request, http.StatusConflict, "scan_active", message+" A scan started meanwhile.")
+			return
+		}
+		writeAPIError(response, request, http.StatusInternalServerError, "purge_failed", message)
+		return
+	}
+	slog.Info("bloem purge of missing files applied", logArgs...)
+	if countErr != nil {
+		bloemPurgeError(response, request, "scene count after", countErr)
+		return
+	}
+	result.ScenesAfter = after
 	writeJSON(response, http.StatusOK, result)
+}
+
+// bloemPurgeError answers a store failure outside the removal itself.
+func bloemPurgeError(response http.ResponseWriter, request *http.Request, operation string, err error) {
+	if !errors.Is(err, context.Canceled) {
+		slog.Error("bloem purge of missing files failed", "operation", operation, "error", err)
+	}
+	writeAPIError(response, request, http.StatusInternalServerError, "internal_error",
+		"Library maintenance could not read or write the catalog.")
 }

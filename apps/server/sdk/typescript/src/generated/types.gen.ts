@@ -5577,6 +5577,10 @@ export type BloemPurgeMissingRequest = {
      * At most this many files removed (default 100000).
      */
     limit?: number;
+    /**
+     * Required when dryRun is false; the dry run's scenesToDelete. The apply is refused unless it matches.
+     */
+    expectScenesToDelete?: number;
 };
 
 export type BloemPurgeMissingResult = {
@@ -5594,8 +5598,39 @@ export type BloemPurgeMissingResult = {
      * Files removed by this call (0 on a dry run).
      */
     removedLocations: number;
+    /**
+     * The library's scenes
+     */
     scenesBefore: number;
     scenesAfter: number;
+    /**
+     * The library's latest scan, or null when it has never been scanned.
+     */
+    lastScan: BloemPurgeLastScan | null;
+    /**
+     * Videos under the library's enabled sources with no available catalog entry; -1 when a source could not be read.
+     */
+    filesNotInCatalog: number;
+    /**
+     * Every reason an apply would be refused now; empty when it may run.
+     */
+    blockedBy: Array<BloemPurgeBlock>;
+};
+
+export type BloemPurgeLastScan = {
+    id: string;
+    status: string;
+    phase: string;
+    observedFiles: number;
+    missingFiles: number;
+    failedFiles: number;
+    createdAt: string;
+    completedAt: string | null;
+};
+
+export type BloemPurgeBlock = {
+    code: string;
+    message: string;
 };
 
 /**
@@ -25373,7 +25408,8 @@ export type PurgeBloemLibraryMissingFilesErrors = {
      */
     404: ApiError;
     /**
-     * The library has a queued or running scan (`scan_active`).
+     * Refused: a reason in a dry run's `blockedBy` stands (its code), `purge_expectation_mismatch`, or a scan started during the apply (`scan_active`).
+     *
      */
     409: ApiError;
     /**

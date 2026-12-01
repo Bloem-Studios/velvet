@@ -467,6 +467,8 @@ export type {
   BloemLiveSessionList,
   BloemPlayHistoryEntry,
   BloemPlayHistoryPage,
+  BloemPurgeBlock,
+  BloemPurgeLastScan,
   BloemPurgeMissingRequest,
   BloemPurgeMissingResult,
   BrowseSourceDirectoriesData,

@@ -8640,10 +8640,20 @@ paths:
       description: >
         For administrators only. Removes, from the catalog only, every file of the library that a scan marked
         missing, with the same transaction as the metadata-only file removal (the file location is excluded; its
-        rendition, and the scene when nothing is left, are deleted). Files are never touched, so it also works on
-        read-only sources. `dryRun` is required: true only counts. `limit` (1-100000, default 100000) caps the files
-        removed in one call. 409 scan_active while the library has a queued or running scan; 404 library_not_found.
-        Audited. Answers Cache-Control: no-store. 503 service_unavailable when library maintenance is not configured.
+        rendition, and the scene when nothing is left, are deleted, with the scene's merged identities). Files are
+        never touched, so it also works on read-only sources. `dryRun` is required: true only counts, and reports
+        the latest scan and every reason (`blockedBy`) an apply would be refused now. An apply (`dryRun` false)
+        needs `expectScenesToDelete`, the dry run's `scenesToDelete`, and is refused with 409 and the first
+        reason's code while any reason stands: `scan_active` (a queued or running scan), `purge_path_scan_active`,
+        `purge_scan_not_completed` (the latest scan is not completed), `purge_scan_failed_files` (it could not
+        read some files), `purge_scan_predates_source` (it was queued before a source last changed),
+        `purge_resumable_scan` (a canceled scan the next scan would resume instead of walking),
+        `purge_files_not_in_catalog` (videos under the library's sources that are not in the catalog as
+        available), `purge_source_unreadable`; 409 `purge_expectation_mismatch` when the scenes to delete differ
+        from `expectScenesToDelete`. `limit` (1-100000, default 100000) caps the files removed in one call. A scan
+        that starts during an apply stops it (409 `scan_active`); any other failure during removal is 500
+        `purge_failed`, whose message says how many files were removed. 404 library_not_found. Audited. Answers
+        Cache-Control: no-store. 503 service_unavailable when library maintenance is not configured.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -8661,7 +8671,9 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/APIError' }
         '409':
-          description: The library has a queued or running scan (`scan_active`).
+          description: >
+            Refused: a reason in a dry run's `blockedBy` stands (its code), `purge_expectation_mismatch`, or a scan
+            started during the apply (`scan_active`).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/APIError' }
@@ -16998,17 +17010,52 @@ components:
       properties:
         dryRun: { type: boolean, description: True counts only; false removes. }
         limit: { type: integer, minimum: 1, maximum: 100000, description: 'At most this many files removed (default 100000).' }
+        expectScenesToDelete:
+          type: integer
+          minimum: 0
+          description: Required when dryRun is false; the dry run's scenesToDelete. The apply is refused unless it matches.
     BloemPurgeMissingResult:
       type: object
-      required: [libraryId, dryRun, missingLocations, scenesToDelete, removedLocations, scenesBefore, scenesAfter]
+      required: [libraryId, dryRun, missingLocations, scenesToDelete, removedLocations, scenesBefore, scenesAfter,
+        lastScan, filesNotInCatalog, blockedBy]
       properties:
         libraryId: { type: string }
         dryRun: { type: boolean }
         missingLocations: { type: integer, description: Missing files not yet removed, before this call. }
         scenesToDelete: { type: integer, description: 'Scenes with a missing file and no available file left, before this call.' }
         removedLocations: { type: integer, description: Files removed by this call (0 on a dry run). }
-        scenesBefore: { type: integer }
+        scenesBefore: { type: integer, description: The library's scenes, merged identities included. }
         scenesAfter: { type: integer }
+        lastScan:
+          oneOf:
+            - { $ref: '#/components/schemas/BloemPurgeLastScan' }
+            - { type: 'null' }
+          description: The library's latest scan, or null when it has never been scanned.
+        filesNotInCatalog:
+          type: integer
+          description: Videos under the library's enabled sources with no available catalog entry; -1 when a source could not be read.
+        blockedBy:
+          type: array
+          description: Every reason an apply would be refused now; empty when it may run.
+          items: { $ref: '#/components/schemas/BloemPurgeBlock' }
+    BloemPurgeLastScan:
+      type: object
+      required: [id, status, phase, observedFiles, missingFiles, failedFiles, createdAt, completedAt]
+      properties:
+        id: { type: string }
+        status: { type: string }
+        phase: { type: string }
+        observedFiles: { type: integer }
+        missingFiles: { type: integer }
+        failedFiles: { type: integer }
+        createdAt: { type: string, format: date-time }
+        completedAt: { type: [string, 'null'], format: date-time }
+    BloemPurgeBlock:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
     BloemActivityInsights:
       type: object
       description: >
