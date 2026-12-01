@@ -167,10 +167,24 @@ func (database *Database) BloemPurgeCheck(ctx context.Context, libraryID string)
 	if check.LastScan != nil {
 		for _, source := range sources {
 			// The scan must have been queued after the source last changed, so it walked the source as it is.
-			if !last.CreatedAt.After(source.UpdatedAt) {
-				block(BloemPurgeScanBeforeSource, "The latest scan (%s) was queued at %s, before source %q changed at %s; "+
-					"scan again.", last.ID, formatTime(last.CreatedAt), source.Name, formatTime(source.UpdatedAt))
+			if last.CreatedAt.After(source.UpdatedAt) {
+				continue
 			}
+			// Velvet writes its system-managed sources itself (performer gallery images, artwork), bumping them at
+			// any time; one the purge would remove nothing from does not make the walk stale.
+			if source.SystemManaged {
+				var missing bool
+				if err := database.sql.QueryRowContext(ctx, database.bind(`SELECT EXISTS (SELECT 1 FROM file_locations
+					WHERE source_id=? AND library_id=? AND NOT available AND NOT catalog_excluded)`), source.ID,
+					libraryID).Scan(&missing); err != nil {
+					return check, fmt.Errorf("read missing files of source: %w", err)
+				}
+				if !missing {
+					continue
+				}
+			}
+			block(BloemPurgeScanBeforeSource, "The latest scan (%s) was queued at %s, before source %q changed at %s; "+
+				"scan again.", last.ID, formatTime(last.CreatedAt), source.Name, formatTime(source.UpdatedAt))
 		}
 	}
 

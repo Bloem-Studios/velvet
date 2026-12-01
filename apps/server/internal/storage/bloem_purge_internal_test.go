@@ -278,6 +278,31 @@ func TestBloemPurgeCheckScanStates(t *testing.T) {
 	completeBloemScan(t, ctx, database, id, ScanCounters{ObservedFiles: 1})
 	requireBloemBlocks(t, ctx, database, id)
 
+	// A system-managed source Velvet wrote to after the scan (performer gallery images) does not block while
+	// the purge would remove nothing from it, and blocks once it has a missing file.
+	system, err := database.CreateLibrarySource(ctx, CreateLibrarySourceParams{LibraryID: id, Name: "Metadata images",
+		Kind: LibrarySourceKindFilesystem, Locator: t.TempDir(), Enabled: true, SystemManaged: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireBloemBlocks(t, ctx, database, id)
+	now := time.Now().UTC()
+	if err := database.CommitObservedFiles(ctx, []ObservedFile{{LibraryID: id, SourceID: system.ID,
+		RelativePath: "gallery/1.jpg", SHA256: strings.Repeat("s", 64), Size: 1, ModifiedAt: now,
+		ObservedAt: now}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.sql.ExecContext(ctx, database.bind(`UPDATE file_locations SET available=? WHERE source_id=?`),
+		false, system.ID); err != nil {
+		t.Fatal(err)
+	}
+	requireBloemBlocks(t, ctx, database, id, BloemPurgeScanBeforeSource)
+	if _, err := database.sql.ExecContext(ctx, database.bind(`UPDATE file_locations SET catalog_excluded=? WHERE source_id=?`),
+		true, system.ID); err != nil {
+		t.Fatal(err)
+	}
+	requireBloemBlocks(t, ctx, database, id)
+
 	// A queued path scan (library-change webhook).
 	job, _, err := database.CreateJob(ctx, CreateJobParams{LibraryID: id, Type: JobTypePathScan,
 		IdempotencyKey: "bloem-purge-path", MaxAttempts: 1, ProgressUnit: "files"})
