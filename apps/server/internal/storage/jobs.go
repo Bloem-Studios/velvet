@@ -619,12 +619,11 @@ func (database *Database) runnableGeneratedAssetJobs(ctx context.Context, lane G
 	}
 	// Imported portraits are small image decodes needed throughout the people
 	// directory. Keep them ahead of the library's much larger cover backlog.
-	// Materializing the narrow candidate set prevents LIMIT from choosing a
-	// scan through every old queued media job to find a handful of portraits.
-	portraits, err := database.listRunnableGeneratedAssetJobSubset(ctx, `SELECT assets.job_id
-		FROM catalog_artwork_bindings b JOIN generated_assets assets ON assets.id=b.asset_id
-		WHERE b.target_kind='performer' AND b.role='portrait' AND `+providerPortraitAssetSQL+
-		` AND assets.status IN ('pending','running') AND assets.job_id IS NOT NULL`+excludeHeavyBackgroundSQL(skipHeavy), limit)
+	// Bloem: provider scene covers come first, then those portraits, each read
+	// oldest first with LIMIT (bloemProviderArtworkFirst). Upstream materialized
+	// every pending portrait (134k on CT192) and fetched their jobs 500 at a
+	// time on every pass, so a pass took about a minute and launched a few.
+	portraits, err := database.bloemProviderArtworkFirst(ctx, lanePredicate, arguments, limit)
 	if err != nil || len(portraits) == limit {
 		return portraits, err
 	}
@@ -641,7 +640,7 @@ func (database *Database) runnableGeneratedAssetJobs(ctx context.Context, lane G
 	if err != nil {
 		return nil, err
 	}
-	thumbnails = append(portraits, thumbnails...)
+	thumbnails = bloemAppendNewJobs(portraits, thumbnails) // Bloem: covers listed first are not offered twice
 	if len(thumbnails) == limit {
 		return thumbnails, nil
 	}
