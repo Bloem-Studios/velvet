@@ -1,0 +1,134 @@
+/* Bloem: the player's "Cinema Glass" look, after Silo's app.css (player-disc-*, player-utility-btn, player-hud,
+   player-scrim). Theme-independent on purpose: the player is always white on black. */
+
+.bloem-player .bloem-disc-primary {
+  background: linear-gradient(180deg, #ffffff, #f3f3f5);
+  color: #0a0a0b;
+  box-shadow:
+    0 20px 60px -18px rgb(0 0 0 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bloem-player .bloem-disc-primary:hover {
+  transform: scale(1.04);
+}
+.bloem-player .bloem-disc-primary:active {
+  transform: scale(0.97);
+}
+/* While paused the play disc breathes: a soft halo that swells and fades. */
+.bloem-player .bloem-disc-primary[data-paused] {
+  animation: bloem-player-breathe 2.6s ease-in-out infinite;
+}
+@keyframes bloem-player-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 20px 60px -18px rgb(0 0 0 / 0.7),
+      0 0 0 0 rgb(255 255 255 / 0.22);
+  }
+  50% {
+    box-shadow:
+      0 20px 60px -18px rgb(0 0 0 / 0.7),
+      0 0 0 18px rgb(255 255 255 / 0);
+  }
+}
+
+.bloem-player .bloem-disc-glass {
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bloem-player .bloem-disc-glass:hover {
+  background: rgb(255 255 255 / 0.14);
+  border-color: rgb(255 255 255 / 0.22);
+  transform: scale(1.06);
+}
+
+/* An active utility (captions on, menu open, picture in picture) gets Silo's amber dot. */
+.bloem-player .bloem-utility[data-active]::after,
+.bloem-player .bloem-utility[aria-expanded='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 4.5px;
+  height: 4.5px;
+  margin-left: -2.25px;
+  border-radius: 9999px;
+  background: #e8b86e;
+  box-shadow: 0 0 6px rgb(232 184 110 / 0.8);
+}
+
+.bloem-player .bloem-player-hud {
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.82) 0%,
+    rgb(0 0 0 / 0.56) 55%,
+    rgb(0 0 0 / 0) 100%
+  );
+}
+.bloem-player .bloem-player-scrim {
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.55) 0%, rgb(0 0 0 / 0) 28%),
+    radial-gradient(ellipse at center, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.25) 100%);
+}
+
+/* The seek bar: 3 px, 5 px while hovered or dragged (always on touch); the thumb shows with it. */
+.bloem-player .bloem-seek-track {
+  height: 3px;
+  transition: height 150ms ease;
+}
+.bloem-player .bloem-seek:hover .bloem-seek-track,
+.bloem-player .bloem-seek[data-dragging] .bloem-seek-track,
+.bloem-player[data-compact] .bloem-seek-track {
+  height: 5px;
+}
+.bloem-player .bloem-seek-thumb {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.bloem-player .bloem-seek:hover .bloem-seek-thumb,
+.bloem-player .bloem-seek[data-dragging] .bloem-seek-thumb,
+.bloem-player[data-compact] .bloem-seek-thumb {
+  opacity: 1;
+}
+
+/* Velvet's own buttons (VR view, version picker) take the utility look. */
+.bloem-player .bloem-slot .vds-button,
+.bloem-player .bloem-slot > button {
+  display: flex;
+  height: 40px;
+  min-width: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: rgb(255 255 255 / 0.8);
+}
+.bloem-player .bloem-slot .vds-button:hover,
+.bloem-player .bloem-slot > button:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+.bloem-player .bloem-slot svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Captions rise above the controls while they show. */
+.bloem-player .bloem-captions {
+  transition: bottom 200ms ease;
+}
+[data-controls] .bloem-player .bloem-captions {
+  bottom: 96px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloem-player .bloem-disc-primary[data-paused] {
+    animation: none;
+  }
+}

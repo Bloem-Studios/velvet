@@ -105,6 +105,7 @@ const mediaErrorName = (code: number | undefined) =>
           : 'unknown';
 
 import { t } from '@lingui/core/macro';
+import { BloemVideoLayout } from '../bloem/player/BloemVideoLayout';
 
 type VidstackLoadMode = 'eager' | 'visible' | 'play' | 'custom';
 
@@ -230,12 +231,13 @@ const VIDEO_MIME_TYPE_BY_EXTENSION = {
   m4v: 'video/mp4',
 } as const;
 
+// Bloem: Silo's single-letter keys (k, m, f, p, c) beside upstream's.
 const DOCUMENT_KEY_SHORTCUTS: MediaKeyShortcuts = {
-  togglePaused: 'Space',
-  toggleMuted: 'Alt+m',
-  toggleFullscreen: 'Alt+Enter',
-  togglePictureInPicture: 'Alt+i',
-  toggleCaptions: 'Alt+c',
+  togglePaused: 'Space k',
+  toggleMuted: 'Alt+m m',
+  toggleFullscreen: 'Alt+Enter f',
+  togglePictureInPicture: 'Alt+i p',
+  toggleCaptions: 'Alt+c c',
   seekBackward: 'ArrowLeft',
   seekForward: 'ArrowRight',
   volumeUp: 'ArrowUp',
@@ -1470,48 +1472,66 @@ const VidstackVideoPlayer: React.FC<VidstackVideoPlayerProps> = ({
             </Suspense>
           </VRProjectionErrorBoundary>
         ) : null}
-        <DefaultVideoLayout
-          icons={defaultLayoutIcons}
+        {/* Bloem: Silo-style controls (bloem/player); upstream's DefaultVideoLayout is the fallback. */}
+        <BloemVideoLayout
+          title={title}
           thumbnails={seekThumbnails}
-          slots={{
-            beforePlayButton: (
-              <SeekButton
-                seconds={-10}
-                aria-label={t`Back 10 seconds`}
-                title={t`Back 10 seconds`}
-                className="vds-seek-button vds-button min-h-11 min-w-11"
-              >
-                <SeekBackward10Icon className="vds-icon" />
-              </SeekButton>
-            ),
-            afterPlayButton: (
-              <SeekButton
-                seconds={10}
-                aria-label={t`Forward 10 seconds`}
-                title={t`Forward 10 seconds`}
-                className="vds-seek-button vds-button min-h-11 min-w-11"
-              >
-                <SeekForward10Icon className="vds-icon" />
-              </SeekButton>
-            ),
-            ...(playerModeButtons ? { afterFullscreenButton: playerModeButtons } : {}),
-            ...(versionButton ? { afterSettingsMenu: versionButton } : {}),
-            settingsMenuItemsEnd: (
-              <>
-                <ABLoopMenu
-                  loopStart={abLoopStart}
-                  loopEnd={abLoopEnd}
-                  onSetLoopStart={handleSetLoopStart}
-                  onSetLoopEnd={handleSetLoopEnd}
-                  onClearLoop={handleClearLoop}
-                  onSaveClip={handleSaveLoop}
-                />
-                {playConverted ? (
-                  <PlayConvertedMenuItem onPlayConverted={playConverted} colorFix={colorFix} />
-                ) : null}
-              </>
-            ),
+          modeButtons={playerModeButtons}
+          versionButton={versionButton}
+          loop={{
+            start: abLoopStart,
+            end: abLoopEnd,
+            onSetStart: handleSetLoopStart,
+            onSetEnd: handleSetLoopEnd,
+            onClear: handleClearLoop,
+            onSave: handleSaveLoop,
           }}
+          convert={playConverted ? { onPlayConverted: playConverted, colorFix } : undefined}
+          fallback={
+            <DefaultVideoLayout
+              icons={defaultLayoutIcons}
+              thumbnails={seekThumbnails}
+              slots={{
+                beforePlayButton: (
+                  <SeekButton
+                    seconds={-10}
+                    aria-label={t`Back 10 seconds`}
+                    title={t`Back 10 seconds`}
+                    className="vds-seek-button vds-button min-h-11 min-w-11"
+                  >
+                    <SeekBackward10Icon className="vds-icon" />
+                  </SeekButton>
+                ),
+                afterPlayButton: (
+                  <SeekButton
+                    seconds={10}
+                    aria-label={t`Forward 10 seconds`}
+                    title={t`Forward 10 seconds`}
+                    className="vds-seek-button vds-button min-h-11 min-w-11"
+                  >
+                    <SeekForward10Icon className="vds-icon" />
+                  </SeekButton>
+                ),
+                ...(playerModeButtons ? { afterFullscreenButton: playerModeButtons } : {}),
+                ...(versionButton ? { afterSettingsMenu: versionButton } : {}),
+                settingsMenuItemsEnd: (
+                  <>
+                    <ABLoopMenu
+                      loopStart={abLoopStart}
+                      loopEnd={abLoopEnd}
+                      onSetLoopStart={handleSetLoopStart}
+                      onSetLoopEnd={handleSetLoopEnd}
+                      onClearLoop={handleClearLoop}
+                      onSaveClip={handleSaveLoop}
+                    />
+                    {playConverted ? (
+                      <PlayConvertedMenuItem onPlayConverted={playConverted} colorFix={colorFix} />
+                    ) : null}
+                  </>
+                ),
+              }}
+            />
+          }
         />
       </MediaPlayer>
       <style>{`

@@ -390,11 +390,12 @@ describe('VidstackVideoPlayer', () => {
         expect.objectContaining({
           keyTarget: 'document',
           keyShortcuts: {
-            togglePaused: 'Space',
-            toggleMuted: 'Alt+m',
-            toggleFullscreen: 'Alt+Enter',
-            togglePictureInPicture: 'Alt+i',
-            toggleCaptions: 'Alt+c',
+            // Bloem: Silo's single-letter keys beside upstream's.
+            togglePaused: 'Space k',
+            toggleMuted: 'Alt+m m',
+            toggleFullscreen: 'Alt+Enter f',
+            togglePictureInPicture: 'Alt+i p',
+            toggleCaptions: 'Alt+c c',
             seekBackward: 'ArrowLeft',
             seekForward: 'ArrowRight',
             volumeUp: 'ArrowUp',

@@ -115,18 +115,19 @@ it('seeks the same media timeline from visible backward and forward buttons', as
     fireEvent.canPlay(video);
     fireEvent.timeUpdate(video);
   });
-  const forward = await screen.findByRole('button', { name: 'Forward 10 seconds' });
+  // Bloem: Silo's skip discs move 30 s forward and 10 s back.
+  const forward = await screen.findByRole('button', { name: 'Forward 30 seconds' });
   fireEvent.pointerUp(forward, { button: 0 });
-  await waitFor(() => expect(video.currentTime).toBe(30));
+  await waitFor(() => expect(video.currentTime).toBe(50));
   fireEvent.timeUpdate(video);
   fireEvent.seeked(video);
   fireEvent.pointerUp(screen.getByRole('button', { name: 'Back 10 seconds' }), { button: 0 });
-  await waitFor(() => expect(video.currentTime).toBe(20));
+  await waitFor(() => expect(video.currentTime).toBe(40));
   fireEvent.timeUpdate(video);
   fireEvent.seeked(video);
   fireEvent.keyDown(document, { key: 'ArrowRight', code: 'ArrowRight' });
   fireEvent.keyUp(document, { key: 'ArrowRight', code: 'ArrowRight' });
-  await waitFor(() => expect(video.currentTime).toBe(30));
+  await waitFor(() => expect(video.currentTime).toBe(50));
 });
 
 it('drops a slider placement frame that is still pending when the player unmounts', async () => {
