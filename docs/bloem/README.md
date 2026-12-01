@@ -200,6 +200,15 @@ Velvet as a server. Upstream surface it depends on:
 - A dry run and an apply count with the same SQL; an apply must name the dry run's `scenesToDelete`. Purged rows come
   back only from a `pg_dump` (take `backup.sh` right before applying).
 
+## What the movie combine relies on in upstream code (check on every upstream merge)
+
+`POST /api/v1/bloem/admin/libraries/{libraryId}/combine-scenes` (`storage/bloem_combine.go`): upstream's
+`mergeSceneIdentityTx` still moves a scene's whole subtree (editions, renditions, claims, history, aliases) to the
+canonical scene and records `scene_identity_merges`; its callers hold `lockLibraryIdentitiesTx` and
+`metadataApplyActivity`; catalog lists still leave out merge sources; `attachSceneIdentityWithTimeTx` still refuses a
+TMDB alias owned by another scene of the library (the reason the route exists). If upstream starts combining on TMDB
+ids itself, the route can go.
+
 ## Upstream merges taken
 
 - **`v0.1.0-beta.2`, 2026-11-30** (`c2c6d59`, pins `998be7b`, deployed as `998be7ba04d6`): 42 upstream commits

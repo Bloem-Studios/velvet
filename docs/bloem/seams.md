@@ -178,3 +178,14 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/platform/velvet/generated/index.ts` | `7632a83` | Synced copy. |
 | `apps/web/src/platform/velvet/generated/sdk.gen.ts` | `7632a83` | Synced copy. |
 | `apps/web/src/platform/velvet/generated/types.gen.ts` | `7632a83` | Synced copy. |
+| `apps/server/api/openapi.yaml` | `0ae9e4e` | `POST /api/v1/bloem/admin/libraries/{libraryId}/combine-scenes` and schemas `BloemCombineScenesRequest`/`BloemCombineScenesResult` (combine two copies of one TMDB movie). |
+| `apps/server/internal/problemreports/api_error_codes.go` | `0ae9e4e` | Regenerated: the combine's `combine_*` codes. |
+| `apps/server/internal/problemreports/api_routes.go` | `0ae9e4e` | Regenerated: the combine route. |
+| `apps/server/api/fixtures/problem-report-schema.json` | `0ae9e4e` | Regenerated fixture (codes and route above). |
+| `apps/web/src/platform/velvet/fixtures/problem-report-schema.json` | `0ae9e4e` | Synced copy of the fixture. |
+| `apps/server/sdk/typescript/src/generated/index.ts` | `0ae9e4e` | Regenerated (combine operation). |
+| `apps/server/sdk/typescript/src/generated/sdk.gen.ts` | `0ae9e4e` | Regenerated (combine operation). |
+| `apps/server/sdk/typescript/src/generated/types.gen.ts` | `0ae9e4e` | Regenerated (combine types). |
+| `apps/web/src/platform/velvet/generated/index.ts` | `0ae9e4e` | Synced copy. |
+| `apps/web/src/platform/velvet/generated/sdk.gen.ts` | `0ae9e4e` | Synced copy. |
+| `apps/web/src/platform/velvet/generated/types.gen.ts` | `0ae9e4e` | Synced copy. |
