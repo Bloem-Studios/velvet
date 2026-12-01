@@ -223,6 +223,7 @@ var APIRoutes = []string{
 	"POST /api/v1/admin/device-credentials/revoke",
 	"POST /api/v1/admin/gpu-quarantine/decisions",
 	"POST /api/v1/admin/offline-playback-grants/revoke",
+	"POST /api/v1/bloem/admin/libraries/{libraryId}/purge-missing",
 	"POST /api/v1/client-policy/preview",
 	"POST /api/v1/device-credentials/logout-revocations",
 	"POST /api/v1/extensions",

@@ -239,6 +239,7 @@ var APIErrorCodes = []string{
 	"release_source_unavailable",
 	"resume_not_found",
 	"saved_search_limit_reached",
+	"scan_active",
 	"scan_not_found",
 	"scan_scope_conflict",
 	"scene_alias_not_found",

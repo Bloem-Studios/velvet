@@ -738,6 +738,9 @@ import type {
   PrioritizeSceneScrubbersData,
   PrioritizeSceneScrubbersErrors,
   PrioritizeSceneScrubbersResponses,
+  PurgeBloemLibraryMissingFilesData,
+  PurgeBloemLibraryMissingFilesErrors,
+  PurgeBloemLibraryMissingFilesResponses,
   PutBloemAccountProfileData,
   PutBloemAccountProfileErrors,
   PutBloemAccountProfileResponses,
@@ -7517,6 +7520,33 @@ export const putBloemAccountProfile = <ThrowOnError extends boolean = false>(
   >({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/bloem/account-profile',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Remove the catalog entries of a library's missing files (Bloem)
+ *
+ * For administrators only. Removes, from the catalog only, every file of the library that a scan marked missing, with the same transaction as the metadata-only file removal (the file location is excluded; its rendition, and the scene when nothing is left, are deleted). Files are never touched, so it also works on read-only sources. `dryRun` is required: true only counts. `limit` (1-100000, default 100000) caps the files removed in one call. 409 scan_active while the library has a queued or running scan; 404 library_not_found. Audited. Answers Cache-Control: no-store. 503 service_unavailable when library maintenance is not configured.
+ *
+ */
+export const purgeBloemLibraryMissingFiles = <ThrowOnError extends boolean = false>(
+  options: Options<PurgeBloemLibraryMissingFilesData, ThrowOnError>
+): RequestResult<
+  PurgeBloemLibraryMissingFilesResponses,
+  PurgeBloemLibraryMissingFilesErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).post<
+    PurgeBloemLibraryMissingFilesResponses,
+    PurgeBloemLibraryMissingFilesErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/bloem/admin/libraries/{libraryId}/purge-missing',
     ...options,
     headers: {
       'Content-Type': 'application/json',

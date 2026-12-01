@@ -1,7 +1,7 @@
 package application
 
-// Bloem: the play log (internal/bloem/activity). One call in application.go
-// after httpapi.New.
+// Bloem: the play log (internal/bloem/activity) and library maintenance
+// (httpapi.SetBloemLibraryMaintenance). One call in application.go after httpapi.New.
 
 import (
 	"context"
@@ -26,6 +26,7 @@ const bloemRetentionDaysVariable = "VELVET_BLOEM_PLAY_LOG_RETENTION_DAYS"
 func startBloemActivity(life *lifetimes, database *storage.Database) error {
 	store := activity.NewStore(database.BloemSQL())
 	httpapi.SetBloemActivity(store)
+	httpapi.SetBloemLibraryMaintenance(database)
 	days := bloemRetentionDays(os.Getenv(bloemRetentionDaysVariable))
 	ctx, cancel := context.WithCancel(context.Background())
 	exited := make(chan struct{})
@@ -38,6 +39,7 @@ func startBloemActivity(life *lifetimes, database *storage.Database) error {
 		// Requests served while the rest shuts down must not reach a
 		// closed pool: the hooks become no-ops first.
 		httpapi.SetBloemActivity(nil)
+		httpapi.SetBloemLibraryMaintenance(nil)
 		cancel()
 		<-exited
 		return nil

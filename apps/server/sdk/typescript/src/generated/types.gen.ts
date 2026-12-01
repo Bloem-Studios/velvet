@@ -5568,6 +5568,36 @@ export type BloemActivityAccountList = {
     items: Array<BloemActivityAccount>;
 };
 
+export type BloemPurgeMissingRequest = {
+    /**
+     * True counts only; false removes.
+     */
+    dryRun: boolean;
+    /**
+     * At most this many files removed (default 100000).
+     */
+    limit?: number;
+};
+
+export type BloemPurgeMissingResult = {
+    libraryId: string;
+    dryRun: boolean;
+    /**
+     * Missing files not yet removed
+     */
+    missingLocations: number;
+    /**
+     * Scenes with a missing file and no available file left, before this call.
+     */
+    scenesToDelete: number;
+    /**
+     * Files removed by this call (0 on a dry run).
+     */
+    removedLocations: number;
+    scenesBefore: number;
+    scenesAfter: number;
+};
+
 /**
  * Aggregates over the viewings that overlap the range. Every number is 0 and every list empty when there are none; days and hours are still filled.
  *
@@ -25309,3 +25339,64 @@ export type PutBloemAccountProfileResponses = {
 };
 
 export type PutBloemAccountProfileResponse = PutBloemAccountProfileResponses[keyof PutBloemAccountProfileResponses];
+
+export type PurgeBloemLibraryMissingFilesData = {
+    body: BloemPurgeMissingRequest;
+    headers?: {
+        /**
+         * Requested API contract version. Omit to use the version in the URL; unsupported values return 426.
+         */
+        'Velvet-API-Version'?: 'v1';
+    };
+    path: {
+        libraryId: string;
+    };
+    query?: never;
+    url: '/api/v1/bloem/admin/libraries/{libraryId}/purge-missing';
+};
+
+export type PurgeBloemLibraryMissingFilesErrors = {
+    /**
+     * The request is invalid.
+     */
+    400: ApiError;
+    /**
+     * A valid OIDC access token or Velvet device token is required.
+     */
+    401: ApiError;
+    /**
+     * The authenticated identity lacks the required user/admin role or device command scope.
+     */
+    403: ApiError;
+    /**
+     * No library has this id (`library_not_found`).
+     */
+    404: ApiError;
+    /**
+     * The library has a queued or running scan (`scan_active`).
+     */
+    409: ApiError;
+    /**
+     * The requested API version is not supported.
+     */
+    426: ApiError;
+    /**
+     * The operation failed without exposing internal details.
+     */
+    500: ApiError;
+    /**
+     * The backing service is unavailable.
+     */
+    503: ApiError;
+};
+
+export type PurgeBloemLibraryMissingFilesError = PurgeBloemLibraryMissingFilesErrors[keyof PurgeBloemLibraryMissingFilesErrors];
+
+export type PurgeBloemLibraryMissingFilesResponses = {
+    /**
+     * What was counted (dry run) or removed.
+     */
+    200: BloemPurgeMissingResult;
+};
+
+export type PurgeBloemLibraryMissingFilesResponse = PurgeBloemLibraryMissingFilesResponses[keyof PurgeBloemLibraryMissingFilesResponses];
