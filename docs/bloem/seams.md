@@ -204,3 +204,12 @@ and `lingui compile`) and are not committed by Bloem, so they never appear in th
 | `apps/web/src/app/pages/admin/ProblemReportsAdmin.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line. |
 | `apps/web/src/app/pages/admin/DedupeReviewAdmin.tsx` | `fa78f04` | Continuous scroll: import and one `<ContinuousScroll>` line. |
 | `apps/web/src/app/pages/admin/PerformerReviewQueue.tsx` | `fa78f04` | Continuous scroll for the queue's side list: import and one `<ContinuousScroll>` line after Show more. |
+| `apps/server/internal/storage/catalog.go` | `4200188` | Windowed scene pages: `ListScenesPageParams.Offset` and `CreatedBefore` (snapshot), `MaxScenePageOffset`, the offset bounds check, a `created_at<=` condition and `OFFSET ?` on both page-key queries. |
+| `apps/server/internal/httpapi/catalog.go` | `4200188` | `listCanonicalScenes` calls `bloemSceneWindow` (Bloem file `bloem_scene_window.go`) for `offset`/`snapshot` and returns `snapshot` on a windowed page. |
+| `apps/server/api/openapi.yaml` | `4200188` | `offset` and `snapshot` query parameters on listCanonicalScenes; `snapshot` on CanonicalSceneList. |
+| `apps/server/sdk/typescript/src/generated/types.gen.ts` | `4200188` | Regenerated (offset, snapshot). |
+| `apps/web/src/platform/velvet/generated/types.gen.ts` | `4200188` | Synced copy. |
+| `apps/web/src/modules/browse/canonicalSceneBrowseQuery.ts` | `4200188` | The Scenes list's first page is a windowed page (`firstWindowPage`), so it returns the snapshot the windowed grid reads later pages under. |
+| `apps/web/src/platform/velvet/catalogViewModels.ts` | `4200188` | `listEntitySceneViews` reads its first page as a windowed page and returns `snapshot`; its options come from the new exported `entitySceneListOptions`, shared with the windowed grid. |
+| `apps/web/src/app/pages/CanonicalScenes.tsx` | `4200188` | The grid is a `WindowedSceneGrid` (off under the VR library's format filter); the card markup moved into `renderSceneCell`, and the ordinary grid with Load more and ContinuousScroll is its fallback. |
+| `apps/web/src/app/pages/CanonicalEntityDetail.tsx` | `4200188` | A performer's or studio's scenes are a `WindowedGrid` under the first page's snapshot; the ordinary grid with its sentinel is the fallback. |
