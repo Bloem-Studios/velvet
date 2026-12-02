@@ -34,7 +34,8 @@ export const SEGMENT = Buffer.from('fmp4-segment-bytes');
 const coreSessions = new Set([CORE_SESSION, ...HLS_SESSIONS]);
 const resource = (sid, id) => `/api/v1/playback-sessions/${sid}/resources/${id}`;
 export const masterPlaylist = (sid) =>
-  `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1200000\n${resource(sid, 'MediaPl4yl1st')}\n`;
+  `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1200000\n${resource(sid, 'MediaPl4yl1st')}\n` +
+  `#EXT-X-I-FRAME-STREAM-INF:BANDWIDTH=280268,CODECS="avc1.64001f",RESOLUTION=720x480,URI="${resource(sid, 'Ifr4me')}"\n`;
 export const mediaPlaylist = (sid) =>
   `#EXTM3U\n#EXT-X-MAP:URI="${resource(sid, 'In1t_seg')}"\n#EXTINF:4.000,\n${resource(sid, 'Seg-0001')}\n#EXT-X-ENDLIST\n`;
 export const MEDIA = Buffer.from(Array.from({ length: 256 * 1024 }, (_, index) => index % 251));

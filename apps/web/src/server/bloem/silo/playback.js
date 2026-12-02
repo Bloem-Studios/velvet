@@ -672,16 +672,24 @@ export function registerPlaybackRoutes(router, deps) {
     /\/api\/v1\/playback-sessions\/([^/\s"'?#]+)\/resources\/([^/\s"'?#]+)(\?[^\s"'#]*)?/g;
   const SEGMENT_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/;
 
-  /** Points Core's resource URLs at this session's segment route (with the stream reference when it has one). */
+  /**
+   * Points Core's resource URLs at this session's segment route (with the stream reference when it has one).
+   * Core's I-frame variant goes: it names its codecs and resolution while the main variant does not, so Media3
+   * (Android) keeps only the "known video" I-frame variant and fails to start (no non-trick-play track).
+   */
   function rewritePlaylist(text, session) {
     const token = tokenFor(session);
-    return text.replace(CORE_RESOURCE, (match, coreSid, resourceId) =>
-      coreSid === session.coreSessionId
-        ? `/api/v2/playback/transcode/${session.id}/segment/${resourceId}${
-            token ? `?st=${encodeURIComponent(token)}` : ''
-          }`
-        : match
-    );
+    return text
+      .split('\n')
+      .filter((line) => !line.startsWith('#EXT-X-I-FRAME-STREAM-INF'))
+      .join('\n')
+      .replace(CORE_RESOURCE, (match, coreSid, resourceId) =>
+        coreSid === session.coreSessionId
+          ? `/api/v2/playback/transcode/${session.id}/segment/${resourceId}${
+              token ? `?st=${encodeURIComponent(token)}` : ''
+            }`
+          : match
+      );
   }
 
   const serveHls = (operation, resourceOf) =>
