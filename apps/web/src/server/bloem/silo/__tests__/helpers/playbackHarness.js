@@ -24,6 +24,19 @@ export const SCENE = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 export const RENDITION = 'cccccccc-dddd-4eee-8fff-000000000001';
 export const ORPHAN_RENDITION = 'cccccccc-dddd-4eee-8fff-000000000002';
 export const CORE_SESSION = '99999999-8888-4777-8666-555555555555';
+// Core HLS sessions: the first package, then the ones that replace it.
+export const HLS_SESSIONS = [
+  '77777777-6666-4555-8444-333333333331',
+  '77777777-6666-4555-8444-333333333332',
+  '77777777-6666-4555-8444-333333333333',
+];
+export const SEGMENT = Buffer.from('fmp4-segment-bytes');
+const coreSessions = new Set([CORE_SESSION, ...HLS_SESSIONS]);
+const resource = (sid, id) => `/api/v1/playback-sessions/${sid}/resources/${id}`;
+export const masterPlaylist = (sid) =>
+  `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1200000\n${resource(sid, 'MediaPl4yl1st')}\n`;
+export const mediaPlaylist = (sid) =>
+  `#EXTM3U\n#EXT-X-MAP:URI="${resource(sid, 'In1t_seg')}"\n#EXTINF:4.000,\n${resource(sid, 'Seg-0001')}\n#EXT-X-ENDLIST\n`;
 export const MEDIA = Buffer.from(Array.from({ length: 256 * 1024 }, (_, index) => index % 251));
 export const ETAG = '"0123abcd"';
 export const DURATION_MS = 600_000;
@@ -113,6 +126,8 @@ export function fakeCore() {
     scene: sceneDocument(),
     media: 'ok', // 'ok' | 'deny' | 'slow'
     planStatus: 200,
+    hlsIntent: 'transcode', // what Core plans for HLS-only capabilities: 'transcode' | 'remux' | 'none'
+    hlsSessions: 0,
     resumeMs: 120_000,
     generations: { resume: 3, history: 5 },
     resume: null, // the last written resume { positionMs, durationMs } | 'deleted'
@@ -174,6 +189,31 @@ export function fakeCore() {
     }
     if (method === 'POST' && path === `/api/v1/scenes/${SCENE}/playback-plans`) {
       if (state.planStatus !== 200) return problem(state.planStatus, 'playback_denied_by_policy');
+      if (body.capabilities?.containers?.includes('hls')) {
+        if (state.hlsIntent === 'none') return problem(409, 'no_compatible_rendition');
+        const sessionId = HLS_SESSIONS[state.hlsSessions];
+        state.hlsSessions += 1;
+        const transcode = state.hlsIntent === 'transcode';
+        return json({
+          sessionId,
+          intent: state.hlsIntent,
+          masterManifestUrl: `/api/v1/playback-sessions/${sessionId}/master.m3u8`,
+          startPositionMs: body.startPositionMs ?? 0,
+          rendition: { id: RENDITION, width: 1920, height: 1080 },
+          streamPlan: {
+            video: {
+              action: transcode ? 'transcode' : 'copy',
+              sourceCodec: 'mpeg4',
+              outputCodec: transcode ? 'h264' : 'mpeg4',
+            },
+            audio: {
+              action: transcode ? 'transcode' : 'copy',
+              sourceCodec: 'mp3',
+              outputCodec: transcode ? 'aac' : 'mp3',
+            },
+          },
+        });
+      }
       return json({
         sessionId: CORE_SESSION,
         intent: 'direct',
@@ -181,13 +221,32 @@ export function fakeCore() {
         startPositionMs: body.startPositionMs ?? 0,
       });
     }
-    if (method === 'POST' && path === `/api/v1/playback-sessions/${CORE_SESSION}/activity`) {
-      state.activity.push(body);
-      return json({ ...body });
-    }
-    if (method === 'DELETE' && path === `/api/v1/playback-sessions/${CORE_SESSION}`) {
-      state.revoked.push(CORE_SESSION);
-      return new Response(null, { status: 204 });
+    const sessionPath = /^\/api\/v1\/playback-sessions\/([^/]+)(\/.*)?$/.exec(path);
+    if (sessionPath && coreSessions.has(sessionPath[1])) {
+      const [, sid, rest = ''] = sessionPath;
+      if (method === 'POST' && rest === '/activity') {
+        state.activity.push({ ...body, session: sid });
+        return json({ ...body });
+      }
+      if (method === 'DELETE' && rest === '') {
+        state.revoked.push(sid);
+        return new Response(null, { status: 204 });
+      }
+      const playlist = (text) =>
+        new Response(method === 'HEAD' ? null : text, {
+          headers: { 'content-type': 'application/vnd.apple.mpegurl' },
+        });
+      if (rest === '/master.m3u8') return playlist(masterPlaylist(sid));
+      if (rest === '/resources/MediaPl4yl1st') return playlist(mediaPlaylist(sid));
+      if (rest === '/resources/Seg-0001' || rest === '/resources/In1t_seg') {
+        return new Response(method === 'HEAD' ? null : SEGMENT, {
+          headers: {
+            'content-type': 'video/iso.segment',
+            'content-length': String(SEGMENT.length),
+          },
+        });
+      }
+      if (rest.startsWith('/resources/')) return problem(404, 'playback_resource_not_found');
     }
     if (method === 'GET' && path === '/api/v1/user-data')
       return json({ clearGenerations: state.generations });

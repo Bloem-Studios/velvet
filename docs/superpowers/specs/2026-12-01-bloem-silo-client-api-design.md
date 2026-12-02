@@ -61,7 +61,10 @@ progress; detail: cast (performers with portraits), genres = tags, versions (ren
   is accepted too.
 - Progress and stop write Velvet's resume position (`clearGeneration` handled) and Velvet's playback activity;
   near the end the scene counts as watched.
-- HLS (Velvet's transcodes) for files a client cannot play comes after the first release.
+- HLS (Velvet's transcodes, 2026-12-02): a file the client's playback context says it cannot play (container or
+  codecs), or whose original the policy refuses, plays from Core's HLS package (`server_remux_hls` /
+  `server_transcode_hls`, `/api/v2/playback/transcode/{sid}/master.m3u8` + `/segment/{name}`); a failed original is
+  replanned onto HLS. Details in `docs/bloem/silo-client-velvet-notes.md`.
 
 ### Wire rules
 

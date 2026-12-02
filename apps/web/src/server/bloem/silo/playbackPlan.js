@@ -2,8 +2,9 @@ import crypto from 'node:crypto';
 
 // Bloem: the Silo playback protocol v3 documents the façade answers (docs/bloem/silo-client-api-survey.md,
 // "Playback"): the capability document, the control-socket capability (off), and the start/replan decision with
-// its one plan shape, `original_http`: the client plays Velvet's original file from /api/v2/stream/{sid}
-// (playback.js) with Range. Every member Apple's strict decoder requires is present with its JSON type
+// its two plan shapes: `original_http`, the client plays Velvet's original file from /api/v2/stream/{sid}
+// (playback.js) with Range; and `server_remux_hls` / `server_transcode_hls`, Velvet Core's HLS package for a
+// file the client cannot play as it is, from /api/v2/playback/transcode/{sid}/master.m3u8. Every member Apple's strict decoder requires is present with its JSON type
 // (APIv2PlaybackModels.swift, PlaybackProtocolV3Models.swift); Android and Roku read subsets.
 
 export const PROTOCOL_VERSION = 3;
@@ -30,10 +31,61 @@ export const SERVER_FEATURES = Object.freeze([
   FEATURE_HEADER_AUTH,
   'plan_source_duration_v1',
 ]);
-export const DELIVERIES = Object.freeze(['original_http']);
+export const DELIVERIES = Object.freeze([
+  'original_http',
+  'server_remux_hls',
+  'server_transcode_hls',
+]);
 
 const digest = (value) =>
   crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 32);
+
+const lowerList = (values) =>
+  Array.isArray(values) ? values.map((value) => String(value).trim().toLowerCase()) : null;
+
+// Core (ffprobe) codec names are Silo's, but for H.265.
+const siloCodec = (codec) => {
+  const name = String(codec || '')
+    .trim()
+    .toLowerCase();
+  return name === 'h265' ? 'hevc' : name;
+};
+
+/** Whether a delivery class is on in the client's playback context (absent context: unknown → null). */
+export function deliveryCapability(body, deliveryClass) {
+  const deliveries = body?.client_playback_context?.deliveries;
+  if (!deliveries || typeof deliveries !== 'object') return null;
+  const capability = deliveries[deliveryClass];
+  if (!capability || typeof capability !== 'object') return { enabled: false };
+  return {
+    ...capability,
+    enabled: capability.enabled !== false && capability.supported_on_device !== false,
+  };
+}
+
+/**
+ * Which route the start takes: 'original' when the client can play the original file (or says nothing about
+ * itself), 'hls' when it says it cannot and has an HLS delivery. `media` is the session's media description
+ * (container in Silo's name, Core codec names).
+ */
+export function chooseDelivery(body, media) {
+  const original = deliveryCapability(body, 'original_http');
+  const hls = deliveryCapability(body, 'hls');
+  if (original === null) return 'original';
+  const hlsOn = hls?.enabled === true;
+  if (!original.enabled) return hlsOn ? 'hls' : 'original';
+  const fits = (list, value) =>
+    !value || list === null || list.length === 0 || list.includes(value);
+  const containers = lowerList(original.containers);
+  const container = String(media?.container || '').toLowerCase();
+  const containerFits =
+    fits(containers, container) || (container === 'mkv' && containers?.includes('matroska'));
+  const playable =
+    containerFits &&
+    fits(lowerList(original.video_codecs), siloCodec(media?.videoCodec)) &&
+    fits(lowerList(original.audio_decode_codecs), siloCodec(media?.audioCodec));
+  return playable || !hlsOn ? 'original' : 'hls';
+}
 
 /** GET /api/v2/playback/capabilities: `{ body, etag }`. `revision` is a digest of the rest, as Silo's. */
 export function capabilitiesDocument(installationId) {
@@ -189,6 +241,73 @@ export function buildPlan(session, { playerStartSeconds = 0, streamToken = '' } 
       hdr10_plus: false,
       dv_enhancement_layer: '',
     },
+  };
+}
+
+/** The HLS master URL (same stream reference rules as the original's). */
+export const transcodeUrl = (sessionId, streamToken) =>
+  `/api/v2/playback/transcode/${sessionId}/master.m3u8${streamToken ? `?st=${encodeURIComponent(streamToken)}` : ''}`;
+
+const TRANSFORM_VIDEO = Object.freeze({
+  name: 'video_to_h264',
+  executor: 'server',
+  recipe_version: '2',
+  validated_claims: ['h264_decode'],
+});
+const TRANSFORM_AUDIO = Object.freeze({
+  name: 'audio_to_aac',
+  executor: 'server',
+  recipe_version: '4',
+  validated_claims: ['audio_decode'],
+});
+
+/**
+ * The HLS plan for a façade session whose `hls` holds Core's package (`intent` remux|transcode, output codecs,
+ * actions). Core's playlist is on the scene's timeline from 0 (gap segments before a later start), so the player
+ * starts at the resume position like the original's.
+ */
+export function buildHlsPlan(session, { playerStartSeconds = 0, streamToken = '' } = {}) {
+  const base = buildPlan(session, { playerStartSeconds, streamToken });
+  const hls = session.hls ?? {};
+  const remux = hls.intent === 'remux';
+  const videoConverted = hls.videoAction === 'transcode';
+  const audioConverted = hls.audioAction === 'transcode';
+  const recipe = { ...base.effective_recipe };
+  if (hls.videoCodec) recipe.video_codec = siloCodec(hls.videoCodec);
+  if (hls.audioCodec) recipe.audio_codec = siloCodec(hls.audioCodec);
+  if (videoConverted || audioConverted) delete recipe.bitrate_kbps;
+  if (videoConverted) recipe.dynamic_range = 'sdr';
+  const transformations = [
+    ...(videoConverted ? [{ ...TRANSFORM_VIDEO }] : []),
+    ...(audioConverted ? [{ ...TRANSFORM_AUDIO }] : []),
+  ];
+  const planAttemptKey = crypto
+    .createHash('sha256')
+    .update(`velvet-hls\0${session.id}\0${session.fileId}\0${hls.sessionId || ''}`)
+    .digest('hex')
+    .slice(0, 40);
+  return {
+    ...base,
+    plan_id: `velvet-hls-${session.id}`,
+    plan_attempt_key: planAttemptKey,
+    delivery: remux ? 'server_remux_hls' : 'server_transcode_hls',
+    stream: {
+      url: transcodeUrl(session.id, streamToken),
+      protocol: 'hls',
+      container: 'hls',
+      mime_type: 'application/vnd.apple.mpegurl',
+      headers: {},
+      header_refresh: 'none',
+    },
+    effective_recipe: recipe,
+    claims: videoConverted
+      ? {
+          ...base.claims,
+          video: { hdr10: false, hdr10_plus: false, hlg: false, dolby_vision: false },
+        }
+      : base.claims,
+    transformations,
+    decision_reason: remux ? 'container_requires_remux' : 'codec_requires_transcode',
   };
 }
 

@@ -9,6 +9,8 @@ import { closeServers as closeFacades, startFacade } from './helpers/facade.js';
 import {
   CORE_SESSION,
   DURATION_MS,
+  HLS_SESSIONS,
+  SEGMENT,
   ETAG,
   LIBRARY,
   MEDIA,
@@ -68,7 +70,7 @@ describe('Silo playback capabilities', () => {
       state: 'available',
       allowed: true,
       protocol_versions: [3],
-      deliveries: ['original_http'],
+      deliveries: ['original_http', 'server_remux_hls', 'server_transcode_hls'],
     });
     expect(answer.json.features).toEqual(
       expect.arrayContaining([
@@ -742,6 +744,265 @@ describe('Silo playback replan, route events, offline progress', () => {
     expect(text).not.toContain('st=');
     const stored = JSON.stringify(harness.store.rawValues());
     expect(stored).not.toContain('ADA-CODE-1234');
+  });
+});
+
+// A client playback context as Android sends it: originals in mp4/mkv/webm with H.264/HEVC + AAC, and HLS.
+const androidContext = (overrides = {}) => ({
+  protocol_version: 3,
+  form_factor: 'phone',
+  deliveries: {
+    original_http: {
+      enabled: true,
+      supported_on_device: true,
+      containers: ['mp4', 'm4v', 'mov', 'webm', 'mkv', 'matroska'],
+      video_codecs: ['h264', 'hevc', 'vp9'],
+      audio_decode_codecs: ['aac', 'opus', 'ac3'],
+    },
+    hls: {
+      enabled: true,
+      supported_on_device: true,
+      containers: ['m3u8', 'hls'],
+      video_codecs: ['hevc', 'h264'],
+      audio_decode_codecs: ['aac', 'ac3', 'dts'],
+    },
+    ...overrides,
+  },
+});
+
+const aviScene = (harness) => {
+  harness.core.state.scene = sceneDocument('avi');
+  const rendition = harness.core.state.scene.editions[0].presentations[0].renditions[0];
+  rendition.videoCodec = 'mpeg4';
+  rendition.audioCodec = 'mp3';
+};
+
+const hlsPlans = (harness) =>
+  harness.core.state.calls.filter(
+    (call) =>
+      call.method === 'POST' &&
+      call.path.endsWith('/playback-plans') &&
+      call.body.capabilities.containers.includes('hls')
+  );
+
+const replan = (harness, sid, plan, body = {}) =>
+  harness.request('POST', `/api/v2/playback/${sid}/replan`, {
+    body: {
+      installation_id: SERVER_ID,
+      operation: 'failure_recovery',
+      failure: { classification: 'decode' },
+      plan_attempt_key: plan.plan_attempt_key,
+      attempted_plan_keys: [plan.plan_attempt_key],
+      position_seconds: 42,
+      ...body,
+    },
+  });
+
+describe('Silo playback over HLS', () => {
+  it('plays the original when the client plays its container and codecs', async () => {
+    const harness = await startPlayback();
+    const decision = await started(harness, { client_playback_context: androidContext() });
+    expect(decision.playback_plan.delivery).toBe('original_http');
+    expect(hlsPlans(harness)).toHaveLength(0);
+  });
+
+  it('hands a file the client cannot play to Core as HLS: a transcode plan', async () => {
+    const harness = await startPlayback();
+    aviScene(harness);
+    const decision = await started(harness, { client_playback_context: androidContext() });
+    const plan = decision.playback_plan;
+    expect(plan).toMatchObject({
+      delivery: 'server_transcode_hls',
+      decision_reason: 'codec_requires_transcode',
+      stream: {
+        url: `/api/v2/playback/transcode/${decision.session_id}/master.m3u8`,
+        protocol: 'hls',
+        container: 'hls',
+        mime_type: 'application/vnd.apple.mpegurl',
+        headers: {},
+        header_refresh: 'none',
+      },
+      effective_recipe: { video_codec: 'h264', audio_codec: 'aac', dynamic_range: 'sdr' },
+      timeline: { player_start_seconds: 120, can_seek_anywhere: true },
+      runtime_corrections: [],
+      source: { container: 'avi', video_codec: 'mpeg4', audio_codec: 'mp3' },
+    });
+    expect(plan.transformations.map((item) => [item.name, item.executor])).toEqual([
+      ['video_to_h264', 'server'],
+      ['audio_to_aac', 'server'],
+    ]);
+    // Core is asked for HLS only, H.264 first, with the codecs the client's HLS player decodes.
+    const [call] = hlsPlans(harness);
+    expect(call.body).toMatchObject({ renditionId: RENDITION, startPositionMs: 120_000 });
+    expect(call.body.capabilities).toMatchObject({
+      containers: ['hls'],
+      videoCodecs: ['h264', 'hevc'],
+      audioCodecs: ['aac', 'ac3'],
+      allowRemux: true,
+      allowTranscode: true,
+    });
+    // The original's policy check and direct plan are skipped; Now Playing follows the HLS session.
+    expect(harness.core.state.calls.some((c) => c.path.endsWith('/media'))).toBe(false);
+    expect(harness.core.state.activity[0]).toMatchObject({
+      kind: 'started',
+      session: HLS_SESSIONS[0],
+    });
+  });
+
+  it('names a remux when Core only repackages', async () => {
+    const harness = await startPlayback();
+    aviScene(harness);
+    harness.core.state.hlsIntent = 'remux';
+    const { playback_plan: plan } = await started(harness, {
+      client_playback_context: androidContext(),
+    });
+    expect(plan.delivery).toBe('server_remux_hls');
+    expect(plan.transformations).toEqual([]);
+  });
+
+  it('serves the master, playlists and segments with rewritten URLs (header auth: bare)', async () => {
+    const harness = await startPlayback();
+    aviScene(harness);
+    const { session_id: sid, playback_plan: plan } = await started(harness, {
+      client_playback_context: androidContext(),
+    });
+    const master = await harness.request('GET', plan.stream.url);
+    expect(master.status).toBe(200);
+    expect(master.headers['content-type']).toMatch(/mpegurl/);
+    const base = `/api/v2/playback/transcode/${sid}/segment`;
+    expect(master.raw.toString()).toBe(
+      `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1200000\n${base}/MediaPl4yl1st\n`
+    );
+    const media = await harness.request('GET', `${base}/MediaPl4yl1st`);
+    expect(media.raw.toString()).toContain(`#EXT-X-MAP:URI="${base}/In1t_seg"`);
+    expect(media.raw.toString()).toContain(`\n${base}/Seg-0001\n`);
+    expect(media.raw.toString()).not.toContain('/api/v1/');
+    const segment = await harness.request('GET', `${base}/Seg-0001`);
+    expect(segment.status).toBe(200);
+    expect(segment.raw.equals(SEGMENT)).toBe(true);
+    const call = harness.core.state.calls.at(-1);
+    expect(call.path).toBe(`/api/v1/playback-sessions/${HLS_SESSIONS[0]}/resources/Seg-0001`);
+    expect(call.headers['Velvet-Device-Credential']).toBe(
+      Buffer.from('ada:ADA-CODE-1234').toString('base64')
+    );
+    expectProblem(await harness.request('GET', `${base}/..`), 404, 'not_found');
+    expectProblem(await harness.request('GET', `${base}/Nope`), 404, 'not_found');
+    expectProblem(
+      await harness.request('GET', plan.stream.url, { user: 'user-bob' }),
+      404,
+      'not_found'
+    );
+  });
+
+  it('signs every playlist entry for clients without header-authenticated media', async () => {
+    const harness = await startPlayback();
+    aviScene(harness);
+    const { playback_plan: plan } = await started(harness, {
+      client_features: [],
+      client_playback_context: androidContext(),
+    });
+    expect(plan.stream.url).toMatch(/\/master\.m3u8\?st=/);
+    const master = await harness.request('GET', plan.stream.url, { user: null });
+    expect(master.status).toBe(200);
+    const variant = master.raw.toString().split('\n')[2];
+    expect(variant).toMatch(/\/segment\/MediaPl4yl1st\?st=/);
+    const media = await harness.request('GET', variant, { user: null });
+    const segmentUrl = media.raw
+      .toString()
+      .split('\n')
+      .find((line) => line.includes('/Seg-0001'));
+    expect(segmentUrl).toMatch(/\?st=/);
+    const segment = await harness.request('GET', segmentUrl, { user: null });
+    expect(segment.status).toBe(200);
+  });
+
+  it('keeps the HLS routes to HLS sessions', async () => {
+    const harness = await startPlayback();
+    const { session_id: sid } = await started(harness, {
+      client_playback_context: androidContext(),
+    });
+    expectProblem(
+      await harness.request('GET', `/api/v2/playback/transcode/${sid}/master.m3u8`),
+      404,
+      'not_found'
+    );
+  });
+
+  it('uses HLS when the policy refuses the original file', async () => {
+    const harness = await startPlayback();
+    harness.core.state.media = 'deny';
+    const { playback_plan: plan } = await started(harness, {
+      client_playback_context: androidContext(),
+    });
+    expect(plan.delivery).toBe('server_transcode_hls');
+  });
+
+  it('falls back to the original when Core has no HLS route', async () => {
+    const harness = await startPlayback();
+    aviScene(harness);
+    harness.core.state.hlsIntent = 'none';
+    const { playback_plan: plan } = await started(harness, {
+      client_playback_context: androidContext(),
+    });
+    expect(plan.delivery).toBe('original_http');
+  });
+
+  it('replans a failed original onto HLS from the failure position', async () => {
+    const harness = await startPlayback();
+    const { session_id: sid, playback_plan: plan } = await started(harness, {
+      client_playback_context: androidContext(),
+    });
+    expect(plan.delivery).toBe('original_http');
+    const answer = await replan(harness, sid, plan);
+    expect(answer.status).toBe(200);
+    expect(answer.json.outcome).toBe('playable');
+    const next = answer.json.playback_plan;
+    expect(next.delivery).toBe('server_transcode_hls');
+    expect(next.plan_attempt_key).not.toBe(plan.plan_attempt_key);
+    expect(next.timeline.player_start_seconds).toBe(42);
+    expect(hlsPlans(harness)[0].body.startPositionMs).toBe(42_000);
+    expect(harness.core.state.revoked).toEqual([CORE_SESSION]);
+    const master = await harness.request('GET', next.stream.url);
+    expect(master.status).toBe(200);
+  });
+
+  it('replaces a failed package twice, then ends recovery', async () => {
+    const harness = await startPlayback();
+    aviScene(harness);
+    const first = await started(harness, { client_playback_context: androidContext() });
+    const sid = first.session_id;
+    let plan = first.playback_plan;
+    for (const expected of [HLS_SESSIONS[1], HLS_SESSIONS[2]]) {
+      const answer = await replan(harness, sid, plan);
+      expect(answer.json.outcome).toBe('playable');
+      expect(answer.json.playback_plan.plan_attempt_key).not.toBe(plan.plan_attempt_key);
+      plan = answer.json.playback_plan;
+      expect(harness.core.state.activity.at(-1).session).toBe(expected);
+    }
+    const last = await replan(harness, sid, plan);
+    expect(last.json).toMatchObject({
+      outcome: 'adaptation_unavailable',
+      terminal: { reason: 'no_compatible_route', retryable: false },
+    });
+  });
+
+  it('starts a new package for a seek before the transcode began, not after', async () => {
+    const harness = await startPlayback();
+    aviScene(harness);
+    const { session_id: sid, playback_plan: plan } = await started(harness, {
+      client_playback_context: androidContext(),
+    });
+    const seek = (position) =>
+      replan(harness, sid, plan, {
+        operation: 'seek_reanchor',
+        failure: undefined,
+        position_seconds: position,
+      });
+    const later = await seek(300);
+    expect(later.json.playback_plan.plan_attempt_key).toBe(plan.plan_attempt_key);
+    const earlier = await seek(30);
+    expect(earlier.json.playback_plan.plan_attempt_key).not.toBe(plan.plan_attempt_key);
+    expect(hlsPlans(harness).map((call) => call.body.startPositionMs)).toEqual([120_000, 30_000]);
   });
 });
 

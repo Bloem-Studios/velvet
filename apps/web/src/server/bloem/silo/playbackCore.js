@@ -85,6 +85,45 @@ export const NATIVE_PLAYER_CAPABILITIES = Object.freeze({
   allowTranscode: false,
 });
 
+// The HLS route (a client that cannot play the original file): Core remuxes or transcodes into its HLS package,
+// never plays the original directly (no source container is named 'hls'). Codecs come from the client's `hls`
+// delivery capability (Silo names: h264, hevc, av1, vp9; aac, ac3, eac3, mp3, opus, flac), else H.264/AAC.
+const HLS_VIDEO = new Set(['h264', 'hevc', 'av1', 'vp9']);
+const HLS_AUDIO = new Set(['aac', 'ac3', 'eac3', 'mp3', 'opus', 'flac']);
+const codecList = (values, allowed, fallback) => {
+  const list = Array.isArray(values)
+    ? [
+        ...new Set(
+          values
+            .map((value) => String(value).trim().toLowerCase())
+            .map((value) => (value === 'h265' ? 'hevc' : value))
+            .filter((value) => allowed.has(value))
+        ),
+      ]
+    : [];
+  return list.length > 0 ? list : fallback;
+};
+
+/** Core playback capabilities for the HLS route, from the client's `hls` delivery capability (or none). */
+export function hlsPlayerCapabilities(delivery = {}) {
+  // H.264 first: Core picks the first listed codec for a video transcode.
+  const videoCodecs = codecList(delivery?.video_codecs, HLS_VIDEO, ['h264']);
+  if (!videoCodecs.includes('h264')) videoCodecs.push('h264');
+  videoCodecs.sort((a, b) => (a === 'h264' ? -1 : b === 'h264' ? 1 : 0));
+  const audioCodecs = codecList(delivery?.audio_decode_codecs, HLS_AUDIO, ['aac']);
+  if (!audioCodecs.includes('aac')) audioCodecs.unshift('aac');
+  return {
+    ...NATIVE_PLAYER_CAPABILITIES,
+    containers: ['hls'],
+    videoCodecs,
+    audioCodecs,
+    subtitleFormats: ['webvtt'],
+    hdrFormats: ['sdr'],
+    allowRemux: true,
+    allowTranscode: true,
+  };
+}
+
 const enc = encodeURIComponent;
 const sceneMediaPath = (sceneId, renditionId) =>
   `/api/v1/scenes/${enc(sceneId)}/renditions/${enc(renditionId)}/media`;
@@ -187,6 +226,63 @@ export async function createCorePlaybackSession(core, sceneId, renditionId, star
   }
   if (answer.status === 403 || answer.status === 404) raise(operation, answer);
   return null;
+}
+
+/**
+ * A Core playback session that serves HLS (remux or transcode) for this rendition: `{ sessionId, intent,
+ * startPositionMs, videoCodec, audioCodec, videoAction, audioAction }`. Null when Core has no route for these
+ * capabilities (409) or is unavailable; throws CoreRequestError for a policy refusal (403) or unknown scene (404).
+ */
+export async function createCoreHlsSession(
+  core,
+  sceneId,
+  renditionId,
+  startPositionMs,
+  capabilities
+) {
+  const operation = 'POST /api/v1/scenes/{id}/playback-plans';
+  let answer;
+  try {
+    answer = await core.json('POST', `/api/v1/scenes/${enc(sceneId)}/playback-plans`, {
+      body: {
+        renditionId,
+        capabilities,
+        ...(startPositionMs > 0 ? { startPositionMs: Math.round(startPositionMs) } : {}),
+      },
+      timeoutMs: 30_000,
+    });
+  } catch (error) {
+    if (error instanceof CoreUnavailableError) return null;
+    throw error;
+  }
+  const body = answer.body;
+  if (answer.status === 200 && typeof body?.sessionId === 'string' && body.sessionId) {
+    if (body.intent === 'direct') {
+      // Not an HLS package: end it so it does not linger in Now Playing.
+      await revokeCoreSession(core, body.sessionId);
+      return null;
+    }
+    const stream = body.streamPlan ?? {};
+    return {
+      sessionId: body.sessionId,
+      intent: body.intent === 'remux' ? 'remux' : 'transcode',
+      startPositionMs: Number(body.startPositionMs) || 0,
+      videoCodec: stream.video?.outputCodec || stream.video?.sourceCodec || '',
+      audioCodec: stream.audio?.outputCodec || stream.audio?.sourceCodec || '',
+      videoAction: stream.video?.action || '',
+      audioAction: stream.audio?.action || '',
+      width: Number(body.rendition?.width) || 0,
+      height: Number(body.rendition?.height) || 0,
+    };
+  }
+  if (answer.status === 403 || answer.status === 404) raise(operation, answer);
+  return null;
+}
+
+/** Core's HLS master playlist or one of its resources (playlist, init segment, segment) for a session. */
+export function corePlaybackResourcePath(coreSessionId, resourceId = null) {
+  const base = `/api/v1/playback-sessions/${enc(coreSessionId)}`;
+  return resourceId === null ? `${base}/master.m3u8` : `${base}/resources/${enc(resourceId)}`;
 }
 
 /** The user's resume position for the scene in ms; 0 when there is none or user data is unavailable. */

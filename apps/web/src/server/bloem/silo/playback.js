@@ -8,7 +8,10 @@ import { createFileIndex } from './fileIndex.js';
 import { contentIds } from './ids.js';
 import {
   checkOriginalMedia,
+  corePlaybackResourcePath,
+  createCoreHlsSession,
   createCorePlaybackSession,
+  hlsPlayerCapabilities,
   loadSceneRendition,
   readResumeMs,
   recordActivity,
@@ -18,9 +21,12 @@ import {
   writeResume,
 } from './playbackCore.js';
 import {
+  buildHlsPlan,
   buildPlan,
   capabilitiesDocument,
+  chooseDelivery,
   controlCapabilitiesDocument,
+  deliveryCapability,
   dynamicRange,
   playableDecision,
   siloContainer,
@@ -44,6 +50,8 @@ import { CoreRequestError } from './userCore.js';
 //   GET  /api/v2/playback/capabilities                  protocol 3, the four required features, original_http
 //   POST /api/v2/playback/start                         201 decision: an original_http plan
 //   GET|HEAD /api/v2/stream/{sid}                       the original file, from Core, with Range
+//   GET|HEAD /api/v2/playback/transcode/{sid}/master.m3u8 Core's HLS package (remux or transcode), and its
+//            …/segment/{name}                            playlists and segments
 //   POST /api/v2/playback/{sid}/progress                sequenced samples → Velvet resume + Now Playing
 //   DELETE /api/v2/playback/{sid}                       stop (JSON body) → final resume/history, Core session ends
 //   POST /api/v2/playback/{sid}/replan                  the same plan again, or terminal when it already failed
@@ -58,8 +66,10 @@ import { CoreRequestError } from './userCore.js';
 // header_authenticated_media_v1 (Apple) get the bare URL and send their bearer; the others (Android, Roku) get a
 // signed `?st=` (playbackSessions.js) and may also send the bearer.
 //
-// HLS (Core's transcodes through /api/v2/playback/transcode/{sid}/master.m3u8 and /segment/{name}) for files a
-// client cannot play directly is not served yet; capabilities advertise only original_http.
+// The route: the original file when the client's playback context says it plays the file's container and
+// codecs (or says nothing about itself); otherwise, when it has an HLS delivery, Core's HLS package (a Core
+// playback session with HLS-only capabilities, so Core remuxes or transcodes). A failed original plan is
+// replanned onto HLS once; a failed HLS plan is terminal.
 //
 // Never logged: tokens, credentials, stream references, client addresses.
 
@@ -73,6 +83,10 @@ export const PERSIST_INTERVAL_MS = 10_000;
 export const MEDIA_HEADERS_TIMEOUT_MS = 20_000;
 const MEDIA_STREAM_TIMEOUT_MS = 6 * 3600 * 1000;
 const START_WAIT_MS = 3_000;
+// A failed HLS package is replaced at most this often per session.
+const MAX_HLS_RESTARTS = 2;
+// A seek this far before a transcode's start needs a package from that point.
+const SEEK_SLACK_MS = 2_000;
 const MAX_OWNER_CORES = 1_000;
 const MEDIA_REQUEST_HEADERS = ['range', 'if-range', 'if-none-match', 'if-modified-since'];
 const MEDIA_RESPONSE_HEADERS = [
@@ -240,7 +254,10 @@ export function registerPlaybackRoutes(router, deps) {
       : sessions.streamToken(session.id, session.createdAt + RECORD_TTL_SECONDS * 1000);
 
   const planFor = (session, playerStartSeconds) =>
-    buildPlan(session, { playerStartSeconds, streamToken: tokenFor(session) });
+    (session.delivery === 'hls' ? buildHlsPlan : buildPlan)(session, {
+      playerStartSeconds,
+      streamToken: tokenFor(session),
+    });
 
   /** A live session this user owns, or null (unknown, another account's). */
   async function ownedSession(req, sid) {
@@ -392,20 +409,50 @@ export function registerPlaybackRoutes(router, deps) {
         if (!file?.sceneId) throw new CoreRequestError('resolve file', 404, 'file_not_found');
         const core = req.siloUser.core;
         const scene = await loadSceneRendition(core, file.sceneId, file.renditionId);
-        // Velvet's client policy for the original file, before the app is told to play it.
-        const media = await checkOriginalMedia(core, file.sceneId, file.renditionId);
+        const { container, mimeType } = siloContainer(scene.rendition.container);
+        const hlsDelivery = deliveryCapability(body, 'hls');
+        const hlsCapabilities = hlsDelivery?.enabled ? hlsPlayerCapabilities(hlsDelivery) : null;
+        let route = chooseDelivery(body, {
+          container,
+          videoCodec: scene.rendition.videoCodec,
+          audioCodec: scene.rendition.audioCodec,
+        });
+        // Velvet's client policy for the original file, before the app is told to play it. A refusal still
+        // leaves the HLS package when the client has one.
+        let media = null;
+        if (route === 'original') {
+          try {
+            media = await checkOriginalMedia(core, file.sceneId, file.renditionId);
+          } catch (error) {
+            if (!(error instanceof CoreRequestError && error.status === 403 && hlsCapabilities))
+              throw error;
+            route = 'hls';
+          }
+        }
         const libraryId = scene.libraryId || file.libraryId;
         const startMs = nonNegative(body.start_position)
           ? body.start_position * 1000
           : await readResumeMs(core, libraryId, file.sceneId);
-        const coreSession = await createCorePlaybackSession(
-          core,
-          file.sceneId,
-          file.renditionId,
-          startMs
-        );
+        let hls = null;
+        if (route === 'hls') {
+          hls = await createCoreHlsSession(
+            core,
+            file.sceneId,
+            file.renditionId,
+            startMs,
+            hlsCapabilities ?? hlsPlayerCapabilities()
+          );
+          if (!hls) {
+            // No package: the original after all, if the policy allows it.
+            media ??= await checkOriginalMedia(core, file.sceneId, file.renditionId);
+            route = 'original';
+          }
+        }
+        const coreSession =
+          route === 'original'
+            ? await createCorePlaybackSession(core, file.sceneId, file.renditionId, startMs)
+            : null;
 
-        const { container, mimeType } = siloContainer(scene.rendition.container);
         const clientFeatures = Array.isArray(body.client_features) ? body.client_features : [];
         const created = now();
         const durationMs = scene.rendition.durationMs;
@@ -426,7 +473,7 @@ export function registerPlaybackRoutes(router, deps) {
           durationMs,
           media: {
             container,
-            mimeType: mimeType || media.contentType.split(';')[0].trim() || null,
+            mimeType: mimeType || media?.contentType.split(';')[0].trim() || null,
             videoCodec: scene.rendition.videoCodec,
             audioCodec: scene.rendition.audioCodec,
             hdrFormat:
@@ -436,11 +483,14 @@ export function registerPlaybackRoutes(router, deps) {
             bitrate: scene.rendition.bitrate,
           },
           headerAuth: clientFeatures.includes('header_authenticated_media_v1'),
+          delivery: route,
+          hls,
+          hlsCapabilities,
           progressPersistence: body.progress_persistence === 'client' ? 'client' : 'server',
           subtitlePolicy: subtitlePolicy(body.subtitle_fidelity_preference),
           startPosition,
           maxPosition: startPosition,
-          coreSessionId: coreSession?.sessionId ?? null,
+          coreSessionId: hls?.sessionId ?? coreSession?.sessionId ?? null,
           coreActivity: { sequence: 0, kind: '' },
           generations: null,
           last: null,
@@ -484,20 +534,24 @@ export function registerPlaybackRoutes(router, deps) {
     return requireSiloUser(req, res, next);
   };
 
-  const serveStream = handle('stream', async (req, res) => {
+  /** The live session a media request names, or a sent problem (null). */
+  async function mediaSession(req, res) {
     const sid = req.params.sid;
     const session = await sessions.get(sid);
     if (!session || (req.siloUser && session.owner !== ownerOf(req.siloUser))) {
-      return void sendProblem(res, 404, 'not_found');
+      sendProblem(res, 404, 'not_found');
+      return null;
     }
     if (sessionEnded(session, now())) {
-      return void sendProblem(
-        res,
-        410,
-        'playback_session_ended',
-        'This playback session has ended.'
-      );
+      sendProblem(res, 410, 'playback_session_ended', 'This playback session has ended.');
+      return null;
     }
+    return session;
+  }
+
+  /** The owner's Core client for a media request: its bearer, else this process's, else the sealed credential. */
+  function mediaCore(req, session) {
+    const sid = session.id;
     let core = req.siloUser?.core ?? null;
     if (core) rememberCore(sid, core);
     else core = ownerCores.get(sid) ?? null;
@@ -508,8 +562,14 @@ export function registerPlaybackRoutes(router, deps) {
         rememberCore(sid, core);
       }
     }
-    if (!core) return void sendProblem(res, 401, 'invalid_token', 'Sign in again to play.');
+    return core;
+  }
 
+  /**
+   * Core's answer to a media request, once its headers arrive (MEDIA_HEADERS_TIMEOUT_MS); undefined when the
+   * client hung up first. Non-success statuses become a problem answer or a thrown error (null returned).
+   */
+  async function fetchMedia(req, res, core, path, operation) {
     const headers = {};
     for (const name of MEDIA_REQUEST_HEADERS) {
       if (typeof req.headers[name] === 'string') headers[name] = req.headers[name];
@@ -519,7 +579,7 @@ export function registerPlaybackRoutes(router, deps) {
     res.once('close', () => {
       clientGone = true;
     });
-    const pending = core.request(method, sceneMediaPath(session.sceneId, session.renditionId), {
+    const pending = core.request(method, path, {
       headers,
       accept: '*/*',
       timeoutMs: MEDIA_STREAM_TIMEOUT_MS,
@@ -537,36 +597,41 @@ export function registerPlaybackRoutes(router, deps) {
     if (!upstream || clientGone) {
       // Too slow, or nobody is listening: drop Core's answer whenever it arrives.
       pending.then((late) => late?.body?.cancel().catch(() => {})).catch(() => {});
-      if (clientGone) return;
-      throw new CoreUnavailableError('GET media', { reason: 'timeout' });
+      if (clientGone) return undefined;
+      throw new CoreUnavailableError(operation, { reason: 'timeout' });
     }
-
     const status = upstream.status;
     if (status !== 200 && status !== 206 && status !== 304) {
       await upstream.body?.cancel().catch(() => {});
       if (status === 416) {
         const range = upstream.headers.get('content-range');
         if (range) res.set('Content-Range', range);
-        return void sendProblem(res, 416, 'range_not_satisfiable');
+        sendProblem(res, 416, 'range_not_satisfiable');
+        return null;
       }
-      if (status >= 500) throw new CoreUnavailableError('GET media', { status });
-      throw new CoreRequestError('GET media', status, '');
+      if (status >= 500) throw new CoreUnavailableError(operation, { status });
+      throw new CoreRequestError(operation, status, '');
     }
+    return upstream;
+  }
+
+  /** Copies Core's media answer to the client; the body streams as long as the player reads. */
+  async function pipeMedia(req, res, upstream, { cache = 'private, no-store' } = {}) {
+    const status = upstream.status;
     res.status(status);
     for (const name of MEDIA_RESPONSE_HEADERS) {
       const value = upstream.headers.get(name);
       if (value) res.setHeader(name, value);
     }
-    if (status !== 304 && !res.getHeader('accept-ranges')) res.setHeader('Accept-Ranges', 'bytes');
-    res.setHeader('Cache-Control', 'private, no-store');
-    if (method === 'HEAD' || status === 304 || !upstream.body) {
+    res.setHeader('Cache-Control', cache);
+    if (req.method === 'HEAD' || status === 304 || !upstream.body) {
       await upstream.body?.cancel().catch(() => {});
       return void res.end();
     }
     const body = Readable.fromWeb(upstream.body);
     await new Promise((resolve) => {
       const finish = () => resolve();
-      // The player hung up (seek, stop): cancel Core's body so its read of the file stops too.
+      // The player hung up (seek, stop): cancel Core's body so its read stops too.
       res.once('close', () => {
         if (!res.writableFinished) body.destroy();
         finish();
@@ -577,10 +642,106 @@ export function registerPlaybackRoutes(router, deps) {
       });
       body.pipe(res);
     });
+  }
+
+  const serveStream = handle('stream', async (req, res) => {
+    const session = await mediaSession(req, res);
+    if (!session) return;
+    const core = mediaCore(req, session);
+    if (!core) return void sendProblem(res, 401, 'invalid_token', 'Sign in again to play.');
+    const upstream = await fetchMedia(
+      req,
+      res,
+      core,
+      sceneMediaPath(session.sceneId, session.renditionId),
+      'GET media'
+    );
+    if (!upstream) return;
+    if (upstream.status !== 304 && !upstream.headers.get('accept-ranges'))
+      res.setHeader('Accept-Ranges', 'bytes');
+    await pipeMedia(req, res, upstream);
   });
 
   router.head('/api/v2/stream/:sid', rateLimiter, streamAuth, serveStream);
   router.get('/api/v2/stream/:sid', rateLimiter, streamAuth, serveStream);
+
+  // ---- HLS ----
+
+  const MAX_PLAYLIST_BYTES = 8 * 1024 * 1024;
+  const CORE_RESOURCE =
+    /\/api\/v1\/playback-sessions\/([^/\s"'?#]+)\/resources\/([^/\s"'?#]+)(\?[^\s"'#]*)?/g;
+  const SEGMENT_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/;
+
+  /** Points Core's resource URLs at this session's segment route (with the stream reference when it has one). */
+  function rewritePlaylist(text, session) {
+    const token = tokenFor(session);
+    return text.replace(CORE_RESOURCE, (match, coreSid, resourceId) =>
+      coreSid === session.coreSessionId
+        ? `/api/v2/playback/transcode/${session.id}/segment/${resourceId}${
+            token ? `?st=${encodeURIComponent(token)}` : ''
+          }`
+        : match
+    );
+  }
+
+  const serveHls = (operation, resourceOf) =>
+    handle(operation, async (req, res) => {
+      const session = await mediaSession(req, res);
+      if (!session) return;
+      if (session.delivery !== 'hls' || !session.coreSessionId)
+        return void sendProblem(res, 404, 'not_found');
+      const resourceId = resourceOf(req);
+      if (resourceId === undefined) return void sendProblem(res, 404, 'not_found');
+      const core = mediaCore(req, session);
+      if (!core) return void sendProblem(res, 401, 'invalid_token', 'Sign in again to play.');
+      const upstream = await fetchMedia(
+        req,
+        res,
+        core,
+        corePlaybackResourcePath(session.coreSessionId, resourceId),
+        `GET ${operation}`
+      );
+      if (!upstream) return;
+      const type = upstream.headers.get('content-type') || '';
+      const playlist =
+        /mpegurl/i.test(type) || resourceId === null || /\.m3u8$/i.test(resourceId ?? '');
+      if (!playlist || req.method === 'HEAD' || upstream.status !== 200 || !upstream.body) {
+        return void (await pipeMedia(req, res, upstream, {
+          cache: playlist ? 'private, no-store' : 'private, max-age=300',
+        }));
+      }
+      const declared = Number(upstream.headers.get('content-length') || 0);
+      if (declared > MAX_PLAYLIST_BYTES) {
+        await upstream.body.cancel().catch(() => {});
+        throw new CoreUnavailableError(`GET ${operation}`, { reason: 'playlist_too_large' });
+      }
+      const text = await upstream.text();
+      if (Buffer.byteLength(text) > MAX_PLAYLIST_BYTES)
+        throw new CoreUnavailableError(`GET ${operation}`, { reason: 'playlist_too_large' });
+      res.status(200);
+      res.setHeader('Content-Type', type || 'application/vnd.apple.mpegurl');
+      res.setHeader('Cache-Control', 'private, no-store');
+      return void res.send(rewritePlaylist(text, session));
+    });
+
+  const serveMaster = serveHls('hls master', () => null);
+  const serveSegment = serveHls('hls segment', (req) =>
+    SEGMENT_NAME.test(req.params.name) ? req.params.name : undefined
+  );
+  router.head('/api/v2/playback/transcode/:sid/master.m3u8', rateLimiter, streamAuth, serveMaster);
+  router.get('/api/v2/playback/transcode/:sid/master.m3u8', rateLimiter, streamAuth, serveMaster);
+  router.head(
+    '/api/v2/playback/transcode/:sid/segment/:name',
+    rateLimiter,
+    streamAuth,
+    serveSegment
+  );
+  router.get(
+    '/api/v2/playback/transcode/:sid/segment/:name',
+    rateLimiter,
+    streamAuth,
+    serveSegment
+  );
 
   // ---- progress, stop, replan ----
 
@@ -745,32 +906,76 @@ export function registerPlaybackRoutes(router, deps) {
       ) {
         return void installationChanged(res);
       }
-      const session = await ownedSession(req, req.params.sid);
-      if (!session || sessionEnded(session, now())) {
-        return void sendProblem(res, 404, 'not_found', 'This playback session is not active.');
-      }
-      const position = nonNegative(body.position_seconds)
-        ? body.position_seconds
-        : (session.last?.position ?? session.startPosition);
-      const plan = planFor(session, position);
-      const attempted = Array.isArray(body.attempted_plan_keys) ? body.attempted_plan_keys : [];
-      const failedHere =
-        attempted.includes(plan.plan_attempt_key) ||
-        body.plan_attempt_key === plan.plan_attempt_key;
-      if (body.failure != null && failedHere) {
-        // Recovery from a failure of this very plan: the original file is the only route Velvet offers (HLS
-        // transcodes come later), so say so instead of handing the same plan back in a loop. Seeks, track and
-        // quality changes get the plan again, starting at the asked position.
+      const sid = req.params.sid;
+      if (!isSessionId(sid)) return void sendProblem(res, 404, 'not_found');
+      await sessions.withLock(sid, async () => {
+        const session = await ownedSession(req, sid);
+        if (!session || sessionEnded(session, now())) {
+          return void sendProblem(res, 404, 'not_found', 'This playback session is not active.');
+        }
+        const position = nonNegative(body.position_seconds)
+          ? body.position_seconds
+          : (session.last?.position ?? session.startPosition);
+        const plan = planFor(session, position);
+        const attempted = Array.isArray(body.attempted_plan_keys) ? body.attempted_plan_keys : [];
+        const failedHere =
+          attempted.includes(plan.plan_attempt_key) ||
+          body.plan_attempt_key === plan.plan_attempt_key;
+        const failed = body.failure != null && failedHere;
+        const isHls = session.delivery === 'hls';
+        // A new HLS package: after the original failed on this device; after a failed package (Core ends a
+        // stalled transcode with playback_restart_required), a bounded number of times; or for a seek before the
+        // point a transcode started from (the playlist has only gaps there).
+        const newPackage = failed
+          ? isHls
+            ? (session.hlsRestarts ?? 0) < MAX_HLS_RESTARTS
+            : Boolean(session.hlsCapabilities)
+          : isHls &&
+            nonNegative(body.position_seconds) &&
+            position * 1000 < (session.hls?.startPositionMs ?? 0) - SEEK_SLACK_MS;
+        if (!failed && !newPackage) {
+          // Seeks, track and quality changes: the same route, starting at the asked position.
+          return void res.json(playableDecision(session.id, plan));
+        }
+        if (newPackage) {
+          const core = req.siloUser.core;
+          const hls = await createCoreHlsSession(
+            core,
+            session.sceneId,
+            session.renditionId,
+            position * 1000,
+            session.hlsCapabilities ?? hlsPlayerCapabilities()
+          );
+          if (hls) {
+            await recordActivity(core, session, 'stopped', position);
+            await revokeCoreSession(core, session.coreSessionId);
+            Object.assign(session, {
+              delivery: 'hls',
+              hls,
+              hlsRestarts: (session.hlsRestarts ?? 0) + (failed && isHls ? 1 : 0),
+              coreSessionId: hls.sessionId,
+              coreActivity: { sequence: 0, kind: '' },
+            });
+            await recordActivity(core, session, 'started', position);
+            warnPersist('replan', session);
+            await sessions.save(session);
+            rememberCore(sid, core);
+            return void res.json(playableDecision(session.id, planFor(session, position)));
+          }
+          if (!failed) return void res.json(playableDecision(session.id, plan));
+        }
+        // No other route: say so instead of handing the same plan back in a loop.
         return void res.json(
           terminalDecision(
             session.id,
             'no_compatible_route',
-            "This device could not play the file's original format, and Velvet has no other version for it yet.",
+            session.delivery === 'hls'
+              ? 'This device could not play the converted version of this file.'
+              : "This device could not play the file's original format, and Velvet has no other version for it.",
             false
           )
         );
-      }
-      return void res.json(playableDecision(session.id, plan));
+      });
     })
   );
 

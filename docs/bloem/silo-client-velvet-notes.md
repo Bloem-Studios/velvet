@@ -99,3 +99,21 @@ header, `expectedAccount`).
   (no-op, empty); markers (content markers are not intro/credits: `marker_segments: []`); subtitles (`[]`);
   unwatching cannot remove a history entry, so the façade stores per account the time a scene was marked unwatched
   (Valkey `bloem:silo:unwatched:<hash>`) and ignores older viewings.
+
+## Playback as built (step 3, `playback.js`, `playbackPlan.js`, `playbackCore.js`)
+- **Route per start**: the original file (`original_http`, `/api/v2/stream/{sid}`) when the client's
+  `client_playback_context.deliveries.original_http` lists the file's container, video and audio codec (or the client
+  sends no context); otherwise, when its `hls` delivery is on, Core's HLS package: a Core playback plan with
+  HLS-only capabilities (`containers: ['hls']`, so never direct; H.264 first, the client's HLS codecs, AAC,
+  `allowRemux`/`allowTranscode`). Core's intent names the plan: `server_remux_hls` or `server_transcode_hls`
+  (with `video_to_h264` / `audio_to_aac` transformations when a stream is re-encoded). A policy refusal of the
+  original (403) also takes HLS. No HLS route from Core → the original.
+- **HLS media**: `GET|HEAD /api/v2/playback/transcode/{sid}/master.m3u8` and `…/segment/{name}` proxy Core's
+  `/api/v1/playback-sessions/{core}/master.m3u8` and `…/resources/{id}` as the owner; playlists (by content type)
+  have every `/api/v1/playback-sessions/{core}/resources/{id}` rewritten to the segment route, with `?st=` for
+  clients without `header_authenticated_media_v1` (Apple accepts only bare URLs there).
+- **Timeline**: Core's playlist is on scene time from 0 (gap segments before a later start), so
+  `player_start_seconds` is the resume position as for originals.
+- **Replan**: a failed original → a new HLS package from the failure position (the direct Core session is
+  revoked, Now Playing follows the new one); a failed package (e.g. Core's `playback_restart_required`) → a new
+  package, at most twice; a seek before a transcode's start → a new package from there; otherwise the same plan.
